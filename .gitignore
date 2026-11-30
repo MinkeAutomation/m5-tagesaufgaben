@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# vom Einführungs-Notebook erzeugte Beispieldatei
+Woche_1/Notebooks/beispiel.csv
+
+# Zugangsdaten nie ins Repository
+.env
+*.env

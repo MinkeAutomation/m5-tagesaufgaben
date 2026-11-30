@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W01T01 Erstes Profil einer CSV-Datei</title>
+<meta content="Tagesseite W01T01: Eine unbekannte CSV-Datei mit 20 Bestellungen wird im Copilot-Loop beschrieben und an allen Zeilen geprüft. 7 Auffälligkeiten mit Belegen aus dem Notebook." name="description"/>
+<link href="assets/fonts.css" rel="stylesheet"/>
+<link href="assets/doku.css" rel="stylesheet"/>
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 1</span>
+<nav aria-label="Seiten der Woche 1">
+<a href="woche1.html">Woche 1</a>
+<a aria-current="page" href="w01t01.html">Tag 1</a>
+<span class="aus">Tag 2</span>
+<span class="aus">Tag 3</span>
+<span class="aus">Tag 4</span>
+<span class="aus">Tag 5</span>
+<a href="index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W01T01, Mo 30.11.2026</p>
+<h1>Erstes Profil <span class="leise">einer</span> CSV-Datei</h1>
+<p class="untertitel">Ein Webshop liefert einen ungeprüften Export mit 20 Bestellungen. Bevor daraus Zahlen entstehen, muss klar sein, was in der Datei steht und wo sie fehlerhaft ist. Copilot (Claude) beschreibt die Datei aus 3 Zeilen, danach wird jede seiner Aussagen mit pandas an allen 20 Zeilen geprüft.</p>
+</div>
+</div>
+
+<dl aria-label="Kennzahlen W01T01" class="messleiste">
+<div><dt>Zeilen und Spalten</dt><dd>20 × 7<small>gemessen mit <code>df.shape</code></small></dd></div>
+<div><dt>Auffälligkeiten</dt><dd>7<small>in 6 von 7 Spalten</small></dd></div>
+<div><dt>Vom Copilot erkannt</dt><dd>4 von 7<small>aus 3 Zeilen, als These</small></dd></div>
+<div><dt>Prüfungen</dt><dd>7<small>je mit sichtbarer Ausgabe im Notebook</small></dd></div>
+</dl>
+
+<div class="knoepfe">
+<a class="knopf" href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t01/Woche_1/Notebooks/Woche1_Tag1.ipynb">Notebook Woche1_Tag1.ipynb <span aria-hidden="true" class="pfeil">↗</span></a>
+<a class="knopf zweit" href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t01/Woche_1/Daten/kickoff_bestellungen.csv">Datendatei (CSV) <span aria-hidden="true" class="pfeil">↗</span></a>
+<a class="knopf zweit" href="woche1.html">Woche 1 <span aria-hidden="true" class="pfeil">→</span></a>
+<span class="knopf aus">Nächster Tag: Tag 2 folgt</span>
+</div>
+
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>Die Aufgabe war, die Arbeitsumgebung einzurichten (JupyterLab, pandas, Zugang zum Copiloten) und eine fremde CSV-Datei so zu beschreiben, dass klar ist, welchen Werten man trauen kann.</li>
+<li>Im Copilot-Loop bekommt der Copilot nur Kopfzeile und 3 Datenzeilen und liefert eine These. Jede Aussage wird im Notebook an der ganzen Datei geprüft.</li>
+<li>Das Ergebnis sind 7 Auffälligkeiten. Am schwersten wiegen der Preis als Text mit Komma und Punkt gemischt, Länder in 5 Schreibweisen und Mengen von <code>-1</code> und <code>0</code>.</li>
+<li>Der Copilot lag bei allem richtig, was in seinen 3 Zeilen zu sehen war. Menge und Produkt hielt er für unauffällig, beide sind es nicht.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W01T01</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t01/Woche_1/Notebooks/Woche1_Tag1.ipynb">Notebook des Tages, fester Stand w01t01</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/w01t01.html">Tagesseite W01T01</a></li>
+</ol></div>
+</main>
+
+<section aria-labelledby="k1-t" class="kapitel" id="k1">
+<div class="kkopf"><div aria-hidden="true" class="knum">01</div><div>
+<p class="kklein">Kapitel 1</p><h2 id="k1-t">Die Aufgabe</h2>
+<p class="klede">Was zu tun war, zusammengefasst.</p>
+</div></div>
+<p>Der Tag hat 2 Teile. Im ersten Teil steht die Arbeitsumgebung für das ganze Modul: JupyterLab läuft lokal, pandas ist installiert (Version 3.1.1), und der Copilot ist erreichbar. Die Einführung in die Bedienung, <code>Woche1_Tag1_Einrichtung.ipynb</code>, liegt ausgeführt im Repository, die Versionen der Arbeitsumgebung stehen in <code>requirements.txt</code>.</p>
+<p>Der zweite Teil dreht sich um <code>kickoff_bestellungen.csv</code>. Die Datei hält 20 Bestellungen aus einem ausgedachten Webshop in 7 Spalten: Bestellnummer (<code>bestell_id</code>), Datum, Mailadresse der Kundschaft, Produkt, Menge, Preis in Euro und Land. Gesucht ist ein Profil der Datei, also welche Spalten welche Art von Werten tragen und wo die Werte nicht stimmen. Am Ende stehen mindestens 3 Auffälligkeiten mit Häufigkeit und Begründung im Notebook.</p>
+</section>
+
+<section aria-labelledby="k2-t" class="kapitel" id="k2">
+<div class="kkopf"><div aria-hidden="true" class="knum">02</div><div>
+<p class="kklein">Kapitel 2</p><h2 id="k2-t">Vorgehen im Copilot-Loop</h2>
+<p class="klede">5 Schritte, die sich bei jeder Frage wiederholen.</p>
+</div></div>
+<div aria-labelledby="t-loop" class="tabelle" role="region" tabindex="0">
+<table class="breit">
+<caption id="t-loop">Der Loop an diesem Tag</caption>
+<thead><tr><th scope="col">Schritt</th><th scope="col">Was in diesem Schritt geschah</th></tr></thead>
+<tbody>
+<tr><th data-label="Schritt" scope="row">1. Aufgabe</th><td data-label="Was">Ziel: Die Datei soll später nach Land und Produkt ausgewertet werden. Dafür muss klar sein, welche Spalten als Zahl, Datum oder Text taugen.</td></tr>
+<tr><th data-label="Schritt" scope="row">2. Prompt</th><td data-label="Was">Der Copilot bekam Kopfzeile und die ersten 3 Datenzeilen als Text, dazu das Ziel und die gewünschte Antwortform: je Spaltenname der erwartete Datentyp und was auffällt, als Tabelle. Die ganze Datei ging nicht an den Copiloten.</td></tr>
+<tr><th data-label="Schritt" scope="row">3. Vorschlag</th><td data-label="Was">Der Copilot lieferte eine Tabelle mit 7 Zeilen und wies selbst darauf hin, dass seine Aussagen nur auf 3 Zeilen beruhen. Prompt und Antwort stehen im Wortlaut im Notebook, Schritt 2.</td></tr>
+<tr><th data-label="Schritt" scope="row">4. Prüfen</th><td data-label="Was">Jede Aussage wurde mit einer Prüfzelle an allen 20 Zeilen nachgemessen, 7 Prüfungen mit sichtbarer Ausgabe (Kapitel 4).</td></tr>
+<tr><th data-label="Schritt" scope="row">5. Übernehmen oder korrigieren</th><td data-label="Was">Bestätigte Aussagen übernommen, falsche korrigiert, übersehene ergänzt. Das Ergebnis steht als Befundtabelle im Notebook, Schritt 4.</td></tr>
+</tbody>
+</table>
+</div>
+<figure id="plan"><a href="plan/plan-w01t01-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss-Plan W01T01 von links nach rechts in 7 Stationen: D1 Datei kickoff_bestellungen.csv mit 20 Zeilen und 7 Spalten, D2 Laden mit Pfadzeile (neben dem Notebook, sonst ../Daten/), D3 Ausschnitt mit Kopfzeile und 3 Zeilen an den Copilot, D4 These des Copilot, D5 Prüfen an allen 20 Zeilen in 7 Prüfungen, D6 Befunde mit 7 Auffälligkeiten, D7 Reflexion" height="1186" src="plan/plan-w01t01-v01.png" width="2520"/></a><figcaption><strong>Datenfluss im Notebook, Endstand W01T01 vom 30.11.2026.</strong> Unter jeder Station stehen die gemessenen Zahlen aus den Notebook-Ausgaben. Klick auf das Bild öffnet die volle Auflösung, dazu die <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t01/docs/plan/plan-w01t01-v01.excalidraw">Excalidraw-Datei</a>.</figcaption></figure>
+</section>
+
+<section aria-labelledby="k3-t" class="kapitel" id="k3">
+<div class="kkopf"><div aria-hidden="true" class="knum">03</div><div>
+<p class="kklein">Kapitel 3</p><h2 id="k3-t">Profil der Datei</h2>
+<p class="klede">So lädt pandas die Datei ohne jede Einstellung, und so sieht sie wirklich aus.</p>
+</div></div>
+<div aria-labelledby="t-profil" class="tabelle" role="region" tabindex="0">
+<table class="breit">
+<caption id="t-profil">Spalten, geladener Typ und gemessener Inhalt (20 Zeilen)</caption>
+<thead><tr><th scope="col">Spalte</th><th scope="col">Typ nach dem Laden</th><th scope="col">Fehlend</th><th scope="col">Was drinsteht</th></tr></thead>
+<tbody>
+<tr><th data-label="Spalte" scope="row"><code>bestell_id</code></th><td class="z" data-label="Typ">int64</td><td class="z" data-label="Fehlend">0</td><td data-label="Inhalt">1001 bis 1020, fortlaufend</td></tr>
+<tr class="abw"><th data-label="Spalte" scope="row"><code>datum</code></th><td class="z" data-label="Typ">str</td><td class="z" data-label="Fehlend">0</td><td data-label="Inhalt">15 Zeilen im Format <code>2026-03-01</code>, 5 im Format <code>01.03.2026</code></td></tr>
+<tr class="abw"><th data-label="Spalte" scope="row"><code>kunde_email</code></th><td class="z" data-label="Typ">str</td><td class="z" data-label="Fehlend">3</td><td data-label="Inhalt">Beispieladressen, 2 davon mit Großbuchstaben im Namensteil der Adresse (Bestellungen 1004 und 1012)</td></tr>
+<tr class="abw"><th data-label="Spalte" scope="row"><code>produkt</code></th><td class="z" data-label="Typ">str</td><td class="z" data-label="Fehlend">0</td><td data-label="Inhalt">8 verschiedene Werte für 7 Produkte, der Laptopständer erscheint zweimal als <code>LaptopstÃ¤nder</code></td></tr>
+<tr class="abw"><th data-label="Spalte" scope="row"><code>menge</code></th><td class="z" data-label="Typ">int64</td><td class="z" data-label="Fehlend">0</td><td data-label="Inhalt">kleinster Wert <code>-1</code>, größter <code>3</code>, Mittelwert 1,1</td></tr>
+<tr class="abw"><th data-label="Spalte" scope="row"><code>preis_eur</code></th><td class="z" data-label="Typ">str</td><td class="z" data-label="Fehlend">0</td><td data-label="Inhalt">13 Werte mit Dezimalkomma, 6 mit Dezimalpunkt, 1 mal <code>0</code></td></tr>
+<tr class="abw"><th data-label="Spalte" scope="row"><code>land</code></th><td class="z" data-label="Typ">str</td><td class="z" data-label="Fehlend">0</td><td data-label="Inhalt"><code>DE</code> 13, <code>AT</code> 3, <code>Deutschland</code> 2, <code>de</code> 1, <code>Österreich</code> 1</td></tr>
+</tbody>
+</table>
+</div>
+<figure><img alt="Ausschnitt aus dem Notebook in JupyterLab: Prüfung 2 mit df.dtypes, in der datum, kunde_email, produkt, preis_eur und land als Text (str) und bestell_id und menge als int64 geladen sind; Prüfung 3 mit df.isna().sum(), die 3 fehlende Werte in kunde_email zeigt; Prüfung 4 mit value_counts für land (DE 13, AT 3, Deutschland 2, de 1, Österreich 1) und für produkt" src="bilder/w01t01-notebook-profil.png"/><figcaption><strong>Profil im Notebook, Prüfungen 2 bis 4:</strong> Datentypen nach dem Laden, fehlende Werte je Spalte und die Werte in <code>land</code> und <code>produkt</code>. Die Preisspalte kommt als Text an, obwohl sie Zahlen enthält.</figcaption></figure>
+</section>
+
+<section aria-labelledby="k4-t" class="kapitel druck-neu" id="k4">
+<div class="kkopf"><div aria-hidden="true" class="knum">04</div><div>
+<p class="kklein">Kapitel 4</p><h2 id="k4-t">Die 7 Auffälligkeiten mit Beleg</h2>
+<p class="klede">Jede Zeile nennt den Befehl im Notebook, der sie belegt.</p>
+</div></div>
+<div aria-labelledby="t-befund" class="tabelle" role="region" tabindex="0">
+<table class="breit">
+<caption id="t-befund">Befunde, sortiert nach Gewicht für eine Auswertung</caption>
+<thead><tr><th scope="col">Nr.</th><th scope="col">Befund</th><th scope="col">Wie oft</th><th scope="col">Warum ein Problem</th><th scope="col">Beleg im Notebook</th></tr></thead>
+<tbody>
+<tr><th data-label="Nr." scope="row">1</th><td data-label="Befund"><code>preis_eur</code> mischt Dezimalkomma und Dezimalpunkt, die Spalte wird als Text geladen</td><td data-label="Wie oft">13 mit Komma, 6 mit Punkt, 1 mal <code>0</code></td><td data-label="Warum">Ohne Umwandlung lässt sich kein Umsatz rechnen. Wer das Komma einfach entfernt, macht aus 39,90 Euro 3990 Euro.</td><td data-label="Beleg">Prüfung 1, alle 20 Zeilen</td></tr>
+<tr><th data-label="Nr." scope="row">2</th><td data-label="Befund"><code>land</code> führt dasselbe Land unter mehreren Namen</td><td data-label="Wie oft">Deutschland in 3 Schreibweisen (<code>DE</code>, <code>de</code>, <code>Deutschland</code>), Österreich in 2</td><td data-label="Warum">Eine Summe je Land zerfällt in 5 Gruppen statt 2.</td><td data-label="Beleg"><code>df['land'].value_counts()</code></td></tr>
+<tr><th data-label="Nr." scope="row">3</th><td data-label="Befund"><code>menge</code> enthält Werte, die keine Bestellung haben kann</td><td data-label="Wie oft">2 von 20: <code>-1</code> (1004), <code>0</code> (1015)</td><td data-label="Warum">Stückzahlen und Umsatz werden zu niedrig. Der Copilot hielt die Spalte für unauffällig.</td><td data-label="Beleg"><code>df['menge'].describe()</code>, <code>df[df['menge'] &lt;= 0]</code></td></tr>
+<tr><th data-label="Nr." scope="row">4</th><td data-label="Befund"><code>produkt</code> mit kaputter Zeichenkodierung: <code>LaptopstÃ¤nder</code></td><td data-label="Wie oft">2 von 3 Laptopständer-Zeilen (1007, 1019)</td><td data-label="Warum">Ein Produkt zählt doppelt unter 2 Namen. Der Copilot hat das nicht erkannt, weil es in seinen 3 Zeilen nicht vorkam.</td><td data-label="Beleg"><code>df['produkt'].value_counts()</code></td></tr>
+<tr><th data-label="Nr." scope="row">5</th><td data-label="Befund"><code>datum</code> in 2 Formaten</td><td data-label="Wie oft">5 von 20 im Format <code>TT.MM.JJJJ</code></td><td data-label="Warum">Als Text sortiert die Spalte nicht nach dem Kalender, eine Auswertung je Tag ergibt 16 Gruppen statt 11 echter Kalendertage.</td><td data-label="Beleg"><code>df['datum'].str.match(...)</code> mit 15 False und 5 True</td></tr>
+<tr><th data-label="Nr." scope="row">6</th><td data-label="Befund"><code>kunde_email</code> fehlt oder ist uneinheitlich geschrieben</td><td data-label="Wie oft">3 fehlend, 2 mit Großbuchstaben</td><td data-label="Warum">3 Bestellungen lassen sich keiner Person zuordnen. Die Großschreibung ist hier noch harmlos, führt aber beim Zusammenführen mit anderen Quellen leicht zu doppelten Kunden.</td><td data-label="Beleg"><code>df.isna().sum()</code>, Suche nach Großbuchstaben</td></tr>
+<tr><th data-label="Nr." scope="row">7</th><td data-label="Befund"><code>preis_eur</code> ist <code>0</code> bei einer Dockingstation</td><td data-label="Wie oft">1 von 20 (1005); die zweite Dockingstation kostet 129,00</td><td data-label="Warum">Vermutlich ein Erfassungsfehler, der den Umsatz drückt.</td><td data-label="Beleg"><code>df[preis &lt;= 0]</code></td></tr>
+</tbody>
+</table>
+</div>
+<figure><img alt="Ausschnitt aus dem Notebook in JupyterLab: Prüfung 4 mit value_counts für land und produkt, darin LaptopstÃ¤nder neben Laptopständer; Prüfung 5 mit df['menge'].describe() (kleinster Wert -1), den beiden Zeilen 1004 mit Menge -1 und 1015 mit Menge 0 sowie der Zeile 1005 mit Preis 0; darunter der Anfang von Prüfung 6 zu den Datumsformaten" src="bilder/w01t01-auffaelligkeiten.png"/><figcaption><strong>Belege im Notebook, Prüfungen 4 und 5:</strong> Schreibweisen der Länder, der doppelte Produktname, die beiden Zeilen mit unmöglicher Menge (1004 und 1015) und der Preis 0 bei Bestellung 1005.</figcaption></figure>
+</section>
+
+<section aria-labelledby="k5-t" class="kapitel" id="k5">
+<div class="kkopf"><div aria-hidden="true" class="knum">05</div><div>
+<p class="kklein">Kapitel 5</p><h2 id="k5-t">Was der Copilot richtig und falsch eingeschätzt hat</h2>
+<p class="klede">Seine These aus 3 Zeilen gegen die Messung an 20 Zeilen.</p>
+</div></div>
+<div class="gegenueber">
+<section>
+<h3>Richtig</h3>
+<ul>
+<li><code>datum</code> hat 2 Formate und wird als Text geladen.</li>
+<li><code>preis_eur</code> mischt Komma und Punkt und muss vor dem Rechnen umgewandelt werden.</li>
+<li><code>land</code> hat für Deutschland mehrere Schreibweisen.</li>
+<li><code>kunde_email</code> hat fehlende Werte.</li>
+<li>Er hat selbst darauf hingewiesen, dass 3 Zeilen nichts über den Rest der Datei sagen.</li>
+</ul>
+</section>
+<section class="schwach">
+<h3>Falsch oder unvollständig</h3>
+<ul>
+<li><code>menge</code> nannte er unauffällig. Gemessen: <code>-1</code> und <code>0</code>.</li>
+<li><code>produkt</code> nannte er unauffällig. Gemessen: kaputte Zeichenkodierung in 2 Zeilen.</li>
+<li>Bei <code>kunde_email</code> sah er 1 Lücke, es sind 3, dazu 2 Adressen mit Großbuchstaben.</li>
+<li>Bei <code>land</code> fehlten <code>de</code> und die zweite Schreibweise für Österreich.</li>
+<li>Den Preis <code>0</code> konnte er nicht sehen.</li>
+</ul>
+</section>
+</div>
+<div class="notiz"><span class="ktag">Befund zu Menge und Produkt</span>
+<p>Die Mengen sind fehlerhaft, und der Laptopständer erscheint unter verschiedenen Namen. Beides löst beim Auswerten keinen Fehler aus, führt aber zu falschen Zahlen.</p>
+</div>
+</section>
+
+<section aria-labelledby="k6-t" class="kapitel" id="k6">
+<div class="kkopf"><div aria-hidden="true" class="knum">06</div><div>
+<p class="kklein">Kapitel 6</p><h2 id="k6-t">Reflexion</h2>
+<p class="klede">Was der Loop gebracht hat.</p>
+</div></div>
+<div class="grenze" id="reflexion"><span class="ktag">In eigenen Worten</span>
+<p>Die KI hat mir geholfen, weil sie schon aus 3 Zeilen mehrere Probleme gefunden hat: 2 Datumsformate, Komma und Punkt im Preis gemischt, DE neben Deutschland und eine fehlende E-Mail-Adresse. Nicht so gut war, dass sie Menge und Produkt als unauffällig bezeichnet hat. Dabei lag die Menge einmal bei -1 und einmal bei 0, und im Produkt steht der kaputte Name „LaptopstÃ¤nder“. Ohne Prüfung hätte ich zum Beispiel übernommen, dass die Mengen stimmen.</p>
+</div>
+</section>
+
+<section aria-labelledby="k7-t" class="kapitel" id="k7">
+<div class="kkopf"><div aria-hidden="true" class="knum">07</div><div>
+<p class="kklein">Kapitel 7</p><h2 id="k7-t">Technische Hinweise</h2>
+<p class="klede">Damit das Notebook überall läuft.</p>
+</div></div>
+<ul>
+<li>Die erste Code-Zelle sucht <code>kickoff_bestellungen.csv</code> zuerst neben dem Notebook und dann in <code>../Daten/</code>. Im Repository liegt die Datei unter <code>Woche_1/Daten/</code>, als einzelne Datei abgegeben liegt sie neben dem Notebook. Beide Wege laufen ohne Änderung.</li>
+<li>Die CSV-Datei bleibt unverändert, die Fehler darin sind Teil der Aufgabe. Sie wird nie in Excel gespeichert.</li>
+<li>Bereinigt wird an diesem Tag noch nichts. Der Tag endet mit dem Profil und der Befundliste.</li>
+</ul>
+</section>
+
+<section aria-labelledby="k8-t" class="kapitel" id="k8">
+<div class="kkopf"><div aria-hidden="true" class="knum">08</div><div>
+<p class="kklein">Kapitel 8</p><h2 id="k8-t">Quellen</h2>
+<p class="klede">Grundlagen dieser Seite.</p>
+</div></div>
+<ul>
+<li>Kursunterlagen Modul 5 „KI-Datenintegration, Pipeline-Automatisierung &amp; Governance“, Woche 1 Tag 1: Aufgabenstellung und Datendatei <code>kickoff_bestellungen.csv</code>, Syntax Institut, 30.11.2026.</li>
+<li>pandas, Dokumentation: <a href="https://pandas.pydata.org/docs/">pandas.pydata.org/docs</a>; verwendet wurden <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">read_csv</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dtypes.html">DataFrame.dtypes</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.value_counts.html">Series.value_counts</a> und <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html">to_numeric</a>.</li>
+<li>JupyterLab, Dokumentation: <a href="https://jupyterlab.readthedocs.io/">jupyterlab.readthedocs.io</a>.</li>
+<li>Eigenes Notebook mit allen Ausgaben: <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t01/Woche_1/Notebooks/Woche1_Tag1.ipynb">Woche1_Tag1.ipynb</a>.</li>
+</ul>
+</section>
+
+<div class="druckzeile">
+<button class="knopf druckknopf" onclick="window.print()" type="button">Als PDF speichern <span aria-hidden="true" class="pfeil">↓</span></button>
+<p>Öffnet die Druckansicht des Browsers. Dort als Ziel „Als PDF speichern“ wählen. Die Druckfassung ist hell, ohne Navigation und mit ausgeschriebenen Adressen.</p>
+</div>
+
+<nav aria-label="Blättern in Woche 1" class="blaettern">
+<a class="knopf zweit" href="woche1.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Woche 1</a>
+<span class="knopf aus">Weiter: Tag 2 folgt</span>
+</nav>
+
+<footer class="fuss">
+<span>m5-tagesaufgaben, Woche 1 Tag 1</span>
+<span><a href="woche1.html">Woche 1</a></span>
+<span>Stand 30.11.2026</span>
+</footer>
+</div>
+</body>
+</html>

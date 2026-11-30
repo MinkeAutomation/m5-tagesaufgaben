@@ -1,0 +1,29 @@
+Copyright (c) 2026 Patrick Minkler. Alle Rechte vorbehalten.
+
+Dieses Repository ist öffentlich einsehbar. Erlaubt ist ausschließlich das Lesen
+der Inhalte zur Durchsicht und zum Lernen. Jede andere Nutzung, insbesondere
+das Kopieren, Weitergeben, Verändern, Betreiben oder Verkaufen der Notebooks, der
+Dokumentation oder von Teilen daraus, ist nur nach vorheriger schriftlicher
+Absprache mit dem Rechteinhaber erlaubt.
+
+Es wird keine Lizenz erteilt, weder ausdrücklich noch stillschweigend.
+
+Ausgenommen ist das Aufgabenmaterial des Kurses: Aufgabenstellungen, Notebook-
+Vorlagen und Datendateien (zum Beispiel Woche_1/Daten/kickoff_bestellungen.csv
+und Woche_1/Notebooks/Woche1_Tag1_Einrichtung.ipynb). Die Rechte daran liegen
+beim Kursanbieter, sie fallen nicht unter diesen Hinweis. Ebenfalls ausgenommen sind die
+Schriftdateien in docs/assets/fonts/, für sie gilt die SIL Open Font License 1.1
+(docs/assets/fonts/OFL.txt).
+
+---
+
+Copyright (c) 2026 Patrick Minkler. All rights reserved.
+
+This repository is publicly visible for review and learning purposes only.
+No license is granted. Any other use, including copying, redistribution,
+modification, operation or sale, requires prior written permission.
+
+Course task material (task descriptions, notebook templates and data files) is
+excluded. Its rights remain with the course provider; it is not covered by this
+notice. The font files in docs/assets/fonts/ are also excluded; they are licensed
+under the SIL Open Font License 1.1 (docs/assets/fonts/OFL.txt).
