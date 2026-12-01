@@ -383,3 +383,14 @@ button.knopf { cursor: pointer; font: inherit; font-family: var(--display); font
   .kapitel:has(~ .fuss):not(:has(~ .kapitel)) { break-after: avoid; }
   .fuss { break-before: avoid; break-inside: avoid; margin-top: 0.7rem; padding-top: 0.6rem; }
 }
+
+/* Notebook-Belege und eigene Planseite */
+.notebook-zelle { margin: 1.8rem 0; }
+.notebook-zelle .ausgabe { border-left: 3px solid var(--accent); }
+.notebook-zelle .fehler { border-left-color: var(--warn); }
+.notebook-zelle pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print {
+  figure#plan { page: quer; break-before: page; break-after: page; }
+  .notebook-zelle { break-inside: auto; }
+  .notebook-zelle pre { font-size: 8pt; }
+}

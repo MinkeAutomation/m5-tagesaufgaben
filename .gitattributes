@@ -1,2 +1,4 @@
-# Rohdaten byte-genau halten, damit die Prüfsummen auf jedem System stimmen
-Woche_*/Daten/** -text
+# Rohdaten und Ergebnisdateien byte-genau halten
+Aufgaben/Woche_*/Tag_*/*.csv -text
+Aufgaben/Woche_*/Tag_*/*.json -text
+Aufgaben/Woche_*/Tag_*/*.parquet -text

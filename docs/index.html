@@ -17,8 +17,8 @@
 <span>Modul 5 Tagesaufgaben</span>
 <nav aria-label="Seiten">
 <a aria-current="page" href="index.html">Modulübersicht</a>
-<a href="woche1.html">Woche 1</a>
-<a href="w01t01.html">Zuletzt abgegeben: W01T01</a>
+<a href="woche1/index.html">Woche 1</a>
+<a href="woche1/w01t02.html">Aktuell: W01T02 vorbereitet</a>
 <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
 </nav>
 </header>
@@ -33,14 +33,14 @@
 
 <dl aria-label="Stand Modul 5" class="messleiste">
 <div><dt>Wochen</dt><dd>1 von 10<small>begonnen</small></dd></div>
-<div><dt>Tage abgegeben</dt><dd>1<small>Stand Mo 30.11.2026</small></dd></div>
-<div><dt>Zuletzt</dt><dd>W01T01<small>Erstes Profil einer CSV-Datei</small></dd></div>
+<div><dt>Tage abgegeben</dt><dd>1<small>1 abgegeben, 1 vorbereitet</small></dd></div>
+<div><dt>Zuletzt</dt><dd>W01T02<small>Datenformate: Format-Dreikampf</small></dd></div>
 </dl>
 
 <main class="inhalt" id="inhalt">
 <h2>Wochen</h2>
 <ul class="kacheln">
-<li><a class="kachel" href="woche1.html"><span class="nr">Woche 1</span><strong>Daten kennenlernen</strong><span class="klein">30.11. bis 04.12.2026</span><span class="stand">Tag 1 von 5 abgegeben</span></a></li>
+<li><a class="kachel" href="woche1/index.html"><span class="nr">Woche 1</span><strong>Daten kennenlernen</strong><span class="klein">30.11. bis 04.12.2026</span><span class="stand">Tag 1 abgegeben, Tag 2 vorbereitet</span></a></li>
 <li><span class="kachel aus"><span class="nr">Woche 2</span><strong>folgt</strong><span class="stand">folgt</span></span></li>
 <li><span class="kachel aus"><span class="nr">Woche 3</span><strong>folgt</strong><span class="stand">folgt</span></span></li>
 <li><span class="kachel aus"><span class="nr">Woche 4</span><strong>folgt</strong><span class="stand">folgt</span></span></li>
@@ -60,8 +60,8 @@
 <p class="klede">Gleicher Aufbau in jeder Woche.</p>
 </div></div>
 <ul>
-<li>Je Woche ein Ordner <code>Woche_N</code> mit <code>Daten/</code> (Datendateien des Kurses, unverändert) und <code>Notebooks/</code> (ein Notebook je Kurstag, Name <code>WocheN_TagM.ipynb</code>).</li>
-<li>Je Woche eine Wochenseite (<a href="woche1.html">Woche 1</a>), je Kurstag eine Tagesseite mit dem Kürzel <code>WNNTMM</code>. Kopf und Blättern einer Seite bleiben innerhalb ihrer Woche.</li>
+<li>Je Kurstag ein Ordner <code>Aufgaben/Woche_N/Tag_MM/</code> mit Notebook, unveränderten Rohdaten, Ergebnisdateien und Prüfsummen.</li>
+<li>Je Woche eine Wochenseite (<a href="woche1/index.html">Woche 1</a>), je Kurstag eine Tagesseite mit dem Kürzel <code>WNNTMM</code>. Kopf und Blättern einer Seite bleiben innerhalb ihrer Woche.</li>
 <li>Je Kurstag markiert 1 Git-Tag mit der Kennung des Tages (<code>w01t01</code>) den abgegebenen Stand, am Ende der Woche der Git-Tag <code>w01</code> mit einem Release, an dem die Abgabe-PDFs hängen.</li>
 <li>Was sich wann geändert hat, steht im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/CHANGELOG.md">CHANGELOG</a>, welche Dateien zu welchem Tag gehören, in der <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/docs/versionsmatrix.md">Versionsmatrix</a>.</li>
 </ul>
@@ -70,7 +70,7 @@
 <footer class="fuss">
 <span>m5-tagesaufgaben, Modul 5</span>
 <span><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a></span>
-<span>Stand 30.11.2026</span>
+<span>Stand 01.12.2026</span>
 </footer>
 </div>
 </body>

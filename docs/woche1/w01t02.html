@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>W01T02 Datenformate: Format-Dreikampf</title><meta content="CSV mit 4 Fallen laden, 50 JSON-Bestellungen zu 72 Positionen flach machen, Parquet zurücklesen und Größe sowie Ladezeit messen." name="description"/><link href="../assets/fonts.css" rel="stylesheet"/><link href="../assets/doku.css" rel="stylesheet"/></head><body><a class="sprung" href="#inhalt">Zum Inhalt springen</a><div class="huelle"><header class="leiste"><span>Modul 5 Tagesaufgaben, Woche 1</span><nav aria-label="Seiten der Woche 1"><a href="index.html">Woche 1</a><a href="w01t01.html">Tag 1</a><a aria-current="page" href="w01t02.html">Tag 2</a><span class="aus">Tag 3</span><span class="aus">Tag 4</span><span class="aus">Tag 5</span><a href="../index.html">Modulübersicht</a><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a></nav></header><div class="titelkopf"><div><p class="oberzeile">W01T02 · Di 01.12.2026 · Datenformate</p><h1>Format-Dreikampf</h1><p class="untertitel">CSV richtig lesen, JSON auspacken und beide Tabellen als Parquet speichern. Jeder Schritt endet mit einem sichtbaren Beleg.</p></div></div><dl class="messleiste"><div><dt>CSV</dt><dd>50 × 8<small>4 Fallen geprüft</small></dd></div><div><dt>JSON flach</dt><dd>72 × 8<small>aus 50 Bestellungen</small></dd></div><div><dt>Parquet</dt><dd>2 Dateien<small>Rücklesen: 8 Typen gleich</small></dd></div></dl><main class="inhalt" id="inhalt"><h2>In 1 Minute</h2><p>Die CSV braucht Windows-1252, Semikolon und Dezimalkomma. JSON ergibt 72 Positionszeilen. Bei 50 Zeilen ist Parquet größer als CSV, bei 100.000 Zeilen 7,6 mal kleiner. Die vollständigen Ausgaben stehen unten und im Notebook.</p><div class="abgabelinks"><p class="ktag">Links zur Abgabe</p><ol><li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a></li><li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t02/Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb">Notebook, Stand w01t02</a></li><li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t02.html">Tagesseite W01T02</a></li></ol></div><ol><li><a href="#k1">Aufgabe</a></li><li><a href="#k2">Tatsächlicher Copilot-Loop</a></li><li><a href="#k3">CSV: 4 Fallen</a></li><li><a href="#k4">JSON-Flatten und Handprüfung</a></li><li><a href="#k5">Parquet und Größenvergleich</a></li><li><a href="#k6">Zusatz-Benchmark</a></li><li><a href="#k7">Reflexion und Grenzen</a></li><li><a href="#k8">Quellen</a></li></ol></main><section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe</h2></div></div><p>2 Dateien desselben erfundenen Onlineshops bilden den Ausgangspunkt. Die CSV korrekt laden und 4 Formatfallen belegen, JSON zu 1 Zeile je Position auflösen, 2 Parquet-Dateien schreiben und 1 davon zurücklesen. Anschließend die Größen vergleichen und die Copilot-Nutzung in 3 Sätzen reflektieren. Zusatz: Messung an 100.000 Zeilen.</p><p>Rohdaten bleiben unverändert. Notebook und Daten liegen gemeinsam unter <code>Aufgaben/Woche_1/Tag_02/</code>. Die Pfadzelle sucht zuerst neben dem Notebook und behält den Rückfall für ältere Ablagen bei.</p><div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+# Die Dateien werden neben dem Notebook gesucht, sonst im Ordner ../Daten (Aufbau im Repository).
+import os
+
+def finde(datei):
+    for p in [datei, os.path.join('..', 'Daten', datei)]:
+        if os.path.exists(p):
+            return p
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print('Bitte hochladen:', datei)
+        files.upload()
+    except ImportError:
+        print('Fehlt neben dem Notebook und in ../Daten:', datei)
+    return datei
+
+CSV_PFAD = finde('bestellungen_roh.csv')
+JSON_PFAD = finde('bestellungen_api.json')
+print('CSV: ', CSV_PFAD)
+print('JSON:', JSON_PFAD)</code></pre><pre class="ausgabe">CSV:  bestellungen_roh.csv
+JSON: bestellungen_api.json
+</pre></div></section><section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Tatsächlicher Copilot-Loop</h2></div></div><p>Für diese Aufgabe wurde Claude Code als Copilot genutzt; jede Angabe wurde am Rohtext und an Kontrollzahlen nachgeprüft. Der Reflexionsentwurf wurde gelesen und übernommen. Die folgenden Prompts und Antworten sind wörtlich aus dem Notebook; der Copilot bekam Fehlermeldung, Ausschnitt oder 1 Bestellung. Die vollständigen Dateien wurden im Notebook verarbeitet.</p><p><strong>Copilot-Loop, Runde 1 (Zeichenkodierung)</strong></p>
+<p><em>Prompt an den Copilot (Claude Code), nur die letzte Zeile der Fehlermeldung, keine Datei:</em></p>
+<blockquote>
+<p>Beim Laden einer CSV-Datei mit <code>pd.read_csv("bestellungen_roh.csv")</code> kommt diese Fehlermeldung:
+<code>UnicodeDecodeError: 'utf-8' codec can't decode byte 0xfc in position 46: invalid start byte</code>
+Ziel: Die Datei soll vollständig und mit richtigen Umlauten geladen werden. Was bedeutet der Fehler, und welche Angabe fehlt? Antworte in 2 bis 3 Sätzen und mit 1 Codezeile.</p>
+</blockquote>
+<p><em>Antwort des Copilot (These):</em></p>
+<blockquote>
+<p>Die Datei ist nicht in UTF-8 gespeichert. Das Byte <code>0xfc</code> ist in Windows-1252 (Latin-1) das „ü“, ein typischer Export aus einem deutschen Windows-System. Lade sie mit <code>encoding="cp1252"</code>: <code>pd.read_csv("bestellungen_roh.csv", encoding="cp1252")</code>.</p>
+</blockquote>
+<p><em>Prüfen:</em> Der Rohtext (Zelle oben) zeigt <code>M\xfcnchen</code>: dort steht 1 Byte für „ü“, in UTF-8 wären es 2. Die These passt. Nächster Versuch:</p>
+<p><strong>Copilot-Loop, Runde 2 (Trennzeichen und Dezimalzeichen)</strong></p>
+<p>Kein Fehler mehr, aber die Tabelle hat nur <strong>1 Spalte</strong>, alles steht in einer Zelle, mit Semikolons dazwischen.</p>
+<p><em>Prompt an den Copilot, mit der sichtbaren Ausgabe als Ausschnitt:</em></p>
+<blockquote>
+<p>Nach <code>pd.read_csv("bestellungen_roh.csv", encoding="cp1252")</code> hat die Tabelle die Form <code>(50, 1)</code>. Die einzige Spaltenüberschrift lautet <code>bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur</code>, die erste Zeile <code>1001;02.03.2026;Anna Bauer;Datentechnik Nord;München;Tastatur;1;39,90</code>.
+Ziel: 8 Spalten, <code>preis_eur</code> als Zahl. Welche Angaben fehlen? Bitte als 1 Codezeile.</p>
+</blockquote>
+<p><em>Antwort des Copilot (These):</em></p>
+<blockquote>
+<p>Das Trennzeichen ist ein Semikolon, nicht das Komma, das pandas annimmt: <code>sep=";"</code>. Weil das Komma hier das Dezimalzeichen ist („39,90“), kommt <code>decimal=","</code> dazu, sonst bleibt <code>preis_eur</code> Text. Zusammen: <code>pd.read_csv("bestellungen_roh.csv", encoding="cp1252", sep=";", decimal=",")</code>. Anführungszeichen erkennt pandas von selbst (<code>quotechar='"'</code>), prüfe aber Zeilen mit Semikolon im Text.</p>
+</blockquote>
+<p><em>Prüfen:</em> Versuch 2 unten, danach die Belege.</p>
+<p><strong>Copilot-Loop (JSON flach machen)</strong></p>
+<p><em>Prompt an den Copilot, mit genau 1 Bestellung als Ausschnitt:</em></p>
+<blockquote>
+<p>Eine JSON-Antwort hat unter dem Schlüssel <code>bestellungen</code> eine Liste. Eine Bestellung sieht so aus:
+<code>{"bestell_id": 1001, "datum": "2026-03-02", "kunde": {"name": "Anna Bauer", "firma": "Datentechnik Nord", "ort": "München"}, "positionen": [{"produkt": "Tastatur", "menge": 1, "preis_eur": 39.9}]}</code>
+Ziel: eine pandas-Tabelle mit <strong>einer Zeile je Position</strong>, in jeder Zeile Bestellnummer, Datum und Kunde. Wie geht das mit <code>pd.json_normalize</code>? Erkläre die Angaben kurz.</p>
+</blockquote>
+<p><em>Antwort des Copilot (These):</em></p>
+<blockquote>
+<p><code>pd.json_normalize(bestellungen, record_path="positionen", meta=["bestell_id", "datum", ["kunde", "name"], ["kunde", "firma"], ["kunde", "ort"]])</code>.
+<code>record_path</code> nennt die Liste, aus der die Zeilen entstehen (je Position 1 Zeile). <code>meta</code> nennt die Felder der Bestellung, die in jede ihrer Zeilen kopiert werden; verschachtelte Felder als Liste, sie heißen danach <code>kunde.name</code> usw.</p>
+</blockquote>
+<p><em>Prüfen:</em> Zeilenzahl gegen die Kontrollzahl, dazu der Blick auf eine Bestellung mit mehreren Positionen.</p>
+<div class="grenze"><strong>Einordnung der ersten Antwort:</strong> Windows-1252 und ISO-8859-1 (Latin-1) sind verschiedene Kodierungen. Das Byte <code>0xfc</code> allein unterscheidet sie nicht. Für die Datei wurde <code>cp1252</code> verwendet; die Prüfung zeigt passende Umlaute. Keine Behauptung, dass dies jede falsche Kodierung erkennen würde.</div><p>Die vorgeschlagenen Ladeparameter und das Flatten-Muster wurden übernommen. Sie zählen erst nach den folgenden Ausgaben als bestätigt.</p></section><section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">CSV: 4 Fallen mit Belegen</h2></div></div><p>Haltet fest, woran ihr jede Falle erkannt habt und welche Angabe sie behebt:</p>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Falle</th>
+<th scope="col">Woran erkannt?</th>
+<th scope="col">Welche Angabe behebt sie?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Falle">Zeichenkodierung</td>
+<td data-label="Woran erkannt?"><code>UnicodeDecodeError</code> beim ersten Laden; im Rohtext steht <code>M\xfcnchen</code>, also 1 Byte für „ü“ (Windows-1252, kein UTF-8)</td>
+<td data-label="Welche Angabe behebt sie?"><code>encoding="cp1252"</code></td>
+</tr>
+<tr>
+<td data-label="Falle">Trennzeichen</td>
+<td data-label="Woran erkannt?">Nach dem ersten Laden nur 1 Spalte, im Rohtext stehen Semikolons zwischen den Werten</td>
+<td data-label="Welche Angabe behebt sie?"><code>sep=";"</code></td>
+</tr>
+<tr>
+<td data-label="Falle">Dezimalzeichen</td>
+<td data-label="Woran erkannt?">Preise wie <code>39,90</code> mit Komma; ohne Angabe bliebe <code>preis_eur</code> Text und die Summe wäre keine Zahl</td>
+<td data-label="Welche Angabe behebt sie?"><code>decimal=","</code></td>
+</tr>
+<tr>
+<td data-label="Falle">Anführungszeichen</td>
+<td data-label="Woran erkannt?">Bestellung 1017: Firma <code>"Müller &amp; Söhne; Handels-GmbH"</code> enthält selbst ein Semikolon und steht deshalb in Anführungszeichen</td>
+<td data-label="Welche Angabe behebt sie?">keine eigene Angabe nötig, pandas liest <code>"</code> als Anführungszeichen (Standard <code>quotechar='"'</code>); belegt durch 8 Spalten und die vollständige Firma in 1 Spalte</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-6"><p class="kklein">Notebook Zelle 6, Ausführung 2</p><pre><code>import pandas as pd
+
+pd.read_csv(CSV_PFAD)</code></pre><pre class="ausgabe fehler">UnicodeDecodeError: 'utf-8' codec can't decode byte 0xfc in position 46: invalid start byte</pre></div><div class="notebook-zelle" id="zelle-7"><p class="kklein">Notebook Zelle 7, Ausführung 3</p><pre><code>print(open(CSV_PFAD, "rb").read()[:300])</code></pre><pre class="ausgabe">b'bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur\r\n1001;02.03.2026;Anna Bauer;Datentechnik Nord;M\xfcnchen;Tastatur;1;39,90\r\n1002;03.03.2026;J\xf6rg Sch\xe4fer;Kontor 24;M\xfcnster;Headset;2;59,90\r\n1003;04.03.2026;Lena Kr\xfcger;MediaPoint;W\xfcrzburg;Monitor 24 Zoll;3;149,00\r\n1004;05.03.2026;\xd6mer Yilmaz;'
+</pre></div><div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 4</p><pre><code># Versuch 1: nur die Zeichenkodierung angegeben
+df = pd.read_csv(CSV_PFAD, encoding="cp1252")
+print(df.shape)
+df.head(3)</code></pre><pre class="ausgabe">(50, 1)
+</pre><div class="tabelle"><div>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th scope="col"></th>
+<th scope="col">bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Zeile" scope="row">1001;02.03.2026;Anna Bauer;Datentechnik Nord;München;Tastatur;1;39</th>
+<td data-label="bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur">90</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">1002;03.03.2026;Jörg Schäfer;Kontor 24;Münster;Headset;2;59</th>
+<td data-label="bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur">90</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">1003;04.03.2026;Lena Krüger;MediaPoint;Würzburg;Monitor 24 Zoll;3;149</th>
+<td data-label="bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur">0</td>
+</tr>
+</tbody>
+</table></div>
+</div></div></div><div class="notebook-zelle" id="zelle-12"><p class="kklein">Notebook Zelle 12, Ausführung 5</p><pre><code># Versuch 2: Zeichenkodierung, Trennzeichen und Dezimalzeichen
+df = pd.read_csv(CSV_PFAD, encoding="cp1252", sep=";", decimal=",")
+print(df.shape)
+df.head(3)</code></pre><pre class="ausgabe">(50, 8)
+</pre><div class="tabelle"><div>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th scope="col"></th>
+<th scope="col">bestell_id</th>
+<th scope="col">datum</th>
+<th scope="col">kunde_name</th>
+<th scope="col">firma</th>
+<th scope="col">ort</th>
+<th scope="col">produkt</th>
+<th scope="col">menge</th>
+<th scope="col">preis_eur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Zeile" scope="row">0</th>
+<td data-label="bestell_id">1001</td>
+<td data-label="datum">02.03.2026</td>
+<td data-label="kunde_name">Anna Bauer</td>
+<td data-label="firma">Datentechnik Nord</td>
+<td data-label="ort">München</td>
+<td data-label="produkt">Tastatur</td>
+<td data-label="menge">1</td>
+<td data-label="preis_eur">39.9</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">1</th>
+<td data-label="bestell_id">1002</td>
+<td data-label="datum">03.03.2026</td>
+<td data-label="kunde_name">Jörg Schäfer</td>
+<td data-label="firma">Kontor 24</td>
+<td data-label="ort">Münster</td>
+<td data-label="produkt">Headset</td>
+<td data-label="menge">2</td>
+<td data-label="preis_eur">59.9</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">2</th>
+<td data-label="bestell_id">1003</td>
+<td data-label="datum">04.03.2026</td>
+<td data-label="kunde_name">Lena Krüger</td>
+<td data-label="firma">MediaPoint</td>
+<td data-label="ort">Würzburg</td>
+<td data-label="produkt">Monitor 24 Zoll</td>
+<td data-label="menge">3</td>
+<td data-label="preis_eur">149.0</td>
+</tr>
+</tbody>
+</table></div>
+</div></div></div><div class="notebook-zelle" id="zelle-13"><p class="kklein">Notebook Zelle 13, Ausführung 6</p><pre><code># Anführungszeichen: In der Rohdatei steht die Firma von 1017 in Anführungszeichen, weil sie selbst ein Semikolon enthält.
+zeilen = open(CSV_PFAD, encoding="cp1252").read().splitlines()
+[z for z in zeilen if z.startswith("1017;")]</code></pre><pre class="ausgabe">['1017;10.03.2026;Clara Böhm;"Müller &amp; Söhne; Handels-GmbH";Düsseldorf;Tastatur;1;39,90']</pre></div><div class="notebook-zelle" id="zelle-15"><p class="kklein">Notebook Zelle 15, Ausführung 7</p><pre><code>print("Form:", df.shape)
+print(df.dtypes)
+print("Summe preis_eur:", round(df["preis_eur"].sum(), 2))</code></pre><pre class="ausgabe">Form: (50, 8)
+bestell_id      int64
+datum             str
+kunde_name        str
+firma             str
+ort               str
+produkt           str
+menge           int64
+preis_eur     float64
+dtype: object
+Summe preis_eur: 2992.4
+</pre></div><div class="notebook-zelle" id="zelle-16"><p class="kklein">Notebook Zelle 16, Ausführung 8</p><pre><code>print("München in ort:", (df["ort"] == "München").sum(), "Zeilen")
+textspalten = ["kunde_name", "firma", "ort", "produkt"]
+print("Kaputte Umlaute (Ã oder Ersatzzeichen) in Textspalten:",
+      int(df[textspalten].apply(lambda s: s.str.contains("Ã|\ufffd", na=False)).sum().sum()))
+df[df["bestell_id"] == 1017]</code></pre><pre class="ausgabe">München in ort: 5 Zeilen
+Kaputte Umlaute (Ã oder Ersatzzeichen) in Textspalten: 0
+</pre><div class="tabelle"><div>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th scope="col"></th>
+<th scope="col">bestell_id</th>
+<th scope="col">datum</th>
+<th scope="col">kunde_name</th>
+<th scope="col">firma</th>
+<th scope="col">ort</th>
+<th scope="col">produkt</th>
+<th scope="col">menge</th>
+<th scope="col">preis_eur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Zeile" scope="row">16</th>
+<td data-label="bestell_id">1017</td>
+<td data-label="datum">10.03.2026</td>
+<td data-label="kunde_name">Clara Böhm</td>
+<td data-label="firma">Müller &amp; Söhne; Handels-GmbH</td>
+<td data-label="ort">Düsseldorf</td>
+<td data-label="produkt">Tastatur</td>
+<td data-label="menge">1</td>
+<td data-label="preis_eur">39.9</td>
+</tr>
+</tbody>
+</table></div>
+</div></div></div><p>Zelle 6 ist der beabsichtigte Fehlversuch ohne Ladeparameter. Die späteren Zellen laufen weiter. <code>2992.4</code> ist die Summe der Stückpreise, kein Umsatz mit Mengenmultiplikation. Die 5 Treffer für München und 0 Treffer für 2 typische Fehlerzeichen sind konkrete Stichproben auf die Textdarstellung.</p><figure><a href="../bilder/w01t02-csv-belege.png"><img alt="Gerenderte Notebook-Zellen 15 und 16: 50 mal 8, Datentypen, Preissumme 2992.4, 5 mal München und vollständige Firma der Bestellung 1017" src="../bilder/w01t02-csv-belege.png"/></a><figcaption>Ausgeführtes Notebook: Kontrolle der Tabellenform, Datentypen, Preissumme, Umlaute und Bestellung 1017.</figcaption></figure></section><section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">JSON-Flatten und Handprüfung</h2></div></div><div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 9</p><pre><code>import json
+
+with open(JSON_PFAD, encoding="utf-8") as f:
+    antwort = json.load(f)
+
+bestellungen = antwort["bestellungen"]
+print(len(bestellungen), "Bestellungen")
+bestellungen[0]</code></pre><pre class="ausgabe">50 Bestellungen
+</pre><pre class="ausgabe">{'bestell_id': 1001,
+ 'datum': '2026-03-02',
+ 'kunde': {'name': 'Anna Bauer',
+  'firma': 'Datentechnik Nord',
+  'ort': 'München'},
+ 'positionen': [{'produkt': 'Tastatur', 'menge': 1, 'preis_eur': 39.9}]}</pre></div><div class="notebook-zelle" id="zelle-20"><p class="kklein">Notebook Zelle 20, Ausführung 10</p><pre><code># Kontrollzahl: So viele Positionen stehen insgesamt in der Datei.
+sum(len(b["positionen"]) for b in bestellungen)</code></pre><pre class="ausgabe">72</pre></div><div class="notebook-zelle" id="zelle-22"><p class="kklein">Notebook Zelle 22, Ausführung 11</p><pre><code>positionen = pd.json_normalize(
+    bestellungen,
+    record_path="positionen",
+    meta=["bestell_id", "datum", ["kunde", "name"], ["kunde", "firma"], ["kunde", "ort"]],
+)
+print(positionen.shape)
+positionen.head()</code></pre><pre class="ausgabe">(72, 8)
+</pre><div class="tabelle"><div>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th scope="col"></th>
+<th scope="col">produkt</th>
+<th scope="col">menge</th>
+<th scope="col">preis_eur</th>
+<th scope="col">bestell_id</th>
+<th scope="col">datum</th>
+<th scope="col">kunde.name</th>
+<th scope="col">kunde.firma</th>
+<th scope="col">kunde.ort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Zeile" scope="row">0</th>
+<td data-label="produkt">Tastatur</td>
+<td data-label="menge">1</td>
+<td data-label="preis_eur">39.90</td>
+<td data-label="bestell_id">1001</td>
+<td data-label="datum">2026-03-02</td>
+<td data-label="kunde.name">Anna Bauer</td>
+<td data-label="kunde.firma">Datentechnik Nord</td>
+<td data-label="kunde.ort">München</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">1</th>
+<td data-label="produkt">Headset</td>
+<td data-label="menge">2</td>
+<td data-label="preis_eur">59.90</td>
+<td data-label="bestell_id">1002</td>
+<td data-label="datum">2026-03-03</td>
+<td data-label="kunde.name">Jörg Schäfer</td>
+<td data-label="kunde.firma">Kontor 24</td>
+<td data-label="kunde.ort">Münster</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">2</th>
+<td data-label="produkt">Tastatur</td>
+<td data-label="menge">2</td>
+<td data-label="preis_eur">39.90</td>
+<td data-label="bestell_id">1002</td>
+<td data-label="datum">2026-03-03</td>
+<td data-label="kunde.name">Jörg Schäfer</td>
+<td data-label="kunde.firma">Kontor 24</td>
+<td data-label="kunde.ort">Münster</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">3</th>
+<td data-label="produkt">Monitor 24 Zoll</td>
+<td data-label="menge">3</td>
+<td data-label="preis_eur">149.00</td>
+<td data-label="bestell_id">1003</td>
+<td data-label="datum">2026-03-04</td>
+<td data-label="kunde.name">Lena Krüger</td>
+<td data-label="kunde.firma">MediaPoint</td>
+<td data-label="kunde.ort">Würzburg</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">4</th>
+<td data-label="produkt">Laptopständer</td>
+<td data-label="menge">4</td>
+<td data-label="preis_eur">24.95</td>
+<td data-label="bestell_id">1004</td>
+<td data-label="datum">2026-03-05</td>
+<td data-label="kunde.name">Ömer Yilmaz</td>
+<td data-label="kunde.firma">Kabelwerk</td>
+<td data-label="kunde.ort">Köln</td>
+</tr>
+</tbody>
+</table></div>
+</div></div></div><div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 12</p><pre><code>kontrolle = sum(len(b["positionen"]) for b in bestellungen)
+print("Zeilen flach:", len(positionen), "| Kontrollzahl:", kontrolle, "| gleich:", len(positionen) == kontrolle)
+print("Spalten:", list(positionen.columns))
+mehrfach = positionen["bestell_id"].value_counts()
+beispiel = mehrfach[mehrfach &gt; 1].index[0]
+positionen[positionen["bestell_id"] == beispiel]</code></pre><pre class="ausgabe">Zeilen flach: 72 | Kontrollzahl: 72 | gleich: True
+Spalten: ['produkt', 'menge', 'preis_eur', 'bestell_id', 'datum', 'kunde.name', 'kunde.firma', 'kunde.ort']
+</pre><div class="tabelle"><div>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th scope="col"></th>
+<th scope="col">produkt</th>
+<th scope="col">menge</th>
+<th scope="col">preis_eur</th>
+<th scope="col">bestell_id</th>
+<th scope="col">datum</th>
+<th scope="col">kunde.name</th>
+<th scope="col">kunde.firma</th>
+<th scope="col">kunde.ort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Zeile" scope="row">9</th>
+<td data-label="produkt">USB-C-Kabel 2m</td>
+<td data-label="menge">4</td>
+<td data-label="preis_eur">9.95</td>
+<td data-label="bestell_id">1008</td>
+<td data-label="datum">2026-03-11</td>
+<td data-label="kunde.name">Timo Jäger</td>
+<td data-label="kunde.firma">Bürobedarf Süd</td>
+<td data-label="kunde.ort">Lübeck</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">10</th>
+<td data-label="produkt">Dockingstation</td>
+<td data-label="menge">2</td>
+<td data-label="preis_eur">129.00</td>
+<td data-label="bestell_id">1008</td>
+<td data-label="datum">2026-03-11</td>
+<td data-label="kunde.name">Timo Jäger</td>
+<td data-label="kunde.firma">Bürobedarf Süd</td>
+<td data-label="kunde.ort">Lübeck</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">11</th>
+<td data-label="produkt">Maus</td>
+<td data-label="menge">1</td>
+<td data-label="preis_eur">19.90</td>
+<td data-label="bestell_id">1008</td>
+<td data-label="datum">2026-03-11</td>
+<td data-label="kunde.name">Timo Jäger</td>
+<td data-label="kunde.firma">Bürobedarf Süd</td>
+<td data-label="kunde.ort">Lübeck</td>
+</tr>
+</tbody>
+</table></div>
+</div></div></div><p>Die Kontrollzahl zählt alle Einträge unter <code>positionen</code>: 72. Die flache Tabelle hat genau 72 Zeilen und 8 Spalten. Bestellnummer, Datum und Kundenfelder wiederholen sich pro Position; 72 Zeilen sind deshalb keine 72 Bestellungen.</p><p><strong>Handprüfung einer Bestellung:</strong> Nach dem Flachmachen 1 Bestellung herausgreifen und von Hand prüfen, ob alle Positionen angekommen sind. Bestellung 1008 hat laut Rohdaten 3 Positionen:</p>
+<div class="notebook-zelle" id="zelle-25"><p class="kklein">Notebook Zelle 25, Ausführung 13</p><pre><code>roh_1008 = next(b for b in bestellungen if b["bestell_id"] == 1008)
+print("Rohdaten 1008:", [(p["produkt"], p["menge"], p["preis_eur"]) for p in roh_1008["positionen"]])
+flach_1008 = positionen[positionen["bestell_id"] == 1008]
+print("Flach 1008:   ", list(zip(flach_1008["produkt"], flach_1008["menge"], flach_1008["preis_eur"])))
+print("gleich:", [(p["produkt"], p["menge"], p["preis_eur"]) for p in roh_1008["positionen"]]
+      == list(zip(flach_1008["produkt"], flach_1008["menge"], flach_1008["preis_eur"])))</code></pre><pre class="ausgabe">Rohdaten 1008: [('USB-C-Kabel 2m', 4, 9.95), ('Dockingstation', 2, 129.0), ('Maus', 1, 19.9)]
+Flach 1008:    [('USB-C-Kabel 2m', 4, 9.95), ('Dockingstation', 2, 129.0), ('Maus', 1, 19.9)]
+gleich: True
+</pre></div><p>Bei Bestellung 1008 stimmen alle 3 Tupel aus Produkt, Menge und Stückpreis in derselben Reihenfolge überein. Das prüft den Inhalt zusätzlich zur Zeilenzahl. Die globale Kontrollzahl allein könnte eine falsche Zuordnung nicht ausschließen.</p><figure><a href="../bilder/w01t02-json-handpruefung.png"><img alt="Gerenderte Notebook-Zellen 23 und 25 mit 72 Positionszeilen und identischen 3 Positionen der Bestellung 1008" src="../bilder/w01t02-json-handpruefung.png"/></a><figcaption>Ausgeführtes Notebook: Positionskontrolle und Handprüfung einer Bestellung.</figcaption></figure></section><section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Parquet und Größenvergleich</h2></div></div><div class="notebook-zelle" id="zelle-28"><p class="kklein">Notebook Zelle 28, Ausführung 14</p><pre><code>df.to_parquet("bestellungen.parquet", index=False)
+positionen.to_parquet("positionen.parquet", index=False)
+print("gespeichert: bestellungen.parquet, positionen.parquet")</code></pre><pre class="ausgabe">gespeichert: bestellungen.parquet, positionen.parquet
+</pre></div><div class="notebook-zelle" id="zelle-29"><p class="kklein">Notebook Zelle 29, Ausführung 15</p><pre><code>zurueck = pd.read_parquet("bestellungen.parquet")
+vergleich = pd.DataFrame({"vorher": df.dtypes.astype(str), "nachher": zurueck.dtypes.astype(str)})
+vergleich["gleich"] = vergleich["vorher"] == vergleich["nachher"]
+print("Form zurückgelesen:", zurueck.shape, "| alle Datentypen gleich:", bool(vergleich["gleich"].all()))
+vergleich</code></pre><pre class="ausgabe">Form zurückgelesen: (50, 8) | alle Datentypen gleich: True
+</pre><div class="tabelle"><div>
+<div aria-label="Datentabelle" class="tabelle" role="region" tabindex="0"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th scope="col"></th>
+<th scope="col">vorher</th>
+<th scope="col">nachher</th>
+<th scope="col">gleich</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Zeile" scope="row">bestell_id</th>
+<td data-label="vorher">int64</td>
+<td data-label="nachher">int64</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">datum</th>
+<td data-label="vorher">str</td>
+<td data-label="nachher">str</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">kunde_name</th>
+<td data-label="vorher">str</td>
+<td data-label="nachher">str</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">firma</th>
+<td data-label="vorher">str</td>
+<td data-label="nachher">str</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">ort</th>
+<td data-label="vorher">str</td>
+<td data-label="nachher">str</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">produkt</th>
+<td data-label="vorher">str</td>
+<td data-label="nachher">str</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">menge</th>
+<td data-label="vorher">int64</td>
+<td data-label="nachher">int64</td>
+<td data-label="gleich">True</td>
+</tr>
+<tr>
+<th data-label="Zeile" scope="row">preis_eur</th>
+<td data-label="vorher">float64</td>
+<td data-label="nachher">float64</td>
+<td data-label="gleich">True</td>
+</tr>
+</tbody>
+</table></div>
+</div></div></div><div class="notebook-zelle" id="zelle-32"><p class="kklein">Notebook Zelle 32, Ausführung 16</p><pre><code>for datei in [CSV_PFAD, "bestellungen.parquet", JSON_PFAD, "positionen.parquet"]:
+    print(f"{os.path.basename(datei):24s} {os.path.getsize(datei):&gt;7d} Byte  {os.path.getsize(datei) / 1024:6.1f} KB")</code></pre><pre class="ausgabe">bestellungen_roh.csv        3511 Byte     3.4 KB</pre><pre class="ausgabe">
+bestellungen.parquet        5934 Byte     5.8 KB
+bestellungen_api.json      18425 Byte    18.0 KB
+positionen.parquet          6193 Byte     6.0 KB
+</pre></div><p>Die CSV mit 3.511 Byte wird zu 5.934 Byte Parquet. Bei dieser kleinen Tabelle überwiegen Dateikopf und Metadaten. Die JSON-Datei mit 18.425 Byte wird zu 6.193 Byte als flache Positionstabelle; dieser Vergleich enthält zusätzlich den Strukturwechsel. Er misst daher keinen reinen Formateffekt.</p><p>Alle 8 Datentypen der CSV-Tabelle bleiben beim Rücklesen gleich, auch die Form 50 × 8 stimmt. Datum bleibt Text; Parquet macht daraus nicht automatisch einen Datumstyp. Ein vollständiger Wertevergleich beider Ergebnisdateien ist eine zusätzliche Prüfung außerhalb der hier gezeigten Typkontrolle.</p></section><section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Zusatz-Benchmark: 100.000 Zeilen</h2></div></div><p>Die 50 Bestellungen werden mit Zurücklegen und festem Zufallsstart <code>42</code> auf 100.000 Zeilen vergrößert. Die Bestellnummer wird fortlaufend neu gesetzt. Die Ausgaben stammen aus dem aktuellen Lauf.</p><div class="notebook-zelle" id="zelle-37"><p class="kklein">Notebook Zelle 37, Ausführung 17</p><pre><code>import time, numpy as np
+
+gross = df.sample(n=100_000, replace=True, random_state=42).reset_index(drop=True)
+gross["bestell_id"] = np.arange(1, len(gross) + 1)
+BENCHMARK_CSV_PFAD = "benchmark.csv"
+gross.to_csv(BENCHMARK_CSV_PFAD, sep=";", decimal=",", encoding="cp1252", index=False)
+gross.to_parquet("benchmark.parquet", index=False)
+
+def ladezeit(fn):
+    zeiten = []
+    for _ in range(3):
+        t = time.perf_counter(); fn(); zeiten.append(time.perf_counter() - t)
+    return min(zeiten)
+
+csv_kb = os.path.getsize("benchmark.csv") / 1024
+pq_kb = os.path.getsize("benchmark.parquet") / 1024
+t_csv = ladezeit(lambda: pd.read_csv(BENCHMARK_CSV_PFAD, sep=";", decimal=",", encoding="cp1252"))
+t_pq = ladezeit(lambda: pd.read_parquet("benchmark.parquet"))
+print(f"CSV:     {csv_kb:8.0f} KB   Laden {t_csv*1000:6.0f} ms")
+print(f"Parquet: {pq_kb:8.0f} KB   Laden {t_pq*1000:6.0f} ms")
+print(f"Parquet ist {csv_kb/pq_kb:.1f} mal kleiner und lädt {t_csv/t_pq:.1f} mal schneller.")
+for f in ["benchmark.csv", "benchmark.parquet"]:
+    os.remove(f)</code></pre><pre class="ausgabe">CSV:         6747 KB   Laden     83 ms
+Parquet:      891 KB   Laden     12 ms
+Parquet ist 7.6 mal kleiner und lädt 7.1 mal schneller.
+</pre></div><p>Die mit 1024 berechneten und im Notebook als KB bezeichneten Größen sind KiB. Angegeben ist jeweils das Minimum aus 3 Ladeversuchen. Wiederholte Daten, Betriebssystem-Cache, Kompression, Datenträger und Auslastung beeinflussen das Ergebnis. Das ist ein lokaler Übungsbenchmark mit stark wiederholten Daten, keine allgemeine Geschwindigkeitsgarantie. Die temporären Messdateien werden vom Notebook nach der Messung entfernt.</p></section><section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Reflexion und Grenzen</h2></div></div><blockquote>Am meisten geholfen hat mir der Copilot beim JSON: Auf <code>record_path</code> und <code>meta</code> wäre ich so schnell nicht gekommen, und die 72 Zeilen haben gleich gepasst. Bei der CSV habe ich ihm nicht einfach geglaubt, sondern jede Angabe am Rohtext und an den Belegen nachgeprüft, vor allem, dass pandas die Anführungszeichen bei Bestellung 1017 von selbst richtig liest. Und ohne Messen hätte ich falsch gelegen: Parquet war bei dieser kleinen Datei größer als die CSV.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, 3 Sätze.</p><ul><li>CSV-Kodierung und Formatparameter sind dateispezifisch.</li><li>Die Kursdaten sind erfunden. Die gezeigten Kundennamen sind Datensatzwerte.</li><li>Die Formate transportieren Daten, prüfen aber nicht automatisch ihre fachliche Plausibilität.</li><li>JSON ist ein Format; eine API ist eine Quelle oder Schnittstelle. Parquet ist für typisierte Analyse-Zwischenstände geeignet.</li><li>Das Datum wurde nicht in einen Datumstyp umgewandelt; Bereinigung war hier kein eigener Auftrag.</li></ul></section><section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Quellen</h2></div></div><ul><li>Syntax Institut, Modul 5, Woche 1 Tag 2, 01.12.2026: Aufgabenstellung „Format-Dreikampf“, Präsentation „Datenformate“, Erläuterungen im Unterricht und Zusatzlernvideo „Datenformate“. Kursmaterial wird hier nicht weitergegeben.</li><li>Aufgabendateien <code>bestellungen_roh.csv</code> und <code>bestellungen_api.json</code>, im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/tree/main/Aufgaben/Woche_1/Tag_02">Tagesordner</a>; SHA256 in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_1/Tag_02/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li><li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t02/Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb">Notebook W01T02</a>, einschließlich tatsächlichem Copilot-Dialog mit Claude Code, Handprüfung und Benchmark.</li><li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">read_csv</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html">json_normalize</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html">to_parquet</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html">read_parquet</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sample.html">sample</a>.</li><li><a href="https://parquet.apache.org/docs/">Apache Parquet, Dokumentation</a>; <a href="https://docs.python.org/3/library/codecs.html#standard-encodings">Python, Standard Encodings</a>; <a href="https://nbconvert.readthedocs.io/en/latest/execute.html">Jupyter nbconvert, Notebook-Ausführung</a>.</li></ul></section><figure id="plan"><a href="../plan/plan-w01t02-v01.png"><img alt="Datenfluss W01T02: CSV und JSON über Laden mit 4 Fallen und Flatten zu 2 Parquet-Dateien, Rücklesen und Messung" src="../plan/plan-w01t02-v01.png"/></a><figcaption>Datenfluss W01T02, Endstand. <a href="../plan/plan-w01t02-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure><div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div><nav aria-label="Blättern in Woche 1" class="blaettern"><a class="knopf zweit" href="w01t01.html">← Zurück: Tag 1</a><span class="knopf aus">Weiter: Tag 3 folgt</span></nav><footer class="fuss"><span>m5-tagesaufgaben, Woche 1 Tag 2</span><a href="index.html">Woche 1</a><span>Stand 01.12.2026</span></footer></div></body></html>
