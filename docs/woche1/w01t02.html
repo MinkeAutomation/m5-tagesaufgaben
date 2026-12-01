@@ -33,7 +33,7 @@ Ziel: Die Datei soll vollständig und mit richtigen Umlauten geladen werden. Was
 </blockquote>
 <p><em>Prüfen:</em> Der Rohtext (Zelle oben) zeigt <code>M\xfcnchen</code>: dort steht 1 Byte für „ü“, in UTF-8 wären es 2. Die These passt. Nächster Versuch:</p>
 <p><strong>Copilot-Loop, Runde 2 (Trennzeichen und Dezimalzeichen)</strong></p>
-<p>Kein Fehler mehr, aber die Tabelle hat nur <strong>1 Spalte</strong>, alles steht in einer Zelle, mit Semikolons dazwischen.</p>
+<p>Kein Fehler mehr, aber die Tabelle hat nur <strong>1 Spalte</strong> und die Form <code>(50, 1)</code>. Mit nur <code>encoding="cp1252"</code> liest pandas das Komma als Trennzeichen. Der Zeilentext bis zum letzten Komma landet im Index, die einzige Datenspalte enthält die Nachkommastellen als ganze Zahlen. Bei Bestellung 1001 endet der Index mit <code>;Tastatur;1;39</code>, in der Datenspalte steht <code>90</code>; bei Bestellung 1003 endet er mit <code>;Monitor 24 Zoll;3;149</code>, in der Datenspalte steht <code>0</code>.</p>
 <p><em>Prompt an den Copilot, mit der sichtbaren Ausgabe als Ausschnitt:</em></p>
 <blockquote>
 <p>Nach <code>pd.read_csv("bestellungen_roh.csv", encoding="cp1252")</code> hat die Tabelle die Form <code>(50, 1)</code>. Die einzige Spaltenüberschrift lautet <code>bestell_id;datum;kunde_name;firma;ort;produkt;menge;preis_eur</code>, die erste Zeile <code>1001;02.03.2026;Anna Bauer;Datentechnik Nord;München;Tastatur;1;39,90</code>.
