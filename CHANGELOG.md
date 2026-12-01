@@ -29,7 +29,7 @@ Noch nichts.
 
 ## w01t02 (2026-12-01)
 
-Status: 🧪 In Test, fertig vorbereitet am Di 01.12.2026.
+Status: ✅ Live, abgegeben am Di 01.12.2026.
 
 ### Neu
 - Format-Dreikampf: 4 CSV-Fallen, 72 JSON-Positionen, 2 Parquet-Dateien, Rücklesen und Zusatz-Benchmark mit 100.000 Zeilen.
