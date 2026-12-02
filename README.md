@@ -2,7 +2,7 @@
 
 Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung & Governance“, Syntax Institut, Kurs KI_DPG_26-02. Je Kurstag ein ausgeführtes Notebook und eine Tagesseite, je Woche eine Wochenseite. Die Aufgabendaten sind erfunden.
 
-**Stand 02.12.2026: Woche 1 Tag 1 und Tag 2 abgegeben, Tag 3 fertig vorbereitet.**
+**Stand 02.12.2026: Woche 1 Tag 1 bis Tag 3 abgegeben.**
 
 ## In 2 Minuten
 
@@ -18,7 +18,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 |---|---|---|---|---|---|---|
 | 1 | 1 | Mo 30.11.2026 | ✅ abgegeben | Einrichtung und erstes CSV-Profil | [Woche1_Tag1.ipynb](Aufgaben/Woche_1/Tag_01/Woche1_Tag1.ipynb), [Einrichtung](Aufgaben/Woche_1/Tag_01/Woche1_Tag1_Einrichtung.ipynb) | [W01T01](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t01.html) |
 | 1 | 2 | Di 01.12.2026 | ✅ abgegeben | Datenformate: Format-Dreikampf | [Woche1_Tag2.ipynb](Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb) | [W01T02](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t02.html) |
-| 1 | 3 | Mi 02.12.2026 | 🧪 vorbereitet | Copilot-Loop: Das Loop-Protokoll | [Woche1_Tag3.ipynb](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb) | [W01T03](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t03.html) |
+| 1 | 3 | Mi 02.12.2026 | ✅ abgegeben | Copilot-Loop: Das Loop-Protokoll | [Woche1_Tag3.ipynb](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb) | [W01T03](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t03.html) |
 | 1 | 4 | Do 03.12.2026 | ⏳ folgt | folgt | folgt | folgt |
 | 1 | 5 | Fr 04.12.2026 | ⏳ folgt | folgt | folgt | folgt |
 
@@ -51,7 +51,7 @@ docs/
 
 Weitere Wochen verwenden `Aufgaben/Woche_N/Tag_MM/` und `docs/wocheN/`. Die bisherigen Pages-Adressen von Tag 1 und Woche 1 leiten weiter. Historische Links über den Git-Tag `w01t01` zeigen weiterhin auf den abgegebenen Stand vom 30.11.2026.
 
-Je Kurstag markiert ein Git-Tag `wNNtMM` den abgegebenen Stand; vorbereitete Links auf `w01t03` werden mit der Veröffentlichung dieses Tags verfügbar. Der Wochen-Tag `wNN` und sein Release bündeln die Tages-PDFs. Die PDFs liegen nicht im Repo; jede Tagesseite bietet „Als PDF speichern“.
+Je Kurstag markiert ein Git-Tag `wNNtMM` den abgegebenen Stand. Der Wochen-Tag `wNN` und sein Release bündeln die Tages-PDFs. Die PDFs liegen nicht im Repo; jede Tagesseite bietet „Als PDF speichern“.
 
 ## Notebooks lokal starten
 

@@ -29,7 +29,7 @@ Noch nichts.
 
 ## w01t03 (2026-12-02)
 
-Status: 🧪 In Test, fertig vorbereitet am Mi 02.12.2026.
+Status: ✅ Live, abgegeben am Mi 02.12.2026.
 
 ### Neu
 - Loop-Protokoll: `bestellungen_maerz.csv` in 3 Copilot-Runden geladen, PLZ-Falle behoben (15 von 60 Postleitzahlen ohne führende Null, danach 60 von 60 fünfstellig), Umsatz je Ort für 12 Orte mit Assert gegen den Kontrollwert 9.292,40 €.
