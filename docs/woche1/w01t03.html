@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>W01T03 Copilot-Loop: Das Loop-Protokoll</title><meta content="60 Bestellungen mit Kontext-Prompt laden, die PLZ-Falle finden und beheben, Umsatz je Ort berechnen und per Assert gegen den Kontrollwert 9.292,40 € absichern. 3 Loop-Runden mit Protokoll." name="description"/><link href="../assets/fonts.css" rel="stylesheet"/><link href="../assets/doku.css" rel="stylesheet"/></head><body><a class="sprung" href="#inhalt">Zum Inhalt springen</a><div class="huelle">
+<header class="leiste"><span>Modul 5 Tagesaufgaben, Woche 1</span><nav aria-label="Seiten der Woche 1"><a href="index.html">Woche 1</a><a href="w01t01.html">Tag 1</a><a href="w01t02.html">Tag 2</a><a aria-current="page" href="w01t03.html">Tag 3</a><span class="aus">Tag 4</span><span class="aus">Tag 5</span><a href="../index.html">Modulübersicht</a><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a></nav></header>
+<div class="titelkopf"><div><p class="oberzeile">W01T03 · Mi 02.12.2026 · Copilot-Loop</p><h1>Das Loop-Protokoll</h1><p class="untertitel">3 Runden mit dem Copilot, jede mit Prompt, Vorschlag, Prüfung und Ergebnis. Am Ende steht der Umsatz je Ort, abgesichert durch einen Assert gegen den Kontrollwert des Shops.</p></div></div>
+<dl class="messleiste"><div><dt>CSV geladen</dt><dd>60 × 8<small>ohne Kontext nur 60 × 1</small></dd></div><div><dt>Kurze PLZ</dt><dd>15 → 0<small>mit <code>dtype={"plz": str}</code></small></dd></div><div><dt>Umsatz</dt><dd>9.292,40 €<small>12 Orte, Kontrollwert getroffen</small></dd></div></dl>
+<main class="inhalt" id="inhalt"><h2>In 1 Minute</h2><p>Mit Ausschnitt und erwartetem Ergebnis im Prompt lädt die Datei sofort richtig: 60 Zeilen, 8 Spalten, Preis als Zahl, Umlaute korrekt. Die Postleitzahlen kommen trotzdem falsch an, weil pandas sie als Zahl liest: 15 von 60 verlieren ihre führende Null, ohne Fehlermeldung. Mit <code>dtype={"plz": str}</code> sind alle 60 fünfstellig. Der Umsatz je Ort ergibt in Summe 9.292,40 €, ein Assert prüft das gegen den Kontrollwert.</p>
+<div class="abgabelinks"><p class="ktag">Links zur Abgabe</p><ol><li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a></li><li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t03/Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb">Notebook, Stand w01t03</a></li><li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t03.html">Tagesseite W01T03</a></li></ol></div>
+<ol><li><a href="#k1">Aufgabe</a></li><li><a href="#k2">Runde 1: Laden mit Kontext</a></li><li><a href="#k3">Runde 2: Die PLZ-Falle</a></li><li><a href="#k4">Runde 3: Umsatz je Ort</a></li><li><a href="#k5">Loop-Protokoll</a></li><li><a href="#k6">Reflexion und Grenzen</a></li><li><a href="#k7">Quellen</a></li></ol></main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe</h2></div></div><p>Ein erfundener Onlineshop liefert seine 60 Bestellungen aus dem März als <code>bestellungen_maerz.csv</code>, diesmal mit Postleitzahlen. Das Shop-System nennt 3 Kontrollwerte: 60 Bestellungen, ein Gesamtumsatz von 9.292,40 € (Menge mal Preis) und ausschließlich fünfstellige Postleitzahlen. Die Aufgabe besteht aus 3 Runden im Copilot-Loop: die Datei mit einem Kontext-Prompt laden, die Postleitzahlen retten und den Umsatz je Ort berechnen. Jede Runde kommt mit Prompt, Vorschlag, Prüfung und Ergebnis ins Loop-Protokoll. Dazu gehört eine kurze Reflexion.</p>
+<p>Die Rohdatei bleibt unverändert und liegt mit dem Notebook unter <code>Aufgaben/Woche_1/Tag_03/</code>. Ihre Prüfsumme steht in <code>PRUEFSUMMEN.sha256</code> im selben Ordner.</p>
+<div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+import os
+
+DATEIEN = [&#x27;bestellungen_maerz.csv&#x27;]
+fehlt = [d for d in DATEIEN if not os.path.exists(d)]
+if fehlt:
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print(&quot;Bitte hochladen:&quot;, &quot;, &quot;.join(fehlt))
+        files.upload()
+    except ImportError:
+        print(&quot;Fehlt im Ordner des Notebooks:&quot;, &quot;, &quot;.join(fehlt))
+else:
+    print(&quot;Alle Dateien der Aufgabe sind da:&quot;, &quot;, &quot;.join(DATEIEN))</code></pre><pre class="ausgabe">Alle Dateien der Aufgabe sind da: bestellungen_maerz.csv</pre></div></section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Runde 1: Laden mit Kontext</h2></div></div><p>Für diese Aufgabe wurde Claude Code als Copilot genutzt. Er bekam in keiner Runde die ganze Datei, sondern einen Ausschnitt, ein Fehlerbild oder <code>df.head()</code> mit <code>df.dtypes</code>. Prompts und Vorschläge stehen wörtlich im Notebook. Jeder Vorschlag gilt erst, wenn eine Ausgabe ihn bestätigt.</p>
+<p>Der Ausschnitt für den Prompt sind die ersten 300 Bytes der Datei als roher Text:</p>
+<div class="notebook-zelle" id="zelle-7"><p class="kklein">Notebook Zelle 7, Ausführung 2</p><pre><code>print(open(&quot;bestellungen_maerz.csv&quot;, &quot;rb&quot;).read()[:300])</code></pre><pre class="ausgabe">b&#x27;bestell_id;datum;kunde_name;ort;plz;produkt;menge;preis_eur\r\n2001;01.03.2026;Max Wei\xc3\x9f;F\xc3\xbcrth;90762;Headset;3;59,90\r\n2002;01.03.2026;Emma Lorenz;M\xc3\xbcnster;48143;Headset;4;59,90\r\n2003;02.03.2026;Anna Bauer;W\xc3\xbcrzburg;97070;Tastatur;4;39,90\r\n2004;02.03.2026;Jonas K\xc3\xbchn;D\xc3\xbcsseldorf;40213;Maus;3;19,90\r\n20&#x27;</pre></div>
+<p>Zum Vergleich der Aufruf ohne jeden Kontext, so wie ihn ein Prompt ganz ohne Ausschnitt nahelegt. Es kommt keine Fehlermeldung, aber die Tabelle hat nur 1 Spalte, weil pandas Kommas als Trennzeichen erwartet:</p>
+<div class="notebook-zelle" id="zelle-9"><p class="kklein">Notebook Zelle 9, Ausführung 3</p><pre><code>import pandas as pd
+
+# Versuch ohne Kontext: Standardwerte von read_csv
+ohne_kontext = pd.read_csv(&quot;bestellungen_maerz.csv&quot;)
+print(ohne_kontext.shape)
+ohne_kontext.head(2)</code></pre><pre class="ausgabe">(60, 1)</pre><pre class="ausgabe">                                                    bestell_id;datum;kunde_name;ort;plz;produkt;menge;preis_eur
+2001;01.03.2026;Max Weiß;Fürth;90762;Headset;3;59                                                  90          
+2002;01.03.2026;Emma Lorenz;Münster;48143;Heads...                                                 90          </pre></div>
+<p><em>Prompt an den Copilot, mit dem rohen Ausschnitt und dem erwarteten Ergebnis:</em></p>
+<blockquote><p>Ich will eine CSV-Datei mit pandas laden. So sehen die ersten 300 Bytes roh aus:<br/>b'bestell_id;datum;kunde_name;ort;plz;produkt;menge;preis_eur\n2001;01.03.2026;Max Wei\xc3\x9f;F\xc3\xbcrth;90762;Headset;3;59,90\n...'<br/>Erwartet: 60 Zeilen, 8 Spalten, Umlaute richtig (Fürth, Weiß), preis_eur als Zahl (float64). Welcher read_csv-Aufruf passt?</p></blockquote>
+<p><em>Vorschlag des Copilot:</em> <code>pd.read_csv("bestellungen_maerz.csv", sep=";", decimal=",")</code>. Die Bytes <code>\xc3\xbc</code> sind UTF-8, die Standardkodierung von pandas passt, deshalb keine Angabe zu <code>encoding</code>.</p>
+<div class="notebook-zelle" id="zelle-11"><p class="kklein">Notebook Zelle 11, Ausführung 4</p><pre><code>df = pd.read_csv(&quot;bestellungen_maerz.csv&quot;, sep=&quot;;&quot;, decimal=&quot;,&quot;)
+print(df.shape)
+df.head(3)</code></pre><pre class="ausgabe">(60, 8)</pre><pre class="ausgabe">   bestell_id       datum   kunde_name       ort    plz   produkt  menge  \
+0        2001  01.03.2026     Max Weiß     Fürth  90762   Headset      3   
+1        2002  01.03.2026  Emma Lorenz   Münster  48143   Headset      4   
+2        2003  02.03.2026   Anna Bauer  Würzburg  97070  Tastatur      4   
+
+   preis_eur  
+0       59.9  
+1       59.9  
+2       39.9  </pre></div>
+<div class="notebook-zelle" id="zelle-13"><p class="kklein">Notebook Zelle 13, Ausführung 5: Belege</p><pre><code>print(&quot;Form:&quot;, df.shape)
+print(df.dtypes)
+print(&quot;Fürth in ort:&quot;, (df[&quot;ort&quot;] == &quot;Fürth&quot;).sum(), &quot;| Max Weiß in kunde_name:&quot;, (df[&quot;kunde_name&quot;] == &quot;Max Weiß&quot;).sum())
+print(&quot;Kaputte Umlaute (Ã oder Ersatzzeichen):&quot;, int(df[[&quot;kunde_name&quot;, &quot;ort&quot;, &quot;produkt&quot;]].apply(lambda s: s.str.contains(&quot;Ã|\ufffd&quot;, na=False)).sum().sum()))
+assert df.shape == (60, 8)
+assert df[&quot;preis_eur&quot;].dtype == &quot;float64&quot;</code></pre><pre class="ausgabe">Form: (60, 8)
+bestell_id      int64
+datum             str
+kunde_name        str
+ort               str
+plz             int64
+produkt           str
+menge           int64
+preis_eur     float64
+dtype: object
+Fürth in ort: 7 | Max Weiß in kunde_name: 2
+Kaputte Umlaute (Ã oder Ersatzzeichen): 0</pre></div>
+<p>Ergebnis: übernommen. Form <code>(60, 8)</code>, <code>preis_eur</code> ist <code>float64</code>, Fürth steht in 7 Zeilen und Max Weiß in 2, kein einziges kaputtes Umlautzeichen. Die Datei ist UTF-8, deshalb braucht es keine Angabe zur Zeichenkodierung.</p></section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Runde 2: Die PLZ-Falle</h2></div></div><p>Die Datei ist richtig geladen, aber der Kontrollwert für die Postleitzahlen stimmt nicht: Nicht alle sind fünfstellig. pandas hat <code>plz</code> als ganze Zahl gelesen, und dabei ist die führende Null verschwunden. Eine Fehlermeldung gibt es dafür nicht.</p>
+<div class="notebook-zelle" id="zelle-15"><p class="kklein">Notebook Zelle 15, Ausführung 6: Kontrollwert prüfen</p><pre><code># Kontrollwert prüfen: alle Postleitzahlen fünfstellig?
+print(&quot;Datentyp plz:&quot;, df[&quot;plz&quot;].dtype)
+laenge = df[&quot;plz&quot;].astype(str).str.len()
+print(&quot;nicht fünfstellig:&quot;, int((laenge != 5).sum()), &quot;von&quot;, len(df))
+df.loc[laenge != 5, [&quot;bestell_id&quot;, &quot;ort&quot;, &quot;plz&quot;]]</code></pre><pre class="ausgabe">Datentyp plz: int64
+nicht fünfstellig: 15 von 60</pre><pre class="ausgabe">    bestell_id            ort   plz
+11        2012  Halle (Saale)  6108
+16        2017        Leipzig  4109
+18        2019        Leipzig  4109
+19        2020        Leipzig  4109
+23        2024  Halle (Saale)  6108
+25        2026        Dresden  1067
+28        2029  Halle (Saale)  6108
+30        2031  Halle (Saale)  6108
+38        2039        Dresden  1067
+39        2040        Leipzig  4109
+40        2041  Halle (Saale)  6108
+46        2047        Leipzig  4109
+50        2051  Halle (Saale)  6108
+51        2052        Dresden  1067
+56        2057  Halle (Saale)  6108</pre></div>
+<p><em>Prompt an den Copilot, mit genau diesem Fehlerbild:</em></p>
+<blockquote><p>Nach dem Laden mit pd.read_csv("bestellungen_maerz.csv", sep=";", decimal=",") ist plz vom Typ int64. Erwartet: alle 60 Postleitzahlen fünfstellig. Gesehen: 15 von 60 Postleitzahlen haben nur 4 Stellen, betroffen sind Dresden, Leipzig und Halle (Saale), zum Beispiel 1067 statt 01067. Wie lade ich die Datei so, dass die führenden Nullen erhalten bleiben?</p></blockquote>
+<p><em>Vorschlag des Copilot:</em> beim Laden <code>dtype={"plz": str}</code> angeben, damit pandas die Spalte als Text liest. Nachträgliches Auffüllen mit <code>zfill(5)</code> wäre ein Flicken, die Ursache sitzt beim Laden.</p>
+<div class="notebook-zelle" id="zelle-17"><p class="kklein">Notebook Zelle 17, Ausführung 7: neu geladen und geprüft</p><pre><code>df = pd.read_csv(&quot;bestellungen_maerz.csv&quot;, sep=&quot;;&quot;, decimal=&quot;,&quot;, dtype={&quot;plz&quot;: str})
+laenge = df[&quot;plz&quot;].str.len()
+print(&quot;Datentyp plz:&quot;, df[&quot;plz&quot;].dtype, &quot;| fünfstellig:&quot;, int((laenge == 5).sum()), &quot;von&quot;, len(df))
+print(df.loc[df[&quot;ort&quot;].isin([&quot;Dresden&quot;, &quot;Leipzig&quot;, &quot;Halle (Saale)&quot;]), [&quot;ort&quot;, &quot;plz&quot;]].drop_duplicates().to_string(index=False))
+assert (laenge == 5).all()
+assert df.loc[df[&quot;ort&quot;].isin([&quot;Dresden&quot;, &quot;Leipzig&quot;, &quot;Halle (Saale)&quot;]), &quot;plz&quot;].str.startswith(&quot;0&quot;).all()
+assert df.shape == (60, 8)</code></pre><pre class="ausgabe">Datentyp plz: str | fünfstellig: 60 von 60
+          ort   plz
+Halle (Saale) 06108
+      Leipzig 04109
+      Dresden 01067</pre></div>
+<p>Ergebnis: korrigiert. Der Aufruf aus Runde 1 bekommt <code>dtype={"plz": str}</code> dazu. Danach sind 60 von 60 Postleitzahlen fünfstellig, Leipzig, Halle (Saale) und Dresden beginnen mit 0, und die 3 Asserts laufen ohne Abbruch durch.</p>
+<figure><a href="../bilder/w01t03-plz-falle.png"><img alt="Ausgeführte Notebook-Zellen 15 bis 17: plz als int64 mit 15 von 60 vierstelligen Postleitzahlen in Leipzig, Halle (Saale) und Dresden, Prompt mit dem Fehlerbild und neu geladene Datei mit 60 von 60 fünfstelligen Postleitzahlen" height="1631" loading="lazy" src="../bilder/w01t03-plz-falle.png" width="1596"/></a><figcaption>Ausgeführtes Notebook: die PLZ-Falle vorher, der Prompt mit dem Fehlerbild und die Prüfung nach der Korrektur.</figcaption></figure></section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Runde 3: Umsatz je Ort</h2></div></div><p><em>Prompt an den Copilot, als deutscher Satz mit <code>df.head()</code> und <code>df.dtypes</code>:</em></p>
+<blockquote><p>Berechne den Umsatz je Ort: menge mal preis_eur, je ort zusammengezählt und absteigend sortiert. Hier df.head() und df.dtypes: [Ausgabe aus Runde 2 eingefügt, plz object, menge int64, preis_eur float64]. Das Ergebnis soll eine Series umsatz_je_ort sein, deren Summe ich gegen den Kontrollwert 9292,40 prüfe.</p></blockquote>
+<p><em>Vorschlag des Copilot:</em> eine Hilfsspalte <code>umsatz</code> aus <code>menge * preis_eur</code>, dann <code>groupby("ort")</code> mit <code>sum()</code> und <code>sort_values(ascending=False)</code>.</p>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 8</p><pre><code>umsatz_je_ort = (
+    df.assign(umsatz=df[&quot;menge&quot;] * df[&quot;preis_eur&quot;])
+      .groupby(&quot;ort&quot;)[&quot;umsatz&quot;].sum()
+      .sort_values(ascending=False)
+      .round(2)
+)
+print(len(umsatz_je_ort), &quot;Orte&quot;)
+umsatz_je_ort</code></pre><pre class="ausgabe">12 Orte</pre><pre class="ausgabe">ort
+Leipzig          1558.60
+Halle (Saale)    1177.30
+Berlin           1088.25
+Fürth            1034.95
+Düsseldorf        914.20
+Würzburg          825.25
+Lübeck            815.30
+Münster           607.95
+München           497.60
+Köln              404.25
+Hamburg           209.55
+Dresden           159.20
+Name: umsatz, dtype: float64</pre></div>
+<div class="notebook-zelle" id="zelle-22"><p class="kklein">Notebook Zelle 22, Ausführung 9: Prüfzelle gegen den Kontrollwert</p><pre><code># Tragt statt None die Summe über eure Ergebnis-Tabelle ein,
+# zum Beispiel: gesamt = umsatz_je_ort.sum()
+gesamt = umsatz_je_ort.sum()
+
+if gesamt is None:
+    print(&quot;Noch nichts eingetragen.&quot;)
+else:
+    assert abs(gesamt - 9292.40) &lt; 0.01, f&quot;Summe {gesamt} weicht vom Kontrollwert 9292.40 ab&quot;
+    print(&quot;Kontrollwert getroffen:&quot;, round(gesamt, 2))</code></pre><pre class="ausgabe">Kontrollwert getroffen: 9292.4</pre></div>
+<p>Ergebnis: übernommen. 12 Orte, Leipzig liegt mit 1.558,60 € vorne, Dresden mit 159,20 € hinten. Die Summe trifft den Kontrollwert 9.292,40 € mit einer Abweichung unter 0,01 €. Wäre <code>preis_eur</code> Text geblieben oder eine Zeile verloren gegangen, hätte der Assert die Zelle mit einem <code>AssertionError</code> abgebrochen.</p>
+<figure><a href="../bilder/w01t03-umsatz-kontrollwert.png"><img alt="Ausgeführte Notebook-Zellen 21 und 22: Umsatz je Ort für 12 Orte absteigend sortiert, Leipzig 1558.60 vorne, darunter die Prüfzelle mit der Ausgabe Kontrollwert getroffen: 9292.4" height="932" loading="lazy" src="../bilder/w01t03-umsatz-kontrollwert.png" width="1596"/></a><figcaption>Ausgeführtes Notebook: Umsatz je Ort und Assert gegen den Kontrollwert.</figcaption></figure></section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Loop-Protokoll</h2></div></div><p>Die Übersicht fasst die 3 Runden zusammen. Die Prompts stehen oben in den Kapiteln 2 bis 4 im Wortlaut, das ausgefüllte Protokoll in Zelle 25 des Notebooks.</p>
+<div aria-label="Loop-Protokoll" class="tabelle" role="region" tabindex="0"><table><thead><tr><th scope="col">Runde</th><th scope="col">Prompt und Kontext</th><th scope="col">Vorschlag des Copilot</th><th scope="col">Prüfung mit Werkzeug und Ergebnis</th><th scope="col">Übernommen oder korrigiert</th></tr></thead><tbody><tr><th data-label="Runde" scope="row">1 Laden</th><td data-label="Prompt und Kontext">Prompt mit den ersten 300 Bytes roh und dem erwarteten Ergebnis (60 Zeilen, 8 Spalten, Umlaute, Preis als Zahl)</td><td data-label="Vorschlag"><code>sep=";"</code> und <code>decimal=","</code>, keine Angabe zu <code>encoding</code></td><td data-label="Prüfung"><code>df.shape</code> zeigt <code>(60, 8)</code>, <code>preis_eur</code> ist <code>float64</code>, 0 kaputte Umlaute; ohne Kontext <code>(60, 1)</code></td><td data-label="Ergebnis">übernommen</td></tr><tr><th data-label="Runde" scope="row">2 PLZ</th><td data-label="Prompt und Kontext">Prompt mit Datentyp <code>int64</code>, 15 von 60 kurzen Postleitzahlen und den 3 betroffenen Orten</td><td data-label="Vorschlag"><code>dtype={"plz": str}</code> beim Laden</td><td data-label="Prüfung">Längenprüfung vorher 15 von 60 nicht fünfstellig, nachher 60 von 60; Dresden, Leipzig und Halle beginnen mit 0</td><td data-label="Ergebnis">korrigiert: Laden aus Runde 1 um <code>dtype</code> ergänzt</td></tr><tr><th data-label="Runde" scope="row">3 Umsatz je Ort</th><td data-label="Prompt und Kontext">Aufgabe als deutscher Satz mit <code>df.head()</code>, <code>df.dtypes</code> und dem Kontrollwert</td><td data-label="Vorschlag"><code>assign</code>, <code>groupby("ort")</code>, <code>sum</code>, absteigend sortiert</td><td data-label="Prüfung">Assert gegen 9.292,40 € mit Abweichung unter 0,01 €, Ausgabe <code>Kontrollwert getroffen: 9292.4</code></td><td data-label="Ergebnis">übernommen</td></tr></tbody></table></div>
+<p>2 Runden liefen ohne Korrektur durch, 1 Runde brauchte eine Korrektur. Die Korrektur ging an die Stelle, an der der Fehler entstand, also an den Ladeaufruf. Ein nachträgliches Auffüllen mit <code>zfill(5)</code> hätte das Symptom überdeckt.</p></section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Reflexion und Grenzen</h2></div></div><blockquote>Ehrlich gesagt hätte mich die PLZ-Falle ohne Prüfung voll erwischt. Die Datei ließ sich ganz normal laden, keine Fehlermeldung, nichts. Erst als ich nachgezählt habe, ob wirklich alle Postleitzahlen 5 Stellen haben, kam raus, dass bei 15 von 60 aus Leipzig, Halle und Dresden die Null vorne fehlte. Beim Umsatz je Ort war ich dann entspannter, weil der Assert gegen die 9.292,40 € sofort gemeckert hätte, wenn irgendwo eine Spalte falsch angekommen wäre.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, 4 Sätze.</p>
+<ul><li>Die 3 Kontrollwerte stammen vom Shop-System. Das Notebook prüft gegen sie, aber nicht, ob sie selbst stimmen.</li>
+<li>Die Längenprüfung zeigt, dass jede Postleitzahl 5 Stellen hat. Ob jede Postleitzahl zu ihrem Ort passt, prüft sie nicht.</li>
+<li>Der Umsatz wird je Ort auf 2 Nachkommastellen gerundet, bevor die Summe gebildet wird. Der Assert lässt deshalb eine Abweichung unter 0,01 € zu.</li>
+<li>Das Datum bleibt Text. Eine Umwandlung war hier kein Auftrag.</li>
+<li>Die Kursdaten sind erfunden. Die gezeigten Kundennamen sind Datensatzwerte.</li></ul></section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Quellen</h2></div></div><ul>
+<li>Syntax Institut, Modul 5, Woche 1 Tag 3, 02.12.2026: Aufgabenstellung zum Loop-Protokoll mit Notebook-Vorlage und Aufgabendatei. Kursmaterial wird hier nicht weitergegeben.</li>
+<li>Aufgabendatei <code>bestellungen_maerz.csv</code> im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/tree/main/Aufgaben/Woche_1/Tag_03">Tagesordner</a>; SHA256 in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_1/Tag_03/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t03/Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb">Notebook W01T03</a>, einschließlich der Prompts an Claude Code und des Loop-Protokolls.</li>
+<li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">read_csv</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.str.len.html">Series.str.len</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html">DataFrame.assign</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html">DataFrame.groupby</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.sort_values.html">Series.sort_values</a>.</li>
+<li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement">Python, die assert-Anweisung</a>.</li></ul></section>
+<figure id="plan"><a href="../plan/plan-w01t03-v01.png"><img loading="lazy" alt="Datenfluss W01T03: Rohdatei, Runde 1 Laden mit Kontext, Runde 2 PLZ-Falle, Runde 3 Umsatz je Ort, Assert gegen den Kontrollwert und Loop-Protokoll" height="1022" src="../plan/plan-w01t03-v01.png" width="2340"/></a><figcaption>Datenfluss W01T03, Endstand. <a href="../plan/plan-w01t03-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 1" class="blaettern"><a class="knopf zweit" href="w01t02.html">← Zurück: Tag 2</a><span class="knopf aus">Weiter: Tag 4 folgt</span></nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 1 Tag 3</span><a href="index.html">Woche 1</a><span>Stand 02.12.2026</span></footer></div></body></html>

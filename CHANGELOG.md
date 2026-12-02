@@ -27,6 +27,19 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w01t03 (2026-12-02)
+
+Status: 🧪 In Test, fertig vorbereitet am Mi 02.12.2026.
+
+### Neu
+- Loop-Protokoll: `bestellungen_maerz.csv` in 3 Copilot-Runden geladen, PLZ-Falle behoben (15 von 60 Postleitzahlen ohne führende Null, danach 60 von 60 fünfstellig), Umsatz je Ort für 12 Orte mit Assert gegen den Kontrollwert 9.292,40 €.
+- Tagesseite mit Loop-Protokoll, Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_1/Tag_03/PRUEFSUMMEN.sha256`.
+
+### Geändert
+- Navigation von Tag 1, Tag 2 und Wochenseite verlinkt Tag 3.
+
+Belege: [Notebook](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb), [Tagesseite](docs/woche1/w01t03.html).
+
 ## w01t02 (2026-12-01)
 
 Status: ✅ Live, abgegeben am Di 01.12.2026.
