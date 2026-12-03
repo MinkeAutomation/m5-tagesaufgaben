@@ -268,7 +268,7 @@ mean     1.5
 std      1.0</pre></div>
 <p>Nachgerechnet: (3 + 1 + 1 + 1) / 4 = 1,5. Die Quadrate der Abweichungen ergeben 2,25 + 0,25 + 0,25 + 0,25 = 3,00. Geteilt durch 3 und die Wurzel gezogen: 1,00. Beides stimmt mit <code>mean</code> und <code>std</code> überein.</p>
 <h3>④ Eindeutigkeit</h3>
-<p>Das sind 2 Fragen: Gibt es ganz gleiche Zeilen, und ist die Bestellnummer eindeutig? Den Code dafür hat der Copilot vorgeschlagen, der ganze Austausch steht in <a href="#k4">Kapitel 4</a>. Ergebnis: 6 zusätzliche Kopien und 2 Bestellnummern (2025, 2156), die je für 2 verschiedene Bestellungen stehen.</p>
+<p>Untersucht werden 2 Dinge: ob ganze Zeilen mehrfach in der Datei stehen und ob eine Bestellnummer an mehr als 1 Bestellung vergeben ist. Den Code dafür hat der Copilot vorgeschlagen, der ganze Austausch steht in <a href="#k4">Kapitel 4</a>. Ergebnis: 6 zusätzliche Kopien und 2 Bestellnummern (2025, 2156), die je für 2 verschiedene Bestellungen stehen.</p>
 <h3>⑤ Plausibilität</h3>
 <p>Die Fachregeln: <code>menge</code> und <code>preis_eur</code> sind größer als 0, <code>datum</code> ist ein echtes Datum in der Form JJJJ-MM-TT. Ein Verstoß ist ein Befund. Ob der Wert wirklich falsch ist, kann nur der Absender der Datei sagen.</p>
 <div class="notebook-zelle" id="zelle-39"><p class="kklein">Notebook Zelle 39, Ausführung 16: Menge und Preis</p><pre><code># Filterung mit Bedingung: Regel menge &gt; 0 und preis_eur &gt; 0
@@ -755,7 +755,7 @@ Tastatur-Gruppen: {"'Tastatur'": 44, "'Tastatur '": 6}</pre></div>
 </ol>
 </section>
 <section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Die 9 Befunde</h2><p class="klede">Was vor der Bereinigung zu klären ist.</p></div></div>
-<p>Jeder Befund nennt, was auffällt, wo es steht, wie viele Zeilen betroffen sind und warum das stört. Die Punkte ① bis ⑤ verweisen auf Kapitel 3, „Schritt 4“ ist Runde 2 in Kapitel 4.</p>
+<p>Die Tabelle beschreibt jeden Befund mit 4 Angaben: die Auffälligkeit selbst, die betroffene Spalte, die Zahl der Zeilen und die Auswertung, die darunter leidet. Die Punkte ① bis ⑤ verweisen auf Kapitel 3, „Schritt 4“ ist Runde 2 in Kapitel 4.</p>
 <div aria-label="Die 9 Befunde" class="tabelle" role="region" tabindex="0"><table class="befunde">
 <thead>
 <tr>

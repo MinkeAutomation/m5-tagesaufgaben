@@ -415,5 +415,8 @@ td[data-label="Status"] { hyphens: manual; white-space: nowrap; }
   .notebook-zelle .kklein { break-after: avoid; }
   /* Ausgaben und Tabellen nicht trennen, solange sie auf 1 Seite passen */
   .zeichengenau pre.ausgabe, .zeichengenau .tabelle { break-inside: avoid; }
+  /* Inhaltsverzeichnis der Tagesseite 4 im Druck zusammenhalten */
+  .zeichengenau h2.inhaltstitel { break-after: avoid; }
+  .zeichengenau #inhalt > ol { break-inside: avoid; }
   td[data-label="Links"] { width: 34%; }
 }
