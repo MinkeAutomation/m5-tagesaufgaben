@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W01T04 Profiling und Verben: Der Profil-Bericht</title>
+<meta content="Tagesseite W01T04: 168 Zeilen nach 5 Prüfpunkten untersucht, 9 Befunde mit Zahl, 2 geprüfte Copilot-Runden und der Umsatz, der an jedem Befund hängt." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 1</span>
+<nav aria-label="Seiten der Woche 1">
+<a href="index.html">Woche 1</a>
+<a href="w01t01.html">Tag 1</a>
+<a href="w01t02.html">Tag 2</a>
+<a href="w01t03.html">Tag 3</a>
+<a aria-current="page" href="w01t04.html">Tag 4</a>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W01T04, Do 03.12.2026, abgegeben</p>
+<h1>Der Profil-Bericht</h1>
+<p class="untertitel">168 Zeilen, 5 Prüfpunkte, 9 Befunde. Der Bericht zeigt, was in der Datei steht und welchen Werten man noch nicht trauen darf. Repariert wird an diesem Tag nichts.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W01T04" class="messleiste">
+<div><dt>Datei</dt><dd>168 × 8<small>Zeilen und Spalten, unverändert</small></dd></div>
+<div><dt>Befunde</dt><dd>9<small>76 Zeilen mit genau 1 Befund</small></dd></div>
+<div><dt>Größter Posten</dt><dd>4.975 €<small>1 Zeile, 12,5 % des Umsatzes</small></dd></div>
+<div><dt>Copilot-Runden</dt><dd>2<small>1 angepasst, 1 mit Hinweisen übernommen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>Die Datei lädt ohne Fehlermeldung, trotzdem tragen 76 von 168 Zeilen einen Befund.</li>
+<li>Am schwersten wiegt 1 Zeile mit 250 Mäusen: 4.975,00 € von 39.752,50 € Umsatz. Ob die Menge stimmt, weiß nur der Absender.</li>
+<li>6 Zeilen sind exakte Kopien und erhöhen jede Summe. 2 Bestellnummern stehen für je 2 verschiedene Bestellungen.</li>
+<li>Der Code des Copilot zählt 8 doppelte Nummern richtig, trennt aber Kopien und doppelt vergebene Nummern nicht. Wer alle 8 überzähligen Zeilen löscht, verliert 2 Zeilen, die keine Kopien sind.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W01T04</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t04/Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb">Notebook des Tages, fester Stand w01t04</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t04.html">Tagesseite W01T04</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe und Laden</a></li>
+<li><a href="#k2"><span class="nr">02</span>Kontext für den Copilot</a></li>
+<li><a href="#k3"><span class="nr">03</span>Die Checkliste ① bis ⑤</a></li>
+<li><a href="#k4"><span class="nr">04</span>Copilot-Loop</a></li>
+<li><a href="#k5"><span class="nr">05</span>Die 9 Befunde</a></li>
+<li><a href="#k6"><span class="nr">06</span>Zusatz: Umsatz je Befund</a></li>
+<li><a href="#k7"><span class="nr">07</span>Beispiele und Werkzeuge</a></li>
+<li><a href="#k8"><span class="nr">08</span>Reflexion und Grenzen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k9"><span class="nr">09</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe und Laden</h2><p class="klede">Was zu tun war und wie die Datei ins Notebook kommt.</p></div></div>
+<p>Ein erfundener Onlineshop gibt 168 Zeilen aus seinem Bestellsystem heraus. Bevor die Werte in eine Auswertung gehen, soll ein Bericht zeigen, was in der Datei steht und welchen Werten man noch nicht trauen darf. Dazu gehören 5 Prüfpunkte mit Code und sichtbarer Ausgabe, mindestens 5 genaue Befunde, eine Summe aus dem Copilot, die von Hand nachgezählt wird, und eine Reflexion mit 2 bis 3 Sätzen.</p>
+<p>An diesem Tag wird nichts repariert. Die Datei <code>profiling_bestellungen.csv</code> liegt unverändert neben dem Notebook unter <code>Aufgaben/Woche_1/Tag_04/</code>, ihre Prüfsumme steht dort in <code>PRUEFSUMMEN.sha256</code>. Fehlt die Datei, nennt die Ladezelle sie in einer eigenen kurzen Meldung.</p>
+<div class="notebook-zelle" id="zelle-6"><p class="kklein">Notebook Zelle 6, Ausführung 2: laden</p><pre><code>import pandas as pd
+from pathlib import Path
+
+# Eine Pfadvariable für Existenzprüfung und Laden; die Datei liegt neben dem Notebook
+KURSDATEI = "profiling_bestellungen.csv"
+if Path(KURSDATEI).is_file():
+    CSV_PFAD = Path(KURSDATEI)
+else:
+    raise FileNotFoundError(f"Kursdatei fehlt neben dem Notebook: {KURSDATEI}")
+df = pd.read_csv(CSV_PFAD)
+df.shape</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 6">(168, 8)</pre></div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Kontext für den Copilot</h2><p class="klede">Was im Prompt stand und was vorher unkenntlich wurde.</p></div></div>
+<p>Im Prompt standen von der Datei nur die ersten 10 Zeilen mit allen 8 Spalten und die Spaltentypen. Vorher bekommt jede E-Mail-Adresse eine Nummer: gleiche Adresse, gleiche Nummer, leere Felder bleiben leer. Das geschieht in einer Kopie, <code>df</code> selbst bleibt unverändert.</p>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: E-Mail-Adressen maskieren</p><pre><code># Maskierte Kopie: gleiche Adresse bekommt gleiche Nummer, leere Felder bleiben leer
+email_nr = {adresse: f"kunde{nr:02d}@..." for nr, adresse in enumerate(pd.unique(df["kunde_email"].dropna()), start=1)}
+df_maskiert = df.assign(kunde_email=df["kunde_email"].map(email_nr))
+print("verschiedene Adressen, maskiert:", len(email_nr))
+print("leere kunde_email in df:", int(df["kunde_email"].isna().sum()), "| in der Kopie:", int(df_maskiert["kunde_email"].isna().sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">verschiedene Adressen, maskiert: 24
+leere kunde_email in df: 12 | in der Kopie: 12</pre></div>
+<div class="notebook-zelle" id="zelle-11"><p class="kklein">Notebook Zelle 11, Ausführung 4: Ausschnitt für den Prompt</p><pre><code># Wie df.head(10): gezeigt wird dieselbe Auswahl, kunde_email maskiert.
+# Grund: Diese Ausgabe geht als Kontext an den Copilot, E-Mail-Adressen gehören nicht in einen Prompt.
+df.head(10).assign(kunde_email=lambda t: t["kunde_email"].map(email_nr))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 11">   bestell_id       datum  kunde_email          produkt kategorie  menge  \
+0        2004  2026-03-22  kunde01@...             Maus   Zubehör      2   
+1        2072  2026-03-06  kunde02@...      USB-C-Kabel   zubehör      2   
+2        2134  2026-03-05  kunde03@...     Lautsprecher     Audio      3   
+3        2117  2026-03-04  kunde04@...         Tastatur   Zubehör      4   
+4        2074  2026-03-17  kunde05@...   Dockingstation   Zubehör      3   
+5        2123  2026-03-21  kunde06@...   Dockingstation   Zubehör      1   
+6        2031  2026-03-05  kunde07@...   Dockingstation   Zubehör      4   
+7        2124  2026-04-07  kunde08@...  Monitor 24 Zoll  Monitore      3   
+8        2051  2026-04-12          NaN     Lautsprecher     Audio      1   
+9        2003  2026-03-04  kunde09@...     Lautsprecher     Audio      1   
+
+   preis_eur land  
+0      19.90   DE  
+1       9.95   DE  
+2      89.00   DE  
+3      39.90   CH  
+4     129.00   DE  
+5     129.00   AT  
+6     129.00   DE  
+7     199.00   CH  
+8      89.00   DE  
+9      89.00   AT  </pre></div>
+<div class="notebook-zelle" id="zelle-12"><p class="kklein">Notebook Zelle 12, Ausführung 5: Spaltentypen</p><pre><code>df.dtypes</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 12">bestell_id       int64
+datum              str
+kunde_email        str
+produkt            str
+kategorie          str
+menge            int64
+preis_eur      float64
+land               str
+dtype: object</pre></div>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Die Checkliste ① bis ⑤</h2><p class="klede">Jede Frage mit Code, Ausgabe und 1 Deutung.</p></div></div>
+<h3>① Struktur</h3>
+<div class="notebook-zelle" id="zelle-14"><p class="kklein">Notebook Zelle 14, Ausführung 6</p><pre><code>print("Zeilen und Spalten:", df.shape)
+print("Typ von datum als Text:", str(df.dtypes["datum"]))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 14">Zeilen und Spalten: (168, 8)
+Typ von datum als Text: str</pre></div>
+<p>168 Zeilen und 8 Spalten, wie erwartet. Als Zahl geladen sind <code>bestell_id</code>, <code>menge</code> (beide <code>int64</code>) und <code>preis_eur</code> (<code>float64</code>). Auffällig ist <code>datum</code>: Die Spalte ist Text (<code>str</code>) und kein Datumstyp.</p>
+<h3>② Vollständigkeit</h3>
+<div class="notebook-zelle" id="zelle-17"><p class="kklein">Notebook Zelle 17, Ausführung 7: fehlende Werte zählen und filtern</p><pre><code>print(df.isna().sum().to_string())
+
+# Filterung: alle Zeilen ohne kunde_email (E-Mail-Spalte nicht angezeigt)
+ohne_email = df["kunde_email"].isna()
+df_maskiert.loc[ohne_email, ["bestell_id", "datum", "produkt", "land"]]</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 17">bestell_id      0
+datum           0
+kunde_email    12
+produkt         0
+kategorie       5
+menge           0
+preis_eur       0
+land            0</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 17">     bestell_id       datum          produkt land
+8          2051  2026-04-12     Lautsprecher   DE
+32         2075  2026-03-16             Maus   DE
+50         2062  2026-04-12      USB-C-Kabel   DE
+95         2015  2026-04-05  Monitor 24 Zoll   DE
+103        2037  2026-04-12          Headset   DE
+105        2125  2026-04-03             Maus   DE
+130        2127  2026-03-05         Tastatur   DE
+144        2131  2026-03-20  Monitor 24 Zoll   DE
+160        2114  2026-04-01  Monitor 27 Zoll   AT
+163        2130  2026-03-10   Dockingstation   DE
+164        2129  2026-03-25  Monitor 24 Zoll   DE
+165        2048  2026-04-13        Webcam HD   DE</pre></div>
+<p>Werte fehlen nur in 2 Spalten: <code>kunde_email</code> in 12 Zeilen, <code>kategorie</code> in 5 Zeilen. Die 12 Zeilen ohne E-Mail stehen in der Tabelle und lassen sich nachzählen.</p>
+<h3>③ Verteilungen</h3>
+<div class="notebook-zelle" id="zelle-20"><p class="kklein">Notebook Zelle 20, Ausführung 8: Kategorien und Länder</p><pre><code>print(df["kategorie"].value_counts(dropna=False).to_string())
+print()
+print(df["land"].value_counts(dropna=False).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 20">kategorie
+Zubehör     101
+Monitore     27
+Audio        25
+zubehör       6
+NaN           5
+Zubehoer      4
+
+land
+DE             122
+AT              21
+CH              16
+Deutschland      4
+de               3
+Österreich       2</pre></div>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 9: Produkte und Zahlenspalten</p><pre><code>print(df["produkt"].value_counts(dropna=False).to_string())
+print()
+# Leerzeichen sind unsichtbar: Produktnamen mit Leerzeichen am Rand sichtbar machen
+mit_leerzeichen = df["produkt"] != df["produkt"].str.strip()
+print("Produktnamen mit Leerzeichen am Rand:", df.loc[mit_leerzeichen, "produkt"].map(repr).value_counts().to_dict())
+print()
+print(df[["menge", "preis_eur"]].describe().to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 21">produkt
+Dockingstation     24
+Webcam HD          22
+USB-C-Kabel        20
+Monitor 24 Zoll    18
+Lautsprecher       17
+Tastatur           16
+Laptopständer      14
+Maus               13
+Monitor 27 Zoll    12
+Headset             9
+Tastatur            3
+
+Produktnamen mit Leerzeichen am Rand: {"'Tastatur '": 3}
+
+            menge   preis_eur
+count  168.000000  168.000000
+mean     3.779762   84.669048
+std     19.148467   78.013802
+min     -2.000000  -59.900000
+25%      1.000000   24.950000
+50%      2.000000   49.500000
+75%      3.000000  129.000000
+max    250.000000  279.000000</pre></div>
+<p>Zubehör steht in 3 Schreibweisen da (101, 6 und 4 Zeilen), dazu kommen 5 leere Werte. Deutschland hat ebenfalls 3 Schreibweisen (122, 4 und 3 Zeilen). <code>Tastatur</code> erscheint 2 Mal, weil 3 Zeilen ein Leerzeichen am Ende haben. Bei <code>menge</code> fällt der Abstand zwischen Median 2 und Höchstwert 250 auf.</p>
+<h3>Handzählung zu ② und ③</h3>
+<p>Je Zählung wird 1 seltener Wert von Hand nachgezählt. Eine Hilfsfunktion zeigt dafür zuerst, ob in der Teilmenge doppelte Zeilen stecken, dann die Zeilen und den Wert des Codes.</p>
+<div class="notebook-zelle" id="zelle-24"><p class="kklein">Notebook Zelle 24, Ausführung 10</p><pre><code>def handzaehlung(titel, maske, wert_code, spalten, zeigen=True, **extra):
+    """Teilmenge für eine Handzählung: erst doppelte Zeilen prüfen, dann Zeilen und Wert des Codes zeigen."""
+    teil = df.loc[maske]
+    print(f"{titel}: {len(teil)} Zeilen | doppelte Zeilen darin: {int(teil.duplicated().sum())} | Wert des Codes: {wert_code}")
+    if zeigen:
+        print(df_maskiert.loc[maske, spalten].assign(**{k: v[maske] for k, v in extra.items()}).to_string())
+    print()
+
+kategorie_zaehlung = df["kategorie"].value_counts(dropna=False)
+handzaehlung("kategorie = 'Zubehoer'", df["kategorie"] == "Zubehoer", int(kategorie_zaehlung["Zubehoer"]),
+             ["bestell_id", "produkt", "kategorie", "menge"])
+handzaehlung("kategorie leer", df["kategorie"].isna(),
+             f"{int(kategorie_zaehlung[kategorie_zaehlung.index.isna()].iloc[0])} (value_counts), {int(df['kategorie'].isna().sum())} (isna().sum())",
+             ["bestell_id", "produkt", "kategorie"])
+handzaehlung("land = 'Österreich'", df["land"] == "Österreich", int(df["land"].value_counts(dropna=False)["Österreich"]),
+             ["bestell_id", "produkt", "land"])
+handzaehlung("produkt = 'Tastatur ' mit Leerzeichen", df["produkt"] == "Tastatur ", int(df["produkt"].value_counts(dropna=False)["Tastatur "]),
+             ["bestell_id", "produkt", "menge"])
+handzaehlung("kunde_email leer, die Zeilen stehen in ②", df["kunde_email"].isna(), int(df["kunde_email"].isna().sum()), [], zeigen=False)
+hoechstpreis = df["preis_eur"] == df["preis_eur"].max()
+print("Zeilen mit dem Höchstpreis:", int(hoechstpreis.sum()), "| Produkte:", df.loc[hoechstpreis, "produkt"].unique().tolist())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 24">kategorie = 'Zubehoer': 4 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 4
+     bestell_id        produkt kategorie  menge
+63         2108       Tastatur  Zubehoer      3
+126        2096  Laptopständer  Zubehoer      1
+133        2052    USB-C-Kabel  Zubehoer      1
+145        2121      Webcam HD  Zubehoer      1
+
+kategorie leer: 5 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 5 (value_counts), 5 (isna().sum())
+     bestell_id          produkt kategorie
+35         2061  Monitor 27 Zoll       NaN
+62         2100          Headset       NaN
+119        2056      USB-C-Kabel       NaN
+138        2009  Monitor 24 Zoll       NaN
+161        2090  Monitor 24 Zoll       NaN
+
+land = 'Österreich': 2 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 2
+     bestell_id          produkt        land
+20         2144  Monitor 24 Zoll  Österreich
+127        2053  Monitor 24 Zoll  Österreich
+
+produkt = 'Tastatur ' mit Leerzeichen: 3 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 3
+    bestell_id    produkt  menge
+22        2151  Tastatur       1
+30        2077  Tastatur       4
+44        2097  Tastatur       1
+
+kunde_email leer, die Zeilen stehen in ②: 12 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 12
+
+Zeilen mit dem Höchstpreis: 11 | Produkte: ['Monitor 27 Zoll']</pre></div>
+<p>Von Hand gezählt: 4, 5, 2, 3 und 12 Zeilen. Der Code meldet in allen 5 Fällen dasselbe, doppelte Zeilen gibt es dort keine. Die häufigen Werte, zum Beispiel <code>DE</code> mit 122, sind damit nicht von Hand geprüft.</p>
+<div class="notebook-zelle" id="zelle-26"><p class="kklein">Notebook Zelle 26, Ausführung 11: Durchschnitt und Streuung an 4 Zeilen</p><pre><code># Durchschnitt und Streuung wie in describe(), an einer kleinen Gruppe nachgerechnet:
+# menge der 4 Zeilen mit kategorie gleich "Zubehoer" (doppelte Zeilen darin: 0, siehe oben)
+gruppe_zubehoer = df.loc[df["kategorie"] == "Zubehoer", "menge"]
+print("Werte:", gruppe_zubehoer.tolist())
+print(gruppe_zubehoer.describe()[["count", "mean", "std"]].to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 26">Werte: [3, 1, 1, 1]
+count    4.0
+mean     1.5
+std      1.0</pre></div>
+<p>Nachgerechnet: (3 + 1 + 1 + 1) / 4 = 1,5. Die Quadrate der Abweichungen ergeben 2,25 + 0,25 + 0,25 + 0,25 = 3,00. Geteilt durch 3 und die Wurzel gezogen: 1,00. Beides stimmt mit <code>mean</code> und <code>std</code> überein.</p>
+<h3>④ Eindeutigkeit</h3>
+<p>Das sind 2 Fragen: Gibt es ganz gleiche Zeilen, und ist die Bestellnummer eindeutig? Den Code dafür hat der Copilot vorgeschlagen, der ganze Austausch steht in <a href="#k4">Kapitel 4</a>. Ergebnis: 6 zusätzliche Kopien und 2 Bestellnummern (2025, 2156), die je für 2 verschiedene Bestellungen stehen.</p>
+<h3>⑤ Plausibilität</h3>
+<p>Die Fachregeln: <code>menge</code> und <code>preis_eur</code> sind größer als 0, <code>datum</code> ist ein echtes Datum in der Form JJJJ-MM-TT. Ein Verstoß ist ein Befund. Ob der Wert wirklich falsch ist, kann nur der Absender der Datei sagen.</p>
+<div class="notebook-zelle" id="zelle-39"><p class="kklein">Notebook Zelle 39, Ausführung 16: Menge und Preis</p><pre><code># Filterung mit Bedingung: Regel menge &gt; 0 und preis_eur &gt; 0
+verstoss_menge = ~(df["menge"] &gt; 0)
+verstoss_preis = ~(df["preis_eur"] &gt; 0)
+print("Verstöße menge &gt; 0:", int(verstoss_menge.sum()))
+print(df_maskiert.loc[verstoss_menge, ["bestell_id", "produkt", "menge", "preis_eur"]].to_string())
+print()
+print("Verstöße preis_eur &gt; 0:", int(verstoss_preis.sum()))
+print(df_maskiert.loc[verstoss_preis, ["bestell_id", "produkt", "menge", "preis_eur"]].to_string())
+print()
+# Wie verteilen sich die Mengen? Zeigt, wie weit 250 von den übrigen Werten weg liegt
+print(df["menge"].value_counts().sort_index().to_string())
+print()
+print(df_maskiert.loc[df["menge"] &gt; 4, ["bestell_id", "produkt", "menge", "preis_eur"]].to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 39">Verstöße menge &gt; 0: 3
+     bestell_id          produkt  menge  preis_eur
+135        2082             Maus      0       19.9
+148        2044  Monitor 27 Zoll      0      279.0
+153        2019   Dockingstation     -2      129.0
+
+Verstöße preis_eur &gt; 0: 3
+     bestell_id          produkt  menge  preis_eur
+16         2027   Dockingstation      2      -59.9
+71         2122         Tastatur      1        0.0
+132        2101  Monitor 27 Zoll      3        0.0
+
+menge
+-2       1
+ 0       2
+ 1      49
+ 2      47
+ 3      28
+ 4      40
+ 250     1
+
+    bestell_id produkt  menge  preis_eur
+41        2148    Maus    250       19.9</pre></div>
+<div class="notebook-zelle" id="zelle-40"><p class="kklein">Notebook Zelle 40, Ausführung 17: Datum als Text zeigen, dann in einer eigenen Variable umwandeln</p><pre><code># Regel datum: Typ als Text zeigen, dann eigene Prüfvariable (df bleibt unverändert)
+print("Typ von datum laut df.dtypes:", str(df.dtypes["datum"]))
+datum_iso = pd.to_datetime(df["datum"], format="%Y-%m-%d", errors="coerce")
+print("Typ von datum_iso nach der Umwandlung:", datum_iso.dtype)
+leer = df["datum"].isna()
+passt_nicht = datum_iso.isna() &amp; ~leer
+print("datum leer:", int(leer.sum()))
+print("datum nicht im Format JJJJ-MM-TT:", int(passt_nicht.sum()), "von", len(df))
+# Format der Abweichler: jede Ziffer wird zu 9
+print(df.loc[passt_nicht, "datum"].str.replace(r"\d", "9", regex=True).value_counts().to_string())
+print("Zeitraum der Zeilen im Format JJJJ-MM-TT:", datum_iso.min().date(), "bis", datum_iso.max().date())
+# Nur zur Prüfung: sind die Abweichler echte Kalenderdaten, wenn man sie als TT.MM.JJJJ liest?
+datum_tmj = pd.to_datetime(df.loc[passt_nicht, "datum"], format="%d.%m.%Y", errors="coerce")
+print("als TT.MM.JJJJ lesbar:", int(datum_tmj.notna().sum()), "von", int(passt_nicht.sum()), "| Zeitraum:", datum_tmj.min().date(), "bis", datum_tmj.max().date())
+df_maskiert.loc[passt_nicht, ["bestell_id", "datum"]]</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">Typ von datum laut df.dtypes: str
+Typ von datum_iso nach der Umwandlung: datetime64[us]
+datum leer: 0
+datum nicht im Format JJJJ-MM-TT: 20 von 168
+datum
+99.99.9999    20
+Zeitraum der Zeilen im Format JJJJ-MM-TT: 2026-03-01 bis 2026-04-15
+als TT.MM.JJJJ lesbar: 20 von 20 | Zeitraum: 2026-03-07 bis 2026-04-15</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">     bestell_id       datum
+10         2107  07.03.2026
+14         2030  14.04.2026
+21         2005  15.04.2026
+23         2111  18.03.2026
+27         2043  13.04.2026
+34         2150  20.03.2026
+36         2058  24.03.2026
+37         2152  05.04.2026
+39         2106  10.03.2026
+40         2113  31.03.2026
+55         2089  01.04.2026
+66         2073  09.03.2026
+70         2155  07.04.2026
+79         2038  26.03.2026
+92         2154  13.04.2026
+102        2084  16.03.2026
+116        2119  28.03.2026
+151        2006  08.04.2026
+158        2016  04.04.2026
+159        2029  22.03.2026</pre></div>
+<p>3 Zeilen verletzen die Mengenregel, 3 die Preisregel, und 1 Zeile trägt 250 Mäuse, während alle übrigen gültigen Mengen zwischen 1 und 4 liegen. 20 von 168 Datumswerten haben die Form TT.MM.JJJJ. Leer ist keiner, <code>NaT</code> heißt hier also nur: passt nicht zum Format. Nach der Umwandlung hat die Prüfvariable den Typ <code>datetime64[us]</code>, die Spalte in <code>df</code> bleibt Text.</p>
+<div class="notebook-zelle" id="zelle-42"><p class="kklein">Notebook Zelle 42, Ausführung 18: doppelte Zeilen in den gezählten Teilmengen</p><pre><code># Vor der Handzählung zu ⑤: doppelte Zeilen in den gezählten Teilmengen
+kopie_beteiligt = df.duplicated(keep=False)
+for titel, maske in [("menge 0 oder negativ", verstoss_menge), ("preis_eur 0 oder negativ", verstoss_preis),
+                     ("menge 250", df["menge"] == 250), ("datum nicht JJJJ-MM-TT", passt_nicht)]:
+    print(f"{titel}: {int(maske.sum())} Zeile(n) | doppelte darin: {int(df.loc[maske].duplicated().sum())}"
+          f" | davon Teil einer Kopie aus ④: {int((maske &amp; kopie_beteiligt).sum())}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 42">menge 0 oder negativ: 3 Zeile(n) | doppelte darin: 0 | davon Teil einer Kopie aus ④: 0
+preis_eur 0 oder negativ: 3 Zeile(n) | doppelte darin: 0 | davon Teil einer Kopie aus ④: 0
+menge 250: 1 Zeile(n) | doppelte darin: 0 | davon Teil einer Kopie aus ④: 0
+datum nicht JJJJ-MM-TT: 20 Zeile(n) | doppelte darin: 0 | davon Teil einer Kopie aus ④: 0</pre></div>
+<p>In keiner der 4 Teilmengen steckt eine doppelte Zeile. Von Hand gezählt: 3, 3, 1 und 20 Zeilen, der Code meldet dasselbe.</p>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Copilot-Loop</h2><p class="klede">2 Runden mit Prompt, Antwort, Prüfung und Entscheidung.</p></div></div>
+<p>Der Copilot war Claude (Modell <code>claude-opus-5-5</code>) in einer neuen Sitzung. Er bekam am 03.12.2026 2 Prompts nacheinander und hat kein Werkzeug benutzt. Prompts und Antworten stehen hier wörtlich. Jede Aussage ist zuerst eine These und wird an allen 168 Zeilen geprüft. Was übernommen wird, entscheidet der Mensch.</p>
+<h3>Runde 1: Ist die Bestellnummer eindeutig?</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1">Ausgabe von df.head(10), Werte in kunde_email maskiert, leere Felder erscheinen als NaN:
+   bestell_id       datum  kunde_email          produkt kategorie  menge  preis_eur land
+0        2004  2026-03-22  kunde01@...             Maus   Zubehör      2      19.90   DE
+1        2072  2026-03-06  kunde02@...      USB-C-Kabel   zubehör      2       9.95   DE
+2        2134  2026-03-05  kunde03@...     Lautsprecher     Audio      3      89.00   DE
+3        2117  2026-03-04  kunde04@...         Tastatur   Zubehör      4      39.90   CH
+4        2074  2026-03-17  kunde05@...   Dockingstation   Zubehör      3     129.00   DE
+5        2123  2026-03-21  kunde06@...   Dockingstation   Zubehör      1     129.00   AT
+6        2031  2026-03-05  kunde07@...   Dockingstation   Zubehör      4     129.00   DE
+7        2124  2026-04-07  kunde08@...  Monitor 24 Zoll  Monitore      3     199.00   CH
+8        2051  2026-04-12          NaN     Lautsprecher     Audio      1      89.00   DE
+9        2003  2026-03-04  kunde09@...     Lautsprecher     Audio      1      89.00   AT
+
+Ausgabe von df.dtypes:
+bestell_id       int64
+datum              str
+kunde_email        str
+produkt            str
+kategorie          str
+menge            int64
+preis_eur      float64
+land               str
+
+<span class="frage">Frage: Prüfe, ob jede bestell_id nur einmal vorkommt, und zähle, wie viele bestell_id doppelt sind. Gib den pandas-Code und sag, was die Ausgabe bedeutet.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Hier ist der Code. Er beantwortet zwei Fragen: Ist <code>bestell_id</code> eindeutig? Und wie viele IDs kommen mehrfach vor?</p>
+<pre><code class="language-python">s = df[&quot;bestell_id&quot;]
+
+# 1) Kommt jede bestell_id nur einmal vor?
+print(&quot;Eindeutig:&quot;, s.is_unique)
+
+# 2) Welche IDs kommen mehrfach vor und wie oft?
+haeufigkeit = s.value_counts()
+mehrfach = haeufigkeit[haeufigkeit &gt; 1]
+print(&quot;Anzahl doppelter IDs:&quot;, len(mehrfach))
+print(mehrfach)
+
+# 3) Wie viele Zeilen sind zu viel?
+print(&quot;Überzählige Zeilen:&quot;, s.duplicated().sum())
+
+# 4) Alle betroffenen Zeilen nebeneinander ansehen
+print(df[s.duplicated(keep=False)].sort_values(&quot;bestell_id&quot;))
+</code></pre>
+<p><strong>So liest du die Ausgabe:</strong></p>
+<ul>
+<li><strong><code>Eindeutig: True</code></strong>: Jede <code>bestell_id</code> kommt genau einmal vor. Die Spalte taugt als Schlüssel, und die übrigen Werte sind dann <code>0</code> bzw. leer.</li>
+<li><strong><code>Eindeutig: False</code></strong>: Mindestens eine ID kommt mehrmals vor.</li>
+<li><strong><code>Anzahl doppelter IDs</code></strong>: So viele verschiedene IDs kommen mehr als einmal vor. Die Liste darunter zeigt jede dieser IDs mit ihrer Häufigkeit. <code>2072  3</code> heißt zum Beispiel: Die ID 2072 steht in 3 Zeilen.</li>
+<li><strong><code>Überzählige Zeilen</code></strong>: So viele Zeilen müsstest du entfernen, damit jede ID nur noch einmal vorkommt. <code>duplicated()</code> markiert dafür jedes Vorkommen außer dem ersten. Die Zahl kann größer sein als die Anzahl doppelter IDs: Eine ID, die 3-mal vorkommt, zählt bei den doppelten IDs einmal, bei den überzähligen Zeilen aber zweimal.</li>
+<li><strong>Schritt 4</strong> zeigt alle beteiligten Zeilen, sortiert nach ID. Daran siehst du, ob die Zeilen komplett gleich sind (wahrscheinlich ein doppelter Import, dann kannst du sie mit <code>drop_duplicates()</code> entfernen) oder ob sich die Inhalte unterscheiden. Im zweiten Fall musst du klären, welche Zeile stimmt.</li>
+</ul>
+<p><strong>Hinweise zu deinen Daten:</strong></p>
+<ul>
+<li><code>bestell_id</code> hat den Typ <code>int64</code> und enthält deshalb keine leeren Werte. Leere Felder wie bei <code>kunde_email</code> verfälschen die Zählung hier also nicht.</li>
+<li>In den ersten 10 Zeilen ist keine ID doppelt. Das sagt aber nichts über den ganzen DataFrame aus, dafür musst du den Code oben ausführen.</li>
+<li>Die Spalte <code>kategorie</code> enthält einmal <code>zubehör</code> statt <code>Zubehör</code>. Das hat mit dieser Frage nichts zu tun, würde aber spätere Gruppierungen verfälschen.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 12: Code des Copilot, 1 Änderung</p><pre><code># Code des Copilot, 1 Änderung: Schritt 4 zeigt df_maskiert statt df, sonst stünden echte E-Mail-Adressen in der Ausgabe
+s = df["bestell_id"]
+
+# 1) Kommt jede bestell_id nur einmal vor?
+print("Eindeutig:", s.is_unique)
+
+# 2) Welche IDs kommen mehrfach vor und wie oft?
+haeufigkeit = s.value_counts()
+mehrfach = haeufigkeit[haeufigkeit &gt; 1]
+print("Anzahl doppelter IDs:", len(mehrfach))
+print(mehrfach)
+
+# 3) Wie viele Zeilen sind zu viel?
+print("Überzählige Zeilen:", s.duplicated().sum())
+
+# 4) Alle betroffenen Zeilen nebeneinander ansehen
+print(df_maskiert[s.duplicated(keep=False)].sort_values("bestell_id"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 31">Eindeutig: False
+Anzahl doppelter IDs: 8
+bestell_id
+2074    2
+2112    2
+2156    2
+2025    2
+2033    2
+2035    2
+2021    2
+2079    2
+Name: count, dtype: int64
+Überzählige Zeilen: 8
+     bestell_id       datum  kunde_email         produkt kategorie  menge  \
+120        2021  2026-03-03  kunde15@...    Lautsprecher     Audio      2   
+121        2021  2026-03-03  kunde15@...    Lautsprecher     Audio      2   
+54         2025  2026-04-02  kunde06@...         Headset     Audio      1   
+134        2025  2026-03-11  kunde12@...  Dockingstation   Zubehör      4   
+94         2033  2026-03-25  kunde19@...     USB-C-Kabel   Zubehör      2   
+78         2033  2026-03-25  kunde19@...     USB-C-Kabel   Zubehör      2   
+149        2035  2026-03-30  kunde04@...   Laptopständer   Zubehör      1   
+106        2035  2026-03-30  kunde04@...   Laptopständer   Zubehör      1   
+4          2074  2026-03-17  kunde05@...  Dockingstation   Zubehör      3   
+61         2074  2026-03-17  kunde05@...  Dockingstation   Zubehör      3   
+123        2079  2026-03-23  kunde09@...       Webcam HD   Zubehör      1   
+152        2079  2026-03-23  kunde09@...       Webcam HD   Zubehör      1   
+42         2112  2026-03-20  kunde01@...       Webcam HD   Zubehör      1   
+88         2112  2026-03-20  kunde01@...       Webcam HD   Zubehör      1   
+58         2156  2026-04-06  kunde18@...       Webcam HD   Zubehör      1   
+53         2156  2026-04-07  kunde13@...     USB-C-Kabel   Zubehör      2   
+
+     preis_eur land  
+120      89.00   CH  
+121      89.00   CH  
+54       59.90   DE  
+134     129.00   DE  
+94        9.95   DE  
+78        9.95   DE  
+149      24.95   DE  
+106      24.95   DE  
+4       129.00   DE  
+61      129.00   DE  
+123      49.50   AT  
+152      49.50   AT  
+42       49.50   DE  
+88       49.50   DE  
+58       49.50   DE  
+53        9.95   AT  </pre></div>
+<div class="notebook-zelle" id="zelle-32"><p class="kklein">Notebook Zelle 32, Ausführung 13: übrige Aussagen prüfen</p><pre><code># Prüfung der übrigen Aussagen aus der Antwort
+print("leere bestell_id:", int(df["bestell_id"].isna().sum()), "| Typ:", df["bestell_id"].dtype)
+print("bestell_id in den ersten 10 Zeilen eindeutig:", df.head(10)["bestell_id"].is_unique)
+print("'zubehör' in den ersten 10 Zeilen:", int((df.head(10)["kategorie"] == "zubehör").sum()), "| in allen Zeilen:", int((df["kategorie"] == "zubehör").sum()))
+print("Zeilen mit bestell_id 2072:", int((df["bestell_id"] == 2072).sum()))
+print("Zeilen je mehrfach vorkommender Nummer:", sorted(mehrfach.unique().tolist()))
+# Gegenprobe zum Fall True: dieselben Befehle an den ersten 10 Zeilen, dort ist die Nummer eindeutig
+s10 = df.head(10)["bestell_id"]
+print("erste 10 Zeilen, eindeutig:", s10.is_unique, "| doppelte IDs:", int((s10.value_counts() &gt; 1).sum()),
+      "| überzählige Zeilen:", int(s10.duplicated().sum()), "| Zeilen in Schritt 4:", int(s10.duplicated(keep=False).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 32">leere bestell_id: 0 | Typ: int64
+bestell_id in den ersten 10 Zeilen eindeutig: True
+'zubehör' in den ersten 10 Zeilen: 1 | in allen Zeilen: 6
+Zeilen mit bestell_id 2072: 1
+Zeilen je mehrfach vorkommender Nummer: [2]
+erste 10 Zeilen, eindeutig: True | doppelte IDs: 0 | überzählige Zeilen: 0 | Zeilen in Schritt 4: 0</pre></div>
+<div class="notebook-zelle" id="zelle-33"><p class="kklein">Notebook Zelle 33, Ausführung 14: Fall 1, ganz gleiche Zeilen</p><pre><code># Prüfung am ganzen Datensatz: 2 Fälle auseinanderhalten
+# Fall 1: Zeilen, die in allen 8 Spalten gleich sind
+print("exakt doppelte Zeilen (zusätzliche Kopien):", int(df.duplicated().sum()))
+print("beteiligte Zeilen insgesamt:", int(df.duplicated(keep=False).sum()))
+exakt = df.duplicated(keep=False)
+df_maskiert.loc[exakt].sort_values("bestell_id")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 33">exakt doppelte Zeilen (zusätzliche Kopien): 6
+beteiligte Zeilen insgesamt: 12</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 33">     bestell_id       datum  kunde_email         produkt kategorie  menge  \
+120        2021  2026-03-03  kunde15@...    Lautsprecher     Audio      2   
+121        2021  2026-03-03  kunde15@...    Lautsprecher     Audio      2   
+94         2033  2026-03-25  kunde19@...     USB-C-Kabel   Zubehör      2   
+78         2033  2026-03-25  kunde19@...     USB-C-Kabel   Zubehör      2   
+149        2035  2026-03-30  kunde04@...   Laptopständer   Zubehör      1   
+106        2035  2026-03-30  kunde04@...   Laptopständer   Zubehör      1   
+4          2074  2026-03-17  kunde05@...  Dockingstation   Zubehör      3   
+61         2074  2026-03-17  kunde05@...  Dockingstation   Zubehör      3   
+123        2079  2026-03-23  kunde09@...       Webcam HD   Zubehör      1   
+152        2079  2026-03-23  kunde09@...       Webcam HD   Zubehör      1   
+88         2112  2026-03-20  kunde01@...       Webcam HD   Zubehör      1   
+42         2112  2026-03-20  kunde01@...       Webcam HD   Zubehör      1   
+
+     preis_eur land  
+120      89.00   CH  
+121      89.00   CH  
+94        9.95   DE  
+78        9.95   DE  
+149      24.95   DE  
+106      24.95   DE  
+4       129.00   DE  
+61      129.00   DE  
+123      49.50   AT  
+152      49.50   AT  
+88       49.50   DE  
+42       49.50   DE  </pre></div>
+<div class="notebook-zelle" id="zelle-34"><p class="kklein">Notebook Zelle 34, Ausführung 15: Fall 2, gleiche Nummer, anderer Inhalt</p><pre><code># Fall 2: gleiche bestell_id, aber anderer Inhalt (nach Weglassen der exakten Kopien)
+ohne_kopien = df.drop_duplicates()   # eigene Variable, df bleibt unverändert
+konflikt = ohne_kopien["bestell_id"].duplicated(keep=False)
+print("bestell_id mit anderem Inhalt:", ohne_kopien.loc[konflikt, "bestell_id"].nunique(), "Nummern in", int(konflikt.sum()), "Zeilen")
+print("verschiedene bestell_id insgesamt:", df["bestell_id"].nunique(), "| Zeilen:", len(df))
+df_maskiert.loc[konflikt[konflikt].index].sort_values("bestell_id")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 34">bestell_id mit anderem Inhalt: 2 Nummern in 4 Zeilen
+verschiedene bestell_id insgesamt: 160 | Zeilen: 168</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 34">     bestell_id       datum  kunde_email         produkt kategorie  menge  \
+54         2025  2026-04-02  kunde06@...         Headset     Audio      1   
+134        2025  2026-03-11  kunde12@...  Dockingstation   Zubehör      4   
+53         2156  2026-04-07  kunde13@...     USB-C-Kabel   Zubehör      2   
+58         2156  2026-04-06  kunde18@...       Webcam HD   Zubehör      1   
+
+     preis_eur land  
+54       59.90   DE  
+134     129.00   DE  
+53        9.95   AT  
+58       49.50   DE  </pre></div>
+<figure><a href="../bilder/w01t04-eindeutigkeit.png"><img alt="Ausgeführte Notebook-Zellen 33 und 34 mit den Ausführungsnummern 14 und 15: 6 zusätzliche exakte Kopien in 12 beteiligten Zeilen, darunter 2 Bestellnummern mit anderem Inhalt in 4 Zeilen, E-Mail-Adressen maskiert" height="1438" src="../bilder/w01t04-eindeutigkeit.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 33 und 34 (im Bild In [14] und In [15]): die 2 Fälle getrennt.</figcaption></figure>
+<div aria-label="Aussagen des Copilot in Runde 1 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>is_unique</code> zeigt, ob jede Nummer nur einmal vorkommt.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>False</code>, und die Tabelle zeigt doppelte Nummern.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei <code>True</code> taugt die Spalte als Schlüssel, und die übrigen Werte sind <code>0</code> bzw. leer.</th>
+<td data-label="Ergebnis der Prüfung">Für die ganze Datei gilt der Fall nicht, dort steht <code>False</code>. Gegenprobe an den ersten 10 Zeilen: <code>True</code>, 0 doppelte Nummern, 0 überzählige Zeilen, 0 Zeilen in Schritt 4. Ob eine Spalte als Schlüssel gedacht ist, zeigen 10 Zeilen nicht.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>len(mehrfach)</code> zählt die Nummern, die mehrfach vorkommen.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: 8 Nummern, jede in genau 2 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>duplicated().sum()</code> zählt alle Vorkommen außer dem ersten. So viele Zeilen müssten weg, damit jede Nummer nur einmal vorkommt.</th>
+<td data-label="Ergebnis der Prüfung">Als Zahl richtig: 168 minus 8 = 160. Als Handlung falsch: Dabei gingen auch 2 Zeilen verloren, die keine Kopien sind (2025 und 2156).</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die überzähligen Zeilen können mehr sein als die mehrfachen Nummern.</th>
+<td data-label="Ergebnis der Prüfung">Allgemein richtig, hier nicht der Fall: beide Male 8. Das Beispiel <code>2072  3</code> erklärt nur die Schreibweise und sagt nichts über diese Daten: 2072 steht hier in 1 Zeile.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Schritt 4 zeigt, ob Zeilen ganz gleich sind oder sich unterscheiden.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt nur beim Lesen von Hand. Der Code trennt die Fälle nicht, das machen die 2 Zellen darüber.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Gleiche Zeilen sind wahrscheinlich ein doppelter Import und können mit <code>drop_duplicates()</code> weg.</th>
+<td data-label="Ergebnis der Prüfung">Nicht belegt: Die Ursache steht nicht in den Daten. Entfernt wird heute nichts.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>bestell_id</code> ist <code>int64</code> und hat keine leeren Werte.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: 0 leere Werte.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">In den ersten 10 Zeilen ist keine Nummer doppelt, das sagt nichts über alle Zeilen.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: dort eindeutig, in allen 168 Zeilen nicht.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>kategorie</code> enthält einmal <code>zubehör</code>.</th>
+<td data-label="Ergebnis der Prüfung">Nur im Ausschnitt richtig: 1 Mal in 10 Zeilen, 6 Mal in allen Zeilen.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Von Hand gezählt: 8 Nummern stehen je 2 Mal da, das sind 16 Zeilen und 8 überzählige. 6 davon sind exakte Kopien, 2 nicht. Probe: 168 - 6 - 2 = 160 verschiedene Nummern, das meldet auch <code>nunique()</code>.</p>
+<p><strong>Entscheidung: angepasst übernommen.</strong> 3 Dinge sind anders als im Vorschlag:</p>
+<ul>
+<li>Die Tabelle zeigt maskierte E-Mail-Adressen. Der Vorschlag hätte die Adressen aus der Datei ausgegeben.</li>
+<li>Der Tipp, Zeilen mit <code>drop_duplicates()</code> zu löschen, ist abgelehnt. Der Befehl läuft nur in einer eigenen Variable zum Zählen.</li>
+<li>Kopien und doppelt vergebene Nummern sind getrennt. Bei einer Kopie ist klar, welcher Inhalt gilt, bei einer doppelt vergebenen Nummer ist es offen.</li>
+</ul>
+<h3>Runde 2: Wie viel Stück je Produkt?</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 2, wörtlich</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 2">Ausgabe von df.head(10), Werte in kunde_email maskiert, leere Felder erscheinen als NaN:
+   bestell_id       datum  kunde_email          produkt kategorie  menge  preis_eur land
+0        2004  2026-03-22  kunde01@...             Maus   Zubehör      2      19.90   DE
+1        2072  2026-03-06  kunde02@...      USB-C-Kabel   zubehör      2       9.95   DE
+2        2134  2026-03-05  kunde03@...     Lautsprecher     Audio      3      89.00   DE
+3        2117  2026-03-04  kunde04@...         Tastatur   Zubehör      4      39.90   CH
+4        2074  2026-03-17  kunde05@...   Dockingstation   Zubehör      3     129.00   DE
+5        2123  2026-03-21  kunde06@...   Dockingstation   Zubehör      1     129.00   AT
+6        2031  2026-03-05  kunde07@...   Dockingstation   Zubehör      4     129.00   DE
+7        2124  2026-04-07  kunde08@...  Monitor 24 Zoll  Monitore      3     199.00   CH
+8        2051  2026-04-12          NaN     Lautsprecher     Audio      1      89.00   DE
+9        2003  2026-03-04  kunde09@...     Lautsprecher     Audio      1      89.00   AT
+
+Ausgabe von df.dtypes:
+bestell_id       int64
+datum              str
+kunde_email        str
+produkt            str
+kategorie          str
+menge            int64
+preis_eur      float64
+land               str
+
+<span class="frage">Frage: Berechne die Gesamtmenge je Produkt und sortiere absteigend, die größte Menge zuerst. Schreib den Code als Kette in Klammern, 1 Verb je Zeile.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 2, wörtlich, noch ungeprüft</span>
+<pre><code class="language-python">menge_je_produkt = (
+    df
+    .groupby(&quot;produkt&quot;, as_index=False)
+    .agg(gesamtmenge=(&quot;menge&quot;, &quot;sum&quot;))
+    .sort_values(&quot;gesamtmenge&quot;, ascending=False)
+)
+print(menge_je_produkt)
+</code></pre>
+<p><strong>So funktioniert die Kette:</strong></p>
+<ul>
+<li><strong><code>groupby(&quot;produkt&quot;, as_index=False)</code></strong> fasst alle Zeilen mit demselben Produkt zu einer Gruppe zusammen. Mit <code>as_index=False</code> bleibt <code>produkt</code> eine normale Spalte und wird nicht zum Index.</li>
+<li><strong><code>agg(gesamtmenge=(&quot;menge&quot;, &quot;sum&quot;))</code></strong> addiert die Spalte <code>menge</code> je Produkt und legt das Ergebnis in der neuen Spalte <code>gesamtmenge</code> ab.</li>
+<li><strong><code>sort_values(&quot;gesamtmenge&quot;, ascending=False)</code></strong> sortiert absteigend, das Produkt mit der größten Menge steht oben.</li>
+</ul>
+<p>Das Ergebnis ist eine Tabelle mit einer Zeile je Produkt und zwei Spalten: <code>produkt</code> und <code>gesamtmenge</code>. In den ersten 10 Zeilen kommt zum Beispiel Dockingstation auf 3 + 1 + 4 = 8 Stück. Die echten Summen liefert erst der Code auf dem ganzen DataFrame.</p>
+<p><strong>Zwei Hinweise:</strong></p>
+<ul>
+<li><code>menge</code> hat den Typ <code>int64</code> und enthält keine leeren Werte. Die Summen sind also vollständig.</li>
+<li>Die Gruppierung trennt Schreibweisen exakt. In <code>kategorie</code> steht schon einmal <code>zubehör</code> neben <code>Zubehör</code>. Falls es bei <code>produkt</code> ähnliche Abweichungen gibt (andere Groß-/Kleinschreibung, Leerzeichen am Ende), erscheint dasselbe Produkt in mehreren Zeilen. Prüfen kannst du das mit <code>df[&quot;produkt&quot;].unique()</code>.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-52"><p class="kklein">Notebook Zelle 52, Ausführung 21: Code des Copilot, unverändert</p><pre><code># Code des Copilot, unverändert ausgeführt
+menge_je_produkt = (
+    df
+    .groupby("produkt", as_index=False)
+    .agg(gesamtmenge=("menge", "sum"))
+    .sort_values("gesamtmenge", ascending=False)
+)
+print(menge_je_produkt)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 52">            produkt  gesamtmenge
+4              Maus          275
+0    Dockingstation           54
+5   Monitor 24 Zoll           51
+9       USB-C-Kabel           48
+7          Tastatur           44
+10        Webcam HD           39
+3      Lautsprecher           39
+6   Monitor 27 Zoll           31
+2     Laptopständer           28
+1           Headset           20
+8         Tastatur             6</pre></div>
+<div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 22: Handzählung an Headset</p><pre><code># Handzählung: Teilmenge Headset, erst auf doppelte Zeilen prüfen, dann anzeigen
+teil = df[df["produkt"] == "Headset"]
+print("doppelte Zeilen in der Teilmenge:", int(teil.duplicated().sum()))
+print(df_maskiert.loc[teil.index, ["bestell_id", "datum", "produkt", "menge"]].to_string())
+print()
+wert_headset = menge_je_produkt.loc[menge_je_produkt["produkt"] == "Headset", "gesamtmenge"].iloc[0]
+print("Wert aus der Aggregation für Headset:", int(wert_headset))
+print()
+# Prüfung am ganzen Datensatz: welche Produkte enthalten exakte Kopien?
+print("exakte Kopien je Produkt:", df.loc[df.duplicated(), "produkt"].value_counts().to_dict())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 53">doppelte Zeilen in der Teilmenge: 0
+     bestell_id       datum  produkt  menge
+21         2005  15.04.2026  Headset      4
+28         2103  2026-03-09  Headset      2
+54         2025  2026-04-02  Headset      1
+62         2100  2026-03-20  Headset      1
+82         2153  2026-03-25  Headset      1
+93         2068  2026-04-10  Headset      2
+103        2037  2026-04-12  Headset      4
+150        2047  2026-04-13  Headset      2
+158        2016  04.04.2026  Headset      3
+
+Wert aus der Aggregation für Headset: 20
+
+exakte Kopien je Produkt: {'Webcam HD': 2, 'Dockingstation': 1, 'USB-C-Kabel': 1, 'Lautsprecher': 1, 'Laptopständer': 1}</pre></div>
+<div class="notebook-zelle" id="zelle-54"><p class="kklein">Notebook Zelle 54, Ausführung 23: übrige Aussagen prüfen</p><pre><code># Prüfung der übrigen Aussagen aus der Antwort
+print("Zeilen und Spalten im Ergebnis:", menge_je_produkt.shape, "| Spalten:", list(menge_je_produkt.columns))
+print("Schreibweisen in produkt:", df["produkt"].nunique(), "| ohne Leerzeichen am Rand:", df["produkt"].str.strip().nunique())
+print("absteigend sortiert:", menge_je_produkt["gesamtmenge"].is_monotonic_decreasing)
+print("leere menge:", int(df["menge"].isna().sum()), "| Typ:", df["menge"].dtype)
+print("Summe im Ergebnis:", int(menge_je_produkt["gesamtmenge"].sum()), "| Summe von menge in df:", int(df["menge"].sum()))
+print("Dockingstation in den ersten 10 Zeilen:", df.head(10).loc[df.head(10)["produkt"] == "Dockingstation", "menge"].tolist())
+print("Tastatur-Gruppen:", {repr(p): int(m) for p, m in menge_je_produkt[["produkt", "gesamtmenge"]].values if p.strip() == "Tastatur"})</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 54">Zeilen und Spalten im Ergebnis: (11, 2) | Spalten: ['produkt', 'gesamtmenge']
+Schreibweisen in produkt: 11 | ohne Leerzeichen am Rand: 10
+absteigend sortiert: True
+leere menge: 0 | Typ: int64
+Summe im Ergebnis: 635 | Summe von menge in df: 635
+Dockingstation in den ersten 10 Zeilen: [3, 1, 4]
+Tastatur-Gruppen: {"'Tastatur'": 44, "'Tastatur '": 6}</pre></div>
+<figure><a href="../bilder/w01t04-handzaehlung.png"><img alt="Ausgeführte Notebook-Zellen 52 und 53 mit den Ausführungsnummern 21 und 22: Gesamtmenge je Produkt mit Maus 275 oben, darunter die 9 Headset-Zeilen und der Wert 20 aus der Aggregation" height="1400" src="../bilder/w01t04-handzaehlung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 52 und 53 (im Bild In [21] und In [22]): Gesamtmenge je Produkt und die 9 Zeilen für Headset.</figcaption></figure>
+<p><strong>Von Hand:</strong> 4 + 2 + 1 + 1 + 1 + 2 + 4 + 2 + 3 = 20. Der Code meldet für Headset ebenfalls 20, doppelte Zeilen gibt es in dieser Teilmenge nicht.</p>
+<div aria-label="Aussagen des Copilot in Runde 2 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>produkt</code> bleibt eine normale Spalte, das Ergebnis hat 2 Spalten.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>produkt</code> und <code>gesamtmenge</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Das Ergebnis hat eine Zeile je Produkt.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt nur je Schreibweise: 11 Zeilen für 10 Produkte, weil <code>Tastatur</code> doppelt vorkommt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die größte Menge steht oben.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: absteigend sortiert, Maus mit 275 steht oben.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Dockingstation kommt in den ersten 10 Zeilen auf 3 + 1 + 4 = 8.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt, von Hand nachgerechnet: 8.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>menge</code> hat keine leeren Werte, die Summen sind also vollständig.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: 0 leere Werte. Vollständig heißt aber nicht richtig, siehe unten.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Schreibweisen werden exakt getrennt, ein Leerzeichen am Ende ergibt eine eigene Zeile.</th>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>'Tastatur'</code> 44 und <code>'Tastatur '</code> 6.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung: übernommen, mit 2 Hinweisen.</strong></p>
+<ol>
+<li><code>Tastatur</code> ist wegen des Leerzeichens am Ende auf 44 und 6 geteilt.</li>
+<li>Die Zahlen taugen erst nach der Bereinigung als Kennzahl. Bei Maus stammen 250 der 275 Stück aus 1 Zeile, und in 5 Produkten zählt die Summe Kopien mit.</li>
+</ol>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Die 9 Befunde</h2><p class="klede">Was vor der Bereinigung zu klären ist.</p></div></div>
+<p>Jeder Befund nennt, was auffällt, wo es steht, wie viele Zeilen betroffen sind und warum das stört. Die Punkte ① bis ⑤ verweisen auf Kapitel 3, „Schritt 4“ ist Runde 2 in Kapitel 4.</p>
+<div aria-label="Die 9 Befunde" class="tabelle" role="region" tabindex="0"><table class="befunde">
+<thead>
+<tr>
+<th scope="col">Nr.</th>
+<th scope="col">Befund</th>
+<th scope="col">Spalte</th>
+<th scope="col">Umfang</th>
+<th scope="col">Warum das stört</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr." scope="row">1</th>
+<td data-label="Befund">Datum im Format TT.MM.JJJJ statt JJJJ-MM-TT, die Spalte ist Text (<code>str</code>)</td>
+<td data-label="Spalte"><code>datum</code></td>
+<td data-label="Umfang">20 von 168 Zeilen, 0 leer (Punkt ①, ⑤)</td>
+<td data-label="Warum das stört">Zeitauswertungen sortieren falsch oder lassen diese Zeilen aus.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">2</th>
+<td data-label="Befund">Exakt doppelte Zeilen</td>
+<td data-label="Spalte">alle Spalten</td>
+<td data-label="Umfang">6 zusätzliche Kopien, 12 beteiligte Zeilen (Punkt ④)</td>
+<td data-label="Warum das stört">Jede Summe und Anzahl zählt diese Bestellungen doppelt.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">3</th>
+<td data-label="Befund">Gleiche Bestellnummer mit anderem Inhalt</td>
+<td data-label="Spalte"><code>bestell_id</code></td>
+<td data-label="Umfang">2 Nummern (2025, 2156) in 4 Zeilen (Punkt ④)</td>
+<td data-label="Warum das stört">Der Schlüssel ist nicht eindeutig, welche Zeile gilt, ist offen.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">4</th>
+<td data-label="Befund">E-Mail fehlt</td>
+<td data-label="Spalte"><code>kunde_email</code></td>
+<td data-label="Umfang">12 von 168 Zeilen (Punkt ②)</td>
+<td data-label="Warum das stört">Auswertungen je Kunde lassen diese Bestellungen weg.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">5</th>
+<td data-label="Befund">Kategorie fehlt, Zubehör in 3 Schreibweisen</td>
+<td data-label="Spalte"><code>kategorie</code></td>
+<td data-label="Umfang">5 leer; <code>Zubehör</code> 101, <code>zubehör</code> 6, <code>Zubehoer</code> 4 (Punkt ③)</td>
+<td data-label="Warum das stört">Eine Gruppierung je Kategorie zerfällt in 3 Zubehör-Gruppen, 5 Zeilen fallen heraus.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">6</th>
+<td data-label="Befund">Länder in mehreren Schreibweisen</td>
+<td data-label="Spalte"><code>land</code></td>
+<td data-label="Umfang">Deutschland als <code>DE</code> 122, <code>Deutschland</code> 4, <code>de</code> 3, zusammen 129; <code>Österreich</code> 2 neben <code>AT</code> 21 (Punkt ③)</td>
+<td data-label="Warum das stört">Umsatz je Land verteilt sich auf mehrere Gruppen.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">7</th>
+<td data-label="Befund">Produktname mit Leerzeichen am Ende</td>
+<td data-label="Spalte"><code>produkt</code></td>
+<td data-label="Umfang"><code>'Tastatur '</code> 3 Zeilen neben <code>Tastatur</code> 16 (Punkt ③)</td>
+<td data-label="Warum das stört">Je Produkt entstehen 2 Tastatur-Gruppen.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">8</th>
+<td data-label="Befund">Menge 0 oder negativ, dazu 1 sehr große Menge</td>
+<td data-label="Spalte"><code>menge</code></td>
+<td data-label="Umfang">3 Zeilen ≤ 0 (0, 0, -2), 1 Zeile mit 250, sonst 1 bis 4 (Punkt ⑤)</td>
+<td data-label="Warum das stört">Die Menge -2 senkt die Summen, die 2 Zeilen mit Menge 0 zählen als Bestellung ohne Stück. Die 1 Zeile mit 250 liefert 250 der 275 Mäuse in der Gesamtmenge je Produkt (Schritt 4).</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">9</th>
+<td data-label="Befund">Preis 0 oder negativ</td>
+<td data-label="Spalte"><code>preis_eur</code></td>
+<td data-label="Umfang">3 Zeilen: 2 mal 0,00, 1 mal -59,90 (Punkt ⑤)</td>
+<td data-label="Warum das stört">Umsätze werden zu niedrig oder negativ.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Zusatz: Umsatz je Befund</h2><p class="klede">Wie viel Geld an jedem Befund hängt.</p></div></div>
+<p>Für jeden Befund wird der Umsatz der betroffenen Zeilen addiert (Menge mal Preis) und mit dem Gesamtumsatz verglichen. So wird aus der Frage, welcher Befund am meisten stört, eine Messung. Der Umsatz liegt in einer eigenen Variable, <code>df</code> bekommt keine neue Spalte.</p>
+<div class="notebook-zelle" id="zelle-46"><p class="kklein">Notebook Zelle 46, Ausführung 19</p><pre><code># Umsatz je Zeile als eigene Variable, df bleibt unverändert
+umsatz = df["menge"] * df["preis_eur"]
+gesamt = umsatz.sum()
+
+masken = pd.DataFrame({
+    "1 Datum TT.MM.JJJJ": passt_nicht,
+    "2 Zusätzliche exakte Kopie": df.duplicated(),
+    "3 Bestellnummer mit anderem Inhalt": pd.Series(df.index.isin(konflikt[konflikt].index), index=df.index),
+    "4 E-Mail fehlt": df["kunde_email"].isna(),
+    "5 Kategorie leer oder Schreibvariante": df["kategorie"].isna() | df["kategorie"].isin(["zubehör", "Zubehoer"]),
+    "6 Land in Schreibvariante": df["land"].isin(["Deutschland", "de", "Österreich"]),
+    "7 Produktname mit Leerzeichen": mit_leerzeichen,
+    "8a Menge 0 oder negativ": verstoss_menge,
+    "8b Menge 250": df["menge"] == 250,
+    "9 Preis 0 oder negativ": verstoss_preis,
+})
+befunde_je_zeile = masken.sum(axis=1)
+print("Gesamtumsatz aller", len(df), "Zeilen in Euro:", round(gesamt, 2))
+print("Zeilen mit mehr als 1 Befund:", int((befunde_je_zeile &gt; 1).sum()),
+      "| mit genau 1:", int((befunde_je_zeile == 1).sum()), "| ohne Befund:", int((befunde_je_zeile == 0).sum()))
+
+wirkung = (
+    pd.DataFrame({"Zeilen": masken.sum(), "Summe Umsatz in Euro": masken.apply(lambda m: umsatz[m].sum()).round(2)})
+    .assign(**{"Anteil am Gesamtumsatz in Prozent": lambda t: (100 * t["Summe Umsatz in Euro"] / gesamt).round(1)})
+    .rename_axis("Befund")
+)
+wirkung</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 46">Gesamtumsatz aller 168 Zeilen in Euro: 39752.5
+Zeilen mit mehr als 1 Befund: 0 | mit genau 1: 76 | ohne Befund: 92</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 46">                                       Zeilen  Summe Umsatz in Euro  \
+Befund                                                                
+1 Datum TT.MM.JJJJ                         20               4117.00   
+2 Zusätzliche exakte Kopie                  6                708.85   
+3 Bestellnummer mit anderem Inhalt          4                645.30   
+4 E-Mail fehlt                             12               2796.25   
+5 Kategorie leer oder Schreibvariante      15               3409.05   
+6 Land in Schreibvariante                   9               4236.70   
+7 Produktname mit Leerzeichen               3                239.40   
+8a Menge 0 oder negativ                     3               -258.00   
+8b Menge 250                                1               4975.00   
+9 Preis 0 oder negativ                      3               -119.80   
+
+                                       Anteil am Gesamtumsatz in Prozent  
+Befund                                                                    
+1 Datum TT.MM.JJJJ                                                  10.4  
+2 Zusätzliche exakte Kopie                                           1.8  
+3 Bestellnummer mit anderem Inhalt                                   1.6  
+4 E-Mail fehlt                                                       7.0  
+5 Kategorie leer oder Schreibvariante                                8.6  
+6 Land in Schreibvariante                                           10.7  
+7 Produktname mit Leerzeichen                                        0.6  
+8a Menge 0 oder negativ                                             -0.6  
+8b Menge 250                                                        12.5  
+9 Preis 0 oder negativ                                              -0.3  </pre></div>
+<figure><a href="../bilder/w01t04-umsatzwirkung.png"><img alt="Ausgeführte Notebook-Zelle 46 mit der Ausführungsnummer 19: Gesamtumsatz 39752.5 Euro und eine Tabelle mit Zeilen, Umsatz und Anteil je Befund, die Zeile mit Menge 250 trägt 4975 Euro und 12,5 Prozent" height="1469" src="../bilder/w01t04-umsatzwirkung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 46 (im Bild In [19]): Umsatz der betroffenen Zeilen je Befund.</figcaption></figure>
+<div class="notebook-zelle" id="zelle-47"><p class="kklein">Notebook Zelle 47, Ausführung 20: Teilmengen für die Handzählung</p><pre><code># Handzählung für 3 Summen aus der Tabelle, vorher auf doppelte Zeilen prüfen
+handzaehlung("2 Zusätzliche exakte Kopie", masken["2 Zusätzliche exakte Kopie"],
+             wirkung.loc["2 Zusätzliche exakte Kopie", "Summe Umsatz in Euro"],
+             ["bestell_id", "menge", "preis_eur"], umsatz=umsatz)
+handzaehlung("3 Bestellnummer mit anderem Inhalt", masken["3 Bestellnummer mit anderem Inhalt"],
+             wirkung.loc["3 Bestellnummer mit anderem Inhalt", "Summe Umsatz in Euro"],
+             ["bestell_id", "menge", "preis_eur"], umsatz=umsatz)
+handzaehlung("9 Preis 0 oder negativ", masken["9 Preis 0 oder negativ"],
+             wirkung.loc["9 Preis 0 oder negativ", "Summe Umsatz in Euro"],
+             ["bestell_id", "menge", "preis_eur"], umsatz=umsatz)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 47">2 Zusätzliche exakte Kopie: 6 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 708.85
+     bestell_id  menge  preis_eur  umsatz
+61         2074      3     129.00  387.00
+88         2112      1      49.50   49.50
+94         2033      2       9.95   19.90
+121        2021      2      89.00  178.00
+149        2035      1      24.95   24.95
+152        2079      1      49.50   49.50
+
+3 Bestellnummer mit anderem Inhalt: 4 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: 645.3
+     bestell_id  menge  preis_eur  umsatz
+53         2156      2       9.95    19.9
+54         2025      1      59.90    59.9
+58         2156      1      49.50    49.5
+134        2025      4     129.00   516.0
+
+9 Preis 0 oder negativ: 3 Zeilen | doppelte Zeilen darin: 0 | Wert des Codes: -119.8
+     bestell_id  menge  preis_eur  umsatz
+16         2027      2      -59.9  -119.8
+71         2122      1        0.0     0.0
+132        2101      3        0.0     0.0</pre></div>
+<p>Von Hand nachgerechnet sind 4 der 10 Summen. Kopien: 387,00 + 49,50 + 19,90 + 178,00 + 24,95 + 49,50 = 708,85. Nummern mit anderem Inhalt: 19,90 + 59,90 + 49,50 + 516,00 = 645,30. Menge 250: 250 × 19,90 = 4.975,00, geteilt durch 39.752,50 ergibt das 12,5 %. Preis 0 oder negativ: 2 × (-59,90) = -119,80. Alle 4 stimmen mit dem Code überein.</p>
+<ul>
+<li>Die Zeile mit den 250 Mäusen wiegt am schwersten: 4.975,00 € sind 12,5 % des Umsatzes und mehr als 7 Mal so viel wie alle 6 Kopien zusammen (708,85 €).</li>
+<li>Datum und Länder hängen an 10,4 % und 10,7 % des Umsatzes. Die Gesamtsumme stimmt trotzdem: Beim Datum fehlen die Zeilen nur in einer Auswertung je Monat, bei den Ländern landen sie in der falschen Gruppe.</li>
+<li>Keine Zeile trägt mehr als 1 Befund, die Summen überschneiden sich also nicht.</li>
+</ul>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Beispiele und Werkzeuge</h2><p class="klede">Was geprüft, angepasst und warum gewählt wurde.</p></div></div>
+<p>Codebeispiele aus dem Kursmaterial sind nicht ungeprüft übernommen. Die Tabelle zeigt, was die Prüfung an dieser Datei ergab und was danach anders gelöst ist. Die Ausgaben dazu stehen in Zelle 59 des Notebooks, sie ist mit „Zelle oben“ gemeint. „Schritt 1“ ist die Ladezelle aus Kapitel 1.</p>
+<div aria-label="Geprüfte und angepasste Codebeispiele" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Beispiel</th>
+<th scope="col">Geprüft</th>
+<th scope="col">Angepasst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 1: <code>pd.read_csv("profiling_bestellungen.csv")</code></th>
+<td data-label="Geprüft">Laden ergibt <code>(168, 8)</code> (Schritt 1). Zusätzlich in einem leeren Ordner ohne Datei ausprobiert: Die letzte Zeile des Fehlers lautet <code>FileNotFoundError: Kursdatei fehlt neben dem Notebook: profiling_bestellungen.csv</code>.</td>
+<td data-label="Angepasst">1 Pfadvariable <code>CSV_PFAD</code> für Existenzprüfung und Laden; fehlt die Datei, steht eine eigene Meldung in der letzten Zeile.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 2: <code>df.head(10)</code></th>
+<td data-label="Geprüft">Die Ausgabe enthält <code>kunde_email</code> und geht als Kontext an den Copilot.</td>
+<td data-label="Angepasst">Dieselben 10 Zeilen und 8 Spalten, <code>kunde_email</code> maskiert, leere Felder bleiben leer (Anzeige <code>NaN</code>).</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 3: <code>df["land"].value_counts()</code></th>
+<td data-label="Geprüft">An <code>kategorie</code> ausgeführt: gezählt werden nur 163 von 168 Zeilen, die 5 leeren fehlen.</td>
+<td data-label="Angepasst">Hier mit <code>value_counts(dropna=False)</code>.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 4: <code>df[df["menge"] &lt;= 0]</code></th>
+<td data-label="Geprüft">Ausgeführt: 3 Zeilen, dieselben wie hier.</td>
+<td data-label="Angepasst">Die Fachregel <code>menge &gt; 0</code> steht im Code und wird verneint. Das Ergebnis ist gleich, die Regel bleibt lesbar.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 5: <code>df["datum"].str.contains(".", regex=False).sum()</code></th>
+<td data-label="Geprüft">Ausgeführt: 20, dieselbe Zahl wie hier. Gezählt wird aber nur der Punkt, nicht, ob ein echtes Datum dahintersteht.</td>
+<td data-label="Angepasst"><code>pd.to_datetime(..., format="%Y-%m-%d", errors="coerce")</code> in eigener Variable: zählt jedes abweichende Format, und die Lesart TT.MM.JJJJ zeigt, dass alle 20 echte Daten sind.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 6: <code>df[df["bestell_id"].duplicated(keep=False)]</code></th>
+<td data-label="Geprüft">Ausgeführt: 16 Zeilen, darin 12 aus exakten Kopien und 4 aus den 2 Schlüsselkonflikten, gemischt.</td>
+<td data-label="Angepasst">Erst <code>drop_duplicates()</code> in eigener Variable, dann doppelte Nummern: trennt 6 Kopien von 2 Konflikten.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 7: <code>df["umsatz"] = df["menge"] * df["preis_eur"]</code></th>
+<td data-label="Geprüft">Nicht an <code>df</code> ausgeführt, weil es <code>df</code> eine Spalte hinzufügt; heute wird nichts geändert. Die Zelle oben zeigt: <code>umsatz</code> ist keine Spalte von <code>df</code>.</td>
+<td data-label="Angepasst"><code>umsatz</code> als eigene Variable im Zusatz.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 8: <code>df.groupby("kategorie")["umsatz"].sum()</code></th>
+<td data-label="Geprüft">Mit der Variable <code>umsatz</code> ausgeführt: 5 Gruppen aus 163 von 168 Zeilen. Die 5 Zeilen ohne Kategorie fallen still heraus, Zubehör zerfällt in 3 Gruppen.</td>
+<td data-label="Angepasst">Nicht als Kennzahl übernommen. Gruppiert wird hier nach <code>produkt</code>, Kategorien werden mit <code>dropna=False</code> gezählt.</td>
+</tr>
+<tr>
+<th data-label="Beispiel" scope="row">Beispiel 9: Kette mit Filter <code>menge &gt; 0</code></th>
+<td data-label="Geprüft">Mit <code>menge</code> statt Umsatz ausgeführt: Dockingstation 56 mit Filter, 54 ohne. Der Unterschied ist Zeile 2019 mit Menge -2: 54 + 2 = 56.</td>
+<td data-label="Angepasst">Runde 2 ohne Filter: Heute wird nichts aussortiert, die Wirkung der Mengen 0 und -2 soll sichtbar bleiben.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Warum dieses Werkzeug?</h3>
+<div aria-label="Werkzeuge mit Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Werkzeug</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>Path</code> mit <code>is_file()</code> vor dem Laden</th>
+<td data-label="Grund">Fehlt die Datei, sagt eine eigene Meldung in der letzten Zeile, welche Datei fehlt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>pd.read_csv</code> ohne Zusatzangaben</th>
+<td data-label="Grund">Komma und UTF-8 sind in pandas der Standard, <code>(168, 8)</code> und lesbare Umlaute bestätigen, dass beides passt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>shape</code> und <code>dtypes</code></th>
+<td data-label="Grund">Zeigen in 2 Zeilen, ob Größe und Typen zur Erwartung passen, bevor eine Spalte geprüft wird.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>isna().sum()</code></th>
+<td data-label="Grund">Zählt fehlende Werte je Spalte in einem Schritt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>value_counts(dropna=False)</code></th>
+<td data-label="Grund">Macht Schreibweisen sichtbar und zählt fehlende Werte mit, statt sie zu verschweigen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>describe()</code></th>
+<td data-label="Grund">Zeigt bei Zahlen Minimum, Maximum und Median, daran fallen Ausreißer sofort auf.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>duplicated()</code> und <code>drop_duplicates()</code></th>
+<td data-label="Grund">Trennen exakte Kopien von Schlüsselkonflikten, wenn sie nacheinander auf ganze Zeilen und auf <code>bestell_id</code> angewendet werden.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Bool-Maske mit <code>df.loc</code></th>
+<td data-label="Grund">Die Bedingung ist die Fachregel, und die gefilterten Zeilen sind der Beleg zur Zahl.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>pd.to_datetime(..., format="%Y-%m-%d", errors="coerce")</code> in eigener Variable</th>
+<td data-label="Grund">Zählt, was nicht zum erwarteten Format passt, ohne die Spalte zu ändern.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>groupby</code> mit <code>agg</code> und <code>sort_values</code> als Kette</th>
+<td data-label="Grund">Liest sich wie der deutsche Satz und lässt sich Zeile für Zeile prüfen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Maskierte Kopie mit <code>map</code></th>
+<td data-label="Grund">Im Prompt stehen alle Spalten, aber keine E-Mail-Adresse aus der Datei.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>hashlib.sha256</code></th>
+<td data-label="Grund">Vergleicht am Ende die Prüfsumme der Datei mit der Prüfsumme der Kursdatei: gleicher Wert heißt gleicher Inhalt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>umsatz</code> als eigene Variable (<code>menge</code> mal <code>preis_eur</code>)</th>
+<td data-label="Grund">Misst die Geldwirkung je Befund, ohne <code>df</code> eine Spalte hinzuzufügen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Hilfszelle <code>handzaehlung</code></th>
+<td data-label="Grund">Zeigt für jede Handzählung zuerst doppelte Zeilen, dann Teilmenge und Wert des Codes, immer in derselben Form.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Reflexion und Grenzen</h2><p class="klede">Was zuerst geklärt werden sollte und was offen bleibt.</p></div></div>
+<blockquote>Zuerst würde ich die Zeile mit den 250 Mäusen klären, denn sie allein steht für 4.975 Euro, also 12,5 Prozent des ganzen Umsatzes, und das hat mich beim ersten Hinsehen kurz schlucken lassen. Danach kommen die 6 zusätzlichen Kopien mit 708,85 Euro, weil sie jede Summe und jede Anzahl still nach oben ziehen, und die 2 doppelt vergebenen Bestellnummern, bei denen offen ist, welche Zeile gilt. Datum und Länder-Schreibweisen hängen zwar an je rund einem Zehntel des Umsatzes, ändern die Gesamtsumme aber nicht: Beim Datum fehlen die Zeilen nur in einer Auswertung je Monat, bei den Ländern landen sie in der falschen Gruppe.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, 3 Sätze.</p>
+<h3>Nachweis: nichts geändert</h3>
+<p>Am Ende wird <code>df</code> mit der frisch geladenen Datei verglichen und die Prüfsumme der Datei mit der Prüfsumme der Kursdatei.</p>
+<div class="notebook-zelle" id="zelle-64"><p class="kklein">Notebook Zelle 64, Ausführung 25</p><pre><code>import hashlib
+from pathlib import Path
+
+frisch = pd.read_csv(CSV_PFAD)
+print("df gleich der frisch geladenen Datei:", df.equals(frisch))
+print("Form von df:", df.shape)
+print("Spalten von df:", list(df.columns))
+SHA256_KURSDATEI = "5e729f92b4b53998e30810be54e6549afdf924aa4ad88575dcddc23a6aa3bcaf"
+sha256_datei = hashlib.sha256(Path(CSV_PFAD).read_bytes()).hexdigest()
+print("SHA256 der Datei:", sha256_datei)
+print("gleich der Prüfsumme der Kursdatei:", sha256_datei == SHA256_KURSDATEI)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 64">df gleich der frisch geladenen Datei: True
+Form von df: (168, 8)
+Spalten von df: ['bestell_id', 'datum', 'kunde_email', 'produkt', 'kategorie', 'menge', 'preis_eur', 'land']
+SHA256 der Datei: 5e729f92b4b53998e30810be54e6549afdf924aa4ad88575dcddc23a6aa3bcaf
+gleich der Prüfsumme der Kursdatei: True</pre></div>
+<h3>Grenzen</h3>
+<ul>
+<li>Der Umsatz der betroffenen Zeilen ist nicht der Fehler selbst. Ist 250 ein Tippfehler, kennt nur der Absender die richtige Menge.</li>
+<li>Ob 0 eine Gratiszugabe und ein negativer Wert eine Gutschrift ist, sagen die Daten nicht.</li>
+<li>Alle 20 abweichenden Datumswerte lassen sich als TT.MM.JJJJ lesen. Dass wirklich immer der Tag vorne steht, ist damit nicht für jede Zeile bewiesen.</li>
+<li>Von Hand geprüft sind kleine Teilmengen. Der Gesamtumsatz über 168 Zeilen ist nicht von Hand addiert.</li>
+<li>Die Kursdaten sind erfunden.</li>
+</ul>
+</section>
+<figure id="plan"><a href="../plan/plan-w01t04-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W01T04: Rohdatei mit 168 Zeilen, 5 Prüfpunkte der Checkliste, Copilot-Loop mit 2 Runden, 9 Befunde, Umsatz je Befund, Reflexion und Nachweis der unveränderten Daten" height="1242" src="../plan/plan-w01t04-v01.png" width="2320"/></a><figcaption>Datenfluss W01T04, Endstand. <a href="../plan/plan-w01t04-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 1 Tag 4, 03.12.2026: Aufgabenstellung zum Profil-Bericht mit Aufgabendatei. Kursmaterial wird hier nicht weitergegeben.</li>
+<li>Aufgabendatei <code>profiling_bestellungen.csv</code> im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/tree/main/Aufgaben/Woche_1/Tag_04">Tagesordner</a>; SHA256 in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_1/Tag_04/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w01t04/Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb">Notebook W01T04</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop.</li>
+<li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.value_counts.html">Series.value_counts</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html">DataFrame.duplicated</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html">DataFrame.groupby</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html">DataFrame.describe</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html">to_datetime</a>.</li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 1" class="blaettern"><a class="knopf zweit" href="w01t03.html">← Zurück: Tag 3</a><span class="knopf aus">Weiter: Tag 5 folgt</span></nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 1 Tag 4</span><a href="index.html">Woche 1</a><span>Stand 03.12.2026</span></footer>
+</div>
+</body>
+</html>

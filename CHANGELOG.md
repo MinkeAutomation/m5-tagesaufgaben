@@ -27,6 +27,25 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w01t04 (2026-12-03)
+
+Status: ✅ Live, abgegeben am Do 03.12.2026.
+
+### Neu
+- Profil-Bericht: `profiling_bestellungen.csv` (168 Zeilen, 8 Spalten) nach 5 Prüfpunkten untersucht, 9 Befunde mit Zahl und Grund. 2 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage geprüft, der Code an allen 168 Zeilen, Headset mit 20 Stück von Hand nachgezählt.
+- Zusatz: Umsatz je Befund. Die Zeile mit Menge 250 trägt 4.975,00 € von 39.752,50 € (12,5 %).
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_1/Tag_04/PRUEFSUMMEN.sha256`.
+
+### Geändert
+- Navigation von Tag 1 bis 3, Wochenseite und Modulseite verlinken Tag 4. Die Wochenseite zeigt die Pläne aller 4 Tage als Bild.
+- Tag 2 und 3: Kopfzeile und Inhaltsverzeichnis wie bei den übrigen Tagen, der Plan steht vor den Quellen.
+
+### Behoben
+- Einzelner Punkt in eigener Zeile unter Bildunterschriften.
+- Druck: Notebook-Abbildungen in voller Satzbreite, keine fast leere Schlussseite bei Tag 2 und 3, kein getrenntes Wort „Status“ im Tabellenkopf.
+
+Belege: [Notebook](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb), [Tagesseite](docs/woche1/w01t04.html).
+
 ## w01t03 (2026-12-02)
 
 Status: ✅ Live, abgegeben am Mi 02.12.2026.

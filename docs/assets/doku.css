@@ -207,7 +207,7 @@ code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); 
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.45; }
 caption { text-align: left; padding: 0.8rem 1rem 0.4rem; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 th, td { padding: 0.55rem 0.8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-thead th { font-family: var(--display); font-weight: 700; font-size: 0.86rem; background: var(--paper); border-bottom: 1.5px solid var(--line-strong); }
+thead th { hyphens: manual; font-family: var(--display); font-weight: 700; font-size: 0.86rem; background: var(--paper); border-bottom: 1.5px solid var(--line-strong); }
 tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
 tbody th { font-weight: 600; font-family: var(--display); }
 td.z, th.z { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -257,7 +257,7 @@ pre code { background: none; padding: 0; font-size: inherit; }
 
 /* Abbildungen */
 figure { margin: 1.8rem 0 2.2rem; }
-figure a { display: block; }
+figure > a { display: block; }
 figure img { display: block; width: 100%; height: auto; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
 figcaption { font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; color: var(--muted); margin-top: 0.6rem; max-width: 100ch; }
 figcaption strong { color: var(--ink); font-weight: 600; }
@@ -373,8 +373,8 @@ button.knopf { cursor: pointer; font: inherit; font-family: var(--display); font
   thead { display: table-header-group; }
   tr { break-inside: avoid; }
   figure { margin: 1rem 0; }
-  /* Screenshots im Druck begrenzen, damit sie neben Text auf eine Seite passen. */
-  figure:not(#plan) img { width: auto; max-width: 100%; max-height: 115mm; display: block; margin: 0 auto; }
+  /* Screenshots im Druck in voller Satzbreite, damit ihre Schrift lesbar bleibt. */
+  figure:not(#plan) img { width: auto; max-width: 100%; max-height: 225mm; display: block; margin: 0 auto; }
   figure#plan { page: quer; break-before: auto; margin: 0; }
   figure#plan img { width: 100%; max-height: 165mm; object-fit: contain; }
   a { color: var(--ink); }
@@ -393,4 +393,27 @@ button.knopf { cursor: pointer; font: inherit; font-family: var(--display); font
   figure#plan { page: quer; break-before: page; break-after: page; }
   .notebook-zelle { break-inside: auto; }
   .notebook-zelle pre { font-size: 8pt; }
+  .notebook-zelle pre.tab { font-size: 7.5pt; white-space: pre-wrap; overflow: visible; }
+}
+
+/* Ausgaben mit Spalten: nicht umbrechen, auf schmalen Schirmen seitlich rollen */
+@media screen {
+  .notebook-zelle pre.tab { white-space: pre; overflow-wrap: normal; }
+}
+.notiz.antwort p, .notiz.antwort ul { margin: 0 0 0.8rem; }
+.notiz.antwort pre { margin: 0.6rem 0 1rem; }
+.inhalt h2.inhaltstitel { margin-top: 1.6rem; }
+
+/* Code zeichengenau zeigen: keine Ligaturen, doppelte Leerzeichen bleiben (ab Tag 4) */
+.zeichengenau code, .zeichengenau pre { font-variant-ligatures: none; }
+.zeichengenau :not(pre) > code { white-space: pre-wrap; }
+.zeichengenau .notebook-zelle .kklein { max-width: none; hyphens: manual; }
+.notebook-zelle pre .frage { display: block; max-width: 100ch; white-space: pre-wrap; }
+.befunde td:nth-child(3) code { white-space: nowrap; }
+td[data-label="Status"] { hyphens: manual; white-space: nowrap; }
+@media print {
+  .notebook-zelle .kklein { break-after: avoid; }
+  /* Ausgaben und Tabellen nicht trennen, solange sie auf 1 Seite passen */
+  .zeichengenau pre.ausgabe, .zeichengenau .tabelle { break-inside: avoid; }
+  td[data-label="Links"] { width: 34%; }
 }
