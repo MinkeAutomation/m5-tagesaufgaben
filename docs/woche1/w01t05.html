@@ -200,7 +200,7 @@ pd.DataFrame({"vor den Dubletten": {k: gezaehlt[k] for k in nach_dubletten}, "na
 <ul>
 <li><strong>Befund:</strong> 7 zusätzliche Kopien, jede Zeile in allen 7 Spalten gleich (Bestellnummern 2001, 2012, 2029, 2030, 2031, 2033, 2048, je 2 Mal). Nach <code>bestell_id</code> gezählt sind es ebenfalls 7, und es gibt 0 Bestellnummern mit anderem Inhalt.</li>
 <li><strong>Regel:</strong> Zeilen entfernen, die eine frühere Zeile in allen Spalten wiederholen (<code>drop_duplicates()</code> auf die ganze Zeile), die erste bleibt.</li>
-<li><strong>Begründung:</strong> Eine Kopie der ganzen Zeile mit derselben <code>bestell_id</code> ist eine Wiederholung des Exports, bei ihr ist klar, welcher Inhalt gilt. Eine gleiche <code>bestell_id</code> allein wäre kein solcher Beweis: Hätte eine Nummer 2 verschiedene Bestellungen, würde das Löschen nach Nummer eine echte Bestellung entfernen. Hier liefern beide Kriterien dieselben 7 Zeilen, die ganze Zeile ist trotzdem das vorsichtigere Kriterium.</li>
+<li><strong>Begründung:</strong> Eine Kopie der ganzen Zeile wiederholt eine vorhandene Zeile vollständig, einschließlich <code>bestell_id</code>; bei ihr ist klar, welcher Inhalt gilt. Eine gleiche <code>bestell_id</code> allein wäre kein solcher Beweis: Hätte eine Nummer 2 verschiedene Bestellungen, würde das Löschen nach Nummer eine echte Bestellung entfernen. Hier liefern beide Kriterien dieselben 7 Zeilen, die ganze Zeile ist trotzdem das vorsichtigere Kriterium.</li>
 <li><strong>Beleg:</strong> 60 -&gt; 53 Zeilen, danach 0 doppelte Zeilen, 0 doppelte <code>bestell_id</code> und 53 verschiedene Nummern in 53 Zeilen. Ab hier steht 1 Zeile für 1 Bestellung. Die Zahlen der Befunde 2 bis 5 sind vor und nach den Dubletten gleich (12, 19, 6, 5), die Kopien betreffen also keinen anderen Befund.</li>
 </ul>
 </div>
@@ -697,7 +697,7 @@ Zeitraum nach dem Zurücklesen: 2026-03-02 bis 2026-03-31 | Umsatz in Euro: 7026
 </tbody>
 </table></div>
 <h3>Vergleichsprüfungen an dieser Datei</h3>
-<p>Fünf gängige Schreibweisen für die Bereinigung wurden zusätzlich als eigene Vergleichsprüfungen an dieser Datei ausgeführt. <code>df</code> und <code>roh</code> bleiben dabei unverändert.</p>
+<p>5 gängige Schreibweisen für die Bereinigung wurden zusätzlich als eigene Vergleichsprüfungen an dieser Datei ausgeführt. <code>df</code> und <code>roh</code> bleiben dabei unverändert.</p>
 <div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 29: Vergleichsprüfungen ausgeführt</p><pre><code># Vergleichsprüfungen gängiger Schreibweisen an dieser Datei, in eigenen Variablen
 print("Beispiel 1, drop_duplicates auf roh:", len(roh), "-&gt;", len(roh.drop_duplicates()))
 b2 = pd.to_datetime(roh.drop_duplicates()["datum"], format="mixed")
