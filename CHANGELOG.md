@@ -27,6 +27,22 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w01t05 (2026-12-04)
+
+Status: ✅ Live, abgegeben am Fr 04.12.2026.
+
+### Neu
+- Bereinigung: `bestellungen_maerz_roh.csv` (60 Zeilen, 7 Spalten) entlang von 5 Befunden bereinigt, je Befund Regel, Grund und Beleg. Die 5 Zahlen der Befundliste vorher selbst nachgezählt, 5 von 5 gleich.
+- 7 Dubletten entfernt (60 auf 53 Zeilen), Datum mit 2 festen Formaten statt Raten, Preis von Text zu Zahl, 6 Schreibweisen auf `DE` und `AT`, 5 fehlende E-Mails behalten und begründet.
+- 3 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet. 2 Mal ungefragtes `str.strip()` gestrichen, 0 Werte betroffen.
+- Vorher-Nachher: Umsatz 7.026,30 €, Zeitraum 02.03. bis 31.03.2026, `DE` 39 und `AT` 14 Zeilen. Ergebnis `bestellungen_clean.parquet` mit Rück-Test.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_1/Tag_05/PRUEFSUMMEN.sha256` mit CSV und Parquet.
+
+### Geändert
+- Navigation von Tag 1 bis 4, Wochenseite und Modulseite verlinken Tag 5. Die Wochenseite verlinkt die 5 Abgabe-PDFs am Release w01 und zeigt den Plan von Tag 5.
+
+Belege: [Notebook](Aufgaben/Woche_1/Tag_05/Woche1_Tag5.ipynb), [Tagesseite](docs/woche1/w01t05.html).
+
 ## w01t04 (2026-12-03)
 
 Status: ✅ Live, abgegeben am Do 03.12.2026.

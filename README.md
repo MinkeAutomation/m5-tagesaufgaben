@@ -2,14 +2,14 @@
 
 Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung & Governance“, Syntax Institut, Kurs KI_DPG_26-02. Je Kurstag ein ausgeführtes Notebook und eine Tagesseite, je Woche eine Wochenseite. Die Aufgabendaten sind erfunden.
 
-**Stand 03.12.2026: Woche 1 Tag 1 bis Tag 4 abgegeben.**
+**Stand 04.12.2026: Woche 1 Tag 1 bis Tag 5 abgegeben.**
 
 ## In 2 Minuten
 
 1. [Modulseite](https://minkeautomation.github.io/m5-tagesaufgaben/)
 2. [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/)
-3. [Tag 4: Der Profil-Bericht](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t04.html)
-4. [Notebook Tag 4](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb), [Tag 3](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb), [Tag 2](Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb), [Tag 1](Aufgaben/Woche_1/Tag_01/Woche1_Tag1.ipynb)
+3. [Tag 5: Der Wochenputz](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t05.html)
+4. [Notebook Tag 5](Aufgaben/Woche_1/Tag_05/Woche1_Tag5.ipynb), [Tag 4](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb), [Tag 3](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb), [Tag 2](Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb), [Tag 1](Aufgaben/Woche_1/Tag_01/Woche1_Tag1.ipynb)
 5. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Tage
@@ -20,7 +20,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 | 1 | 2 | Di 01.12.2026 | ✅ abgegeben | Datenformate: Format-Dreikampf | [Woche1_Tag2.ipynb](Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb) | [W01T02](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t02.html) |
 | 1 | 3 | Mi 02.12.2026 | ✅ abgegeben | Copilot-Loop: Das Loop-Protokoll | [Woche1_Tag3.ipynb](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb) | [W01T03](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t03.html) |
 | 1 | 4 | Do 03.12.2026 | ✅ abgegeben | Profiling und Verben: Der Profil-Bericht | [Woche1_Tag4.ipynb](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb) | [W01T04](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t04.html) |
-| 1 | 5 | Fr 04.12.2026 | ⏳ folgt | folgt | folgt | folgt |
+| 1 | 5 | Fr 04.12.2026 | ✅ abgegeben | Bereinigung: Der Wochenputz | [Woche1_Tag5.ipynb](Aufgaben/Woche_1/Tag_05/Woche1_Tag5.ipynb) | [W01T05](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t05.html) |
 
 Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt.
 
@@ -37,6 +37,7 @@ Aufgaben/
     Tag_02/     Tagesaufgabe, CSV, JSON, 2 Parquet-Dateien, PRUEFSUMMEN.sha256
     Tag_03/     Tagesaufgabe, CSV mit Postleitzahlen, PRUEFSUMMEN.sha256
     Tag_04/     Tagesaufgabe, CSV für das Profil, PRUEFSUMMEN.sha256
+    Tag_05/     Tagesaufgabe, CSV für die Bereinigung, Parquet-Ergebnis, PRUEFSUMMEN.sha256
 docs/
   index.html    Modulseite
   woche1/
@@ -45,6 +46,7 @@ docs/
     w01t02.html Tagesseite Tag 2
     w01t03.html Tagesseite Tag 3
     w01t04.html Tagesseite Tag 4
+    w01t05.html Tagesseite Tag 5
   assets/       Gestaltung und lokale Schriften
   bilder/       Abbildungen aus den ausgeführten Notebooks
   plan/         Datenfluss je Tag, Excalidraw und PNG
@@ -66,7 +68,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen Tagesordner öffnen und alle Zellen der Reihe nach ausführen. Die Pfadzelle sucht zuerst neben dem Notebook; der Rückfall `../Daten/` in Tag 1 bis 3 unterstützt ältere Ablagen. In Tag 4 muss die CSV neben dem Notebook liegen. In Tag 2 ist der UTF-8-Ladefehler in Zelle 6 absichtlich, danach mit der nächsten Zelle fortfahren. Im Einrichtungs-Notebook gibt es ebenfalls einen absichtlichen Fehler.
+Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen Tagesordner öffnen und alle Zellen der Reihe nach ausführen. Die Pfadzelle sucht zuerst neben dem Notebook; der Rückfall `../Daten/` in Tag 1 bis 3 unterstützt ältere Ablagen. In Tag 4 und 5 muss die CSV neben dem Notebook liegen. In Tag 2 ist der UTF-8-Ladefehler in Zelle 6 absichtlich, danach mit der nächsten Zelle fortfahren. Im Einrichtungs-Notebook gibt es ebenfalls einen absichtlichen Fehler.
 
 ## Daten und Arbeitsweise
 
