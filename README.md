@@ -2,14 +2,14 @@
 
 Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung & Governance“, Syntax Institut, Kurs KI_DPG_26-02. Je Kurstag ein ausgeführtes Notebook und eine Tagesseite, je Woche eine Wochenseite. Die Aufgabendaten sind erfunden.
 
-**Stand 04.12.2026: Woche 1 Tag 1 bis Tag 5 abgegeben.**
+**Stand 07.12.2026: Woche 1 Tag 1 bis Tag 5 und Woche 2 Tag 1 abgegeben.**
 
 ## In 2 Minuten
 
 1. [Modulseite](https://minkeautomation.github.io/m5-tagesaufgaben/)
-2. [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/)
-3. [Tag 5: Der Wochenputz](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t05.html)
-4. [Notebook Tag 5](Aufgaben/Woche_1/Tag_05/Woche1_Tag5.ipynb), [Tag 4](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb), [Tag 3](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb), [Tag 2](Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb), [Tag 1](Aufgaben/Woche_1/Tag_01/Woche1_Tag1.ipynb)
+2. [Woche 2](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/), [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/)
+3. [Woche 2 Tag 1: Der schwere Fall](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t01.html)
+4. [Notebook Woche 2 Tag 1](Aufgaben/Woche_2/Tag_01/Woche2_Tag1.ipynb), [Woche 1 Tag 5](Aufgaben/Woche_1/Tag_05/Woche1_Tag5.ipynb), [Tag 4](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb), [Tag 3](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb), [Tag 2](Aufgaben/Woche_1/Tag_02/Woche1_Tag2.ipynb), [Tag 1](Aufgaben/Woche_1/Tag_01/Woche1_Tag1.ipynb)
 5. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Tage
@@ -21,8 +21,13 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 | 1 | 3 | Mi 02.12.2026 | ✅ abgegeben | Copilot-Loop: Das Loop-Protokoll | [Woche1_Tag3.ipynb](Aufgaben/Woche_1/Tag_03/Woche1_Tag3.ipynb) | [W01T03](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t03.html) |
 | 1 | 4 | Do 03.12.2026 | ✅ abgegeben | Profiling und Verben: Der Profil-Bericht | [Woche1_Tag4.ipynb](Aufgaben/Woche_1/Tag_04/Woche1_Tag4.ipynb) | [W01T04](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t04.html) |
 | 1 | 5 | Fr 04.12.2026 | ✅ abgegeben | Bereinigung: Der Wochenputz | [Woche1_Tag5.ipynb](Aufgaben/Woche_1/Tag_05/Woche1_Tag5.ipynb) | [W01T05](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/w01t05.html) |
+| 2 | 1 | Mo 07.12.2026 | ✅ abgegeben | Bereinigung: Der schwere Fall | [Woche2_Tag1.ipynb](Aufgaben/Woche_2/Tag_01/Woche2_Tag1.ipynb) | [W02T01](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t01.html) |
+| 2 | 2 | Di 08.12.2026 | ⏳ folgt | folgt | folgt | folgt |
+| 2 | 3 | Mi 09.12.2026 | ⏳ folgt | folgt | folgt | folgt |
+| 2 | 4 | Do 10.12.2026 | ⏳ folgt | folgt | folgt | folgt |
+| 2 | 5 | Fr 11.12.2026 | ⏳ folgt | folgt | folgt | folgt |
 
-Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt.
+Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6 des Moduls.
 
 ## Aufbau
 
@@ -38,6 +43,8 @@ Aufgaben/
     Tag_03/     Tagesaufgabe, CSV mit Postleitzahlen, PRUEFSUMMEN.sha256
     Tag_04/     Tagesaufgabe, CSV für das Profil, PRUEFSUMMEN.sha256
     Tag_05/     Tagesaufgabe, CSV für die Bereinigung, Parquet-Ergebnis, PRUEFSUMMEN.sha256
+  Woche_2/
+    Tag_01/     Tagesaufgabe, CSV für die Bereinigung, Parquet-Ergebnis, PRUEFSUMMEN.sha256
 docs/
   index.html    Modulseite
   woche1/
@@ -47,6 +54,9 @@ docs/
     w01t03.html Tagesseite Tag 3
     w01t04.html Tagesseite Tag 4
     w01t05.html Tagesseite Tag 5
+  woche2/
+    index.html  Wochenseite
+    w02t01.html Tagesseite Woche 2 Tag 1
   assets/       Gestaltung und lokale Schriften
   bilder/       Abbildungen aus den ausgeführten Notebooks
   plan/         Datenfluss je Tag, Excalidraw und PNG
@@ -68,10 +78,11 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen Tagesordner öffnen und alle Zellen der Reihe nach ausführen. Die Pfadzelle sucht zuerst neben dem Notebook; der Rückfall `../Daten/` in Tag 1 bis 3 unterstützt ältere Ablagen. In Tag 4 und 5 muss die CSV neben dem Notebook liegen. In Tag 2 ist der UTF-8-Ladefehler in Zelle 6 absichtlich, danach mit der nächsten Zelle fortfahren. Im Einrichtungs-Notebook gibt es ebenfalls einen absichtlichen Fehler.
+Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen Tagesordner öffnen und alle Zellen der Reihe nach ausführen. Die Pfadzelle sucht zuerst neben dem Notebook; der Rückfall `../Daten/` in Tag 1 bis 3 unterstützt ältere Ablagen. Ab Tag 4 muss die CSV neben dem Notebook liegen. In Tag 2 ist der UTF-8-Ladefehler in Zelle 6 absichtlich, danach mit der nächsten Zelle fortfahren. Im Einrichtungs-Notebook gibt es ebenfalls einen absichtlichen Fehler.
 
 ## Daten und Arbeitsweise
 
+- Alle Adressen in den Kursdaten sind erfunden (`@example.com`).
 - Rohdaten bleiben unverändert. Die SHA256-Werte je Tagesordner dokumentieren CSV, JSON und Ergebnisdateien. Parquet-Dateien erzeugt das Notebook; `beispiel.csv` stammt aus der Einrichtung.
 - CSV nie in Excel bearbeiten und speichern, da sich dabei Format und Kodierung ändern können.
 - Der Copilot erhält kleine Ausschnitte. Jeder Vorschlag wird anschließend an der ganzen Datei geprüft. Prompt, Antwort, Code, Ausgaben und Reflexion stehen im Notebook.

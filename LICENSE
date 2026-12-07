@@ -9,8 +9,8 @@ Absprache mit dem Rechteinhaber erlaubt.
 Es wird keine Lizenz erteilt, weder ausdrücklich noch stillschweigend.
 
 Ausgenommen ist das Aufgabenmaterial des Kurses: Aufgabenstellungen, Notebook-
-Vorlagen und Datendateien (zum Beispiel Woche_1/Daten/kickoff_bestellungen.csv
-und Woche_1/Notebooks/Woche1_Tag1_Einrichtung.ipynb). Die Rechte daran liegen
+Vorlagen und Datendateien (zum Beispiel Aufgaben/Woche_1/Tag_01/kickoff_bestellungen.csv
+und Aufgaben/Woche_1/Tag_01/Woche1_Tag1_Einrichtung.ipynb). Die Rechte daran liegen
 beim Kursanbieter, sie fallen nicht unter diesen Hinweis. Ebenfalls ausgenommen sind die
 Schriftdateien in docs/assets/fonts/, für sie gilt die SIL Open Font License 1.1
 (docs/assets/fonts/OFL.txt).

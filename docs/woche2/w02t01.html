@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W02T01 Bereinigung: Der schwere Fall</title>
+<meta content="Tagesseite W02T01: 14 Befunde in 218 Zeilen, Priorisierung und Plan vor dem Code, 4 Entscheidungen mit Delta in Euro, 3 geprüfte Copilot-Runden, Q1-Zahl 39.594,50 Euro und Parquet mit Rück-Test." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 2</span>
+<nav aria-label="Seiten der Woche 2">
+<a href="index.html">Woche 2</a>
+<a aria-current="page" href="w02t01.html">Tag 1</a>
+<span class="aus">Tag 2</span>
+<span class="aus">Tag 3</span>
+<span class="aus">Tag 4</span>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W02T01, Mo 07.12.2026, Tag 6 des Moduls, abgegeben</p>
+<h1>Der schwere Fall</h1>
+<p class="untertitel">218 Zeilen, 14 Befunde, 12 Planzeilen mit erwartetem Beleg und 4 Entscheidungen mit Delta in Euro. Danach steht eine Q1-Zahl von 39.594,50 € in einer Parquet-Datei, und die CSV ist unverändert.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W02T01" class="messleiste">
+<div><dt>Zeilen</dt><dd>218 → 210<small>8 Kopien entfernt, 9 Spalten</small></dd></div>
+<div><dt>Befunde</dt><dd>14<small>alle Zahlen selbst nachgezählt, 15 von 15 gleich</small></dd></div>
+<div><dt>Q1-Umsatz</dt><dd>39.594,50 €<small>203 Zeilen ohne 7 Stornos</small></dd></div>
+<div><dt>Copilot-Runden</dt><dd>3<small>alle 3 angepasst übernommen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>14 Befundklassen in 218 Zeilen. Alle 15 Zahlen der Befundliste stimmen mit der eigenen Zählung, ebenso die 7 Kontrollwerte der Aufgabe.</li>
+<li>Der Plan mit 12 Zeilen stand vor dem Code. Alle 26 Belege der Planzeilen 1 bis 11 sind eingetroffen.</li>
+<li>2 Regeln laufen ohne Fehlermeldung falsch: „alle Punkte löschen“ ergäbe 3.163.962,40 € Umsatz, und Raten des Datumsformats schöbe 7 Bestellungen in die Monate 4 bis 12.</li>
+<li>Nummer 3077 bleibt in beiden Zeilen (Delta 249,00 € oder 747,00 €), die 7 Stornos bleiben in der Tabelle und fehlen nur in der Zahl (1.482,20 €). Menge 0 und Menge 180 bleiben und gehen als Rückfrage an die Fachabteilung.</li>
+<li>Die Q1-Zahl ist 39.594,50 € über 203 Zeilen. Mit den Stornos wären es 41.076,70 €.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W02T01</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t01/Aufgaben/Woche_2/Tag_01/Woche2_Tag1.ipynb">Notebook des Tages, fester Stand w02t01</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t01.html">Tagesseite W02T01</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe, Profil und Befundliste</a></li>
+<li><a href="#k2"><span class="nr">02</span>Priorisieren</a></li>
+<li><a href="#k3"><span class="nr">03</span>Der Plan vor dem Code</a></li>
+<li><a href="#k4"><span class="nr">04</span>Prio 1: Kopien</a></li>
+<li><a href="#k5"><span class="nr">05</span>Prio 2: Preis</a></li>
+<li><a href="#k6"><span class="nr">06</span>Prio 3: Datum</a></li>
+<li><a href="#k7"><span class="nr">07</span>Prio 4: Land</a></li>
+<li><a href="#k8"><span class="nr">08</span>Prio 5: Quick Wins</a></li>
+<li><a href="#k9"><span class="nr">09</span>Dilemmas und Grenzfälle</a></li>
+<li><a href="#k10"><span class="nr">10</span>Gesamtübersicht der Belege</a></li>
+<li><a href="#k11"><span class="nr">11</span>Vorher, nachher und die Q1-Zahl</a></li>
+<li><a href="#k12"><span class="nr">12</span>Export, Rück-Test und PII</a></li>
+<li><a href="#k13"><span class="nr">13</span>Reflexion, Protokoll und Grenzen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k14"><span class="nr">14</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe, Profil und Befundliste</h2><p class="klede">Was zu tun war und welche 14 Befunde in der Datei stecken.</p></div></div>
+<p>Für das erste Quartal 2026 liegt der Export eines ausgedachten Onlineshops vor: 218 Zeilen in <code>bestellungen_q1_roh.csv</code>, zusammengeführt aus einem alten und einem neuen System. Am Ende steht 1 Umsatzzahl, die an die Fachabteilung geht. Die 5 Schritte laufen in dieser Reihenfolge: Profil, Priorisierung, Plan, Code und Abschluss mit Vorher-Nachher, Parquet-Datei und PII-Hinweis.</p>
+<p>Die CSV liegt unverändert neben dem Notebook unter <code>Aufgaben/Woche_2/Tag_01/</code>, ihre Prüfsumme und die der Parquet-Datei stehen dort in <code>PRUEFSUMMEN.sha256</code>. Dieser Ordner ist Tag 6 des Moduls. Geändert wird nur eine Kopie im Speicher.</p>
+<div class="notebook-zelle" id="zelle-7"><p class="kklein">Notebook Zelle 7, Ausführung 2: laden</p><pre><code>import pandas as pd
+from pathlib import Path
+
+# Eine Pfadvariable für Existenzprüfung und Laden; die Datei liegt neben dem Notebook
+KURSDATEI = "bestellungen_q1_roh.csv"
+if Path(KURSDATEI).is_file():
+    CSV_PFAD = Path(KURSDATEI)
+    roh = pd.read_csv(CSV_PFAD)
+    print("Zeilen und Spalten:", roh.shape)
+    print("pandas-Version:", pd.__version__)
+else:
+    print(f"Kursdatei fehlt neben dem Notebook: {KURSDATEI}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 7">Zeilen und Spalten: (218, 9)
+pandas-Version: 3.1.1</pre></div>
+<h3>① Struktur</h3>
+<div class="notebook-zelle" id="zelle-13"><p class="kklein">Notebook Zelle 13, Ausführung 4</p><pre><code>print("Zeilen mal Spalten:", roh.shape[0], "mal", roh.shape[1])
+print(roh.dtypes.to_string())
+print()
+print("Die ersten 5 Zeilen, die E-Mail-Spalte ist ausgeblendet:")
+roh.head(5).drop(columns="kunde_email")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 13">Zeilen mal Spalten: 218 mal 9
+bestell_id     int64
+datum            str
+kunde_email      str
+produkt          str
+kategorie        str
+menge          int64
+preis_eur        str
+land             str
+status           str
+
+Die ersten 5 Zeilen, die E-Mail-Spalte ist ausgeblendet:</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 13">   bestell_id       datum         produkt kategorie  menge preis_eur land  \
+0        3101  2026-02-21  Dockingstation   Zubehör      2    129.00   DE   
+1        3155  2026-03-31       Webcam HD     Video      3     79.00   DE   
+2        3140  2026-02-24          Beamer     Video      1  1.299,00   DE   
+3        3179  2026-03-13   Laptopständer   Zubehör      3     24.95   DE   
+4        3016  2026-03-23            Maus   Zubehör      3     19,90   DE   
+
+          status  
+0  abgeschlossen  
+1  abgeschlossen  
+2  abgeschlossen  
+3  abgeschlossen  
+4  abgeschlossen  </pre></div>
+<p>Ergebnis: Die Datei hat 218 Zeilen in 9 Spalten. <code>datum</code> und <code>preis_eur</code> laden als Text (<code>str</code>), obwohl sie ein Datum und eine Zahl sein sollen; <code>bestell_id</code> und <code>menge</code> sind ganze Zahlen (<code>int64</code>).</p>
+<h3>② Vollständigkeit</h3>
+<div class="notebook-zelle" id="zelle-16"><p class="kklein">Notebook Zelle 16, Ausführung 5</p><pre><code>print("Fehlende Werte je Spalte:")
+print(roh.isna().sum().to_string())
+print("Fehlende E-Mail-Adressen:", int(roh["kunde_email"].isna().sum()), "von", len(roh), "Zeilen")
+print("Fehlende Kategorien:", int(roh["kategorie"].isna().sum()), "von", len(roh), "Zeilen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 16">Fehlende Werte je Spalte:
+bestell_id     0
+datum          0
+kunde_email    9
+produkt        0
+kategorie      6
+menge          0
+preis_eur      0
+land           0
+status         0
+Fehlende E-Mail-Adressen: 9 von 218 Zeilen
+Fehlende Kategorien: 6 von 218 Zeilen</pre></div>
+<p>Ergebnis: Fehlende Werte gibt es nur in 2 Spalten: <code>kunde_email</code> in 9 Zeilen und <code>kategorie</code> in 6 Zeilen. Alle anderen Spalten sind vollständig.</p>
+<h3>③ Verteilungen</h3>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 6</p><pre><code>print("Schreibweisen in land:", roh["land"].nunique())
+print(roh["land"].value_counts(dropna=False).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 19">Schreibweisen in land: 8
+land
+DE             172
+AT              21
+CH               7
+Deutschland      5
+de               4
+Schweiz          4
+Österreich       3
+at               2</pre></div>
+<p>Ergebnis: In <code>land</code> stehen 8 Schreibweisen für 3 Länder: <code>DE</code> 172, <code>AT</code> 21, <code>CH</code> 7, <code>Deutschland</code> 5, <code>de</code> 4, <code>Schweiz</code> 4, <code>Österreich</code> 3 und <code>at</code> 2 Zeilen.</p>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 7</p><pre><code>print("Werte in kategorie, fehlende mitgezählt:")
+print(roh["kategorie"].value_counts(dropna=False).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 21">Werte in kategorie, fehlende mitgezählt:
+kategorie
+Zubehör     122
+Audio        42
+Video        23
+Monitore     18
+zubehör       7
+NaN           6</pre></div>
+<p>Ergebnis: <code>Zubehör</code> kommt in 122 Zeilen vor, dieselbe Kategorie klein geschrieben (<code>zubehör</code>) in 7 Zeilen, dazu <code>Audio</code> 42, <code>Video</code> 23 und <code>Monitore</code> 18 Zeilen; in 6 Zeilen fehlt die Kategorie.</p>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 8</p><pre><code>print("Werte in produkt, in Anführungszeichen geschrieben:")
+print(roh["produkt"].map(repr).value_counts().to_string())
+textspalten = ["datum", "kunde_email", "produkt", "kategorie", "preis_eur", "land", "status"]
+rand = {s: int((roh[s].dropna() != roh[s].dropna().str.strip()).sum()) for s in textspalten}
+print("Werte mit Leerzeichen am Rand je Textspalte:", rand)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Werte in produkt, in Anführungszeichen geschrieben:
+produkt
+'USB-C-Kabel'        34
+'Maus'               27
+'Headset'            26
+'Tastatur'           26
+'Dockingstation'     21
+'Webcam HD'          20
+'Laptopständer'      20
+'Monitor 27 Zoll'    20
+'Lautsprecher'       17
+'Tastatur '           4
+'Beamer'              3
+Werte mit Leerzeichen am Rand je Textspalte: {'datum': 0, 'kunde_email': 0, 'produkt': 4, 'kategorie': 0, 'preis_eur': 0, 'land': 0, 'status': 0}</pre></div>
+<p>Ergebnis: <code>Tastatur </code> steht in 4 Zeilen mit einem Leerzeichen am Ende, neben 26 Zeilen <code>Tastatur</code>. In den anderen 6 Textspalten hat kein Wert ein Leerzeichen am Rand.</p>
+<div class="notebook-zelle" id="zelle-25"><p class="kklein">Notebook Zelle 25, Ausführung 9</p><pre><code>print("Werte in status:")
+print(roh["status"].value_counts(dropna=False).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 25">Werte in status:
+status
+abgeschlossen    199
+offen             12
+storniert          7</pre></div>
+<p>Ergebnis: 199 Zeilen sind <code>abgeschlossen</code>, 12 <code>offen</code> und 7 <code>storniert</code>.</p>
+<div class="notebook-zelle" id="zelle-27"><p class="kklein">Notebook Zelle 27, Ausführung 10</p><pre><code>print("Werte in menge:")
+print(roh["menge"].value_counts().sort_index().to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 27">Werte in menge:
+menge
+0       2
+1      58
+2      57
+3      56
+4      44
+180     1</pre></div>
+<p>Ergebnis: Die Mengen 1 bis 4 kommen in 58, 57, 56 und 44 Zeilen vor, dazu 2 Zeilen mit Menge 0 und 1 Zeile mit Menge 180.</p>
+<h3>④ Eindeutigkeit</h3>
+<div class="notebook-zelle" id="zelle-30"><p class="kklein">Notebook Zelle 30, Ausführung 11</p><pre><code>print("Vollständig doppelte Zeilen (Kopien nach der ersten):", int(roh.duplicated().sum()))
+print("Zeilen, die an einer Kopie beteiligt sind:", int(roh.duplicated(keep=False).sum()))
+print("bestell_id kommt mehrfach vor (Zeilen nach der ersten):", int(roh["bestell_id"].duplicated().sum()))
+print("verschiedene bestell_id in", len(roh), "Zeilen:", roh["bestell_id"].nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 30">Vollständig doppelte Zeilen (Kopien nach der ersten): 8
+Zeilen, die an einer Kopie beteiligt sind: 16
+bestell_id kommt mehrfach vor (Zeilen nach der ersten): 9
+verschiedene bestell_id in 218 Zeilen: 209</pre></div>
+<div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 12</p><pre><code>ohne_kopien = roh.drop_duplicates()  # Prüfvariable, roh bleibt unverändert
+print("Zeilen ohne die Kopien:", len(ohne_kopien), "| verschiedene bestell_id:", ohne_kopien["bestell_id"].nunique())
+mehrfach = ohne_kopien["bestell_id"].duplicated(keep=False)
+print("Zeilen, deren bestell_id noch mehrfach vorkommt (anderer Inhalt):", int(mehrfach.sum()))
+ohne_kopien.loc[mehrfach, ["bestell_id", "datum", "produkt", "menge", "preis_eur", "land", "status"]]</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 31">Zeilen ohne die Kopien: 210 | verschiedene bestell_id: 209
+Zeilen, deren bestell_id noch mehrfach vorkommt (anderer Inhalt): 2</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 31">     bestell_id       datum          produkt  menge preis_eur land  \
+81         3077  2026-02-11  Monitor 27 Zoll      1    249.00   DE   
+112        3077  2026-02-11  Monitor 27 Zoll      3    249.00   DE   
+
+            status  
+81   abgeschlossen  
+112  abgeschlossen  </pre></div>
+<p>Ergebnis: 8 Zeilen sind vollständige Kopien, an ihnen sind 16 Zeilen beteiligt. Ohne die Kopien bleiben 210 Zeilen mit 209 verschiedenen <code>bestell_id</code>: Die Nummer 3077 steht in 2 Zeilen mit anderem Inhalt (Menge 1 und Menge 3), das ist keine Kopie.</p>
+<h3>⑤ Plausibilität</h3>
+<div class="notebook-zelle" id="zelle-34"><p class="kklein">Notebook Zelle 34, Ausführung 13</p><pre><code>formen = roh["datum"].str.replace(r"\d", "9", regex=True).value_counts()
+print("Formen in datum (jede Ziffer wird zu 9):", formen.to_dict())
+deutsch = roh["datum"].str.contains(".", regex=False)
+print("Datumswerte im deutschen Format (mit Punkt):", int(deutsch.sum()))
+tag = roh.loc[deutsch, "datum"].str.slice(0, 2).astype(int)
+print("davon Tag über 12:", int((tag &gt; 12).sum()), "| Tag bis 12:", int((tag &lt;= 12).sum()))
+iso_pruef = pd.to_datetime(roh["datum"], format="%Y-%m-%d", errors="coerce")  # Prüfvariable, roh bleibt Text
+print("Prüfvariable mit Format JJJJ-MM-TT, Typ:", iso_pruef.dtype)
+print("passt nicht zum Format (NaT):", int(iso_pruef.isna().sum()), "| davon schon vorher leer:", int(roh["datum"].isna().sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 34">Formen in datum (jede Ziffer wird zu 9): {'9999-99-99': 194, '99.99.9999': 24}
+Datumswerte im deutschen Format (mit Punkt): 24
+davon Tag über 12: 17 | Tag bis 12: 7
+Prüfvariable mit Format JJJJ-MM-TT, Typ: datetime64[us]
+passt nicht zum Format (NaT): 24 | davon schon vorher leer: 0</pre></div>
+<p>Ergebnis: 24 Datumswerte stehen als TT.MM.JJJJ, 194 als JJJJ-MM-TT. Bei 7 der 24 ist der Tag bis 12, dort kann ein ratender Befehl Tag und Monat vertauschen. <code>NaT</code> in der Prüfvariable heißt „passt nicht zum Format“: Es sind genau die 24 deutschen Werte, kein Datum fehlt.</p>
+<div class="notebook-zelle" id="zelle-36"><p class="kklein">Notebook Zelle 36, Ausführung 14</p><pre><code>formen = roh["preis_eur"].str.replace(r"\d", "9", regex=True).value_counts()
+print("Formen in preis_eur (jede Ziffer wird zu 9):", formen.to_dict())
+komma = roh["preis_eur"].str.contains(",", regex=False)
+tausender = komma &amp; roh["preis_eur"].str.contains(".", regex=False)
+print("Preise mit Komma:", int(komma.sum()), "| davon mit Tausenderpunkt:", int(tausender.sum()))
+print("Preise mit Punkt als Dezimalzeichen:", int((~komma).sum()))
+print("Beispiel mit Tausenderpunkt:", roh.loc[tausender, "preis_eur"].unique().tolist())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 36">Formen in preis_eur (jede Ziffer wird zu 9): {'99.99': 116, '999.99': 34, '9.99': 27, '99,99': 24, '999,99': 7, '9,99': 7, '9.999,99': 3}
+Preise mit Komma: 41 | davon mit Tausenderpunkt: 3
+Preise mit Punkt als Dezimalzeichen: 177
+Beispiel mit Tausenderpunkt: ['1.299,00']</pre></div>
+<p>Ergebnis: 41 Preise tragen ein Dezimalkomma, davon 3 zusätzlich einen Tausenderpunkt (<code>1.299,00</code>); die übrigen 177 Preise haben einen Dezimalpunkt.</p>
+<div class="notebook-zelle" id="zelle-38"><p class="kklein">Notebook Zelle 38, Ausführung 15</p><pre><code>print("Fachregel: Eine abgeschlossene Bestellung hat eine Menge größer als 0.")
+verstoss = (roh["menge"] &lt;= 0) &amp; (roh["status"] == "abgeschlossen")
+print("Zeilen mit Menge 0 oder kleiner bei Status abgeschlossen:", int(verstoss.sum()))
+print("Zeilen mit Menge über 4:", int((roh["menge"] &gt; 4).sum()), "| größte Menge:", int(roh["menge"].max()), "| größte Menge sonst:", int(roh.loc[roh["menge"] &lt; 180, "menge"].max()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 38">Fachregel: Eine abgeschlossene Bestellung hat eine Menge größer als 0.
+Zeilen mit Menge 0 oder kleiner bei Status abgeschlossen: 2
+Zeilen mit Menge über 4: 1 | größte Menge: 180 | größte Menge sonst: 4</pre></div>
+<p>Ergebnis: 2 Zeilen verstoßen gegen die Fachregel (Menge 0 bei <code>abgeschlossen</code>), und 1 Zeile mit Menge 180 fällt heraus: Die größte Menge sonst ist 4.</p>
+<div class="notebook-zelle" id="zelle-40"><p class="kklein">Notebook Zelle 40, Ausführung 16</p><pre><code>email = roh["kunde_email"].dropna()
+ohne_at = ~email.str.contains("@", regex=False)
+print("E-Mail-Werte vorhanden:", len(email), "| verschiedene:", email.nunique(), "| ohne @:", int(ohne_at.sum()))
+print("Formen der Werte ohne @ (Buchstaben werden zu a):", email[ohne_at].str.replace(r"[A-Za-z]", "a", regex=True).tolist())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">E-Mail-Werte vorhanden: 209 | verschiedene: 33 | ohne @: 3
+Formen der Werte ohne @ (Buchstaben werden zu a): ['aaaaaaa-aaaaa', 'aaaaaaaaaa(aa)aaa.aa', 'aaaaa.aaaaa.aaaaaaa.aaa']</pre></div>
+<p>Ergebnis: Von 218 Zeilen haben 209 eine E-Mail-Angabe, 3 davon enthalten kein @ (ein Platzhaltertext, ein <code>(at)</code> statt @ und Punkte statt @). Die Spalte <code>kunde_email</code> ist die Spalte mit personenbezogenen Daten (PII); in keiner Ausgabe dieses Notebooks steht eine Adresse.</p>
+<h3>Nach den Kopien nur gerechnet</h3>
+<div class="notebook-zelle" id="zelle-43"><p class="kklein">Notebook Zelle 43, Ausführung 17</p><pre><code>print("Zeilen ohne Kopien:", len(ohne_kopien))
+print("land ohne Kopien:", ohne_kopien["land"].value_counts().to_dict())
+print("Zeilen mit produkt 'Tastatur ':", int((ohne_kopien["produkt"] == "Tastatur ").sum()), "| mit 'Tastatur' ohne Leerzeichen:", int((ohne_kopien["produkt"] == "Tastatur").sum()))
+print("kategorie ohne Kopien, fehlende mitgezählt:", ohne_kopien["kategorie"].value_counts(dropna=False).to_dict())
+print("status ohne Kopien:", ohne_kopien["status"].value_counts().to_dict())
+print("Datum TT.MM.JJJJ ohne Kopien:", int(ohne_kopien["datum"].str.contains(".", regex=False).sum()), "| Preise mit Komma ohne Kopien:", int(ohne_kopien["preis_eur"].str.contains(",", regex=False).sum()))
+print("fehlende E-Mails ohne Kopien:", int(ohne_kopien["kunde_email"].isna().sum()), "| E-Mails ohne @ ohne Kopien:", int((~ohne_kopien["kunde_email"].dropna().str.contains("@", regex=False)).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 43">Zeilen ohne Kopien: 210
+land ohne Kopien: {'DE': 164, 'AT': 21, 'CH': 7, 'Deutschland': 5, 'de': 4, 'Schweiz': 4, 'Österreich': 3, 'at': 2}
+Zeilen mit produkt 'Tastatur ': 4 | mit 'Tastatur' ohne Leerzeichen: 25
+kategorie ohne Kopien, fehlende mitgezählt: {'Zubehör': 118, 'Audio': 40, 'Video': 22, 'Monitore': 17, 'zubehör': 7, nan: 6}
+status ohne Kopien: {'abgeschlossen': 191, 'offen': 12, 'storniert': 7}
+Datum TT.MM.JJJJ ohne Kopien: 24 | Preise mit Komma ohne Kopien: 41
+fehlende E-Mails ohne Kopien: 9 | E-Mails ohne @ ohne Kopien: 3</pre></div>
+<p>Ergebnis: Die Kopien ändern keine Befundzahl: Datum 24, Preise mit Komma 41, fehlende E-Mails 9, E-Mails ohne @ 3, fehlende Kategorien 6, <code>zubehör</code> 7, <code>Tastatur </code> 4, Stornos 7 und Status offen 12 bleiben gleich, nur die Zeilenzahl sinkt von 218 auf 210. Alle 8 Kopien liegen in Deutschland und sind <code>abgeschlossen</code> (<code>DE</code> 172 auf 164, <code>abgeschlossen</code> 199 auf 191). Nach den Kopien ergeben <code>DE</code> 164, <code>Deutschland</code> 5 und <code>de</code> 4 zusammen 173 Zeilen Deutschland; <code>AT</code> 21, <code>Österreich</code> 3 und <code>at</code> 2 ergeben 26; <code>CH</code> 7 und <code>Schweiz</code> 4 ergeben 11.</p>
+<h3>Die Befundliste, selbst nachgezählt</h3>
+<div aria-label="Befundliste mit 14 Befundklassen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr.</th>
+<th scope="col">Befund (was)</th>
+<th scope="col">Spalte (wo)</th>
+<th scope="col">Zahl (wie viel)</th>
+<th scope="col">Warum problematisch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr." scope="row">1</th>
+<td data-label="Befund (was)">vollständig doppelte Zeilen (Kopien nach der ersten)</td>
+<td data-label="Spalte (wo)">alle</td>
+<td data-label="Zahl (wie viel)">8 Zeilen</td>
+<td data-label="Warum problematisch">zählen den Umsatz doppelt</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">2</th>
+<td data-label="Befund (was)">gleiche Nummer mit anderem Inhalt (3077: Menge 1 und Menge 3)</td>
+<td data-label="Spalte (wo)"><code>bestell_id</code></td>
+<td data-label="Zahl (wie viel)">1 Nummer in 2 Zeilen</td>
+<td data-label="Warum problematisch">unklar, ob Doppelerfassung oder 2 echte Bestellungen</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">3</th>
+<td data-label="Befund (was)">Preis als Text mit Dezimalkomma, davon mit Tausenderpunkt</td>
+<td data-label="Spalte (wo)"><code>preis_eur</code></td>
+<td data-label="Zahl (wie viel)">41 Werte, davon 3</td>
+<td data-label="Warum problematisch">ohne Zahl keine Summe, die Regel mit Komma bricht am Tausenderpunkt</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">4</th>
+<td data-label="Befund (was)">Datum im deutschen Format TT.MM.JJJJ</td>
+<td data-label="Spalte (wo)"><code>datum</code></td>
+<td data-label="Zahl (wie viel)">24 Werte</td>
+<td data-label="Warum problematisch">Raten vertauscht Tag und Monat, die Zuordnung zum Quartal stimmt nicht</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">5</th>
+<td data-label="Befund (was)">Schreibweisen für 3 Länder</td>
+<td data-label="Spalte (wo)"><code>land</code></td>
+<td data-label="Zahl (wie viel)">8 Schreibweisen</td>
+<td data-label="Warum problematisch">Summen je Land zerfallen</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">6</th>
+<td data-label="Befund (was)">Kategorie klein geschrieben</td>
+<td data-label="Spalte (wo)"><code>kategorie</code></td>
+<td data-label="Zahl (wie viel)">7 Werte</td>
+<td data-label="Warum problematisch"><code>zubehör</code> und <code>Zubehör</code> zählen als 2 Kategorien</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">7</th>
+<td data-label="Befund (was)">Kategorie fehlt</td>
+<td data-label="Spalte (wo)"><code>kategorie</code></td>
+<td data-label="Zahl (wie viel)">6 Werte</td>
+<td data-label="Warum problematisch">Auswertung nach Kategorie unvollständig</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">8</th>
+<td data-label="Befund (was)">Leerzeichen am Ende (<code>Tastatur </code>)</td>
+<td data-label="Spalte (wo)"><code>produkt</code></td>
+<td data-label="Zahl (wie viel)">4 Werte</td>
+<td data-label="Warum problematisch">2 Schreibweisen für 1 Produkt</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">9</th>
+<td data-label="Befund (was)">E-Mail-Adresse fehlt (PII-Spalte)</td>
+<td data-label="Spalte (wo)"><code>kunde_email</code></td>
+<td data-label="Zahl (wie viel)">9 Werte</td>
+<td data-label="Warum problematisch">Kunde nicht erreichbar, personenbezogene Daten</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">10</th>
+<td data-label="Befund (was)">E-Mail ohne @ (PII-Spalte)</td>
+<td data-label="Spalte (wo)"><code>kunde_email</code></td>
+<td data-label="Zahl (wie viel)">3 Werte</td>
+<td data-label="Warum problematisch">ungültige Adresse</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">11</th>
+<td data-label="Befund (was)">Status storniert</td>
+<td data-label="Spalte (wo)"><code>status</code></td>
+<td data-label="Zahl (wie viel)">7 Zeilen</td>
+<td data-label="Warum problematisch">Zeilen zählen Umsatz, der nie floss</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">12</th>
+<td data-label="Befund (was)">Status offen</td>
+<td data-label="Spalte (wo)"><code>status</code></td>
+<td data-label="Zahl (wie viel)">12 Zeilen</td>
+<td data-label="Warum problematisch">noch nicht abgeschlossen, zählt er als Umsatz?</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">13</th>
+<td data-label="Befund (was)">Menge 0 bei Status abgeschlossen</td>
+<td data-label="Spalte (wo)"><code>menge</code></td>
+<td data-label="Zahl (wie viel)">2 Zeilen</td>
+<td data-label="Warum problematisch">widerspricht dem Status</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">14</th>
+<td data-label="Befund (was)">Menge 180, die größte sonst ist 4</td>
+<td data-label="Spalte (wo)"><code>menge</code></td>
+<td data-label="Zahl (wie viel)">1 Zeile</td>
+<td data-label="Warum problematisch">Tippfehler oder Großbestellung</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Personenbezogene Daten markiert:</strong> Die Spalte <code>kunde_email</code> (Befunde 9 und 10) enthält PII. Heute wird sie nur markiert, die Behandlung folgt am Mittwoch.</p>
+<div class="notebook-zelle" id="zelle-46"><p class="kklein">Notebook Zelle 46, Ausführung 18: Befundliste gegen eigene Zählung</p><pre><code>liste = {
+    "1 doppelte Zeilen": 8, "2 Nummern mit anderem Inhalt": 1, "3 Preise mit Komma": 41, "3 davon mit Tausenderpunkt": 3,
+    "4 Datum TT.MM.JJJJ": 24, "5 Schreibweisen in land": 8, "6 kategorie klein geschrieben": 7, "7 kategorie fehlt": 6,
+    "8 produkt mit Leerzeichen am Ende": 4, "9 E-Mail fehlt": 9, "10 E-Mail ohne @": 3, "11 storniert": 7,
+    "12 offen": 12, "13 Menge 0 bei abgeschlossen": 2, "14 Menge 180": 1,
+}
+gezaehlt = {
+    "1 doppelte Zeilen": int(roh.duplicated().sum()),
+    "2 Nummern mit anderem Inhalt": int(ohne_kopien.loc[mehrfach, "bestell_id"].nunique()),
+    "3 Preise mit Komma": int(komma.sum()),
+    "3 davon mit Tausenderpunkt": int(tausender.sum()),
+    "4 Datum TT.MM.JJJJ": int(deutsch.sum()),
+    "5 Schreibweisen in land": int(roh["land"].nunique()),
+    "6 kategorie klein geschrieben": int((roh["kategorie"] == "zubehör").sum()),
+    "7 kategorie fehlt": int(roh["kategorie"].isna().sum()),
+    "8 produkt mit Leerzeichen am Ende": int((roh["produkt"] != roh["produkt"].str.strip()).sum()),
+    "9 E-Mail fehlt": int(roh["kunde_email"].isna().sum()),
+    "10 E-Mail ohne @": int(ohne_at.sum()),
+    "11 storniert": int((roh["status"] == "storniert").sum()),
+    "12 offen": int((roh["status"] == "offen").sum()),
+    "13 Menge 0 bei abgeschlossen": int(verstoss.sum()),
+    "14 Menge 180": int((roh["menge"] == 180).sum()),
+}
+abgleich = pd.DataFrame({"Befundliste": liste, "selbst gezählt": gezaehlt})
+abgleich["gleich"] = abgleich["Befundliste"] == abgleich["selbst gezählt"]
+print("Befunde:", len(abgleich), "| Zahlen gleich:", int(abgleich["gleich"].sum()), "von", len(abgleich))
+abgleich</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 46">Befunde: 15 | Zahlen gleich: 15 von 15</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 46">                                   Befundliste  selbst gezählt  gleich
+1 doppelte Zeilen                            8               8    True
+2 Nummern mit anderem Inhalt                 1               1    True
+3 Preise mit Komma                          41              41    True
+3 davon mit Tausenderpunkt                   3               3    True
+4 Datum TT.MM.JJJJ                          24              24    True
+5 Schreibweisen in land                      8               8    True
+6 kategorie klein geschrieben                7               7    True
+7 kategorie fehlt                            6               6    True
+8 produkt mit Leerzeichen am Ende            4               4    True
+9 E-Mail fehlt                               9               9    True
+10 E-Mail ohne @                             3               3    True
+11 storniert                                 7               7    True
+12 offen                                    12              12    True
+13 Menge 0 bei abgeschlossen                 2               2    True
+14 Menge 180                                 1               1    True</pre></div>
+<p>Ergebnis: Alle 15 Zahlen der Befundliste (14 Befunde, Befund 3 mit 2 Zahlen) stimmen mit der eigenen Zählung überein.</p>
+<div class="notebook-zelle" id="zelle-48"><p class="kklein">Notebook Zelle 48, Ausführung 19: 7 Zahlen der Aufgabe gegen die eigene Messung</p><pre><code>kurs_werte = {"Zeilen": 218, "Spalten": 9, "doppelte Zeilen": 8, "Preise mit Komma": 41, "Datum TT.MM.JJJJ": 24, "Schreibweisen in land": 8, "fehlende E-Mails": 9}
+eigene = {"Zeilen": roh.shape[0], "Spalten": roh.shape[1], "doppelte Zeilen": int(roh.duplicated().sum()), "Preise mit Komma": int(komma.sum()),
+          "Datum TT.MM.JJJJ": int(deutsch.sum()), "Schreibweisen in land": int(roh["land"].nunique()), "fehlende E-Mails": int(roh["kunde_email"].isna().sum())}
+vergleich = pd.DataFrame({"Kontrollwert Kursmaterial": kurs_werte, "eigene Messung": eigene})
+vergleich["gleich"] = vergleich["Kontrollwert Kursmaterial"] == vergleich["eigene Messung"]
+print("Kontrollwerte des Kursmaterials gleich der eigenen Messung:", int(vergleich["gleich"].sum()), "von", len(vergleich))
+vergleich</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">Kontrollwerte des Kursmaterials gleich der eigenen Messung: 7 von 7</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">                       Kontrollwert Kursmaterial  eigene Messung  gleich
+Zeilen                                       218             218    True
+Spalten                                        9               9    True
+doppelte Zeilen                                8               8    True
+Preise mit Komma                              41              41    True
+Datum TT.MM.JJJJ                              24              24    True
+Schreibweisen in land                          8               8    True
+fehlende E-Mails                               9               9    True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 49</span>
+<p>Die Datei hat 218 Zeilen in 9 Spalten und 14 Befunde. Die 7 Kontrollwerte der Aufgabe (218 Zeilen, 9 Spalten, 8 doppelte Zeilen, 41 Preise mit Komma, 24 Datumswerte, 8 Schreibweisen beim Land, 9 fehlende E-Mails) stimmen mit der eigenen Messung überein. PII-Spalte ist <code>kunde_email</code>.</p>
+</div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Priorisieren</h2><p class="klede">Impact mal Aufwand, die Top 5 und was liegen bleibt.</p></div></div>
+<p>Jeder Befund wird zweimal eingeschätzt: Impact heißt, wie stark er die Q1-Zahl in Euro verfälscht, Aufwand heißt, ob 1 Zeile Code reicht oder eine Entscheidung nötig ist. Daraus folgt das Feld <strong>sofort</strong>, <strong>einplanen</strong>, <strong>Quick Win</strong> oder <strong>liegen lassen</strong>.</p>
+<div aria-label="Priorisierung der 14 Befunde nach Impact und Aufwand" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund</th>
+<th scope="col">Impact</th>
+<th scope="col">Aufwand</th>
+<th scope="col">Feld</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund">8 vollständig doppelte Zeilen</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">sofort</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund">41 Preise als Text, davon 3 mit Tausenderpunkt</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">hoch</td>
+<td data-label="Feld">einplanen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund">24 Datumswerte im deutschen Format</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">hoch</td>
+<td data-label="Feld">einplanen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund">7 Stornos</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">sofort (Entscheidung)</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund">Nummer 3077 in 2 Zeilen</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">sofort (Entscheidung)</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund">Menge 180 in 1 Zeile</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">sofort (Entscheidung)</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund">12 Zeilen mit Status offen</td>
+<td data-label="Impact">hoch</td>
+<td data-label="Aufwand">hoch</td>
+<td data-label="Feld">einplanen (Rückfrage)</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund">8 Schreibweisen beim Land</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">Quick Win</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund">7 Werte <code>zubehör</code> klein geschrieben</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">Quick Win</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">10</th>
+<td data-label="Befund">4 Werte <code>Tastatur </code> mit Leerzeichen</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">Quick Win</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">11</th>
+<td data-label="Befund">2 Zeilen mit Menge 0</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">niedrig</td>
+<td data-label="Feld">Quick Win (Entscheidung)</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">12</th>
+<td data-label="Befund">6 fehlende Kategorien</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">hoch</td>
+<td data-label="Feld">liegen lassen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">13</th>
+<td data-label="Befund">9 fehlende E-Mail-Adressen</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">hoch</td>
+<td data-label="Feld">liegen lassen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">14</th>
+<td data-label="Befund">3 E-Mail-Adressen ohne @</td>
+<td data-label="Impact">niedrig</td>
+<td data-label="Aufwand">hoch</td>
+<td data-label="Feld">liegen lassen</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 51</span>
+<p>Die Prio-Nummer folgt der Reihenfolge, in der die Regeln laufen müssen (Kopien zuerst, Preis vor Umsatz, Datum vor dem Quartal); das Feld der Matrix folgt der Wirkung auf die Q1-Zahl in Euro.</p>
+<p><strong>Begründung der Top 5</strong>, je 1 Satz:</p>
+<ol>
+<li><strong>8 Kopien:</strong> Sie zählen den Umsatz doppelt, die Regel ist 1 Zeile Code, und alle späteren Belege stimmen erst nach ihnen.</li>
+<li><strong>41 Preise als Text:</strong> Ohne Zahl gibt es keine Umsatzsumme, und die einfache Regel mit Komma bricht an den 3 Werten mit Tausenderpunkt.</li>
+<li><strong>24 Datumswerte:</strong> Raten vertauscht Tag und Monat bei 7 Werten und schiebt Bestellungen aus dem Quartal, die Formate müssen deshalb ausdrücklich genannt werden.</li>
+<li><strong>7 Stornos:</strong> Sie ändern die Q1-Zahl um 1.482,20 Euro bei geringem Aufwand (1 Filter), und die Fachabteilung muss sagen, ob die Zahl realisierten Umsatz oder Bestelleingang zeigt.</li>
+<li><strong>Nummer 3077:</strong> Eine Löschung würde je nach Zeile 249,00 oder 747,00 Euro Umsatz ohne Beleg vernichten, deshalb braucht sie eine begründete Entscheidung.</li>
+</ol>
+<p><strong>Bewusst liegen gelassen, mit Termin:</strong></p>
+<ul>
+<li><strong>9 fehlende und 3 ungültige E-Mail-Adressen (PII):</strong> Der Umsatz-Report braucht die Spalte nicht, die Behandlung ist der Kurstermin am Mittwoch 09.12.2026 (Maskieren, Pseudonymisieren, Löschen).</li>
+<li><strong>6 fehlende Kategorien:</strong> Der Umsatz hängt nicht an der Kategorie, und ein Ableiten aus dem Produkt wäre ein erfundener Wert ohne Auftrag. Termin: bis die Fachabteilung eine Auswertung nach Kategorie verlangt, spätestens zur Wochenabgabe am Freitag 11.12.2026.</li>
+</ul>
+</div>
+<p><strong>Der Beleg:</strong> 5 Begründungen stehen oben, und 2 Befunde (E-Mail-Adressen, fehlende Kategorien) stehen unter „bewusst liegen gelassen“ mit Termin.</p>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Der Plan vor dem Code</h2><p class="klede">12 Planzeilen mit erwartetem Beleg, mit Copilot-Runde 1.</p></div></div>
+<p>Der Plan steht vor dem Code. Jede Zeile nennt Befund, Regel, Begründung und einen erwarteten Beleg, also die Zahl, die nach der Regel zu sehen sein soll. Vorher bekommt der Copilot die Befundliste und den Auftrag, noch keinen Code zu schreiben.</p>
+<h3>Copilot-Loop, Runde 1 (Plan)</h3>
+<p><strong>So lief der Loop (alle 3 Runden):</strong> Claude war der Copilot (Modell <code>claude-sonnet-5-5</code>). Am 07.12.2026 bekam eine neue Sitzung ohne Dateiwerkzeuge (0 Werkzeuge angeboten, 0 Werkzeugaufrufe, keine Konnektoren) die 3 Prompts nacheinander. Jeder Prompt wurde 1 Mal gesendet, es gibt keine verworfene Antwort. Im Prompt standen von der Datei die Befundliste mit Zählungen und ausgewählten Beispielwerten (Länder, Produkte, Kategorien, Status, <code>bestell_id</code> 3077) sowie Beispielwerte aus <code>preis_eur</code> und <code>datum</code>, keine E-Mail-Adresse. Prompt 1 enthält die Befundliste, die Erwartung und den Satz „Schreib noch keinen Code.“; Prompt 2 und 3 enthalten Beispielwerte, das Fehlerbild, die Erwartung und den Satz „Verändere sonst nichts an den Daten.“ Prompts und Antworten stehen hier wörtlich. Jede Aussage ist zuerst eine These und wird in der Tabelle „Prüfung der Aussagen“ nachgemessen, mit Umfang je Zeile. Was übernommen wird, entscheidet der Mensch. Vorschläge, die auf keinen Befund zeigen, werden gestrichen.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 55)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Ich bereinige in pandas eine Bestelldatei mit 218 Zeilen und 9 Spalten (bestell_id, datum, kunde_email, produkt, kategorie, menge, preis_eur, land, status). Am Ende soll eine Q1-Umsatzzahl für die Fachabteilung stehen (Umsatz = menge * preis_eur, erstes Quartal, Januar bis März 2026).
+Das ist meine Befundliste:
+Befund 1: vollständig doppelte Zeilen: 8
+Befund 2: bestell_id 3077 kommt in 2 Zeilen vor, gleicher Tag, gleiches Produkt, aber menge 1 und menge 3
+Befund 3: Preise mit Dezimalkomma: 41, davon 3 zusätzlich mit Tausenderpunkt (so geschrieben: 1.299,00); die Spalte preis_eur ist Text
+Befund 4: Datumswerte im deutschen Format TT.MM.JJJJ: 24, der Rest im Format JJJJ-MM-TT
+Befund 5: Schreibweisen in land: ['DE', 'de', 'Deutschland', 'AT', 'at', 'Österreich', 'CH', 'Schweiz']
+Befund 6: kategorie: 'Zubehör' und 'zubehör' (7 Mal klein geschrieben), 6 Werte fehlen
+Befund 7: produkt: 'Tastatur ' mit Leerzeichen am Ende: 4 Zeilen
+Befund 8: status 'storniert': 7 Zeilen
+Befund 9: status 'offen': 12 Zeilen
+Befund 10: menge 0 bei status 'abgeschlossen': 2 Zeilen; menge 180 in 1 Zeile (alle anderen Mengen liegen zwischen 1 und 4)
+Befund 11: fehlende E-Mail-Adressen: 9, Adressen ohne @: 3
+Erwartet: ein Bereinigungsplan als Tabelle mit vier Spalten: Prio, Befund, Regel, erwarteter Beleg. Ordne nach der Reihenfolge, in der die Regeln laufen müssen, damit alle Zahlen stimmen. Der erwartete Beleg ist eine Zahl, die ich vor dem Code festlege und nach dem Code ablesen kann. Bei Befund 2 und Befund 8 gibt es jeweils zwei vertretbare Regeln: nenne beide und sage, woran man wählt.
+Schreib noch keinen Code.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p><strong>Bereinigungsplan Bestelldatei (218 × 9)</strong></p>
+<p><strong>Ordnungsprinzip:</strong> Alle Zahlen deiner Befundliste wurden auf den 218 Rohzeilen gezählt. Deshalb laufen zuerst alle Regeln, die keine Zeile entfernen (Prio 1-8). Ihre Belege bleiben exakt wie in der Liste. Erst danach laufen die zeilenreduzierenden Regeln (Prio 9-12), deren Belege sich als Differenz ergeben.</p>
+
+<p><strong>Befund 2: ID 3077 (menge 1 und 3)</strong></p>
+<ul>
+<li><strong>A: beide behalten</strong> (zwei Positionen derselben Bestellung). Umsatzbeitrag 4 × Preis. <code>bestell_id</code> ist dann kein Schlüssel mehr.</li>
+<li><strong>B: nur eine behalten</strong> (Doppelerfassung oder Korrektur). Umsatzbeitrag 1 × oder 3 × Preis, je nach behaltener Zeile.</li>
+</ul>
+<p>Die Wahl hängt an diesen Punkten:</p>
+<ol>
+<li><strong>Ist <code>bestell_id</code> sonst eindeutig?</strong> Wenn ja, ist die Datei „eine Zeile pro Bestellung“, und B ist wahrscheinlicher.</li>
+<li><strong>Gleiches Produkt, gleicher Tag:</strong> Das spricht eher für B, denn eine echte Zweitposition wäre normalerweise eine Zeile mit menge 4.</li>
+<li><strong>Quellsystem:</strong> Nachschlagen entscheidet endgültig, auch welche Menge gilt.</li>
+</ol>
+<p>Solange das ungeklärt ist, nimm A und weise die Unsicherheit aus: Die Differenz zu B beträgt 1 × oder 3 × Preis.</p>
+<p><strong>Befund 8: 7 stornierte Zeilen</strong></p>
+<ul>
+<li><strong>A: aus dem Umsatz ausschließen</strong> (Maske, Zeilen bleiben in einer Nebentabelle). Das ergibt realisierten Umsatz.</li>
+<li><strong>B: im Umsatz lassen</strong> und als Brutto mit „davon storniert“ ausweisen. Das ergibt Auftragsvolumen.</li>
+</ul>
+<p>Die Wahl hängt an der Bedeutung von „Umsatz“ bei der Fachabteilung: realisiert (A) oder Auftragseingang (B). Prüfe außerdem, ob <code>datum</code> das Bestell- oder das Stornodatum ist; das spielt an der Quartalsgrenze eine Rolle. Meine Empfehlung ist A, mit der stornierten Summe als Nebenzeile. Dann ist Netto = Brutto − storniert, und beide Lesarten sind ablesbar.</p>
+<p><strong>Zwei Lücken in der Befundliste</strong></p>
+<ul>
+<li><strong>Datumsbereich:</strong> Es gibt keine Zahl dazu, wie viele Zeilen außerhalb von Q1 liegen. Zähle nach Prio 4 (nur lesen) die Zeilen pro Monat und lege diese Zahl vor Prio 12 fest.</li>
+<li><strong>Die 8 Duplikate:</strong> Ich habe „8 Kopien nach der ersten“ angenommen (210 Zeilen danach). Zählst du alle Mitglieder von Duplikatgruppen mit, ändert sich die Zahl, die entfernt wird.</li>
+</ul>
+<p>Außerdem schlage ich vor, die 180er-Zeile nicht stillschweigend zu korrigieren. Die Hauptzahl läuft ohne sie, mit Hinweis, und die Zahl mit ihr steht als Zusatz daneben, bis die Quelle bestätigt.</p>
+<div aria-label="Tabelle in der Antwort des Copilot, Runde 1" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Erwarteter Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">0</th>
+<td data-label="Befund">Rohzustand (nur lesen)</td>
+<td data-label="Regel">Rohdatei unangetastet lassen, mit Kopie arbeiten. Duplikate definieren als „jede Kopie nach der ersten“. Für die 8 Kopien notieren, welche zugleich storniert, offen, menge 0/180 oder ohne gültige E-Mail sind (= Überlappung).</td>
+<td data-label="Erwarteter Beleg">218 × 9; 8 Kopien; Überlappungszahlen je Befund 8-11 vorab festhalten</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund">7: <code>'Tastatur '</code></td>
+<td data-label="Regel">Leerzeichen am Rand in allen Textspalten entfernen. Leerstrings zu „fehlend“. Muss vor allem Textvergleich laufen.</td>
+<td data-label="Erwarteter Beleg">Produkte mit Randleerzeichen: 4 → 0; Zeilen 218; distinct <code>produkt</code> −1, falls „Tastatur“ auch ohne Leerzeichen vorkommt</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund">5: <code>land</code></td>
+<td data-label="Regel">Explizite Zuordnung der 8 Schreibweisen auf DE/AT/CH (reines Großschreiben reicht nicht wegen „Deutschland“ usw.).</td>
+<td data-label="Erwarteter Beleg">distinct 8 → 3; 0 nicht zugeordnet; DE+AT+CH = 218</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund">6: <code>kategorie</code></td>
+<td data-label="Regel">„zubehör“ → „Zubehör“ per Zuordnung. Die 6 fehlenden nicht auffüllen (ohne Einfluss auf Umsatz), im Bericht als „fehlt“ zeigen.</td>
+<td data-label="Erwarteter Beleg">„zubehör“: 7 → 0; „Zubehör“ +7; fehlend bleibt 6; distinct −1</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund">4: <code>datum</code></td>
+<td data-label="Regel">Beide Formate getrennt mit festem Format parsen, nicht raten lassen.</td>
+<td data-label="Erwarteter Beleg">24 (TT.MM.JJJJ) + 194 (ISO) = 218 geparst; 0 ungültig</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund">3: <code>preis_eur</code></td>
+<td data-label="Regel">Nur in Zeilen mit Komma: Punkt entfernen, Komma → Punkt. Alle anderen Zeilen direkt umwandeln. Punkte nicht global löschen, sonst wird „49.90“ zu 4990.</td>
+<td data-label="Erwarteter Beleg">Zeilen mit Komma: 41 (davon 3 mit Tausenderpunkt, z. B. 1.299,00 → 1299.0); 177 direkt; 0 fehlend nach Umwandlung; Typ Kommazahl</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund">11: E-Mail</td>
+<td data-label="Regel">Nur Flag <code>email_ok</code> setzen, nichts löschen oder ändern (kein Einfluss auf Umsatz).</td>
+<td data-label="Erwarteter Beleg">9 fehlend + 3 ohne @ = 12 Flags, 206 ok; Zeilen 218</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund">10: <code>menge</code></td>
+<td data-label="Regel">Nur flaggen, nicht korrigieren. Menge 0 bleibt (Umsatzbeitrag 0). Menge 180 = Klärfall.</td>
+<td data-label="Erwarteter Beleg">2 Zeilen menge 0 mit Umsatzbeitrag 0,00; 1 Zeile 180; 215 Zeilen mit 1-4</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund">9: <code>offen</code></td>
+<td data-label="Regel">Nicht entfernen, im Ergebnis als eigene Zeile „davon offen“ ausweisen.</td>
+<td data-label="Erwarteter Beleg">12 auf 218 Zeilen; falls nur drei Statuswerte existieren: 199 + 12 + 7 = 218</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund">1: Duplikate</td>
+<td data-label="Regel">Erst nach Prio 1-5 entfernen, sonst rutschen Kopien in anderer Schreibweise durch. Alle 9 Spalten vergleichen, erste behalten.</td>
+<td data-label="Erwarteter Beleg">Vorher erneut 8 (mehr = verdeckte Duplikate = neuer Befund, anhalten); danach 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">10</th>
+<td data-label="Befund">2: ID 3077</td>
+<td data-label="Regel">Variante A oder B (siehe unten)</td>
+<td data-label="Erwarteter Beleg">Genau 1 ID mehrfach. A: 210 Zeilen, 3077 2×. B: 209 Zeilen, 3077 1×</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">11</th>
+<td data-label="Befund">8: <code>storniert</code></td>
+<td data-label="Regel">Variante A oder B (siehe unten)</td>
+<td data-label="Erwarteter Beleg">7 − Überlappung mit den 8 Kopien</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">12</th>
+<td data-label="Befund">Q1 + Umsatz</td>
+<td data-label="Regel">Umsatz = menge × preis_eur. Filter: datum ≥ 2026-01-01 und &lt; 2026-04-01. Als Letztes, damit alle vorigen Zählungen auf der Gesamtdatei prüfbar bleiben.</td>
+<td data-label="Erwarteter Beleg">Zeilen vor Filter = in Q1 + außerhalb; min/max datum liegen in Q1; 0 fehlender Umsatz; Differenz mit/ohne 180-Zeile = 180 × Preis dieser Zeile</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="notebook-zelle" id="zelle-57"><p class="kklein">Notebook Zelle 57, Ausführung 20: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 1: nur gezählt, roh bleibt unverändert
+kopie = roh.duplicated()
+print("Kopien nach der ersten:", int(kopie.sum()), "| Zeilen ohne die Kopien:", len(ohne_kopien))
+print("Kopien mit Status storniert:", int((kopie &amp; (roh["status"] == "storniert")).sum()), "| mit Menge 0 oder 180:", int((kopie &amp; roh["menge"].isin([0, 180])).sum()), "| ohne E-Mail:", int((kopie &amp; roh["kunde_email"].isna()).sum()))
+print("leere Texte (Länge 0) in den Textspalten:", int((roh[textspalten].fillna("x") == "").sum().sum()))
+print("verschiedene produkt:", roh["produkt"].nunique(), "| nach Entfernen der Randleerzeichen:", roh["produkt"].str.strip().nunique())
+print("verschiedene kategorie ohne fehlende:", roh["kategorie"].nunique(), "| nach Angleichen von zubehör:", roh["kategorie"].replace({"zubehör": "Zubehör"}).nunique())
+normal = roh.assign(produkt=roh["produkt"].str.strip(), kategorie=roh["kategorie"].str.lower(), land=roh["land"].str.lower())
+print("Kopien nach Normalisieren von produkt, kategorie und land:", int(normal.duplicated().sum()))
+print("Datum: TT.MM.JJJJ", int(deutsch.sum()), "+ JJJJ-MM-TT", int(roh["datum"].str.fullmatch(r"\d{4}-\d{2}-\d{2}").sum()), "=", len(roh))
+print("Preise mit Komma:", int(komma.sum()), "| Preise ohne Komma:", int((~komma).sum()), "| zusammen:", len(roh))
+fehlt_oder_ungueltig = int(roh["kunde_email"].isna().sum()) + int(ohne_at.sum())
+print("E-Mail fehlt plus ohne @:", fehlt_oder_ungueltig, "| Zeilen ohne diese Angaben:", len(roh) - fehlt_oder_ungueltig)
+print("Mengen von 1 bis 4:", int(roh["menge"].between(1, 4).sum()), "| Menge 0:", int((roh["menge"] == 0).sum()), "| Menge 180:", int((roh["menge"] == 180).sum()))
+print("Status abgeschlossen, offen, storniert:", roh["status"].value_counts().to_dict(), "| zusammen:", int(roh["status"].isin(["abgeschlossen", "offen", "storniert"]).sum()))
+print("bestell_id noch mehrfach nach den Kopien (Nummern):", int(ohne_kopien.loc[mehrfach, "bestell_id"].nunique()), "| verschiedene Nummern in", len(ohne_kopien), "Zeilen:", ohne_kopien["bestell_id"].nunique())
+print("roh gleich der frisch geladenen Datei:", roh.equals(pd.read_csv(CSV_PFAD)))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 57">Kopien nach der ersten: 8 | Zeilen ohne die Kopien: 210
+Kopien mit Status storniert: 0 | mit Menge 0 oder 180: 0 | ohne E-Mail: 0
+leere Texte (Länge 0) in den Textspalten: 0
+verschiedene produkt: 11 | nach Entfernen der Randleerzeichen: 10
+verschiedene kategorie ohne fehlende: 5 | nach Angleichen von zubehör: 4
+Kopien nach Normalisieren von produkt, kategorie und land: 8
+Datum: TT.MM.JJJJ 24 + JJJJ-MM-TT 194 = 218
+Preise mit Komma: 41 | Preise ohne Komma: 177 | zusammen: 218
+E-Mail fehlt plus ohne @: 12 | Zeilen ohne diese Angaben: 206
+Mengen von 1 bis 4: 215 | Menge 0: 2 | Menge 180: 1
+Status abgeschlossen, offen, storniert: {'abgeschlossen': 199, 'offen': 12, 'storniert': 7} | zusammen: 218
+bestell_id noch mehrfach nach den Kopien (Nummern): 1 | verschiedene Nummern in 210 Zeilen: 209
+roh gleich der frisch geladenen Datei: True</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 1 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Die 8 Kopien sind „jede Kopie nach der ersten“, danach bleiben 210 Zeilen.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 8 Kopien, 210 Zeilen ohne sie.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Randleerzeichen in allen Textspalten entfernen, leere Texte zu „fehlend“ machen.</th>
+<td data-label="Umfang">an allen Textspalten</td>
+<td data-label="Ergebnis der Prüfung">Nur <code>produkt</code> hat Randleerzeichen (4 Werte), in den anderen 6 Textspalten sind es 0, und leere Texte gibt es 0. Der Teil „alle Textspalten“ und „leere Texte“ zeigt auf keinen Befund und wird gestrichen. Dass es danach 1 Produkt weniger gibt (11 auf 10 verschiedene), stimmt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">land: 8 Schreibweisen werden zu 3 Werten, 0 nicht zugeordnet, DE plus AT plus CH ergibt 218.</th>
+<td data-label="Umfang">nicht anwendbar vor der Umsetzung</td>
+<td data-label="Ergebnis der Prüfung">Erwartung, die Schritt 4 prüft; dort gilt 210 statt 218, weil die Kopien dann schon weg sind.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">kategorie: <code>zubehör</code> 7 auf 0, 1 Kategorie weniger, die 6 fehlenden nicht auffüllen.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 5 auf 4 verschiedene Kategorien. Das Nichtauffüllen wird übernommen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">datum: 24 plus 194 ergibt 218 gelesene Werte, 0 ungültig.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Die Zählung stimmt (24 plus 194 gleich 218); „gelesen“ und „0 ungültig“ sind eine Erwartung für Schritt 4.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">preis_eur: 41 Werte mit Komma, 3 davon mit Tausenderpunkt, 177 direkt umwandelbar; Punkte nie global löschen, sonst werden Preise viel zu groß.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Die Zählung stimmt (41, 3 und 177). Die Warnung gilt für Werte wie <code>24.95</code>, aus denen beim Löschen aller Punkte 2495 würde; sie wird in Schritt 4 an der Datei gezeigt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">E-Mail: 9 fehlende plus 3 ohne @ ergeben 12, 206 sind in Ordnung; dazu ein Flag <code>email_ok</code>.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Die Rechnung stimmt (12 und 206). Das Flag zeigt auf keinen Befund, den heute jemand behandelt (E-Mail ist nur Befund) und wird gestrichen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">menge: 2 Zeilen mit Menge 0, 1 Zeile mit 180, 215 Zeilen mit 1 bis 4.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 2, 1 und 215.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">status: 199 plus 12 plus 7 ergibt 218.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Kopien erst nach den Regeln 1 bis 5 entfernen, sonst rutschen Kopien in anderer Schreibweise durch.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Die Begründung trifft hier nicht zu: Nach dem Angleichen von <code>produkt</code>, <code>kategorie</code> und <code>land</code> bleiben es 8 Kopien, es gibt 0 verdeckte Kopien. Die Reihenfolge wird nicht übernommen: Kopien zuerst, sonst stünden die Belege der Preis-, Datum- und Landregel auf 218 statt auf 210 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Kopien vorab auf Überlappung mit anderen Befunden ansehen.</th>
+<td data-label="Umfang">an allen 8 Kopien</td>
+<td data-label="Ergebnis der Prüfung">Übernommen als Zählung: 0 Kopien mit Storno, 0 mit Menge 0 oder 180, 0 ohne E-Mail.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Nummer 3077: genau 1 Nummer mehrfach, 210 Zeilen mit 3077 in 2 Zeilen.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 1 Nummer, 209 verschiedene Nummern in 210 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Gleicher Tag und gleiches Produkt sprechen eher dafür, nur 1 Zeile zu behalten, denn eine echte Zweitposition wäre eine Zeile mit Menge 4.</th>
+<td data-label="Umfang">nicht prüfbar</td>
+<td data-label="Ergebnis der Prüfung">Vermutung des Copilot, die Datei belegt sie nicht. Sie wird nicht übernommen, die Entscheidung steht in Schritt 4.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Solange 3077 ungeklärt ist, beide Zeilen behalten und die Differenz ausweisen.</th>
+<td data-label="Umfang">Rechnung in Schritt 4</td>
+<td data-label="Ergebnis der Prüfung">Übernommen: beide Zeilen bleiben, das Delta in Euro steht in Schritt 4.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Stornos: 7 minus Überlappung mit den Kopien.</th>
+<td data-label="Umfang">an allen 8 Kopien</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Überlappung 0, also 7 Stornos.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Stornos aus dem Umsatz nehmen und als Nebenzeile ausweisen.</th>
+<td data-label="Umfang">Rechnung in Schritt 4</td>
+<td data-label="Ergebnis der Prüfung">Übernommen als eine der 2 Regeln; die Wahl begründet Schritt 4.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Prüfen, ob <code>datum</code> das Bestell- oder das Stornodatum ist.</th>
+<td data-label="Umfang">nicht prüfbar</td>
+<td data-label="Ergebnis der Prüfung">Die Datei hat 1 Datumsspalte ohne Angabe dazu. Als Rückfrage an die Fachabteilung notiert.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Am Ende nach Quartal filtern (datum von 2026-01-01 bis 2026-04-01).</th>
+<td data-label="Umfang">Beleg in Schritt 4</td>
+<td data-label="Ergebnis der Prüfung">Nicht als Regel übernommen: Kein Befund zeigt auf Zeilen außerhalb des Quartals. Der Beleg „nur Monate 1 bis 3“ in Schritt 4 zeigt es, ohne Zeilen zu löschen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Menge 180 aus der Hauptzahl nehmen, die Zahl mit ihr als Zusatz daneben.</th>
+<td data-label="Umfang">Rechnung in Schritt 4</td>
+<td data-label="Ergebnis der Prüfung">Nicht übernommen: Nichts belegt einen Tippfehler. Die Zeile bleibt und wird markiert, die Zahl ohne sie steht als Gegenoption daneben.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung: angepasst übernommen.</strong> Übernommen sind die Zählungen, die Fallunterscheidung beim Preis, 2 feste Formate beim Datum, die vollständige Zuordnung beim Land, das Nichtauffüllen der Kategorie und das Ausweisen der Stornos als eigene Zahl. Gestrichen sind das Bereinigen aller Textspalten, das Flag <code>email_ok</code>, das Entfernen der Kopien erst am Ende, der Quartalsfilter und das Herausnehmen der Zeile mit Menge 180.</p>
+<h3>Der Plan mit 12 Zeilen</h3>
+<p>Die Prio-Nummer ist die Reihenfolge der Ausführung. Die Spalte „Eingetroffen?“ ist nach Schritt 4 ausgefüllt.</p>
+<div aria-label="Bereinigungsplan mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund (mit Zahl)">8 exakte Dubletten (Zeilen)</td>
+<td data-label="Regel">exakte Wiederholungen entfernen</td>
+<td data-label="Begründung">der Export lief doppelt; alle späteren Belege stimmen erst ohne die Kopien</td>
+<td data-label="Erwarteter Beleg">218 → 210 Zeilen (bei 209 Zeilen hätte die Prüfung nur auf <code>bestell_id</code> Dilemma A mitentschieden)</td>
+<td data-label="Eingetroffen?">ja: 218 → 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund (mit Zahl)">41 Preise mit Dezimalkomma, davon 3 Werte mit Tausenderpunkt</td>
+<td data-label="Regel">Fallunterscheidung je Wert: nur bei einem Komma den Punkt entfernen, dann das Komma zum Punkt</td>
+<td data-label="Begründung">die Regel „Komma durch Punkt“ bricht an <code>1.299,00</code>, und „alle Punkte löschen“ macht aus <code>24.95</code> den Wert 2495</td>
+<td data-label="Erwarteter Beleg">Typ <code>float64</code>, 0 leere Preise, kleinster Preis <code>9.95</code>, größter Preis <code>1299.0</code>; Summe aus <code>menge</code> mal <code>preis_eur</code> über 210 Zeilen <code>41076.7</code> Euro (Kontrollwert der Aufgabe)</td>
+<td data-label="Eingetroffen?">ja: <code>float64</code>, 0 leer, <code>9.95</code>, <code>1299.0</code>, <code>41076.7</code> Euro</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund (mit Zahl)">24 Datumswerte im Format TT.MM.JJJJ</td>
+<td data-label="Regel">2 feste Formate nacheinander, nicht raten</td>
+<td data-label="Begründung"><code>format="mixed"</code> vertauscht bei Tag bis 12 den Monat und schiebt 7 Zeilen aus dem Quartal</td>
+<td data-label="Erwarteter Beleg">Typ <code>datetime64</code>, 0 leere Werte, frühestes Datum 2026-01-02, spätestes 2026-03-31, nur Monate 1, 2 und 3</td>
+<td data-label="Eingetroffen?">ja: 0 leer, 2026-01-02 bis 2026-03-31, Monate 1, 2, 3</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund (mit Zahl)">8 Schreibweisen in <code>land</code> für 3 Länder</td>
+<td data-label="Regel">vollständige Zuordnungstabelle mit <code>map</code>, auch für <code>CH</code>, <code>Schweiz</code>, <code>at</code> und <code>Österreich</code></td>
+<td data-label="Begründung"><code>map</code> macht eine fehlende Schreibweise still zu einem leeren Wert</td>
+<td data-label="Erwarteter Beleg">0 leere Werte; <code>DE</code> 173, <code>AT</code> 26, <code>CH</code> 11 Zeilen (zusammen 210 Zeilen)</td>
+<td data-label="Eingetroffen?">ja: 0 leer, <code>DE</code> 173, <code>AT</code> 26, <code>CH</code> 11 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund (mit Zahl)">4 Werte <code>Tastatur </code> mit Leerzeichen, 7 Werte <code>zubehör</code> klein</td>
+<td data-label="Regel">Leerzeichen am Ende entfernen, Kategorie <code>zubehör</code> zu <code>Zubehör</code> angleichen</td>
+<td data-label="Begründung">Quick Wins, ändern den Umsatz nicht</td>
+<td data-label="Erwarteter Beleg"><code>Tastatur </code> 0 Zeilen, <code>Tastatur</code> 29 Zeilen; <code>zubehör</code> 0 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 0 und 29 Zeilen, <code>zubehör</code> 0 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund (mit Zahl)">Dilemma A: <code>bestell_id</code> 3077 in 2 Zeilen (Menge 1 und Menge 3)</td>
+<td data-label="Regel">beide Zeilen behalten, die zweite bekommt die freie Nummer 3210 und einen Hinweis</td>
+<td data-label="Begründung">anderer Inhalt ist kein Beleg für Doppelerfassung, ein Löschen vernichtet 249,00 oder 747,00 Euro ohne Beleg</td>
+<td data-label="Erwarteter Beleg">210 Zeilen, 210 verschiedene <code>bestell_id</code>; Delta 249,00 Euro oder 747,00 Euro</td>
+<td data-label="Eingetroffen?">ja: 210 Zeilen, 210 Nummern, Delta 249,00 und 747,00 Euro</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund (mit Zahl)">Dilemma B: 7 Stornos</td>
+<td data-label="Regel">Zeilen behalten und nur beim Rechnen der Q1-Zahl herausfiltern</td>
+<td data-label="Begründung">die Fachabteilung braucht den realisierten Umsatz, die Storno-Quote bleibt auswertbar</td>
+<td data-label="Erwarteter Beleg">7 Zeilen mit Volumen 1.482,20 Euro, 210 Zeilen bleiben, die Q1-Zahl rechnet über 203 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 7 Zeilen, 1.482,20 Euro, 210 und 203 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund (mit Zahl)">2 Zeilen mit Menge 0 bei Status abgeschlossen</td>
+<td data-label="Regel">behalten, im Hinweis markieren, Rückfrage</td>
+<td data-label="Begründung">der Umsatz ändert sich um 0 Euro, ein Löschen vernichtet nur Information</td>
+<td data-label="Erwarteter Beleg">Delta 0,00 Euro, weiter 210 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 0,00 Euro, 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund (mit Zahl)">1 Zeile mit Menge 180</td>
+<td data-label="Regel">behalten, im Hinweis markieren, Rückfrage</td>
+<td data-label="Begründung">nichts belegt einen Tippfehler, an der Zeile hängen 1.791,00 Euro</td>
+<td data-label="Erwarteter Beleg">Delta 1.791,00 Euro (180 mal 9,95 Euro), weiter 210 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 1.791,00 Euro, 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">10</th>
+<td data-label="Befund (mit Zahl)">9 fehlende E-Mail-Adressen, 3 Adressen ohne @ (PII)</td>
+<td data-label="Regel">heute nur Befund, Behandlung am Mittwoch</td>
+<td data-label="Begründung">der Umsatz braucht die Spalte nicht</td>
+<td data-label="Erwarteter Beleg">weiter 9 fehlende und 3 ungültige Werte, 210 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 9 und 3 Werte, 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">11</th>
+<td data-label="Befund (mit Zahl)">6 fehlende Kategorien</td>
+<td data-label="Regel">bewusst liegen lassen</td>
+<td data-label="Begründung">der Umsatz hängt nicht an der Kategorie, Ableiten wäre ein erfundener Wert</td>
+<td data-label="Erwarteter Beleg">weiter 6 fehlende Kategorien</td>
+<td data-label="Eingetroffen?">ja: 6 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">12</th>
+<td data-label="Befund (mit Zahl)">Q1-Report-Zahl</td>
+<td data-label="Regel">Summe aus <code>menge</code> mal <code>preis_eur</code> über alle Zeilen ohne Stornos</td>
+<td data-label="Begründung">die Fachabteilung will eine verlässliche Zahl für das Quartal</td>
+<td data-label="Erwarteter Beleg">39.594,50 Euro über 203 Zeilen (Kontrollwert der Aufgabe); mit Stornos 41.076,70 Euro</td>
+<td data-label="Eingetroffen?">ja: <code>39594.5</code> Euro über 203 Zeilen</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Der Beleg:</strong> Die Tabelle hat 12 Zeilen, in keiner ist „Erwarteter Beleg“ leer, und bis hierher hat keine Zelle <code>roh</code> geändert (Prüfzelle unten).</p>
+<div class="notebook-zelle" id="zelle-60"><p class="kklein">Notebook Zelle 60, Ausführung 21: Prüfzelle: roh ist unverändert</p><pre><code>frisch = pd.read_csv(CSV_PFAD)
+print("roh gleich der frisch geladenen Datei:", roh.equals(frisch))
+print("Zeilen und Spalten von roh:", roh.shape)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 60">roh gleich der frisch geladenen Datei: True
+Zeilen und Spalten von roh: (218, 9)</pre></div>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Prio 1: Kopien</h2><p class="klede">8 vollständige Kopien, ohne Dilemma A mitzuentscheiden.</p></div></div>
+<p>Die Kopien kommen vor jeder anderen Regel weg. Dann stehen alle späteren Belege auf 210 statt auf 218 Zeilen. Dazu gehört die Gegenprobe: Eine Prüfung nur auf <code>bestell_id</code> hätte 1 Zeile mehr entfernt.</p>
+<h3>Prio 1 · Kopien entfernen</h3>
+<div class="notebook-zelle" id="zelle-62"><p class="kklein">Notebook Zelle 62, Ausführung 22: Arbeitskopie</p><pre><code>df = roh.copy()
+print("Zeilen in der Arbeitskopie:", len(df))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 62">Zeilen in der Arbeitskopie: 218</pre></div>
+<div class="notebook-zelle" id="zelle-66"><p class="kklein">Notebook Zelle 66, Ausführung 23: Kopien entfernen, Beleg und Gegenprobe</p><pre><code>vorher = len(df)
+print("Die Kopien (E-Mail ausgeblendet), je Zeile bestell_id, produkt, menge und preis_eur:")
+print(df.loc[df.duplicated(), ["bestell_id", "produkt", "menge", "preis_eur"]].to_string())
+df = df.drop_duplicates()
+print("Beleg: Zeilen vorher und nachher:", vorher, "-&gt;", len(df), "(erwartet laut Plan: 218 -&gt; 210)")
+print("Gegenprobe: Eine Prüfung nur auf bestell_id ergäbe", len(roh.drop_duplicates(subset="bestell_id")), "Zeilen und entschiede Dilemma A still mit.")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 66">Die Kopien (E-Mail ausgeblendet), je Zeile bestell_id, produkt, menge und preis_eur:
+     bestell_id          produkt  menge preis_eur
+5          3155        Webcam HD      3     79.00
+40         3097          Headset      1     59.90
+82         3042          Headset      2     59.90
+107        3052         Tastatur      4     39.90
+138        3160  Monitor 27 Zoll      3    249.00
+182        3138      USB-C-Kabel      3      9.95
+190        3005    Laptopständer      1     24.95
+209        3173      USB-C-Kabel      2      9.95
+Beleg: Zeilen vorher und nachher: 218 -&gt; 210 (erwartet laut Plan: 218 -&gt; 210)
+Gegenprobe: Eine Prüfung nur auf bestell_id ergäbe 209 Zeilen und entschiede Dilemma A still mit.</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 67</span>
+<ul>
+<li><strong>Befund:</strong> 8 Zeilen wiederholen eine frühere Zeile in allen 9 Spalten.</li>
+<li><strong>Regel:</strong> Zeilen entfernen, die eine frühere Zeile in allen Spalten wiederholen, die erste bleibt.</li>
+<li><strong>Begründung:</strong> Bei einer Kopie der ganzen Zeile ist klar, welcher Inhalt gilt. Eine Prüfung nur auf <code>bestell_id</code> hätte 1 Zeile mehr entfernt (209 statt 210 Zeilen) und die Nummer 3077 still mitentschieden.</li>
+<li><strong>Beleg:</strong> 218 → 210 Zeilen. Handzählung: Die Liste zeigt 8 Kopien (3155, 3097, 3042, 3052, 3160, 3138, 3005 und 3173), 218 minus 8 ergibt 210, der Code zeigt 210.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Prio 2: Preis</h2><p class="klede">Aus Text wird eine Zahl, mit Copilot-Runde 2.</p></div></div>
+<p>41 Preise tragen ein Dezimalkomma, 3 davon zusätzlich einen Tausenderpunkt. Die einfache Regel bricht an <code>1.299.00</code> ab, und der Ausweg „alle Punkte löschen“ läuft ohne Fehlermeldung durch und macht aus <code>24.95</code> den Wert 2495.</p>
+<div class="notebook-zelle" id="zelle-69"><p class="kklein">Notebook Zelle 69, Ausführung 24: Fehlerbild</p><pre><code>preis_text = df["preis_eur"]
+freitag = preis_text.str.replace(",", ".", regex=False)
+zwei_punkte = freitag.str.count(r"\.") &gt; 1
+print("Nach der Regel vom Freitag (Komma zu Punkt) haben", int(zwei_punkte.sum()), "Werte 2 Punkte:", freitag[zwei_punkte].unique().tolist())
+try:
+    pd.to_numeric(freitag)
+except ValueError as fehler:
+    print("Die Regel vom Freitag bricht ab:", type(fehler).__name__, "-", fehler)
+alle_punkte = preis_text.str.replace(".", "", regex=False)
+print("Alle Punkte löschen macht aus 24.95 den Text:", alle_punkte[preis_text == "24.95"].iloc[0])
+summe_falsch = (df["menge"] * pd.to_numeric(alle_punkte.str.replace(",", ".", regex=False))).sum()
+print("Summe aus menge mal preis_eur nach dem Löschen aller Punkte, in Euro:", round(summe_falsch, 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 69">Nach der Regel vom Freitag (Komma zu Punkt) haben 3 Werte 2 Punkte: ['1.299.00']
+Die Regel vom Freitag bricht ab: ValueError - Unable to parse string '1.299.00' at position 2
+Alle Punkte löschen macht aus 24.95 den Text: 2495
+Summe aus menge mal preis_eur nach dem Löschen aller Punkte, in Euro: 3163962.4</pre></div>
+<p>Ergebnis: 3 Werte haben nach der Regel vom Freitag 2 Punkte (<code>1.299.00</code>), und die Umwandlung bricht mit <code>ValueError</code> ab. Der Ausweg „alle Punkte löschen“ läuft durch, macht aber aus <code>24.95</code> den Wert 2495: Die Summe aus <code>menge</code> mal <code>preis_eur</code> über 210 Zeilen wäre 3.163.962,40 Euro statt einiger zehntausend Euro. Das ist das Fehlerbild für Prompt 2.</p>
+<h3>Copilot-Loop, Runde 2 (Preis)</h3>
+<p>Dieselbe Sitzung wie in Runde 1, zweiter Prompt.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 2, wörtlich (Notebook Zelle 72)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 2"><span class="frage">Ich arbeite in pandas 3.1.1 mit einem DataFrame df (210 Zeilen). Die Spalte preis_eur soll eine Dezimalzahl sein, ist aber Text.
+Beispielwerte aus der Spalte: 129.00 · 24.95 · 19,90 · 1.299,00
+Meine bisherige Regel ersetzt das Komma durch einen Punkt. Bei 3 Werten entsteht dabei keine Zahl: 1.299,00 wird zu 1.299.00, und pd.to_numeric bricht mit "ValueError: Unable to parse string '1.299.00' at position 2" ab. Alle Punkte vorher zu löschen läuft durch, macht aus 24.95 aber 2495 und aus der Summe menge * preis_eur über die 210 Zeilen 3163962.4.
+Erwartet: preis_eur als float64, kein leerer Preis, 129.00 bleibt 129.0, 19,90 wird 19.9, 1.299,00 wird 1299.0, und die Summe menge * preis_eur liegt im Bereich einiger zehntausend Euro.
+Gib mir den Befehl dafür und print-Zeilen als Beleg, jede mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 2, wörtlich, noch ungeprüft</span>
+<pre><code class="language-python">roh = df["preis_eur"].copy()
+
+# Nur Zeilen mit Komma haben deutsche Schreibweise. Dort sind Punkte Tausendertrenner.
+mit_komma = roh.str.contains(",", regex=False, na=False)
+sauber = roh.where(
+    ~mit_komma,
+    roh.str.replace(".", "", regex=False).str.replace(",", ".", regex=False),
+)
+df["preis_eur"] = pd.to_numeric(sauber).astype("float64")
+
+# Belege
+print("Datentyp preis_eur (erwartet float64):", df["preis_eur"].dtype)
+print("Fehlende Preise (erwartet 0):", df["preis_eur"].isna().sum())
+print("Zeilen mit Dezimalkomma:", mit_komma.sum())
+mit_tausender = mit_komma &amp; roh.str.contains(".", regex=False, na=False)
+print("Zeilen mit Komma und Tausenderpunkt (erwartet 3):", mit_tausender.sum())
+print("Tausenderpunkt-Zeilen vorher -&gt; nachher:")
+print(pd.DataFrame({"vorher": roh[mit_tausender], "nachher": df.loc[mit_tausender, "preis_eur"]}))
+print("Zeilen ohne Komma unverändert (erwartet 0 Abweichungen):",
+      (pd.to_numeric(roh[~mit_komma]) != df.loc[~mit_komma, "preis_eur"]).sum())
+print("Größter Einzelpreis:", df["preis_eur"].max())
+print("Summe menge * preis_eur (erwartet einige zehntausend EUR):",
+      round((df["menge"] * df["preis_eur"]).sum(), 2))
+</code></pre>
+<p>So funktioniert es:</p>
+<ul>
+<li>Die Regel „Punkte löschen, Komma zu Punkt“ greift nur in Zeilen, die ein Komma enthalten. Dort sind Punkte garantiert Tausendertrenner. Werte wie <code>129.00</code> und <code>24.95</code> gehen unverändert in <code>pd.to_numeric</code>.</li>
+<li><code>pd.to_numeric</code> läuft bewusst ohne <code>errors="coerce"</code>. Ein weiterer unlesbarer Wert bricht also laut ab und wird nicht still zu einem fehlenden Preis.</li>
+<li><code>roh</code> ist die Sicherung des Originaltexts für die Belege. Führst du die Zelle ein zweites Mal aus, ist <code>df["preis_eur"]</code> schon float und <code>.str</code> schlägt fehl. Lade dann <code>df</code> neu.</li>
+</ul>
+<p>Falls die Summe trotzdem nicht im erwarteten Bereich liegt, prüfe als Nächstes <code>df["menge"].dtype</code> und <code>df["menge"].max()</code>. Die Zeile mit menge 180 aus deiner Befundliste ist dann der erste Verdächtige. Ich habe <code>menge</code> nicht angefasst.</p>
+</div>
+<div class="notebook-zelle" id="zelle-74"><p class="kklein">Notebook Zelle 74, Ausführung 25: Code des Copilot, 1 Änderung</p><pre><code># Code des Copilot, 1 Änderung: Die Variable roh heißt hier preis_text, weil roh die Rohtabelle ist und nicht überschrieben werden darf
+preis_text = df["preis_eur"].copy()
+
+# Nur Zeilen mit Komma haben deutsche Schreibweise. Dort sind Punkte Tausendertrenner.
+mit_komma = preis_text.str.contains(",", regex=False, na=False)
+sauber = preis_text.where(
+    ~mit_komma,
+    preis_text.str.replace(".", "", regex=False).str.replace(",", ".", regex=False),
+)
+df["preis_eur"] = pd.to_numeric(sauber).astype("float64")
+
+# Belege
+print("Datentyp preis_eur (erwartet float64):", df["preis_eur"].dtype)
+print("Fehlende Preise (erwartet 0):", df["preis_eur"].isna().sum())
+print("Zeilen mit Dezimalkomma:", mit_komma.sum())
+mit_tausender = mit_komma &amp; preis_text.str.contains(".", regex=False, na=False)
+print("Zeilen mit Komma und Tausenderpunkt (erwartet 3):", mit_tausender.sum())
+print("Tausenderpunkt-Zeilen vorher -&gt; nachher:")
+print(pd.DataFrame({"vorher": preis_text[mit_tausender], "nachher": df.loc[mit_tausender, "preis_eur"]}))
+print("Zeilen ohne Komma unverändert (erwartet 0 Abweichungen):",
+      (pd.to_numeric(preis_text[~mit_komma]) != df.loc[~mit_komma, "preis_eur"]).sum())
+print("Größter Einzelpreis:", df["preis_eur"].max())
+print("Summe menge * preis_eur (erwartet einige zehntausend EUR):",
+      round((df["menge"] * df["preis_eur"]).sum(), 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 74">Datentyp preis_eur (erwartet float64): float64
+Fehlende Preise (erwartet 0): 0
+Zeilen mit Dezimalkomma: 41
+Zeilen mit Komma und Tausenderpunkt (erwartet 3): 3
+Tausenderpunkt-Zeilen vorher -&gt; nachher:
+      vorher  nachher
+2   1.299,00   1299.0
+70  1.299,00   1299.0
+74  1.299,00   1299.0
+Zeilen ohne Komma unverändert (erwartet 0 Abweichungen): 0
+Größter Einzelpreis: 1299.0
+Summe menge * preis_eur (erwartet einige zehntausend EUR): 41076.7</pre></div>
+<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 26: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 2
+komma_formen = preis_text[mit_komma].str.replace(r"\d", "9", regex=True).value_counts().to_dict()
+print("Zeilen mit Komma:", int(mit_komma.sum()), "| davon mit Punkt:", int((mit_komma &amp; preis_text.str.contains(".", regex=False)).sum()), "| ohne Punkt:", int((mit_komma &amp; ~preis_text.str.contains(".", regex=False)).sum()), "| Formen:", komma_formen)
+ohne_komma = preis_text[~mit_komma]
+print("Zeilen ohne Komma:", len(ohne_komma), "| davon in der Form Ziffern, Punkt, 2 Ziffern:", int(ohne_komma.str.fullmatch(r"\d+\.\d{2}").sum()))
+try:
+    pd.to_numeric(pd.Series(["1.299.00"]))
+except ValueError as fehler:
+    print("to_numeric ohne errors coerce bricht bei einem unlesbaren Wert ab:", type(fehler).__name__)
+umsatz_zeile = df["menge"] * df["preis_eur"]
+print("Typ von menge:", df["menge"].dtype, "| Summe über", len(df), "Zeilen in Euro:", round(umsatz_zeile.sum(), 2), "| ohne die Zeile mit Menge 180:", round(umsatz_zeile[df["menge"] != 180].sum(), 2))
+try:
+    df["preis_eur"].str.contains(",")
+except AttributeError as fehler:
+    print("Zweiter Lauf der Zelle: .str auf der Zahlenspalte bricht ab:", type(fehler).__name__)
+print("Beleg: kleinster Preis:", df["preis_eur"].min(), "| größter Preis:", df["preis_eur"].max(), "(erwartet laut Plan: 9.95 und 1299.0)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">Zeilen mit Komma: 41 | davon mit Punkt: 3 | ohne Punkt: 38 | Formen: {'99,99': 24, '999,99': 7, '9,99': 7, '9.999,99': 3}
+Zeilen ohne Komma: 169 | davon in der Form Ziffern, Punkt, 2 Ziffern: 169
+to_numeric ohne errors coerce bricht bei einem unlesbaren Wert ab: ValueError
+Typ von menge: int64 | Summe über 210 Zeilen in Euro: 41076.7 | ohne die Zeile mit Menge 180: 39285.7
+Zweiter Lauf der Zelle: .str auf der Zahlenspalte bricht ab: AttributeError
+Beleg: kleinster Preis: 9.95 | größter Preis: 1299.0 (erwartet laut Plan: 9.95 und 1299.0)</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 2 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Punkte sind in Zeilen mit Komma „garantiert“ Tausendertrenner.</th>
+<td data-label="Umfang">an allen 41 Zeilen mit Komma</td>
+<td data-label="Ergebnis der Prüfung">Stimmt für diese Datei: 38 Zeilen mit Komma haben keinen Punkt, 3 haben ihn an der Tausenderstelle (Form <code>9.999,99</code>). „Garantiert“ gilt nur für diese Werte, nicht allgemein.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Werte wie <code>129.00</code> und <code>24.95</code> gehen unverändert in <code>pd.to_numeric</code>.</th>
+<td data-label="Umfang">an allen 169 Zeilen ohne Komma</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: alle 169 Zeilen haben die Form Ziffern, Punkt, 2 Ziffern, und die Umwandlung zeigt 0 Abweichungen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>pd.to_numeric</code> läuft bewusst ohne <code>errors="coerce"</code>, ein unlesbarer Wert bricht laut ab.</th>
+<td data-label="Umfang">Probe an 1 Wert</td>
+<td data-label="Ergebnis der Prüfung">Stimmt an der Probe <code>1.299.00</code> (<code>ValueError</code>). In den 210 Zeilen kommt kein unlesbarer Wert vor.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der Beleg zeigt <code>float64</code>, 0 fehlende Preise, 41 Zeilen mit Komma, 3 mit Tausenderpunkt, 0 Abweichungen.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, alle 5 Werte stehen in der Ausgabe.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Summe liegt im Bereich einiger zehntausend Euro.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 41.076,70 Euro.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Liegt die Summe nicht im Bereich, ist die Zeile mit Menge 180 der erste Verdächtige.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Hier nicht nötig: <code>menge</code> ist <code>int64</code>, und die Summe ohne die Zeile mit Menge 180 wäre 39.285,70 Euro, also ebenfalls im Bereich.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Wird die Zelle ein zweites Mal ausgeführt, schlägt <code>.str</code> fehl.</th>
+<td data-label="Umfang">Probe an 1 Aufruf</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>AttributeError</code>. Die Zelle läuft nur 1 Mal pro Neustart.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>roh = df["preis_eur"].copy()</code></th>
+<td data-label="Umfang">an der Zelle</td>
+<td data-label="Ergebnis der Prüfung">Das würde die Rohtabelle <code>roh</code> überschreiben (Abweichung vom Notebook): umbenannt in <code>preis_text</code>, sonst wörtlich.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung: angepasst übernommen</strong>, 1 Änderung am Variablennamen. Ein ungefragtes <code>dropna()</code>, <code>fillna()</code> oder <code>astype(int)</code> kam nicht vor.</p>
+<figure><a href="../bilder/w02t01-preis-falle.png"><img alt="Ausgeführte Notebook-Zellen 69 und 74 mit den Ausführungsnummern 24 und 25: Die Regel bricht an 1.299.00 ab, Punkte löschen ergibt die Summe 3163962.4 Euro, die Fallunterscheidung ergibt float64, 0 fehlende Preise, größten Preis 1299.0 und die Summe 41076.7 Euro" height="1618" src="../bilder/w02t01-preis-falle.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 69 und 74 (im Bild In [24] und In [25]): das Fehlerbild und die Fallunterscheidung mit ihren Belegen.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 77</span>
+<ul>
+<li><strong>Befund:</strong> <code>preis_eur</code> ist Text. 41 von 210 Werten tragen ein Dezimalkomma, 3 davon zusätzlich einen Tausenderpunkt; 169 Werte haben einen Dezimalpunkt.</li>
+<li><strong>Regel:</strong> Nur in Zeilen mit Komma erst den Punkt entfernen und dann das Komma zum Punkt machen, danach mit <code>to_numeric</code> ohne <code>errors=&quot;coerce&quot;</code> in eine Dezimalzahl umwandeln.</li>
+<li><strong>Begründung:</strong> Die Regel vom Freitag bricht an <code>1.299.00</code> ab, und „alle Punkte löschen“ macht aus <code>24.95</code> still 2495. Die Fallunterscheidung fasst Werte mit Dezimalpunkt nicht an, und ein unlesbarer Wert bricht laut ab, statt still leer zu werden.</li>
+<li><strong>Beleg:</strong> Typ <code>float64</code>, 0 leere Preise, kleinster Preis 9,95 Euro, größter Preis 1.299,00 Euro, Summe 41.076,70 Euro über 210 Zeilen.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Prio 3: Datum</h2><p class="klede">2 feste Formate statt Raten, mit Copilot-Runde 3.</p></div></div>
+<p>24 Werte stehen als TT.MM.JJJJ da, 186 als JJJJ-MM-TT. Wer das Format je Wert raten lässt, bekommt bei einem Tag bis 12 den Monat zurück und schiebt Bestellungen aus dem ersten Quartal in andere Monate. Die erste Zelle zeigt das, ohne <code>df</code> zu ändern.</p>
+<div class="notebook-zelle" id="zelle-79"><p class="kklein">Notebook Zelle 79, Ausführung 27: Fehlerbild beim Raten</p><pre><code>datum_text = df["datum"]
+geraten = pd.to_datetime(datum_text, format="mixed")  # nur zum Ansehen, df bleibt unverändert
+print("Monate nach dem Raten mit format mixed:", sorted(geraten.dt.month.unique().tolist()))
+print("Zeilen, die dabei im Monat 4 oder später landen:", int((geraten.dt.month &gt;= 4).sum()))
+deutsch_df = datum_text.str.contains(".", regex=False)
+pd.DataFrame({"bestell_id": df["bestell_id"], "roh": datum_text, "geraten": geraten.dt.date})[deutsch_df &amp; (geraten.dt.month &gt;= 4)]</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 79">Monate nach dem Raten mit format mixed: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12]
+Zeilen, die dabei im Monat 4 oder später landen: 7</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 79">     bestell_id         roh     geraten
+55         3030  09.03.2026  2026-09-03
+92         3047  12.02.2026  2026-12-02
+102        3023  04.02.2026  2026-04-02
+121        3011  05.01.2026  2026-05-01
+157        3035  11.01.2026  2026-11-01
+194        3038  06.03.2026  2026-06-03
+210        3021  07.02.2026  2026-07-02</pre></div>
+<p>Ergebnis: Beim Raten landen 7 Zeilen im Monat 4 oder später; es kommen die Monate 1, 2, 3, 4, 5, 6, 7, 9, 11 und 12 vor, obwohl alle Bestellungen aus dem ersten Quartal sind. Das ist das Fehlerbild für Prompt 3.</p>
+<h3>Copilot-Loop, Runde 3 (Datum)</h3>
+<p>Dieselbe Sitzung wie in Runde 1 und 2, dritter Prompt.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 3, wörtlich (Notebook Zelle 82)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 3"><span class="frage">Ich arbeite in pandas 3.1.1 mit einem DataFrame df (210 Zeilen). Die Spalte datum ist Text und soll ein echtes Datum werden.
+Beispielwerte aus der Spalte: 2026-03-31 · 14.02.2026 · 09.03.2026 · 05.01.2026
+pd.to_datetime(df["datum"], format="mixed") läuft ohne Fehlermeldung, liefert aber die Monate 1, 2, 3, 4, 5, 6, 7, 9, 11 und 12, obwohl alle Bestellungen aus dem ersten Quartal 2026 sind (Januar bis März). 7 Zeilen landen so im Monat 4 oder später.
+Erwartet: datum als Datumstyp, kein leerer Wert, nur die Monate 1, 2 und 3 im Jahr 2026. 09.03.2026 ist der 9. März, 05.01.2026 der 5. Januar.
+Gib mir den Befehl dafür und print-Zeilen als Beleg, jede mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 3, wörtlich, noch ungeprüft</span>
+<pre><code class="language-python">roh = df["datum"].copy()
+
+# Zwei feste Formate, getrennt geparst. Keine Zeile wird geraten.
+ist_de = roh.str.match(r"^\d{2}\.\d{2}\.\d{4}$", na=False)
+ist_iso = roh.str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)
+
+de = pd.to_datetime(roh[ist_de], format="%d.%m.%Y")
+iso = pd.to_datetime(roh[ist_iso], format="%Y-%m-%d")
+df["datum"] = pd.concat([de, iso]).reindex(df.index)
+
+# Belege
+print("Datentyp datum (erwartet datetime64):", df["datum"].dtype)
+print("Zeilen im Format TT.MM.JJJJ:", ist_de.sum())
+print("Zeilen im Format JJJJ-MM-TT:", ist_iso.sum())
+print("Zeilen in keinem der beiden Formate (erwartet 0):", (~ist_de &amp; ~ist_iso).sum())
+print("Fehlende Datumswerte (erwartet 0):", df["datum"].isna().sum())
+print("Summe beider Formate = Zeilenzahl (erwartet 210):", ist_de.sum() + ist_iso.sum())
+print("Jahre (erwartet nur 2026):", sorted(df["datum"].dt.year.unique()))
+print("Monate mit Zeilenzahl (erwartet nur 1, 2, 3):")
+print(df["datum"].dt.month.value_counts().sort_index())
+print("Zeilen im Monat 4 oder später (erwartet 0):", (df["datum"].dt.month &gt;= 4).sum())
+print("Frühestes / spätestes Datum:", df["datum"].min().date(), "/", df["datum"].max().date())
+print("Stichprobe deutsches Format vorher -&gt; nachher:")
+print(pd.DataFrame({"vorher": roh[ist_de], "nachher": df.loc[ist_de, "datum"]}).head(5))
+</code></pre>
+<p><code>format="mixed"</code> parst jeden Wert einzeln und liest mehrdeutige Werte monatsfirst: <code>09.03.2026</code> wird zum 3. September, <code>05.01.2026</code> zum 1. Mai. Nur Werte wie <code>14.02.2026</code>, die als Monat unmöglich sind, fallen auf Tag zuerst zurück. Daher die Monate 4 bis 12. Mit festem Format ist das ausgeschlossen. Ein unmögliches Datum wie <code>31.02.2026</code> bricht laut ab.</p>
+<p>Zeilen mit Randleerzeichen oder einem dritten Format erkennt die Maske nicht. Sie landen als fehlend und erscheinen in der Zeile „in keinem der beiden Formate“. Dann liegt das an einer fehlenden Bereinigung (Leerzeichen entfernen) und nicht am Parsen. Die Anzahl der Zeilen im deutschen Format kann kleiner als 24 sein, weil die Zahl aus den 218 Rohzeilen stammt und Duplikate entfernt wurden. Die Summe beider Formate muss aber 210 ergeben.</p>
+</div>
+<div class="notebook-zelle" id="zelle-84"><p class="kklein">Notebook Zelle 84, Ausführung 28: Code des Copilot, 2 Änderungen</p><pre><code># Code des Copilot, 2 Änderungen: Die Variable roh heißt hier datum_text, weil roh die Rohtabelle ist; im Kommentar steht eine Ziffer statt eines Zahlworts
+datum_text = df["datum"].copy()
+
+# 2 feste Formate, getrennt geparst. Keine Zeile wird geraten.
+ist_de = datum_text.str.match(r"^\d{2}\.\d{2}\.\d{4}$", na=False)
+ist_iso = datum_text.str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)
+
+de = pd.to_datetime(datum_text[ist_de], format="%d.%m.%Y")
+iso = pd.to_datetime(datum_text[ist_iso], format="%Y-%m-%d")
+df["datum"] = pd.concat([de, iso]).reindex(df.index)
+
+# Belege
+print("Datentyp datum (erwartet datetime64):", df["datum"].dtype)
+print("Zeilen im Format TT.MM.JJJJ:", ist_de.sum())
+print("Zeilen im Format JJJJ-MM-TT:", ist_iso.sum())
+print("Zeilen in keinem der beiden Formate (erwartet 0):", (~ist_de &amp; ~ist_iso).sum())
+print("Fehlende Datumswerte (erwartet 0):", df["datum"].isna().sum())
+print("Summe beider Formate = Zeilenzahl (erwartet 210):", ist_de.sum() + ist_iso.sum())
+print("Jahre (erwartet nur 2026):", sorted(df["datum"].dt.year.unique()))
+print("Monate mit Zeilenzahl (erwartet nur 1, 2, 3):")
+print(df["datum"].dt.month.value_counts().sort_index())
+print("Zeilen im Monat 4 oder später (erwartet 0):", (df["datum"].dt.month &gt;= 4).sum())
+print("Frühestes / spätestes Datum:", df["datum"].min().date(), "/", df["datum"].max().date())
+print("Stichprobe deutsches Format vorher -&gt; nachher:")
+print(pd.DataFrame({"vorher": datum_text[ist_de], "nachher": df.loc[ist_de, "datum"]}).head(5))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 84">Datentyp datum (erwartet datetime64): datetime64[us]
+Zeilen im Format TT.MM.JJJJ: 24
+Zeilen im Format JJJJ-MM-TT: 186
+Zeilen in keinem der beiden Formate (erwartet 0): 0
+Fehlende Datumswerte (erwartet 0): 0
+Summe beider Formate = Zeilenzahl (erwartet 210): 210
+Jahre (erwartet nur 2026): [np.int32(2026)]
+Monate mit Zeilenzahl (erwartet nur 1, 2, 3):
+datum
+1    73
+2    67
+3    70
+Name: count, dtype: int64
+Zeilen im Monat 4 oder später (erwartet 0): 0
+Frühestes / spätestes Datum: 2026-01-02 / 2026-03-31
+Stichprobe deutsches Format vorher -&gt; nachher:
+        vorher    nachher
+14  14.02.2026 2026-02-14
+18  28.03.2026 2026-03-28
+29  24.01.2026 2026-01-24
+55  09.03.2026 2026-03-09
+67  24.02.2026 2026-02-24</pre></div>
+<div class="notebook-zelle" id="zelle-85"><p class="kklein">Notebook Zelle 85, Ausführung 29: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 3
+print("Beispiele nach format mixed:", pd.to_datetime(pd.Series(["09.03.2026", "05.01.2026", "14.02.2026"]), format="mixed").dt.date.astype(str).tolist())
+print("Monate, die das Raten erzeugt:", sorted(geraten.dt.month.unique().tolist()), "| Zeilen im Monat 4 oder später:", int((geraten.dt.month &gt;= 4).sum()))
+print("Zeilen TT.MM.JJJJ vor den Kopien:", int(deutsch.sum()), "| nach den Kopien:", int(ist_de.sum()), "| Kopien im deutschen Format:", int((roh.duplicated() &amp; deutsch).sum()))
+rueckweg_de = (df.loc[ist_de, "datum"].dt.strftime("%d.%m.%Y") == datum_text[ist_de]).all()
+rueckweg_iso = (df.loc[ist_iso, "datum"].dt.strftime("%Y-%m-%d") == datum_text[ist_iso]).all()
+print("Rückweg ergibt den Rohtext, TT.MM.JJJJ:", bool(rueckweg_de), "an", int(ist_de.sum()), "Zeilen | JJJJ-MM-TT:", bool(rueckweg_iso), "an", int(ist_iso.sum()), "Zeilen")
+try:
+    pd.to_datetime(pd.Series(["31.02.2026"]), format="%d.%m.%Y")
+except ValueError as fehler:
+    print("Ein unmögliches Datum bricht laut ab:", type(fehler).__name__)
+print("Werte mit Leerzeichen am Rand in datum:", int((datum_text != datum_text.str.strip()).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 85">Beispiele nach format mixed: ['2026-09-03', '2026-05-01', '2026-02-14']
+Monate, die das Raten erzeugt: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12] | Zeilen im Monat 4 oder später: 7
+Zeilen TT.MM.JJJJ vor den Kopien: 24 | nach den Kopien: 24 | Kopien im deutschen Format: 0
+Rückweg ergibt den Rohtext, TT.MM.JJJJ: True an 24 Zeilen | JJJJ-MM-TT: True an 186 Zeilen
+Ein unmögliches Datum bricht laut ab: ValueError
+Werte mit Leerzeichen am Rand in datum: 0</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 3 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>format="mixed"</code> liest <code>09.03.2026</code> als 3. September, <code>05.01.2026</code> als 1. Mai; Werte wie <code>14.02.2026</code> fallen auf Tag zuerst zurück.</th>
+<td data-label="Umfang">Probe an 3 Werten</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 2026-09-03, 2026-05-01 und 2026-02-14.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Daher kommen die Monate 4 bis 12 vor.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Teils: Es kommen 4, 5, 6, 7, 9, 11 und 12 vor, nicht jeder Monat von 4 bis 12 (8 und 10 fehlen). Betroffen sind 7 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Mit festem Format ist das ausgeschlossen.</th>
+<td data-label="Umfang">an allen 24 und 186 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt an dieser Datei: Der Rückweg vom Datum zum Text ergibt für alle 24 deutschen und alle 186 ISO-Zeilen den Rohtext.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Beide Formate zusammen ergeben die Zeilenzahl 210, 0 Zeilen in keinem Format.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 24 plus 186 gleich 210, 0 in keinem Format.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der Beleg zeigt <code>datetime64</code>, 0 fehlende Werte, nur das Jahr 2026, nur die Monate 1 bis 3.</th>
+<td data-label="Umfang">an allen 210 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, alle Werte stehen in der Ausgabe.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Zahl der Zeilen mit TT.MM.JJJJ kann kleiner als 24 sein, weil Kopien entfernt wurden.</th>
+<td data-label="Umfang">an allen 218 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Als Möglichkeit richtig, hier nicht eingetreten: 24 vor und 24 nach den Kopien, 0 Kopien im deutschen Format.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Ein unmögliches Datum wie <code>31.02.2026</code> bricht laut ab.</th>
+<td data-label="Umfang">Probe an 1 Wert</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>ValueError</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Zeilen mit Randleerzeichen oder einem 3. Format fallen in „keinem der beiden Formate“.</th>
+<td data-label="Umfang">nicht geprüft</td>
+<td data-label="Ergebnis der Prüfung">In dieser Datei gibt es dafür 0 Fälle (0 Werte mit Leerzeichen am Rand), die Aussage ist an keinem Fall getestet.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>roh = df["datum"].copy()</code></th>
+<td data-label="Umfang">an der Zelle</td>
+<td data-label="Ergebnis der Prüfung">Das würde die Rohtabelle <code>roh</code> überschreiben (Abweichung vom Notebook): umbenannt in <code>datum_text</code>, sonst wörtlich.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung: angepasst übernommen</strong>, 2 Änderungen: der Variablenname und eine Ziffer statt eines Zahlworts im Kommentar. Ein ungefragtes <code>dropna()</code>, <code>fillna()</code> oder <code>str.strip()</code> kam nicht vor.</p>
+<figure><a href="../bilder/w02t01-datum-raten.png"><img alt="Ausgeführte Notebook-Zellen 79 und 84 mit den Ausführungsnummern 27 und 28: Raten mit format mixed ergibt die Monate 1 bis 7, 9, 11 und 12 und 7 Zeilen ab Monat 4, mit 2 festen Formaten passen 24 und 186 Werte, 0 leer, nur die Monate 1, 2 und 3" height="2070" src="../bilder/w02t01-datum-raten.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 79 und 84 (im Bild In [27] und In [28]): geraten gegen feste Formate.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 87</span>
+<ul>
+<li><strong>Befund:</strong> <code>datum</code> ist Text. 24 von 210 Werten stehen als TT.MM.JJJJ, 186 als JJJJ-MM-TT. Raten mit <code>format=&quot;mixed&quot;</code> verschiebt 7 Zeilen in die Monate 4 bis 12.</li>
+<li><strong>Regel:</strong> Zuerst als JJJJ-MM-TT lesen und, was dort nicht passt, als TT.MM.JJJJ; beide Formate stehen ausdrücklich im Code.</li>
+<li><strong>Begründung:</strong> Ein ausdrücklich genanntes, passendes Format liest den Tag als Tag. Die 7 Werte mit Tag bis 12 sind die Probe, und ein Wert in keinem der Formate würde leer und fiele im Beleg auf.</li>
+<li><strong>Beleg:</strong> Typ <code>datetime64</code>, 0 leere Werte, frühestes Datum 2026-01-02, spätestes 2026-03-31, nur die Monate 1, 2 und 3, 0 Zeilen im Monat 4 oder später.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Prio 4: Land</h2><p class="klede">8 Schreibweisen auf 3 Länder.</p></div></div>
+<p>In <code>land</code> stehen 8 Schreibweisen für 3 Länder. Die Zuordnung läuft über eine vollständige Tabelle und <code>map()</code>. Fehlt dort eine Schreibweise, entsteht ein leerer Wert, und der zeigt sich im Beleg.</p>
+<div class="notebook-zelle" id="zelle-89"><p class="kklein">Notebook Zelle 89, Ausführung 30: Zuordnung und Beleg</p><pre><code>land_vorher = df["land"]
+land_map = {"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "at": "AT", "Österreich": "AT", "CH": "CH", "Schweiz": "CH"}
+print("Schreibweisen ohne Eintrag in der Tabelle:", df.loc[~df["land"].isin(land_map), "land"].map(repr).unique().tolist())
+freitag_map = {"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "at": "AT", "Österreich": "AT"}
+print("Mit der Tabelle vom Freitag (ohne CH und Schweiz) wären", int(df["land"].map(freitag_map).isna().sum()), "Werte leer.")
+df["land"] = df["land"].map(land_map)
+print("Beleg: leere Werte in land:", int(df["land"].isna().sum()), "(erwartet laut Plan: 0)")
+print("Beleg: Zeilen je Land:", df["land"].value_counts().to_dict(), "| zusammen:", int(df["land"].value_counts().sum()), "von", len(df), "(erwartet laut Plan: DE 173, AT 26, CH 11)")
+print(pd.crosstab(land_vorher, df["land"]).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 89">Schreibweisen ohne Eintrag in der Tabelle: []
+Mit der Tabelle vom Freitag (ohne CH und Schweiz) wären 11 Werte leer.
+Beleg: leere Werte in land: 0 (erwartet laut Plan: 0)
+Beleg: Zeilen je Land: {'DE': 173, 'AT': 26, 'CH': 11} | zusammen: 210 von 210 (erwartet laut Plan: DE 173, AT 26, CH 11)
+land         AT  CH   DE
+land                    
+AT           21   0    0
+CH            0   7    0
+DE            0   0  164
+Deutschland   0   0    5
+Schweiz       0   4    0
+at            2   0    0
+de            0   0    4
+Österreich    3   0    0</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 90</span>
+<ul>
+<li><strong>Befund:</strong> 8 Schreibweisen für 3 Länder in 210 Zeilen: <code>DE</code> 164, <code>AT</code> 21, <code>CH</code> 7, <code>Deutschland</code> 5, <code>de</code> 4, <code>Schweiz</code> 4, <code>Österreich</code> 3 und <code>at</code> 2.</li>
+<li><strong>Regel:</strong> Jede der 8 Schreibweisen über eine vollständige Zuordnungstabelle mit <code>map</code> auf <code>DE</code>, <code>AT</code> oder <code>CH</code> abbilden, auch die richtigen.</li>
+<li><strong>Begründung:</strong> <code>map</code> macht eine Schreibweise ohne Eintrag still zu einem leeren Wert. Mit der Tabelle vom Freitag, die <code>CH</code> und <code>Schweiz</code> nicht kennt, wären 11 Werte leer.</li>
+<li><strong>Beleg:</strong> 0 leere Werte, <code>DE</code> 173, <code>AT</code> 26, <code>CH</code> 11 Zeilen, zusammen 210 von 210. Handzählung aus der Kreuztabelle: 164 plus 5 plus 4 ergibt 173, 21 plus 3 plus 2 ergibt 26, 7 plus 4 ergibt 11.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Prio 5: Quick Wins</h2><p class="klede">Leerzeichen und Schreibweise der Kategorie.</p></div></div>
+<p>Zwei Befunde ändern den Umsatz nicht und kosten je 1 Zeile: das Leerzeichen am Ende von <code>Tastatur </code> und die kleine Schreibweise von <code>zubehör</code>.</p>
+<div class="notebook-zelle" id="zelle-92"><p class="kklein">Notebook Zelle 92, Ausführung 31: Leerzeichen und Schreibweise</p><pre><code>print("Vorher: 'Tastatur ' in", int((df["produkt"] == "Tastatur ").sum()), "Zeilen | 'Tastatur' in", int((df["produkt"] == "Tastatur").sum()), "Zeilen | zubehör klein in", int((df["kategorie"] == "zubehör").sum()), "Zeilen")
+df["produkt"] = df["produkt"].str.strip()
+df["kategorie"] = df["kategorie"].replace({"zubehör": "Zubehör"})
+print("Beleg: 'Tastatur ' in", int((df["produkt"] == "Tastatur ").sum()), "Zeilen | 'Tastatur' in", int((df["produkt"] == "Tastatur").sum()), "Zeilen (erwartet laut Plan: 0 und 29)")
+print("Beleg: zubehör klein in", int((df["kategorie"] == "zubehör").sum()), "Zeilen (erwartet laut Plan: 0)")
+print("kategorie, fehlende mitgezählt:", df["kategorie"].value_counts(dropna=False).to_dict())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 92">Vorher: 'Tastatur ' in 4 Zeilen | 'Tastatur' in 25 Zeilen | zubehör klein in 7 Zeilen
+Beleg: 'Tastatur ' in 0 Zeilen | 'Tastatur' in 29 Zeilen (erwartet laut Plan: 0 und 29)
+Beleg: zubehör klein in 0 Zeilen (erwartet laut Plan: 0)
+kategorie, fehlende mitgezählt: {'Zubehör': 125, 'Audio': 40, 'Video': 22, 'Monitore': 17, nan: 6}</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 93</span>
+<ul>
+<li><strong>Befund:</strong> 4 Werte <code>Tastatur </code> mit Leerzeichen am Ende und 7 Werte <code>zubehör</code> klein geschrieben, auch nach dem Entfernen der Kopien.</li>
+<li><strong>Regel:</strong> Leerzeichen am Ende von <code>produkt</code> entfernen, in <code>kategorie</code> <code>zubehör</code> zu <code>Zubehör</code> angleichen.</li>
+<li><strong>Begründung:</strong> Beides sind Schreibweisen derselben Werte und ändern den Umsatz nicht (Quick Wins). Andere Spalten werden nicht angefasst, weil dort kein Befund steht.</li>
+<li><strong>Beleg:</strong> <code>Tastatur </code> 0 Zeilen, <code>Tastatur</code> 29 Zeilen, <code>zubehör</code> 0 Zeilen. Handzählung: Vor der Änderung standen 25 Zeilen <code>Tastatur</code> und 4 Zeilen <code>Tastatur </code> in <code>df</code>, 25 plus 4 ergibt 29.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Dilemmas und Grenzfälle</h2><p class="klede">Nummer 3077, Stornos, Menge 0 und Menge 180, je mit Delta in Euro.</p></div></div>
+<p>Bei 4 Fällen führen mehrere Regeln zu verschiedenen Zahlen. Je Fall steht die gewählte Regel, ihr Grund, die verworfene Regel und das Delta in Euro, also der Betrag, um den sich die Q1-Zahl mit der anderen Regel ändern würde.</p>
+<h3>Dilemma A: die doppelte Bestellnummer 3077</h3>
+<div class="notebook-zelle" id="zelle-95"><p class="kklein">Notebook Zelle 95, Ausführung 32: die beiden Zeilen, E-Mail ausgeblendet</p><pre><code>print("Die Zeilen mit der Bestellnummer 3077 (E-Mail ausgeblendet):")
+df.loc[df["bestell_id"] == 3077].drop(columns="kunde_email")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">Die Zeilen mit der Bestellnummer 3077 (E-Mail ausgeblendet):</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">     bestell_id      datum          produkt kategorie  menge  preis_eur land  \
+81         3077 2026-02-11  Monitor 27 Zoll  Monitore      1      249.0   DE   
+112        3077 2026-02-11  Monitor 27 Zoll  Monitore      3      249.0   DE   
+
+            status  
+81   abgeschlossen  
+112  abgeschlossen  </pre></div>
+<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 33: beide behalten, zweite Zeile neu nummeriert</p><pre><code>zeilen_3077 = df.index[df["bestell_id"] == 3077]
+umsatz_zeile = df["menge"] * df["preis_eur"]
+print("Umsatz der Zeile mit Menge", int(df.loc[zeilen_3077[0], "menge"]), "in Euro:", round(umsatz_zeile[zeilen_3077[0]], 2), "| der Zeile mit Menge", int(df.loc[zeilen_3077[1], "menge"]), ":", round(umsatz_zeile[zeilen_3077[1]], 2))
+print("Nummer 3210 schon vergeben?", bool((roh["bestell_id"] == 3210).any()), "| größte Nummer in roh:", int(roh["bestell_id"].max()))
+neue_nummer = int(roh["bestell_id"].max()) + 1
+df["hinweis"] = ""
+df.loc[zeilen_3077[1], "bestell_id"] = neue_nummer
+df.loc[zeilen_3077[1], "hinweis"] = "bestell_id war doppelt (3077), zweite Zeile neu nummeriert"
+print("Beleg: Zeilen:", len(df), "| verschiedene bestell_id:", df["bestell_id"].nunique(), "(erwartet laut Plan: 210 und 210)")
+df.loc[zeilen_3077, ["bestell_id", "menge", "preis_eur", "hinweis"]]</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 97">Umsatz der Zeile mit Menge 1 in Euro: 249.0 | der Zeile mit Menge 3 : 747.0
+Nummer 3210 schon vergeben? False | größte Nummer in roh: 3209
+Beleg: Zeilen: 210 | verschiedene bestell_id: 210 (erwartet laut Plan: 210 und 210)</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 97">     bestell_id  menge  preis_eur  \
+81         3077      1      249.0   
+112        3210      3      249.0   
+
+                                               hinweis  
+81                                                      
+112  bestell_id war doppelt (3077), zweite Zeile ne...  </pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 99</span>
+<ul>
+<li><strong>Regel:</strong> Beide Zeilen behalten. Die zweite Zeile (Menge 3) bekommt die freie Nummer 3210 und einen Hinweis in der neuen Spalte <code>hinweis</code>.</li>
+<li><strong>Begründung:</strong> Die beiden Zeilen unterscheiden sich in der Menge (1 und 3). Ein doppelter Export hätte exakte Kopien erzeugt, und genau das sind die 8 entfernten Zeilen. Nichts in der Datei belegt, dass eine der 2 Zeilen eine Doppelerfassung ist, und kein Zeitstempel sagt, welche Zeile gelten würde.</li>
+<li><strong>Verworfen:</strong> eine der beiden Zeilen löschen. Es ist nicht belegbar, welche die richtige wäre, und es vernichtet Umsatz ohne Beleg.</li>
+<li><strong>Delta:</strong> Löschen der Zeile mit Menge 1 kostet 249,00 Euro, Löschen der Zeile mit Menge 3 kostet 747,00 Euro. Die Q1-Zahl wäre dann 39.345,50 oder 38.847,50 Euro statt 39.594,50 Euro (Rechnung in Schritt 5). Rückfrage an die Fachabteilung: Ist die Nummer 3077 im Quellsystem 1 Bestellung oder 2?</li>
+</ul>
+</div>
+<h3>Dilemma B: die Stornos</h3>
+<div class="notebook-zelle" id="zelle-101"><p class="kklein">Notebook Zelle 101, Ausführung 34: Stornos zählen und bewerten</p><pre><code>storno = df["status"] == "storniert"
+umsatz_zeile = df["menge"] * df["preis_eur"]
+print("Stornos:", int(storno.sum()), "Zeilen | Volumen in Euro:", round(umsatz_zeile[storno].sum(), 2), "(erwartet laut Plan: 7 und 1482.2)")
+print("Storno-Quote in Prozent:", round(100 * storno.sum() / len(df), 1), "(", int(storno.sum()), "von", len(df), "Zeilen )")
+print("Zeilen ohne Stornos:", int((~storno).sum()), "| Zeilen in df:", len(df))
+df.loc[storno, ["bestell_id", "datum", "produkt", "menge", "preis_eur", "status"]].assign(umsatz_eur=umsatz_zeile[storno])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 101">Stornos: 7 Zeilen | Volumen in Euro: 1482.2 (erwartet laut Plan: 7 und 1482.2)
+Storno-Quote in Prozent: 3.3 ( 7 von 210 Zeilen )
+Zeilen ohne Stornos: 203 | Zeilen in df: 210</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 101">     bestell_id      datum          produkt  menge  preis_eur     status  \
+7          3074 2026-01-05        Webcam HD      2       79.0  storniert   
+39         3204 2026-02-04          Headset      1       59.9  storniert   
+43         3094 2026-01-20         Tastatur      2       39.9  storniert   
+76         3113 2026-01-11     Lautsprecher      1       89.0  storniert   
+97         3147 2026-02-07             Maus      1       19.9  storniert   
+98         3099 2026-03-08             Maus      4       19.9  storniert   
+119        3157 2026-03-01  Monitor 27 Zoll      4      249.0  storniert   
+
+     umsatz_eur  
+7         158.0  
+39         59.9  
+43         79.8  
+76         89.0  
+97         19.9  
+98         79.6  
+119       996.0  </pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 103</span>
+<ul>
+<li><strong>Regel:</strong> Die 7 Stornos bleiben in der Tabelle <code>df</code> und werden nur beim Rechnen der Q1-Zahl herausgefiltert (<code>status</code> ungleich <code>storniert</code>).</li>
+<li><strong>Begründung:</strong> Die Fachabteilung will eine verlässliche Umsatzzahl, und storniert heißt, dass die Bestellung zurückgenommen wurde und der Umsatz nicht floss. Die Zeilen bleiben stehen, damit die Storno-Quote (7 von 210 Zeilen, 3,3 Prozent) auswertbar bleibt.</li>
+<li><strong>Verworfen:</strong> (a) Zeilen löschen, das vernichtet Information und die Quote ließe sich später nicht mehr nennen. (b) Stornos im Umsatz lassen, das vermischt Bestelleingang und Umsatz.</li>
+<li><strong>Delta:</strong> 1.482,20 Euro. Mit den Stornos wäre die Q1-Zahl 41.076,70 Euro statt 39.594,50 Euro.</li>
+<li><strong>Handrechnung der 7 Stornos</strong> (Menge mal Preis aus der Tabelle der Ausgabe): 158,00 + 59,90 + 79,80 + 89,00 + 19,90 + 79,60 + 996,00 = 1.482,20 Euro. <strong>Wert des Codes:</strong> <code>1482.2</code> Euro. <strong>Übereinstimmung:</strong> ja.</li>
+</ul>
+</div>
+<h3>Grenzfälle: Menge 0 und Menge 180</h3>
+<div class="notebook-zelle" id="zelle-105"><p class="kklein">Notebook Zelle 105, Ausführung 35: Menge 0 und Menge 180</p><pre><code>null = df["menge"] == 0
+gross = df["menge"] == 180
+print("Zeilen mit Menge 0:", int(null.sum()), "| Umsatz dieser Zeilen in Euro:", round(umsatz_zeile[null].sum(), 2))
+print("Zeilen mit Menge 180:", int(gross.sum()), "| Umsatz dieser Zeile in Euro:", round(umsatz_zeile[gross].sum(), 2), "| Preis je Stück in Euro:", float(df.loc[gross, "preis_eur"].iloc[0]))
+df.loc[null, "hinweis"] = "Menge 0 bei abgeschlossen, Rückfrage"
+df.loc[gross, "hinweis"] = "Menge 180, weit über allen anderen, Rückfrage"
+print("Zeilen, wenn die Zeilen mit Menge 0 gelöscht würden:", int((~null).sum()), "von", len(df))
+print("Anteil der Zeile mit Menge 180 an der Summe ohne Stornos in Prozent:", round(100 * umsatz_zeile[gross].sum() / umsatz_zeile[df["status"] != "storniert"].sum(), 1))
+print("Beleg: Zeilen mit Hinweis:", int((df["hinweis"] != "").sum()), "(3077, 2 Mal Menge 0, 1 Mal Menge 180) | Zeilen:", len(df))
+df.loc[null | gross, ["bestell_id", "datum", "produkt", "menge", "preis_eur", "land", "status", "hinweis"]]</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 105">Zeilen mit Menge 0: 2 | Umsatz dieser Zeilen in Euro: 0.0
+Zeilen mit Menge 180: 1 | Umsatz dieser Zeile in Euro: 1791.0 | Preis je Stück in Euro: 9.95
+Zeilen, wenn die Zeilen mit Menge 0 gelöscht würden: 208 von 210
+Anteil der Zeile mit Menge 180 an der Summe ohne Stornos in Prozent: 4.5
+Beleg: Zeilen mit Hinweis: 4 (3077, 2 Mal Menge 0, 1 Mal Menge 180) | Zeilen: 210</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 105">     bestell_id      datum      produkt  menge  preis_eur land         status  \
+105        3034 2026-01-24  USB-C-Kabel      0       9.95   DE  abgeschlossen   
+214        3015 2026-01-27    Webcam HD      0      79.00   DE  abgeschlossen   
+216        3180 2026-02-13  USB-C-Kabel    180       9.95   DE  abgeschlossen   
+
+                                           hinweis  
+105           Menge 0 bei abgeschlossen, Rückfrage  
+214           Menge 0 bei abgeschlossen, Rückfrage  
+216  Menge 180, weit über allen anderen, Rückfrage  </pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 107</span>
+<ul>
+<li><strong>Menge 0 (2 Zeilen):</strong> Behalten, im Hinweis markieren, bei der Fachabteilung nachfragen. Der Umsatz ändert sich um 0,00 Euro; ein Löschen würde die Q1-Zahl nicht verändern, aber 2 Bestellzeilen als Information vernichten (aus 210 würden 208 Zeilen).</li>
+<li><strong>Menge 180 (1 Zeile):</strong> Behalten, im Hinweis markieren, nachfragen. Nichts in der Datei belegt einen Tippfehler; die Zeile ist ein USB-C-Kabel zu 9,95 Euro und hat einen Umsatz von 1.791,00 Euro (180 mal 9,95 Euro), das sind 4,5 Prozent der Q1-Zahl. Gegenoption: aus dem Report nehmen, dann wäre die Q1-Zahl 37.803,50 Euro, 1.791,00 Euro weniger.</li>
+</ul>
+</div>
+<div aria-label="Übersicht der 4 Entscheidungen mit Delta" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Grenzfall</th>
+<th scope="col">Gewählte Regel (Stichwort)</th>
+<th scope="col">Delta in Euro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Grenzfall" scope="row">Bestellnummer 3077 doppelt</th>
+<td data-label="Gewählte Regel (Stichwort)">beide behalten, zweite Zeile Nummer 3210</td>
+<td data-label="Delta in Euro">249,00 oder 747,00 bei Löschen</td>
+</tr>
+<tr>
+<th data-label="Grenzfall" scope="row">7 Stornos</th>
+<td data-label="Gewählte Regel (Stichwort)">behalten, nur im Report herausfiltern</td>
+<td data-label="Delta in Euro">1.482,20</td>
+</tr>
+<tr>
+<th data-label="Grenzfall" scope="row">Menge 0</th>
+<td data-label="Gewählte Regel (Stichwort)">behalten, markieren, nachfragen</td>
+<td data-label="Delta in Euro">0,00</td>
+</tr>
+<tr>
+<th data-label="Grenzfall" scope="row">Menge 180</th>
+<td data-label="Gewählte Regel (Stichwort)">behalten, markieren, nachfragen</td>
+<td data-label="Delta in Euro">1.791,00</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Befunde, die bewusst unverändert bleiben</h3>
+<div class="notebook-zelle" id="zelle-110"><p class="kklein">Notebook Zelle 110, Ausführung 36: E-Mail und Kategorie</p><pre><code>print("Beleg: fehlende E-Mails:", int(df["kunde_email"].isna().sum()), "| E-Mails ohne @:", int((~df["kunde_email"].dropna().str.contains("@", regex=False)).sum()), "| fehlende Kategorien:", int(df["kategorie"].isna().sum()), "| Zeilen:", len(df))
+print("(erwartet laut Plan: 9, 3, 6 und 210)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 110">Beleg: fehlende E-Mails: 9 | E-Mails ohne @: 3 | fehlende Kategorien: 6 | Zeilen: 210
+(erwartet laut Plan: 9, 3, 6 und 210)</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 111</span>
+<p>Die 9 fehlenden und die 3 ungültigen E-Mail-Adressen sowie die 6 fehlenden Kategorien bleiben unverändert. Das zeigt der Beleg: weiter 9, 3 und 6 Werte in 210 Zeilen. Die E-Mail-Spalte wird am Mittwoch 09.12.2026 behandelt, die fehlende Kategorie liegt bis zu einer Auswertung nach Kategorie, spätestens bis Freitag 11.12.2026.</p>
+</div>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Gesamtübersicht der Belege</h2><p class="klede">26 von 26 Belegen der Planzeilen 1 bis 11.</p></div></div>
+<p>Alle Belege der Planzeilen 1 bis 11 stehen in 1 Tabelle: erwarteter Wert gegen gemessenen Wert, je Zeile ein Haken.</p>
+<div class="notebook-zelle" id="zelle-113"><p class="kklein">Notebook Zelle 113, Ausführung 37: alle Belege untereinander</p><pre><code>umsatz_zeile = df["menge"] * df["preis_eur"]
+report = df[df["status"] != "storniert"]
+belege = [
+    ("1 Zeilen nach den Kopien", 210, len(df)),
+    ("2 Preis, Typ", "float64", str(df["preis_eur"].dtype)),
+    ("2 Preis, leere Werte", 0, int(df["preis_eur"].isna().sum())),
+    ("2 Preis, kleinster", 9.95, float(df["preis_eur"].min())),
+    ("2 Preis, größter", 1299.0, float(df["preis_eur"].max())),
+    ("2 Preis, Summe in Euro", 41076.7, round(float(umsatz_zeile.sum()), 2)),
+    ("3 Datum, leere Werte", 0, int(df["datum"].isna().sum())),
+    ("3 Datum, frühestes", "2026-01-02", str(df["datum"].min().date())),
+    ("3 Datum, spätestes", "2026-03-31", str(df["datum"].max().date())),
+    ("3 Datum, Monate", [1, 2, 3], sorted(df["datum"].dt.month.unique().tolist())),
+    ("4 Land, leere Werte", 0, int(df["land"].isna().sum())),
+    ("4 Land, DE", 173, int((df["land"] == "DE").sum())),
+    ("4 Land, AT", 26, int((df["land"] == "AT").sum())),
+    ("4 Land, CH", 11, int((df["land"] == "CH").sum())),
+    ("5 produkt Tastatur mit Leerzeichen", 0, int((df["produkt"] == "Tastatur ").sum())),
+    ("5 produkt Tastatur", 29, int((df["produkt"] == "Tastatur").sum())),
+    ("5 kategorie zubehör klein", 0, int((df["kategorie"] == "zubehör").sum())),
+    ("6 verschiedene bestell_id", 210, int(df["bestell_id"].nunique())),
+    ("7 Stornos, Zeilen", 7, int((df["status"] == "storniert").sum())),
+    ("7 Stornos, Euro", 1482.2, round(float(umsatz_zeile[df["status"] == "storniert"].sum()), 2)),
+    ("7 Zeilen für die Q1-Zahl", 203, len(report)),
+    ("8 Menge 0, Euro", 0.0, round(float(umsatz_zeile[df["menge"] == 0].sum()), 2)),
+    ("9 Menge 180, Euro", 1791.0, round(float(umsatz_zeile[df["menge"] == 180].sum()), 2)),
+    ("10 fehlende E-Mails", 9, int(df["kunde_email"].isna().sum())),
+    ("10 E-Mails ohne @", 3, int((~df["kunde_email"].dropna().str.contains("@", regex=False)).sum())),
+    ("11 fehlende Kategorien", 6, int(df["kategorie"].isna().sum())),
+]
+tabelle = pd.DataFrame(belege, columns=["Planzeile", "erwartet", "gemessen"])
+tabelle["eingetroffen"] = [e == g for e, g in zip(tabelle["erwartet"], tabelle["gemessen"])]
+print("Belege der Planzeilen 1 bis 11, eingetroffen:", int(tabelle["eingetroffen"].sum()), "von", len(tabelle))
+print(tabelle.to_string(index=False))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 113">Belege der Planzeilen 1 bis 11, eingetroffen: 26 von 26
+                         Planzeile   erwartet   gemessen  eingetroffen
+          1 Zeilen nach den Kopien        210        210          True
+                      2 Preis, Typ    float64    float64          True
+              2 Preis, leere Werte          0          0          True
+                2 Preis, kleinster       9.95       9.95          True
+                  2 Preis, größter     1299.0     1299.0          True
+            2 Preis, Summe in Euro    41076.7    41076.7          True
+              3 Datum, leere Werte          0          0          True
+                3 Datum, frühestes 2026-01-02 2026-01-02          True
+                3 Datum, spätestes 2026-03-31 2026-03-31          True
+                   3 Datum, Monate  [1, 2, 3]  [1, 2, 3]          True
+               4 Land, leere Werte          0          0          True
+                        4 Land, DE        173        173          True
+                        4 Land, AT         26         26          True
+                        4 Land, CH         11         11          True
+5 produkt Tastatur mit Leerzeichen          0          0          True
+                5 produkt Tastatur         29         29          True
+         5 kategorie zubehör klein          0          0          True
+         6 verschiedene bestell_id        210        210          True
+                 7 Stornos, Zeilen          7          7          True
+                   7 Stornos, Euro     1482.2     1482.2          True
+          7 Zeilen für die Q1-Zahl        203        203          True
+                   8 Menge 0, Euro        0.0        0.0          True
+                 9 Menge 180, Euro     1791.0     1791.0          True
+               10 fehlende E-Mails          9          9          True
+                 10 E-Mails ohne @          3          3          True
+            11 fehlende Kategorien          6          6          True</pre></div>
+<figure><a href="../bilder/w02t01-belege.png"><img alt="Ausgeführte Notebook-Zelle 113 mit der Ausführungsnummer 37: 26 Belege der Planzeilen 1 bis 11, erwartet und gemessen, alle 26 eingetroffen" height="1774" src="../bilder/w02t01-belege.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 113 (im Bild In [37]): 26 von 26 Belegen eingetroffen.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 114</span>
+<p>Alle 26 Belege der Planzeilen 1 bis 11 sind eingetroffen, es gab keine Abweichung. Planzeile 12 (Q1-Report-Zahl) folgt in Schritt 5. Das ist auch die Spalte „Eingetroffen?“ im Plan oben.</p>
+</div>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Vorher, nachher und die Q1-Zahl</h2><p class="klede">Was sich geändert hat und welche Zahl gilt.</p></div></div>
+<p>Die Gegenüberstellung für die Fachabteilung: Zeilen, Umsatz, Länder, Zeitraum, E-Mails und Datentypen, vorher aus <code>roh</code>, nachher aus <code>df</code>. Danach die eine Zahl.</p>
+<div class="notebook-zelle" id="zelle-117"><p class="kklein">Notebook Zelle 117, Ausführung 38: Vorher-Nachher</p><pre><code>umsatz_zeile = df["menge"] * df["preis_eur"]
+print("Zeilen:      ", len(roh), "-&gt;", len(df), f"(-{len(roh) - len(df)} Kopien)")
+print("Umsatz:       vorher keine Zahl, preis_eur ist", roh["preis_eur"].dtype, "-&gt;", f"{umsatz_zeile.sum():.2f} EUR mit Stornos")
+print("land:        ", roh["land"].nunique(), "Schreibweisen -&gt;", df["land"].value_counts().to_dict())
+print("Zeitraum:     vorher Text in 2 Formen -&gt;", df["datum"].min().date(), "bis", df["datum"].max().date())
+print("E-Mails:     ", int(roh["kunde_email"].isna().sum()), "-&gt;", int(df["kunde_email"].isna().sum()), "fehlend, behalten")
+print("Datentypen:  ", "datum", roh["datum"].dtype, "-&gt;", df["datum"].dtype, "| preis_eur", roh["preis_eur"].dtype, "-&gt;", df["preis_eur"].dtype)
+print("Hinweise:    ", int((df["hinweis"] != "").sum()), "Zeilen mit Hinweis in der neuen Spalte")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 117">Zeilen:       218 -&gt; 210 (-8 Kopien)
+Umsatz:       vorher keine Zahl, preis_eur ist str -&gt; 41076.70 EUR mit Stornos
+land:         8 Schreibweisen -&gt; {'DE': 173, 'AT': 26, 'CH': 11}
+Zeitraum:     vorher Text in 2 Formen -&gt; 2026-01-02 bis 2026-03-31
+E-Mails:      9 -&gt; 9 fehlend, behalten
+Datentypen:   datum str -&gt; datetime64[us] | preis_eur str -&gt; float64
+Hinweise:     4 Zeilen mit Hinweis in der neuen Spalte</pre></div>
+<div class="notebook-zelle" id="zelle-118"><p class="kklein">Notebook Zelle 118, Ausführung 39: Grund für die fehlende Summe vorher</p><pre><code># Warum es vorher keine Summe gab: die Summe über die Textspalte ist ein Text
+print("Typ der Summe über roh['preis_eur']:", type(roh["preis_eur"].sum()).__name__)
+# Nur zum Vergleich, in eigener Variable: Rohzeilen mit umgewandeltem Preis, Kopien noch drin
+roh_komma = roh["preis_eur"].str.contains(",", regex=False)
+roh_preis = pd.to_numeric(roh["preis_eur"].where(~roh_komma, roh["preis_eur"].str.replace(".", "", regex=False).str.replace(",", ".", regex=False)))
+roh_umsatz = (roh["menge"] * roh_preis).sum()
+print("Umsatz der", len(roh), "Rohzeilen mit umgewandeltem Preis in Euro:", round(roh_umsatz, 2))
+print("Davon zusätzlich durch die Kopien in Euro:", round(roh_umsatz - umsatz_zeile.sum(), 2))
+kopien = roh.duplicated()
+print("Die Kopien einzeln (Menge, Preis, Umsatz in Euro):", list(zip(roh.loc[kopien, "menge"].tolist(), roh_preis[kopien].tolist(), (roh["menge"] * roh_preis)[kopien].round(2).tolist())))
+print("roh unverändert:", roh.shape, "| erster Preis:", roh["preis_eur"].iloc[0], "| erstes Datum mit Punkt:", roh.loc[deutsch, "datum"].iloc[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 118">Typ der Summe über roh['preis_eur']: str
+Umsatz der 218 Rohzeilen mit umgewandeltem Preis in Euro: 42474.7
+Davon zusätzlich durch die Kopien in Euro: 1398.0
+Die Kopien einzeln (Menge, Preis, Umsatz in Euro): [(3, 79.0, 237.0), (1, 59.9, 59.9), (2, 59.9, 119.8), (4, 39.9, 159.6), (3, 249.0, 747.0), (3, 9.95, 29.85), (1, 24.95, 24.95), (2, 9.95, 19.9)]
+roh unverändert: (218, 9) | erster Preis: 129.00 | erstes Datum mit Punkt: 14.02.2026</pre></div>
+<div aria-label="Vorher und nachher" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Größe</th>
+<th scope="col">Vorher</th>
+<th scope="col">Nachher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Größe" scope="row">Zeilen</th>
+<td data-label="Vorher">218</td>
+<td data-label="Nachher">210 (8 Kopien entfernt)</td>
+</tr>
+<tr>
+<th data-label="Größe" scope="row">Q1-Umsatz</th>
+<td data-label="Vorher">keine Summe: <code>preis_eur</code> ist Text, die Summe hängt Texte aneinander. Nur zum Vergleich mit umgewandeltem Preis: 42.474,70 Euro, davon 1.398,00 Euro aus den 8 Kopien</td>
+<td data-label="Nachher">39.594,50 Euro ohne Stornos (mit Stornos 41.076,70 Euro)</td>
+</tr>
+<tr>
+<th data-label="Größe" scope="row">Werte in <code>land</code></th>
+<td data-label="Vorher">8 Schreibweisen: <code>DE</code> 172, <code>AT</code> 21, <code>CH</code> 7, <code>Deutschland</code> 5, <code>de</code> 4, <code>Schweiz</code> 4, <code>Österreich</code> 3, <code>at</code> 2 Zeilen</td>
+<td data-label="Nachher">3 Werte: <code>DE</code> 173, <code>AT</code> 26, <code>CH</code> 11 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Größe" scope="row">Zeitraum</th>
+<td data-label="Vorher">nicht bestimmbar: <code>datum</code> ist Text in 2 Formen, ein kleinster Text ist kein frühestes Datum</td>
+<td data-label="Nachher">2026-01-02 bis 2026-03-31</td>
+</tr>
+<tr>
+<th data-label="Größe" scope="row">Offen oder geparkt</th>
+<td data-label="Vorher">alle Befunde ungeprüft</td>
+<td data-label="Nachher">9 fehlende E-Mail-Adressen und 3 ohne @ (PII, Mittwoch 09.12.2026), 6 fehlende Kategorien (geparkt bis Freitag 11.12.2026); Rückfragen zu 2 Zeilen mit Menge 0, 1 Zeile mit Menge 180 und 12 Zeilen mit Status offen</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rechnung von Hand zu den Kopien</strong> (Menge, Preis und Umsatz je Kopie aus der Liste der Ausgabe): 237,00 + 59,90 + 119,80 + 159,60 + 747,00 + 29,85 + 24,95 + 19,90 = 1.398,00 Euro. 41.076,70 Euro + 1.398,00 Euro = 42.474,70 Euro. <strong>Wert des Codes:</strong> <code>1398.0</code> und <code>42474.7</code> Euro. <strong>Übereinstimmung:</strong> ja. Dazu <code>datum</code> von <code>str</code> zu <code>datetime64</code>, <code>preis_eur</code> von <code>str</code> zu <code>float64</code>, und 4 Zeilen mit Hinweis in der neuen Spalte <code>hinweis</code>.</p>
+<h3>Die Q1-Report-Zahl</h3>
+<div class="notebook-zelle" id="zelle-121"><p class="kklein">Notebook Zelle 121, Ausführung 40: Q1-Zahl und Teilsummen</p><pre><code>report = df[df["status"] != "storniert"]
+q1 = round(float((report["menge"] * report["preis_eur"]).sum()), 2)
+print("Q1-Report-Zahl in Euro:", q1, "über", len(report), "Zeilen (ohne", int((df["status"] == "storniert").sum()), "Stornos)")
+print("Zeilen je Status:", df["status"].value_counts().to_dict())
+teilsummen = {s: round(float((g["menge"] * g["preis_eur"]).sum()), 2) for s, g in df.groupby("status")}
+print("Teilsummen je Status in Euro:", teilsummen)
+print("Teilsummen abgeschlossen plus offen in Euro:", round(teilsummen["abgeschlossen"] + teilsummen["offen"], 2), "| gleich der Q1-Zahl:", round(teilsummen["abgeschlossen"] + teilsummen["offen"], 2) == q1)
+print("Summe aller Zeilen in Euro:", round(float(umsatz_zeile.sum()), 2), "| minus Stornos:", round(float(umsatz_zeile.sum()) - teilsummen["storniert"], 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 121">Q1-Report-Zahl in Euro: 39594.5 über 203 Zeilen (ohne 7 Stornos)
+Zeilen je Status: {'abgeschlossen': 191, 'offen': 12, 'storniert': 7}
+Teilsummen je Status in Euro: {'abgeschlossen': 37263.8, 'offen': 2330.7, 'storniert': 1482.2}
+Teilsummen abgeschlossen plus offen in Euro: 39594.5 | gleich der Q1-Zahl: True
+Summe aller Zeilen in Euro: 41076.7 | minus Stornos: 39594.5</pre></div>
+<div class="notebook-zelle" id="zelle-123"><p class="kklein">Notebook Zelle 123, Ausführung 41: 6 Kombinationen mit Delta</p><pre><code>def q1_zahl(tabelle, ohne_stornos=True):
+    zeilen = tabelle[tabelle["status"] != "storniert"] if ohne_stornos else tabelle
+    return round(float((zeilen["menge"] * zeilen["preis_eur"]).sum()), 2)
+
+kombinationen = {
+    "beide Zeilen behalten, Stornos nicht im Umsatz (gewählt)": q1_zahl(df),
+    "beide Zeilen behalten, Stornos im Umsatz": q1_zahl(df, ohne_stornos=False),
+    "Zeile mit Menge 1 gelöscht, Stornos nicht im Umsatz": q1_zahl(df.drop(index=zeilen_3077[0])),
+    "Zeile mit Menge 3 gelöscht, Stornos nicht im Umsatz": q1_zahl(df.drop(index=zeilen_3077[1])),
+    "Zeile mit Menge 180 herausgenommen, sonst wie gewählt": q1_zahl(df[df["menge"] != 180]),
+    "Zeilen mit Status offen herausgenommen, sonst wie gewählt": q1_zahl(df[df["status"] != "offen"]),
+}
+gewaehlt = kombinationen["beide Zeilen behalten, Stornos nicht im Umsatz (gewählt)"]
+for name, wert in kombinationen.items():
+    print(f"{wert:10.2f} EUR | Delta zur gewählten Zahl {wert - gewaehlt:+9.2f} EUR | {name}")
+kurs = [39594.5, 41076.7, 39345.5, 38847.5]
+print("Die 4 Werte des Kursmaterials gleich der eigenen Messung:", list(kombinationen.values())[:4] == kurs)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 123">  39594.50 EUR | Delta zur gewählten Zahl     +0.00 EUR | beide Zeilen behalten, Stornos nicht im Umsatz (gewählt)
+  41076.70 EUR | Delta zur gewählten Zahl  +1482.20 EUR | beide Zeilen behalten, Stornos im Umsatz
+  39345.50 EUR | Delta zur gewählten Zahl   -249.00 EUR | Zeile mit Menge 1 gelöscht, Stornos nicht im Umsatz
+  38847.50 EUR | Delta zur gewählten Zahl   -747.00 EUR | Zeile mit Menge 3 gelöscht, Stornos nicht im Umsatz
+  37803.50 EUR | Delta zur gewählten Zahl  -1791.00 EUR | Zeile mit Menge 180 herausgenommen, sonst wie gewählt
+  37263.80 EUR | Delta zur gewählten Zahl  -2330.70 EUR | Zeilen mit Status offen herausgenommen, sonst wie gewählt
+Die 4 Werte des Kursmaterials gleich der eigenen Messung: True</pre></div>
+<figure><a href="../bilder/w02t01-q1-zahl.png"><img alt="Ausgeführte Notebook-Zellen 121 und 123 mit den Ausführungsnummern 40 und 41: Q1-Zahl 39594.5 Euro über 203 Zeilen, Teilsummen 37263.8 und 2330.7 Euro, 6 Kombinationen mit Delta zur gewählten Zahl" height="1291" src="../bilder/w02t01-q1-zahl.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 121 und 123 (im Bild In [40] und In [41]): die Q1-Zahl und ihre Gegenoptionen.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 124</span>
+<p>Die Q1-Report-Zahl ist 39.594,50 Euro über 203 Zeilen. Es zählen mit: alle Zeilen mit Status abgeschlossen (191 Zeilen, 37.263,80 Euro) oder offen (12 Zeilen, 2.330,70 Euro), beide Zeilen der Nummer 3077, die 2 Zeilen mit Menge 0 (0,00 Euro) und die Zeile mit Menge 180 (1.791,00 Euro). Es zählen nicht mit: die 7 Stornos (1.482,20 Euro) und die 8 Kopien (1.398,00 Euro).</p>
+<p><strong>Gegenoptionen mit Delta</strong> (aus der Ausgabe): Stornos im Umsatz 41.076,70 Euro (plus 1.482,20 Euro); Zeile mit Menge 1 gelöscht 39.345,50 Euro (minus 249,00 Euro); Zeile mit Menge 3 gelöscht 38.847,50 Euro (minus 747,00 Euro); Menge 180 herausgenommen 37.803,50 Euro (minus 1.791,00 Euro); Status offen herausgenommen 37.263,80 Euro (minus 2.330,70 Euro). Die ersten 4 Werte sind die Werte der Aufgabe, sie stimmen mit der eigenen Messung überein.</p>
+<p><strong>Handrechnung:</strong> 41.076,70 Euro (alle 210 Zeilen) minus 1.482,20 Euro (7 Stornos) ergibt 39.594,50 Euro. Zweiter Weg: 37.263,80 Euro (abgeschlossen) plus 2.330,70 Euro (offen) ergibt ebenfalls 39.594,50 Euro. <strong>Wert des Codes:</strong> <code>39594.5</code> Euro. <strong>Übereinstimmung:</strong> ja.</p>
+<p><strong>Der Satz für die Fachabteilung:</strong> Die Q1-Zahl von 39.594,50 Euro rechnet den Umsatz aller Bestellzeilen ohne Stornos, einschließlich der 12 offenen Bestellungen, der beiden Zeilen der Nummer 3077 und der Zeile mit Menge 180.</p>
+</div>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Export, Rück-Test und PII</h2><p class="klede">Parquet speichern, wieder einlesen, E-Mail-Spalte markieren.</p></div></div>
+<p>Die bereinigte Tabelle geht als <code>bestellungen_q1_clean.parquet</code> in den Tagesordner. Der Rück-Test liest sie wieder ein und vergleicht Form, Typen und Inhalt mit <code>df</code>.</p>
+<div class="notebook-zelle" id="zelle-126"><p class="kklein">Notebook Zelle 126, Ausführung 42: speichern</p><pre><code>df.to_parquet("bestellungen_q1_clean.parquet", index=False)
+print("geschrieben: bestellungen_q1_clean.parquet, Größe in Byte:", Path("bestellungen_q1_clean.parquet").stat().st_size)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 126">geschrieben: bestellungen_q1_clean.parquet, Größe in Byte: 9602</pre></div>
+<div class="notebook-zelle" id="zelle-127"><p class="kklein">Notebook Zelle 127, Ausführung 43: zurücklesen und vergleichen</p><pre><code>zurueck = pd.read_parquet("bestellungen_q1_clean.parquet")
+print("Zeilen und Spalten:", zurueck.shape, "| gleich wie df:", zurueck.shape == df.shape)
+print(zurueck.dtypes.to_string())
+print("Inhalt gleich df (Index neu gezählt):", zurueck.equals(df.reset_index(drop=True)))
+print("Zeitraum nach dem Zurücklesen:", zurueck["datum"].min().date(), "bis", zurueck["datum"].max().date(),
+      "| Q1-Zahl in Euro:", round(float((zurueck.loc[zurueck["status"] != "storniert", "menge"] * zurueck.loc[zurueck["status"] != "storniert", "preis_eur"]).sum()), 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 127">Zeilen und Spalten: (210, 10) | gleich wie df: True
+bestell_id              int64
+datum          datetime64[us]
+kunde_email               str
+produkt                   str
+kategorie                 str
+menge                   int64
+preis_eur             float64
+land                      str
+status                    str
+hinweis                   str
+Inhalt gleich df (Index neu gezählt): True
+Zeitraum nach dem Zurücklesen: 2026-01-02 bis 2026-03-31 | Q1-Zahl in Euro: 39594.5</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 129</span>
+<p>Zurückgelesen sind es 210 Zeilen in 10 Spalten wie in <code>df</code> (9 Spalten der Rohdatei plus <code>hinweis</code>). <code>datum</code> kommt als <code>datetime64</code> zurück und <code>preis_eur</code> als <code>float64</code>. Der Inhalt ist gleich <code>df</code>; der Zeilenindex ist neu gezählt, weil <code>index=False</code> die alten Nummern aus der Rohdatei nicht mitschreibt. Zeitraum und Q1-Zahl stimmen nach dem Zurücklesen mit Schritt 5 überein.</p>
+</div>
+<h3>Personenbezogene Daten</h3>
+<p>Die Spalte <code>kunde_email</code> ist die PII-Spalte. Keine Ausgabe dieser Seite zeigt eine Adresse: Zeilenansichten lassen die Spalte weg, und die Prompts an den Copilot enthalten keine.</p>
+<div class="notebook-zelle" id="zelle-131"><p class="kklein">Notebook Zelle 131, Ausführung 44: E-Mail-Spalte zählen, Q1-Zahl ohne sie</p><pre><code>email_df = df["kunde_email"].dropna()
+print("E-Mail-Werte vorhanden:", len(email_df), "von", len(df), "Zeilen | verschiedene:", email_df.nunique(), "| ohne @:", int((~email_df.str.contains("@", regex=False)).sum()), "| fehlend:", int(df["kunde_email"].isna().sum()))
+ohne_email = df.drop(columns="kunde_email")
+report_ohne_email = ohne_email[ohne_email["status"] != "storniert"]
+print("Q1-Zahl ohne die Spalte kunde_email gerechnet, in Euro:", round(float((report_ohne_email["menge"] * report_ohne_email["preis_eur"]).sum()), 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 131">E-Mail-Werte vorhanden: 201 von 210 Zeilen | verschiedene: 33 | ohne @: 3 | fehlend: 9
+Q1-Zahl ohne die Spalte kunde_email gerechnet, in Euro: 39594.5</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 132</span>
+<p>Die Spalte <code>kunde_email</code> enthält personenbezogene Daten: In 201 von 210 Zeilen steht eine Angabe, 9 fehlen, 3 Werte haben kein @, und die 201 Werte gehören zu nur 33 verschiedenen Angaben. Der Umsatz-Report braucht die Spalte nicht, denn die Q1-Zahl von 39.594,50 Euro rechnet nur mit <code>menge</code>, <code>preis_eur</code> und <code>status</code>. Sie bleibt heute unverändert in der Datei <code>bestellungen_q1_clean.parquet</code>, die Behandlung folgt am Mittwoch 09.12.2026. Die Adressen sind fiktive Kursdaten; mit echten Kundendaten läge die Datei nicht in einem öffentlichen Repository.</p>
+</div>
+</section>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Reflexion, Protokoll und Grenzen</h2><p class="klede">Wo der Copilot half, was offen bleibt.</p></div></div>
+<blockquote>Beim Plan hat mir der Copilot die beiden Dilemmas sauber mit je 2 Regeln auseinandergelegt, bei der doppelten 3077 sogar mit dem Hinweis, woran man wählt. Er wollte die 8 Kopien aber erst als Prio 9 entfernen, ein Flag <code>email_ok</code> einbauen und die Zeile mit Menge 180 aus der Hauptzahl nehmen, und ich habe alle 3 Vorschläge gestrichen, weil kein Befund darauf zeigt und 1.791,00 Euro Umsatz ohne Beleg verschwunden wären. Ehrlich gesagt hat mich überrascht, wie sehr schon die Reihenfolge zählt: Mit den Kopien erst am Ende hätte jeder Beleg davor auf 218 statt auf 210 Zeilen gestanden.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 134, 3 Sätze.</p>
+<h3>Protokoll der Bereinigung</h3>
+<div aria-label="Protokoll der Bereinigung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Planzeile</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Planzeile" scope="row">1 Kopien</th>
+<td data-label="Befund">8 Zeilen vollständig doppelt</td>
+<td data-label="Regel">exakte Wiederholungen entfernen</td>
+<td data-label="Beleg">218 → 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">2 Preis</th>
+<td data-label="Befund">41 Werte mit Komma, davon 3 mit Tausenderpunkt</td>
+<td data-label="Regel">Fallunterscheidung je Wert</td>
+<td data-label="Beleg"><code>float64</code>, 0 leer, 9,95 bis 1.299,00 Euro, Summe 41.076,70 Euro</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">3 Datum</th>
+<td data-label="Befund">24 Werte TT.MM.JJJJ, 186 Werte JJJJ-MM-TT</td>
+<td data-label="Regel">2 feste Formate</td>
+<td data-label="Beleg"><code>datetime64</code>, 0 leer, 2026-01-02 bis 2026-03-31</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">4 Land</th>
+<td data-label="Befund">8 Schreibweisen für 3 Länder</td>
+<td data-label="Regel">vollständige Zuordnung mit <code>map</code></td>
+<td data-label="Beleg"><code>DE</code> 173, <code>AT</code> 26, <code>CH</code> 11 Zeilen, 0 leer</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">5 Quick Wins</th>
+<td data-label="Befund">4 Werte <code>Tastatur </code>, 7 Werte <code>zubehör</code></td>
+<td data-label="Regel">Leerzeichen entfernen, Schreibweise angleichen</td>
+<td data-label="Beleg"><code>Tastatur</code> 29 Zeilen, <code>zubehör</code> 0 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">6 Dilemma A</th>
+<td data-label="Befund">Nummer 3077 in 2 Zeilen</td>
+<td data-label="Regel">beide behalten, zweite Zeile Nummer 3210</td>
+<td data-label="Beleg">210 verschiedene Nummern in 210 Zeilen, Delta 249,00 oder 747,00 Euro</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">7 Dilemma B</th>
+<td data-label="Befund">7 Stornos</td>
+<td data-label="Regel">behalten, nur im Report herausfiltern</td>
+<td data-label="Beleg">7 Zeilen mit 1.482,20 Euro, 203 Zeilen im Report</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">8 Menge 0</th>
+<td data-label="Befund">2 Zeilen</td>
+<td data-label="Regel">behalten, markieren, nachfragen</td>
+<td data-label="Beleg">Delta 0,00 Euro</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">9 Menge 180</th>
+<td data-label="Befund">1 Zeile</td>
+<td data-label="Regel">behalten, markieren, nachfragen</td>
+<td data-label="Beleg">Delta 1.791,00 Euro</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">10 und 11 nur Befund</th>
+<td data-label="Befund">9 fehlende E-Mails, 3 ohne @, 6 fehlende Kategorien</td>
+<td data-label="Regel">unverändert, bewusst liegen gelassen</td>
+<td data-label="Beleg">weiter 9, 3 und 6 Werte in 210 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">12 Q1-Zahl</th>
+<td data-label="Befund">Quartalszahl für die Fachabteilung</td>
+<td data-label="Regel">Summe aus <code>menge</code> mal <code>preis_eur</code> ohne Stornos</td>
+<td data-label="Beleg">39.594,50 Euro über 203 Zeilen</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Warum dieses Werkzeug?</h3>
+<div aria-label="Werkzeuge mit Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Werkzeug</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>Path</code> mit <code>is_file()</code> vor dem Laden</th>
+<td data-label="Grund">Fehlt die Datei, sagt eine kurze Meldung, welche Datei fehlt, und es folgt kein langer Fehlertext.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>roh.copy()</code> als <code>df</code></th>
+<td data-label="Grund">Die Rohdaten bleiben als Vergleich stehen, geändert wird nur die Kopie.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>duplicated()</code> auf die ganze Zeile und auf <code>bestell_id</code></th>
+<td data-label="Grund">Zeigt, ob beide Kriterien dieselben Zeilen treffen, bevor eines zum Löschen gewählt wird.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Ziffern durch 9 ersetzen</th>
+<td data-label="Grund">Zählt die Formen in <code>datum</code> und <code>preis_eur</code>, ohne die Werte zu ändern.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Fallunterscheidung mit <code>where</code></th>
+<td data-label="Grund">Fasst nur die Preise mit Komma an und lässt Werte mit Dezimalpunkt in Ruhe.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>pd.to_numeric</code> ohne <code>errors="coerce"</code></th>
+<td data-label="Grund">Bricht bei einem unerwarteten Preis ab, statt ihn still zu leeren.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>pd.to_datetime</code> mit 2 festen Formaten</th>
+<td data-label="Grund">Kein Raten: Ein Wert in keinem Format würde leer und fiele im Beleg auf.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>map()</code> mit vollständiger Tabelle</th>
+<td data-label="Grund">Eine Schreibweise ohne Eintrag wird leer und ist im Beleg sofort sichtbar.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>pd.crosstab</code></th>
+<td data-label="Grund">Zeigt je alter Schreibweise den neuen Wert und die Zeilenzahl in 1 Tabelle.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Spalte <code>hinweis</code></th>
+<td data-label="Grund">Markiert die Zeilen mit Rückfrage, ohne einen Wert der Rohdaten zu ändern.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Statusfilter statt Löschen</th>
+<td data-label="Grund">Die Stornos bleiben in der Tabelle, und die Storno-Quote bleibt auswertbar.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>to_parquet</code> und <code>read_parquet</code></th>
+<td data-label="Grund">Parquet speichert die Typen mit, der Rück-Test zeigt Datum und Zahl unverändert.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>hashlib.sha256</code> mit Sollwert</th>
+<td data-label="Grund">Belegt am Ende, dass die Rohdatei dieselbe ist wie die Kursdatei.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Vergleichsprüfungen an dieser Datei</h3>
+<p>Vier gängige Schreibweisen wurden zusätzlich als eigene Vergleichsprüfungen an dieser Datei ausgeführt. <code>df</code> und <code>roh</code> bleiben dabei unverändert.</p>
+<div class="notebook-zelle" id="zelle-138"><p class="kklein">Notebook Zelle 138, Ausführung 45: Vergleichsprüfungen</p><pre><code># Vergleichsprüfungen gängiger Schreibweisen an dieser Datei, in eigenen Variablen
+ohne_kopien_b = roh.drop_duplicates()
+print("Beispiel 1, drop_duplicates auf die ganze Zeile:", len(roh), "-&gt;", len(ohne_kopien_b))
+print("Beispiel 1, nur auf bestell_id:", len(roh), "-&gt;", len(roh.drop_duplicates(subset="bestell_id")))
+b2 = ohne_kopien_b["preis_eur"].copy()
+b2_komma = b2.str.contains(",", regex=False)
+b2[b2_komma] = b2[b2_komma].str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
+print("Beispiel 2, Fallunterscheidung mit str.replace, gleiches Ergebnis wie oben:", b2.astype(float).reset_index(drop=True).equals(df["preis_eur"].reset_index(drop=True)))
+b3_map = {"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "CH": "CH", "Schweiz": "CH"}
+b3 = ohne_kopien_b["land"].map(b3_map)
+print("Beispiel 3, Zuordnungstabelle ohne 'at' und 'Österreich', leere Werte:", int(b3.isna().sum()), "| Schreibweisen:", sorted(ohne_kopien_b.loc[b3.isna(), "land"].unique().tolist()))
+gross_b = df[df["menge"] &gt;= 50]
+print("Beispiel 4, Zeilen ab Menge 50:", len(gross_b), "| Umsatz dieser Zeilen in Euro:", round(float((gross_b["menge"] * gross_b["preis_eur"]).sum()), 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 138">Beispiel 1, drop_duplicates auf die ganze Zeile: 218 -&gt; 210
+Beispiel 1, nur auf bestell_id: 218 -&gt; 209
+Beispiel 2, Fallunterscheidung mit str.replace, gleiches Ergebnis wie oben: True
+Beispiel 3, Zuordnungstabelle ohne 'at' und 'Österreich', leere Werte: 5 | Schreibweisen: ['at', 'Österreich']
+Beispiel 4, Zeilen ab Menge 50: 1 | Umsatz dieser Zeilen in Euro: 1791.0</pre></div>
+<div aria-label="Geprüfte und angepasste Schreibweisen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Schreibweise</th>
+<th scope="col">Geprüft</th>
+<th scope="col">Angepasst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 1: <code>df.drop_duplicates()</code></th>
+<td data-label="Geprüft">Ausgeführt: 218 → 210 Zeilen; nur auf <code>bestell_id</code> wären es 209 Zeilen.</td>
+<td data-label="Angepasst">Übernommen über alle Spalten; vorher gezählt, dass <code>bestell_id</code> allein 1 Zeile mehr träfe und damit Dilemma A mitentschiede.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 2: Fallunterscheidung mit <code>str.replace</code> nur bei einem Komma, dann <code>astype(float)</code></th>
+<td data-label="Geprüft">Ausgeführt: gleiches Ergebnis wie der Preis oben (<code>True</code>).</td>
+<td data-label="Angepasst">Wirkung gleich; übernommen in der Form des Copilot (<code>where</code> und <code>to_numeric</code>), die bei einem unerwarteten Wert abbricht.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 3: Zuordnungstabelle mit <code>map</code> ohne <code>at</code> und <code>Österreich</code></th>
+<td data-label="Geprüft">Ausgeführt: 5 leere Werte, die Schreibweisen <code>at</code> und <code>Österreich</code>.</td>
+<td data-label="Angepasst">Tabelle um <code>at</code> und <code>Österreich</code> ergänzt und um <code>CH</code> und <code>Schweiz</code> vervollständigt; Beleg 0 leere Werte.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 4: Grenzfall mit sehr großer Menge, beide Regeln rechnen</th>
+<td data-label="Geprüft">Ausgeführt: 1 Zeile ab Menge 50 mit 1.791,00 Euro.</td>
+<td data-label="Angepasst">Als Rechnung übernommen (Delta); die Entscheidung ist hier behalten und markieren.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Nachweis: Rohdaten unverändert</h3>
+<p>Am Ende wird <code>roh</code> mit einer frisch geladenen Fassung verglichen und die Prüfsumme der Datei mit dem Sollwert aus <code>PRUEFSUMMEN.sha256</code>.</p>
+<div class="notebook-zelle" id="zelle-141"><p class="kklein">Notebook Zelle 141, Ausführung 46</p><pre><code>import hashlib
+
+frisch = pd.read_csv(CSV_PFAD)
+print("roh gleich der frisch geladenen Datei:", roh.equals(frisch))
+print("Form von roh:", roh.shape)
+soll = {}
+for zeile in Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").splitlines():
+    if zeile.strip():
+        wert, name = zeile.split(maxsplit=1)
+        soll[name.lstrip("*").strip()] = wert.lower()
+ist = hashlib.sha256(CSV_PFAD.read_bytes()).hexdigest()
+print("SHA256 der Datei:", ist)
+print("Sollwert aus PRUEFSUMMEN.sha256:", soll[CSV_PFAD.name])
+print("Rohdatei unverändert:", ist == soll[CSV_PFAD.name])
+parquet = Path("bestellungen_q1_clean.parquet")
+ist_parquet = hashlib.sha256(parquet.read_bytes()).hexdigest()
+print("SHA256 der Parquet-Datei:", ist_parquet)
+print("Parquet gleich dem Sollwert:", ist_parquet == soll.get(parquet.name))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 141">roh gleich der frisch geladenen Datei: True
+Form von roh: (218, 9)
+SHA256 der Datei: 7e5b6504c2073965f67fd99f059251bffb771a49a639141c50df6aa7c0709932
+Sollwert aus PRUEFSUMMEN.sha256: 7e5b6504c2073965f67fd99f059251bffb771a49a639141c50df6aa7c0709932
+Rohdatei unverändert: True
+SHA256 der Parquet-Datei: 4a43aa608bf02bb6ce5238ad5d6b41f5efc3cbac40d89955b5c713d6e5437a5d
+Parquet gleich dem Sollwert: True</pre></div>
+<h3>Grenzen</h3>
+<ul>
+<li>Ob die 2 Zeilen der Nummer 3077 eine Doppelerfassung oder 2 echte Bestellungen sind, belegt die Datei nicht. Die Rückfrage an die Fachabteilung ist offen, das Delta steht in der Tabelle.</li>
+<li>Die Datei hat 1 Datumsspalte ohne Angabe, ob es das Bestell- oder das Stornodatum ist. Das gehört zur Rückfrage.</li>
+<li>Die 12 offenen Bestellungen zählen mit (2.330,70 €). Ohne sie wäre die Zahl 37.263,80 €.</li>
+<li>Die Zeile mit Menge 180 bleibt in der Zahl (1.791,00 €), weil nichts einen Tippfehler belegt. Auch die 2 Zeilen mit Menge 0 bleiben, sie ändern die Zahl um 0,00 €.</li>
+<li>Die 9 fehlenden und 3 ungültigen E-Mail-Adressen und die 6 fehlenden Kategorien bleiben unverändert. Die E-Mail-Spalte wird am Mi 09.12.2026 behandelt.</li>
+<li>Der Umsatz ist Menge mal Preis. Rabatte, Versand oder Steuern stehen nicht in der Datei.</li>
+<li>Der Copilot antwortete in einer neuen Sitzung ohne Dateizugriff und kannte aus der Datei nur Zählungen und Beispielwerte aus den Prompts.</li>
+<li>Die Kursdaten und ihre Adressen sind erfunden. Mit echten Kundendaten läge die Datei nicht in einem öffentlichen Repository.</li>
+</ul>
+</section>
+<figure id="plan"><a href="../plan/plan-w02t01-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W02T01: Rohdatei mit 218 Zeilen, Profil mit 14 Befundklassen, Priorisierung, Plan mit 12 Zeilen, Arbeitskopie, 5 Regeln, 4 Entscheidungen mit Delta, Copilot-Loop mit 3 Runden, Q1-Zahl 39.594,50 Euro, Parquet mit Rück-Test, PII-Notiz und Nachweis der unveränderten Rohdaten" height="1377" src="../plan/plan-w02t01-v01.png" width="2480"/></a><figcaption>Datenfluss W02T01, Endstand. <a href="../plan/plan-w02t01-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k14-t" class="kapitel" id="k14"><div class="kkopf"><div aria-hidden="true" class="knum">14</div><div><p class="kklein">Kapitel 14</p><h2 id="k14-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 2 Tag 1, 07.12.2026: Aufgabenstellung zur Bereinigung einer Bestelldatei mit 218 Zeilen und 9 Spalten.</li>
+<li>Aufgabendatei <code>bestellungen_q1_roh.csv</code> und Ergebnis <code>bestellungen_q1_clean.parquet</code> im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/tree/main/Aufgaben/Woche_2/Tag_01">Tagesordner</a>; SHA256 in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_01/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t01/Aufgaben/Woche_2/Tag_01/Woche2_Tag1.ipynb">Notebook W02T01</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop.</li>
+<li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html">DataFrame.drop_duplicates</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html">to_datetime</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html">to_numeric</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.map.html">Series.map</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html">crosstab</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html">to_parquet</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html">read_parquet</a>.</li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 2" class="blaettern">
+<a class="knopf zweit" href="index.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Woche 2</a>
+<span class="knopf aus">Weiter: Tag 2 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 2 Tag 1</span><a href="index.html">Woche 2</a><span>Stand 07.12.2026</span></footer>
+</div>
+</body>
+</html>

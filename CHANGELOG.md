@@ -27,6 +27,27 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w02t01 (2026-12-07)
+
+Status: ✅ Live, abgegeben am Mo 07.12.2026.
+
+### Neu
+- Der schwere Fall: `bestellungen_q1_roh.csv` (218 Zeilen, 9 Spalten) mit 14 Befundklassen profiliert, 15 Zahlen selbst nachgezählt, nach Impact und Aufwand priorisiert. Der Plan mit 12 Zeilen und erwartetem Beleg stand vor dem Code, 26 von 26 Belegen sind eingetroffen.
+- 8 Kopien entfernt (218 auf 210 Zeilen), Preis von Text zu Zahl, Datum mit 2 festen Formaten statt Raten, 8 Schreibweisen für 3 Länder, 2 Quick Wins.
+- 4 Entscheidungen mit Regel, Grund, Verworfen und Delta: Nummer 3077 beide Zeilen behalten (249,00 € oder 747,00 €), 7 Stornos nur im Report herausgefiltert (1.482,20 €), Menge 0 (0,00 €) und Menge 180 (1.791,00 €) behalten und markiert.
+- Q1-Zahl 39.594,50 € über 203 Zeilen, mit Stornos 41.076,70 €. Ergebnis `bestellungen_q1_clean.parquet` mit Rück-Test, Hinweis zu den personenbezogenen Daten in `kunde_email`.
+- 3 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_2/Tag_01/PRUEFSUMMEN.sha256` mit CSV und Parquet.
+- Wochenseite für Woche 2 mit allen 5 Tagen (Tag 2 bis 5 ausgegraut) und flache Weiterleitung `docs/woche2.html`.
+
+### Geändert
+- Modulseite und README verlinken Woche 2. Das README nennt jetzt ausdrücklich, dass alle Adressen in den Kursdaten erfunden sind.
+
+### Behoben
+- LICENSE nennt als Beispiele die aktuellen Pfade `Aufgaben/Woche_1/Tag_01/kickoff_bestellungen.csv` und `Aufgaben/Woche_1/Tag_01/Woche1_Tag1_Einrichtung.ipynb` statt der alten Ordner von Tag 1; der Lizenztext selbst bleibt gleich.
+
+Belege: [Notebook](Aufgaben/Woche_2/Tag_01/Woche2_Tag1.ipynb), [Tagesseite](docs/woche2/w02t01.html).
+
 ## w01t05 (2026-12-04)
 
 Status: ✅ Live, abgegeben am Fr 04.12.2026.
