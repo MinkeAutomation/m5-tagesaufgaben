@@ -565,7 +565,7 @@ fehlende E-Mails                               9               9    True</pre></
 <li><strong>41 Preise als Text:</strong> Ohne Zahl gibt es keine Umsatzsumme, und die einfache Regel mit Komma bricht an den 3 Werten mit Tausenderpunkt.</li>
 <li><strong>24 Datumswerte:</strong> Raten vertauscht Tag und Monat bei 7 Werten und schiebt Bestellungen aus dem Quartal, die Formate müssen deshalb ausdrücklich genannt werden.</li>
 <li><strong>7 Stornos:</strong> Sie ändern die Q1-Zahl um 1.482,20 Euro bei geringem Aufwand (1 Filter), und die Fachabteilung muss sagen, ob die Zahl realisierten Umsatz oder Bestelleingang zeigt.</li>
-<li><strong>Nummer 3077:</strong> Eine Löschung würde je nach Zeile 249,00 oder 747,00 Euro Umsatz ohne Beleg vernichten, deshalb braucht sie eine begründete Entscheidung.</li>
+<li><strong>Nummer 3077:</strong> Eine Löschung würde je nach Zeile 249,00 oder 747,00 Euro Umsatz vernichten, obwohl nichts für eine Doppelerfassung spricht, deshalb braucht sie eine begründete Entscheidung.</li>
 </ol>
 <p><strong>Bewusst liegen gelassen, mit Termin:</strong></p>
 <ul>
@@ -844,7 +844,7 @@ roh gleich der frisch geladenen Datei: True</pre></div>
 <tr>
 <th data-label="These des Copilot" scope="row">Menge 180 aus der Hauptzahl nehmen, die Zahl mit ihr als Zusatz daneben.</th>
 <td data-label="Umfang">Rechnung in Schritt 4</td>
-<td data-label="Ergebnis der Prüfung">Nicht übernommen: Nichts belegt einen Tippfehler. Die Zeile bleibt und wird markiert, die Zahl ohne sie steht als Gegenoption daneben.</td>
+<td data-label="Ergebnis der Prüfung">Nicht übernommen: Dass es ein Tippfehler ist, zeigt nichts. Die Zeile bleibt und wird markiert, die Zahl ohne sie steht als Gegenoption daneben.</td>
 </tr>
 </tbody>
 </table></div>
@@ -907,7 +907,7 @@ roh gleich der frisch geladenen Datei: True</pre></div>
 <th data-label="Prio" scope="row">6</th>
 <td data-label="Befund (mit Zahl)">Dilemma A: <code>bestell_id</code> 3077 in 2 Zeilen (Menge 1 und Menge 3)</td>
 <td data-label="Regel">beide Zeilen behalten, die zweite bekommt die freie Nummer 3210 und einen Hinweis</td>
-<td data-label="Begründung">anderer Inhalt ist kein Beleg für Doppelerfassung, ein Löschen vernichtet 249,00 oder 747,00 Euro ohne Beleg</td>
+<td data-label="Begründung">ein anderer Inhalt spricht nicht für eine Doppelerfassung, ein Löschen vernichtet 249,00 oder 747,00 Euro ohne Beleg</td>
 <td data-label="Erwarteter Beleg">210 Zeilen, 210 verschiedene <code>bestell_id</code>; Delta 249,00 Euro oder 747,00 Euro</td>
 <td data-label="Eingetroffen?">ja: 210 Zeilen, 210 Nummern, Delta 249,00 und 747,00 Euro</td>
 </tr>
@@ -1411,7 +1411,7 @@ kategorie, fehlende mitgezählt: {'Zubehör': 125, 'Audio': 40, 'Video': 22, 'Mo
 </div>
 </section>
 <section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Dilemmas und Grenzfälle</h2><p class="klede">Nummer 3077, Stornos, Menge 0 und Menge 180, je mit Delta in Euro.</p></div></div>
-<p>Bei 4 Fällen führen mehrere Regeln zu verschiedenen Zahlen. Je Fall steht die gewählte Regel, ihr Grund, die verworfene Regel und das Delta in Euro, also der Betrag, um den sich die Q1-Zahl mit der anderen Regel ändern würde.</p>
+<p>Bei 4 Fällen führen mehrere Regeln zu verschiedenen Zahlen. Je Fall steht die gewählte Regel, ihr Grund, die verworfene Regel und das Delta in Euro, also der Betrag, um den sich die Q1-Zahl ändern würde, wenn die andere Regel gälte.</p>
 <h3>Dilemma A: die doppelte Bestellnummer 3077</h3>
 <div class="notebook-zelle" id="zelle-95"><p class="kklein">Notebook Zelle 95, Ausführung 32: die beiden Zeilen, E-Mail ausgeblendet</p><pre><code>print("Die Zeilen mit der Bestellnummer 3077 (E-Mail ausgeblendet):")
 df.loc[df["bestell_id"] == 3077].drop(columns="kunde_email")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">Die Zeilen mit der Bestellnummer 3077 (E-Mail ausgeblendet):</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">     bestell_id      datum          produkt kategorie  menge  preis_eur land  \
@@ -1421,7 +1421,7 @@ df.loc[df["bestell_id"] == 3077].drop(columns="kunde_email")</code></pre><pre cl
             status  
 81   abgeschlossen  
 112  abgeschlossen  </pre></div>
-<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 33: beide behalten, zweite Zeile neu nummeriert</p><pre><code>zeilen_3077 = df.index[df["bestell_id"] == 3077]
+<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 33: beide Zeilen behalten, die zweite neu nummeriert</p><pre><code>zeilen_3077 = df.index[df["bestell_id"] == 3077]
 umsatz_zeile = df["menge"] * df["preis_eur"]
 print("Umsatz der Zeile mit Menge", int(df.loc[zeilen_3077[0], "menge"]), "in Euro:", round(umsatz_zeile[zeilen_3077[0]], 2), "| der Zeile mit Menge", int(df.loc[zeilen_3077[1], "menge"]), ":", round(umsatz_zeile[zeilen_3077[1]], 2))
 print("Nummer 3210 schon vergeben?", bool((roh["bestell_id"] == 3210).any()), "| größte Nummer in roh:", int(roh["bestell_id"].max()))
@@ -1442,8 +1442,8 @@ Beleg: Zeilen: 210 | verschiedene bestell_id: 210 (erwartet laut Plan: 210 und 2
 <div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 99</span>
 <ul>
 <li><strong>Regel:</strong> Beide Zeilen behalten. Die zweite Zeile (Menge 3) bekommt die freie Nummer 3210 und einen Hinweis in der neuen Spalte <code>hinweis</code>.</li>
-<li><strong>Begründung:</strong> Die beiden Zeilen unterscheiden sich in der Menge (1 und 3). Ein doppelter Export hätte exakte Kopien erzeugt, und genau das sind die 8 entfernten Zeilen. Nichts in der Datei belegt, dass eine der 2 Zeilen eine Doppelerfassung ist, und kein Zeitstempel sagt, welche Zeile gelten würde.</li>
-<li><strong>Verworfen:</strong> eine der beiden Zeilen löschen. Es ist nicht belegbar, welche die richtige wäre, und es vernichtet Umsatz ohne Beleg.</li>
+<li><strong>Begründung:</strong> Die beiden Zeilen unterscheiden sich in der Menge (1 und 3). Ein doppelter Export hätte exakte Kopien erzeugt, und genau das sind die 8 entfernten Zeilen. Die Datei gibt keinen Hinweis darauf, dass eine der 2 Zeilen eine Doppelerfassung ist, und ohne Zeitstempel lässt sich nicht sagen, welche Zeile gelten würde.</li>
+<li><strong>Verworfen:</strong> eine der beiden Zeilen löschen. Es ist nicht belegbar, welche die richtige wäre, und es vernichtet Umsatz, ohne dass die Datei das rechtfertigt.</li>
 <li><strong>Delta:</strong> Löschen der Zeile mit Menge 1 kostet 249,00 Euro, Löschen der Zeile mit Menge 3 kostet 747,00 Euro. Die Q1-Zahl wäre dann 39.345,50 oder 38.847,50 Euro statt 39.594,50 Euro (Rechnung in Schritt 5). Rückfrage an die Fachabteilung: Ist die Nummer 3077 im Quellsystem 1 Bestellung oder 2?</li>
 </ul>
 </div>
@@ -1476,7 +1476,7 @@ Zeilen ohne Stornos: 203 | Zeilen in df: 210</pre><pre class="ausgabe tab" tabin
 <ul>
 <li><strong>Regel:</strong> Die 7 Stornos bleiben in der Tabelle <code>df</code> und werden nur beim Rechnen der Q1-Zahl herausgefiltert (<code>status</code> ungleich <code>storniert</code>).</li>
 <li><strong>Begründung:</strong> Die Fachabteilung will eine verlässliche Umsatzzahl, und storniert heißt, dass die Bestellung zurückgenommen wurde und der Umsatz nicht floss. Die Zeilen bleiben stehen, damit die Storno-Quote (7 von 210 Zeilen, 3,3 Prozent) auswertbar bleibt.</li>
-<li><strong>Verworfen:</strong> (a) Zeilen löschen, das vernichtet Information und die Quote ließe sich später nicht mehr nennen. (b) Stornos im Umsatz lassen, das vermischt Bestelleingang und Umsatz.</li>
+<li><strong>Verworfen:</strong> (a) Zeilen löschen, das vernichtet Information und die Quote ließe sich später nicht mehr nennen. (b) Stornos im Umsatz lassen, dann gehen Bestellungen und realisierter Umsatz in dieselbe Zahl ein.</li>
 <li><strong>Delta:</strong> 1.482,20 Euro. Mit den Stornos wäre die Q1-Zahl 41.076,70 Euro statt 39.594,50 Euro.</li>
 <li><strong>Handrechnung der 7 Stornos</strong> (Menge mal Preis aus der Tabelle der Ausgabe): 158,00 + 59,90 + 79,80 + 89,00 + 19,90 + 79,60 + 996,00 = 1.482,20 Euro. <strong>Wert des Codes:</strong> <code>1482.2</code> Euro. <strong>Übereinstimmung:</strong> ja.</li>
 </ul>
@@ -1507,7 +1507,7 @@ Beleg: Zeilen mit Hinweis: 4 (3077, 2 Mal Menge 0, 1 Mal Menge 180) | Zeilen: 21
 <div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 107</span>
 <ul>
 <li><strong>Menge 0 (2 Zeilen):</strong> Behalten, im Hinweis markieren, bei der Fachabteilung nachfragen. Der Umsatz ändert sich um 0,00 Euro; ein Löschen würde die Q1-Zahl nicht verändern, aber 2 Bestellzeilen als Information vernichten (aus 210 würden 208 Zeilen).</li>
-<li><strong>Menge 180 (1 Zeile):</strong> Behalten, im Hinweis markieren, nachfragen. Nichts in der Datei belegt einen Tippfehler; die Zeile ist ein USB-C-Kabel zu 9,95 Euro und hat einen Umsatz von 1.791,00 Euro (180 mal 9,95 Euro), das sind 4,5 Prozent der Q1-Zahl. Gegenoption: aus dem Report nehmen, dann wäre die Q1-Zahl 37.803,50 Euro, 1.791,00 Euro weniger.</li>
+<li><strong>Menge 180 (1 Zeile):</strong> Behalten, im Hinweis markieren, nachfragen. Dass es ein Tippfehler war, belegt die Datei nicht; die Zeile ist ein USB-C-Kabel zu 9,95 Euro und hat einen Umsatz von 1.791,00 Euro (180 mal 9,95 Euro), das sind 4,5 Prozent der Q1-Zahl. Gegenoption: aus dem Report nehmen, dann wäre die Q1-Zahl 37.803,50 Euro, 1.791,00 Euro weniger.</li>
 </ul>
 </div>
 <div aria-label="Übersicht der 4 Entscheidungen mit Delta" class="tabelle" role="region" tabindex="0"><table>
@@ -1521,12 +1521,12 @@ Beleg: Zeilen mit Hinweis: 4 (3077, 2 Mal Menge 0, 1 Mal Menge 180) | Zeilen: 21
 <tbody>
 <tr>
 <th data-label="Grenzfall" scope="row">Bestellnummer 3077 doppelt</th>
-<td data-label="Gewählte Regel (Stichwort)">beide behalten, zweite Zeile Nummer 3210</td>
+<td data-label="Gewählte Regel (Stichwort)">beide Zeilen bleiben, die zweite bekommt Nummer 3210</td>
 <td data-label="Delta in Euro">249,00 oder 747,00 bei Löschen</td>
 </tr>
 <tr>
 <th data-label="Grenzfall" scope="row">7 Stornos</th>
-<td data-label="Gewählte Regel (Stichwort)">behalten, nur im Report herausfiltern</td>
+<td data-label="Gewählte Regel (Stichwort)">behalten, nur beim Rechnen der Q1-Zahl herausfiltern</td>
 <td data-label="Delta in Euro">1.482,20</td>
 </tr>
 <tr>
@@ -1767,7 +1767,7 @@ Q1-Zahl ohne die Spalte kunde_email gerechnet, in Euro: 39594.5</pre></div>
 </div>
 </section>
 <section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Reflexion, Protokoll und Grenzen</h2><p class="klede">Wo der Copilot half, was offen bleibt.</p></div></div>
-<blockquote>Beim Plan hat mir der Copilot die beiden Dilemmas sauber mit je 2 Regeln auseinandergelegt, bei der doppelten 3077 sogar mit dem Hinweis, woran man wählt. Er wollte die 8 Kopien aber erst als Prio 9 entfernen, ein Flag <code>email_ok</code> einbauen und die Zeile mit Menge 180 aus der Hauptzahl nehmen, und ich habe alle 3 Vorschläge gestrichen, weil kein Befund darauf zeigt und 1.791,00 Euro Umsatz ohne Beleg verschwunden wären. Ehrlich gesagt hat mich überrascht, wie sehr schon die Reihenfolge zählt: Mit den Kopien erst am Ende hätte jeder Beleg davor auf 218 statt auf 210 Zeilen gestanden.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 134, 3 Sätze.</p>
+<blockquote>Beim Plan hat mir der Copilot die beiden Dilemmas sauber mit je 2 Regeln auseinandergelegt, bei der doppelten 3077 sogar mit dem Hinweis, woran man wählt. Er wollte die 8 Kopien aber erst als Prio 9 entfernen, ein Flag <code>email_ok</code> einbauen und die Zeile mit Menge 180 aus der Hauptzahl nehmen, und ich habe alle 3 Vorschläge gestrichen, weil kein Befund darauf zeigt und 1.791,00 Euro nicht belegter Umsatz verschwunden wären. Ehrlich gesagt hat mich überrascht, wie sehr schon die Reihenfolge zählt: Mit den Kopien erst am Ende hätte jeder Beleg davor auf 218 statt auf 210 Zeilen gestanden.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 134, 3 Sätze.</p>
 <h3>Protokoll der Bereinigung</h3>
 <div aria-label="Protokoll der Bereinigung" class="tabelle" role="region" tabindex="0"><table>
 <thead>
@@ -1812,13 +1812,13 @@ Q1-Zahl ohne die Spalte kunde_email gerechnet, in Euro: 39594.5</pre></div>
 <tr>
 <th data-label="Planzeile" scope="row">6 Dilemma A</th>
 <td data-label="Befund">Nummer 3077 in 2 Zeilen</td>
-<td data-label="Regel">beide behalten, zweite Zeile Nummer 3210</td>
+<td data-label="Regel">beide Zeilen bleiben, die zweite bekommt Nummer 3210</td>
 <td data-label="Beleg">210 verschiedene Nummern in 210 Zeilen, Delta 249,00 oder 747,00 Euro</td>
 </tr>
 <tr>
 <th data-label="Planzeile" scope="row">7 Dilemma B</th>
 <td data-label="Befund">7 Stornos</td>
-<td data-label="Regel">behalten, nur im Report herausfiltern</td>
+<td data-label="Regel">behalten, nur beim Rechnen der Q1-Zahl herausfiltern</td>
 <td data-label="Beleg">7 Zeilen mit 1.482,20 Euro, 203 Zeilen im Report</td>
 </tr>
 <tr>
