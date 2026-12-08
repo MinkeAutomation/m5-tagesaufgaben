@@ -27,6 +27,24 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w02t02 (2026-12-08)
+
+Status: ✅ Live, abgegeben am Di 08.12.2026.
+
+### Neu
+- Der Drei-Tabellen-Report: `bestellungen_april.csv` (80 Zeilen, 5 Spalten), `kunden.csv` (31 Zeilen, 5 Spalten) und `produkte.csv` (12 Zeilen, 4 Spalten) zu 1 Umsatz-Report verbunden. 4 Befunde mit Euro nachgezählt, für beide Joins ein Vertrag mit erwarteter Zeilenzahl vor dem Code, Plan mit 9 Zeilen, 27 von 27 Belegen eingetroffen.
+- Schlüssel `kunde_id` von Zahl zu `K` plus 4 Stellen umgebaut; nur in Text gewandelt hätte der Join 0 von 80 Treffern gehabt. doppelte Kunden durch Umzug im Stamm (31 auf 28 Zeilen): je Kunde die jüngste Zeile, 3 ausgeschlossene Zeilen samt Grund in einer Ausschlusstabelle, Delta im Umsatz je Land 0,00 €.
+- Join 1 mit `validate="m:1"` und `indicator=True`: 80 Zeilen, 74 Treffer und 6 Bestellungen ohne passenden Stammsatz (767,60 €), die als eigene Länderzeile bleiben. 8 unsaubere Produktschlüssel bereinigt (19 auf 12 Schreibweisen), Join 2 mit 80 Zeilen und 0 fehlenden Preisen.
+- Report: Umsatz 11.520,20 € gleich dem Kontrollwert, aufgeteilt in 5 Kategorien und nach Land mit AT 1.946,45 €, DE 8.806,15 € und ohne Stammsatz 767,60 €. Phantom-Umsatz ohne die Regel für die Umzüge 1.548,50 € (89 statt 80 Zeilen, 13.068,70 €).
+- 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet. Ergebnis `bestellungen_april_ergebnis.parquet` mit Rück-Test.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_2/Tag_02/PRUEFSUMMEN.sha256` mit 3 CSV-Dateien und Parquet.
+
+### Geändert
+- Tagesseite von Tag 1, Wochenseite und Modulseite verlinken Tag 2. Die Wochenseite zeigt den Plan von Tag 2.
+- README: Zeile für Woche 2 Tag 2 und Aufbau; der Satz zu den erfundenen Kursdaten nennt jetzt auch die Namen.
+
+Belege: [Notebook](Aufgaben/Woche_2/Tag_02/Woche2_Tag2.ipynb), [Tagesseite](docs/woche2/w02t02.html).
+
 ## w02t01 (2026-12-07)
 
 Status: ✅ Live, abgegeben am Mo 07.12.2026.

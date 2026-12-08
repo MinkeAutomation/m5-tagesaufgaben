@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W02T02 Joins: Der Drei-Tabellen-Report</title>
+<meta content="Tagesseite W02T02: 3 Tabellen und 2 Joins mit Vertrag, Umzugs-Dubletten mit Regel und Euro-Delta, 4 geprüfte Copilot-Runden, Umsatz 11.520,20 Euro und Phantom-Umsatz 1.548,50 Euro." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 2</span>
+<nav aria-label="Seiten der Woche 2">
+<a href="index.html">Woche 2</a>
+<a href="w02t01.html">Tag 1</a>
+<a aria-current="page" href="w02t02.html">Tag 2</a>
+<span class="aus">Tag 3</span>
+<span class="aus">Tag 4</span>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W02T02, Di 08.12.2026, Tag 7 des Moduls, abgegeben</p>
+<h1>Der Drei-Tabellen-Report</h1>
+<p class="untertitel">3 Tabellen, 2 Joins mit Vertrag und 27 Belege im Plan. Am Ende steht ein Umsatz von 11.520,20 €, aufgeteilt nach Kategorie und nach Land, und ohne die Regel für die Umzüge im Kundenstamm wären es 1.548,50 € zu viel.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W02T02" class="messleiste">
+<div><dt>Tabellen</dt><dd>3 → 1<small>80, 31 und 12 Zeilen, 2 Joins</small></dd></div>
+<div><dt>Umsatz</dt><dd>11.520,20 €<small>gleich dem Kontrollwert, per assert</small></dd></div>
+<div><dt>Phantom-Umsatz</dt><dd>1.548,50 €<small>89 statt 80 Zeilen ohne Regel</small></dd></div>
+<div><dt>Belege</dt><dd>27 von 27<small>Planzeilen 1 bis 9 eingetroffen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>3 Tabellen mit 80 Bestellungen, 31 Stammzeilen für 28 Kunden und 12 Produkten. Beide Join-Verträge mit erwarteter Zeilenzahl standen vor dem Code, alle 27 Belege der Planzeilen 1 bis 9 sind eingetroffen.</li>
+<li>2 Fehler laufen ohne Fehlermeldung falsch: Ein Schlüssel nur in Text gewandelt findet 0 von 80 Kunden, und die 3 Umzüge im Stamm machen aus 80 Zeilen 89 mit 1.548,50 € Phantom-Umsatz.</li>
+<li>Je Kunde gilt die jüngste Zeile, die 3 anderen stehen mit Grund in einer eigenen Tabelle. Im Umsatz je Land ändert die verworfene Regel nichts (0,00 €), im Umsatz je Ort stünden 9 Bestellungen beim falschen Ort.</li>
+<li>6 Bestellungen finden keinen Stammsatz (767,60 €). Sie bleiben und bekommen eine eigene Länderzeile, ein <code>inner</code> hätte sie gelöscht.</li>
+<li>Umsatz gesamt 11.520,20 €, je Land AT 1.946,45 €, DE 8.806,15 € und ohne Stammsatz 767,60 €.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W02T02</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t02/Aufgaben/Woche_2/Tag_02/Woche2_Tag2.ipynb">Notebook des Tages, fester Stand w02t02</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t02.html">Tagesseite W02T02</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe, Lage und Zählen</a></li>
+<li><a href="#k2"><span class="nr">02</span>Die Join-Verträge</a></li>
+<li><a href="#k3"><span class="nr">03</span>Der Plan vor dem Code</a></li>
+<li><a href="#k4"><span class="nr">04</span>Den Schlüssel angleichen</a></li>
+<li><a href="#k5"><span class="nr">05</span>Doppelte Kunden im Stamm</a></li>
+<li><a href="#k6"><span class="nr">06</span>Join 1: Bestellungen mit Kundenstamm</a></li>
+<li><a href="#k7"><span class="nr">07</span>Der Produktkatalog</a></li>
+<li><a href="#k8"><span class="nr">08</span>Der Report</a></li>
+<li><a href="#k9"><span class="nr">09</span>Der Phantom-Umsatz</a></li>
+<li><a href="#k10"><span class="nr">10</span>Ergebnis sichern und zurücklesen</a></li>
+<li><a href="#k11"><span class="nr">11</span>Protokoll und Plan gegen Messung</a></li>
+<li><a href="#k12"><span class="nr">12</span>Prüfmuster im Überblick</a></li>
+<li><a href="#k13"><span class="nr">13</span>Reflexion, Werkzeuge und Grenzen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k14"><span class="nr">14</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe, Lage und Zählen</h2><p class="klede">3 Tabellen, 2 Kontrollwerte und 4 Befunde mit Euro.</p></div></div>
+<p>Für einen ausgedachten Onlineshop soll ein Report für April entstehen, mit dem Umsatz insgesamt und aufgeteilt nach Kategorie und nach Land. Die Daten kommen aus 3 Systemen: Der Shop liefert 80 Bestellungen, das CRM 31 Zeilen Kundenstamm (Stand 31.03.2026) und die Warenwirtschaft 12 Produkte. Der Shop gibt 2 Kontrollwerte vor, mit denen der Report verglichen wird: <strong>80 Bestellungen</strong> und einen Umsatz von <strong>11.520,20 €</strong>.</p>
+<p>Verbunden wird über 2 Schlüssel, <code>kunde_id</code> und <code>produkt_id</code>. In ihnen stecken 4 leise Fehler: ein Schlüsseltyp, der nicht passt, doppelte Kunden im Stamm, Bestellungen ohne Stammsatz und Schmutz in den Produktschlüsseln. Für jeden der 2 Joins steht vor dem Code ein Vertrag mit erwarteter Zeilenzahl, danach der Beleg.</p>
+<p>Die 3 CSV-Dateien liegen unverändert neben dem Notebook unter <code>Aufgaben/Woche_2/Tag_02/</code>, ihre Prüfsummen stehen dort in <code>PRUEFSUMMEN.sha256</code>. Dieser Ordner ist Tag 7 des Moduls. Der Kundenstamm enthält Namen erfundener Personen: Die Spalte <code>name</code> erscheint in keiner Ausgabe dieser Seite, in keinem Prompt und nicht im Ergebnis. Zahlen vor dem Wort Zeilen zählen Zeilen, Zahlen vor dem Wort Euro sind Umsatz in Euro.</p>
+<div class="notebook-zelle" id="zelle-8"><p class="kklein">Notebook Zelle 8, Ausführung 2: laden</p><pre><code>import pandas as pd
+from pathlib import Path
+
+# Je Datei 1 Pfadvariable für Existenzprüfung und Laden; die Dateien liegen neben dem Notebook
+if Path("bestellungen_april.csv").is_file():
+    BESTELLUNGEN_PFAD = Path("bestellungen_april.csv")
+    bestellungen = pd.read_csv(BESTELLUNGEN_PFAD)
+else:
+    print("Kursdatei fehlt neben dem Notebook: bestellungen_april.csv")
+if Path("kunden.csv").is_file():
+    KUNDEN_PFAD = Path("kunden.csv")
+    kunden = pd.read_csv(KUNDEN_PFAD)
+else:
+    print("Kursdatei fehlt neben dem Notebook: kunden.csv")
+if Path("produkte.csv").is_file():
+    PRODUKTE_PFAD = Path("produkte.csv")
+    produkte = pd.read_csv(PRODUKTE_PFAD)
+else:
+    print("Kursdatei fehlt neben dem Notebook: produkte.csv")
+
+bestellungen_roh = bestellungen.copy()  # Rohstand im Speicher, nur für die Gegenproben
+
+
+def eur(betrag):
+    """Betrag im deutschen Format: 11520.2 wird zu 11.520,20."""
+    return f"{betrag:,.2f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+print("pandas-Version:", pd.__version__)
+print("Bestellungen, Zeilen und Spalten:", bestellungen.shape)
+print("Kunden, Zeilen und Spalten:", kunden.shape)
+print("Produkte, Zeilen und Spalten:", produkte.shape)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 8">pandas-Version: 3.1.1
+Bestellungen, Zeilen und Spalten: (80, 5)
+Kunden, Zeilen und Spalten: (31, 5)
+Produkte, Zeilen und Spalten: (12, 4)</pre></div>
+<h3>Nachgezählt, bevor die Verträge entstehen</h3>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: Kopf, Datentyp von kunde_id links und rechts</p><pre><code>print("Die ersten 3 Zeilen der Tabellen (die Spalte name im Kundenstamm ist ausgeblendet):")
+print(bestellungen.head(3).to_string())
+print(kunden.drop(columns="name").head(3).to_string())
+print(produkte.head(3).to_string())
+print("Datentyp von kunde_id links:", bestellungen["kunde_id"].dtype, "und rechts:", kunden["kunde_id"].dtype)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">Die ersten 3 Zeilen der Tabellen (die Spalte name im Kundenstamm ist ausgeblendet):
+   bestell_id       datum  kunde_id produkt_id  menge
+0        4001  2026-04-01        17    SKU-102      1
+1        4002  2026-04-02         8    SKU-103      1
+2        4003  2026-04-02         4    SKU-108      4
+  kunde_id         ort land aktualisiert_am
+0    K0001        Köln   DE      2025-09-04
+1    K0002  Düsseldorf   DE      2025-10-08
+2    K0003    Nürnberg   DE      2025-08-12
+  produkt_id     produkt_name           kategorie  preis_eur
+0    SKU-101         Tastatur       Eingabegeräte       39.9
+1    SKU-102             Maus       Eingabegeräte       19.9
+2    SKU-103  Monitor 24 Zoll  Monitore &amp; Zubehör      149.0
+Datentyp von kunde_id links: int64 und rechts: str</pre></div>
+<div class="notebook-zelle" id="zelle-11"><p class="kklein">Notebook Zelle 11, Ausführung 4: Eindeutigkeit im Kundenstamm</p><pre><code>print("Ist kunde_id im Kundenstamm eindeutig?", kunden["kunde_id"].is_unique)
+print("Stammzeilen, deren kunde_id schon einmal vorkam:", kunden["kunde_id"].duplicated().sum())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 11">Ist kunde_id im Kundenstamm eindeutig? False
+Stammzeilen, deren kunde_id schon einmal vorkam: 3</pre></div>
+<div class="notebook-zelle" id="zelle-12"><p class="kklein">Notebook Zelle 12, Ausführung 5: Eindeutigkeit im Katalog</p><pre><code>print("Ist produkt_id im Produktkatalog eindeutig?", produkte["produkt_id"].is_unique)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 12">Ist produkt_id im Produktkatalog eindeutig? True</pre></div>
+<div class="notebook-zelle" id="zelle-15"><p class="kklein">Notebook Zelle 15, Ausführung 6: Zeilen und verschiedene Schlüssel</p><pre><code>print("bestellungen:", len(bestellungen), "Zeilen,", bestellungen["bestell_id"].nunique(), "verschiedene bestell_id")
+print("kunden:", len(kunden), "Zeilen,", kunden["kunde_id"].nunique(), "verschiedene kunde_id")
+print("produkte:", len(produkte), "Zeilen,", produkte["produkt_id"].nunique(), "verschiedene produkt_id")
+print("Fehlende Werte in bestellungen, kunden und produkte:", int(bestellungen.isna().sum().sum()), int(kunden.isna().sum().sum()), int(produkte.isna().sum().sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 15">bestellungen: 80 Zeilen, 80 verschiedene bestell_id
+kunden: 31 Zeilen, 28 verschiedene kunde_id
+produkte: 12 Zeilen, 12 verschiedene produkt_id
+Fehlende Werte in bestellungen, kunden und produkte: 0 0 0</pre></div>
+<p>Ergebnis: Die 80 Zeilen der Bestellungen tragen 80 verschiedene <code>bestell_id</code>, es sind also 80 Bestellungen. Der Kundenstamm hat 31 Zeilen für 28 verschiedene Kundennummern, der Katalog 12 Zeilen für 12 Produkte. In keiner der 3 Tabellen fehlt ein Wert.</p>
+<div class="notebook-zelle" id="zelle-17"><p class="kklein">Notebook Zelle 17, Ausführung 7: Wertebereiche</p><pre><code>print("Bestelldatum von", bestellungen["datum"].min(), "bis", bestellungen["datum"].max())
+print("Menge von", bestellungen["menge"].min(), "bis", bestellungen["menge"].max())
+print("kunde_id in bestellungen von", bestellungen["kunde_id"].min(), "bis", bestellungen["kunde_id"].max())
+passt = int(kunden["aktualisiert_am"].str.fullmatch(r"\d{4}-\d{2}-\d{2}").sum())
+print("aktualisiert_am im Format JJJJ-MM-TT:", passt, "von", len(kunden), "Zeilen | jüngstes Datum im Stamm:", kunden["aktualisiert_am"].max())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 17">Bestelldatum von 2026-04-01 bis 2026-04-30
+Menge von 1 bis 4
+kunde_id in bestellungen von 2 bis 31
+aktualisiert_am im Format JJJJ-MM-TT: 31 von 31 Zeilen | jüngstes Datum im Stamm: 2026-03-14</pre></div>
+<p>Ergebnis: Die Bestellungen reichen vom 2026-04-01 bis zum 2026-04-30, die Menge liegt zwischen 1 und 4, die Kundennummern zwischen 2 und 31. <code>aktualisiert_am</code> steht in 31 von 31 Zeilen als JJJJ-MM-TT, das jüngste Datum im Stamm ist der 2026-03-14. Der Stamm liegt damit vor dem Stichtag 31.03.2026, und jede Bestellung ist jünger als jede Stammzeile.</p>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 8: doppelte Kundennummern im Stamm</p><pre><code>doppelt = kunden["kunde_id"].duplicated(keep=False)
+print("Stammzeilen mit mehrfach vorkommender kunde_id:", int(doppelt.sum()), "zu", kunden.loc[doppelt, "kunde_id"].nunique(), "Kundennummern")
+print("Vollständig gleiche Zeilen im Kundenstamm (Kopien):", int(kunden.duplicated().sum()))
+unterschiede = kunden[doppelt].groupby("kunde_id").nunique()
+print("Kundennummern, deren Zeilen sich in dieser Spalte unterscheiden:")
+print((unterschiede &gt; 1).sum().to_string())
+print(kunden.loc[doppelt, ["kunde_id", "ort", "land", "aktualisiert_am"]].to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 19">Stammzeilen mit mehrfach vorkommender kunde_id: 6 zu 3 Kundennummern
+Vollständig gleiche Zeilen im Kundenstamm (Kopien): 0
+Kundennummern, deren Zeilen sich in dieser Spalte unterscheiden:
+name               0
+ort                3
+land               0
+aktualisiert_am    3
+   kunde_id       ort land aktualisiert_am
+4     K0005   München   DE      2025-11-02
+5     K0005  Augsburg   DE      2026-03-14
+12    K0012      Köln   DE      2025-08-21
+13    K0012      Bonn   DE      2026-02-02
+20    K0019      Wien   AT      2025-12-10
+21    K0019      Graz   AT      2026-01-27</pre></div>
+<p>Ergebnis: 6 Stammzeilen gehören zu 3 Kundennummern. Vollständig gleiche Zeilen (Kopien) gibt es 0. Bei allen 3 Kundennummern unterscheiden sich <code>ort</code> und <code>aktualisiert_am</code>, während <code>name</code> und <code>land</code> gleich sind. Es sind keine Kopien, sondern derselbe Schlüssel mit verschiedenem Inhalt: 3 Umzüge innerhalb desselben Landes.</p>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 9: unsaubere Produktschlüssel</p><pre><code>sauber_pruef = bestellungen["produkt_id"].str.strip().str.upper()   # Prüfvariable, bestellungen bleibt unverändert
+unsauber_pruef = bestellungen["produkt_id"] != sauber_pruef
+print("Bestellzeilen mit unsauberem produkt_id:", int(unsauber_pruef.sum()), "von", len(bestellungen))
+print("davon mit Leerzeichen am Rand:", int((bestellungen["produkt_id"] != bestellungen["produkt_id"].str.strip()).sum()))
+print("davon in Kleinbuchstaben:", int((bestellungen["produkt_id"].str.strip() != sauber_pruef).sum()))
+print("Verschiedene Schreibweisen vorher:", bestellungen["produkt_id"].nunique(), "und nachher:", sauber_pruef.nunique(), "| im Katalog:", produkte["produkt_id"].nunique())
+print("Bestellzeilen, deren sauberer Schlüssel im Katalog fehlt:", int((~sauber_pruef.isin(produkte["produkt_id"])).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 21">Bestellzeilen mit unsauberem produkt_id: 8 von 80
+davon mit Leerzeichen am Rand: 3
+davon in Kleinbuchstaben: 5
+Verschiedene Schreibweisen vorher: 19 und nachher: 12 | im Katalog: 12
+Bestellzeilen, deren sauberer Schlüssel im Katalog fehlt: 0</pre></div>
+<p>Ergebnis: 8 von 80 Bestellzeilen tragen einen unsauberen <code>produkt_id</code>, davon 3 mit Leerzeichen am Rand und 5 in Kleinbuchstaben. Es gibt 19 verschiedene Schreibweisen, nach dem Bereinigen sind es 12, so viele wie im Katalog, und 0 Bestellzeilen finden danach keinen Katalogeintrag.</p>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 10: Vorab-Rechnung mit Euro je Befund, ohne Join</p><pre><code>kennung_pruef = bestellungen["kunde_id"].map("K{:04d}".format)   # Prüfvariable, bestellungen bleibt unverändert
+ohne_stamm_pruef = ~kennung_pruef.isin(kunden["kunde_id"])
+bei_umzug_pruef = kennung_pruef.isin(kunden.loc[doppelt, "kunde_id"])
+preis_pruef = produkte.set_index("produkt_id")["preis_eur"]
+umsatz_pruef = bestellungen["menge"] * sauber_pruef.map(preis_pruef)   # Umsatz über Nachschlagen, ohne Join
+
+print("Bestellungen, deren Kundennummer im Stamm fehlt:", int(ohne_stamm_pruef.sum()), "zu", kennung_pruef[ohne_stamm_pruef].nunique(), "Kundennummern:", sorted(kennung_pruef[ohne_stamm_pruef].unique().tolist()))
+print("Bestellungen von Kunden mit doppelter Stammzeile:", int(bei_umzug_pruef.sum()), "| erwartete Zeilen ohne Bereinigung:", len(bestellungen), "plus", int(bei_umzug_pruef.sum()), "gleich", len(bestellungen) + int(bei_umzug_pruef.sum()))
+print("Umsatz über Nachschlagen im Katalog:", eur(round(float(umsatz_pruef.sum()), 2)), "Euro")
+print("Euro je Befund, Vorab-Rechnung:")
+print("  B1 Schlüsseltyp, betrifft alle", len(bestellungen), "Zeilen:", eur(round(float(umsatz_pruef.sum()), 2)), "Euro ohne Kundenzuordnung")
+print("  B2 Umzugs-Dubletten,", int(bei_umzug_pruef.sum()), "Bestellungen doppelt gezählt:", eur(round(float(umsatz_pruef[bei_umzug_pruef].sum()), 2)), "Euro zu viel")
+print("  B3 ohne Stammsatz,", int(ohne_stamm_pruef.sum()), "Bestellungen:", eur(round(float(umsatz_pruef[ohne_stamm_pruef].sum()), 2)), "Euro")
+print("  B4 Schlüssel-Schmutz,", int(unsauber_pruef.sum()), "Zeilen:", eur(round(float(umsatz_pruef[unsauber_pruef].sum()), 2)), "Euro zu wenig, wenn nicht normalisiert")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Bestellungen, deren Kundennummer im Stamm fehlt: 6 zu 2 Kundennummern: ['K0029', 'K0031']
+Bestellungen von Kunden mit doppelter Stammzeile: 9 | erwartete Zeilen ohne Bereinigung: 80 plus 9 gleich 89
+Umsatz über Nachschlagen im Katalog: 11.520,20 Euro
+Euro je Befund, Vorab-Rechnung:
+  B1 Schlüsseltyp, betrifft alle 80 Zeilen: 11.520,20 Euro ohne Kundenzuordnung
+  B2 Umzugs-Dubletten, 9 Bestellungen doppelt gezählt: 1.548,50 Euro zu viel
+  B3 ohne Stammsatz, 6 Bestellungen: 767,60 Euro
+  B4 Schlüssel-Schmutz, 8 Zeilen: 1.472,00 Euro zu wenig, wenn nicht normalisiert</pre></div>
+<p>Ergebnis: Im Stamm fehlen vor dem Join die Nummern von 6 Bestellungen, es sind 2 Kundennummern (<code>K0029</code> und <code>K0031</code>). Zu Kunden mit doppelter Stammzeile gehören 9 Bestellungen, ohne Bereinigung wären es also 80 plus 9 gleich 89 Zeilen. Der Umsatz über Nachschlagen im Katalog beträgt 11.520,20 Euro und stimmt mit dem Kontrollwert des Shops überein.</p>
+<h3>Die Befundliste mit Euro je Befund</h3>
+<div aria-label="Befundliste mit 4 Befunden und Euro" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr</th>
+<th scope="col">Was</th>
+<th scope="col">Wo</th>
+<th scope="col">Wie viel</th>
+<th scope="col">Warum problematisch</th>
+<th scope="col">Euro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr" scope="row">B1</th>
+<td data-label="Was">Schlüsseltyp: Zahl gegen Text</td>
+<td data-label="Wo"><code>kunde_id</code> in <code>bestellungen</code> und <code>kunden</code></td>
+<td data-label="Wie viel">80 von 80 Zeilen</td>
+<td data-label="Warum problematisch">der Join bricht ab, und nur in Text gewandelt findet er keinen Kunden</td>
+<td data-label="Euro">11.520,20 Euro ohne Kundenzuordnung</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">B2</th>
+<td data-label="Was">Umzugs-Dubletten</td>
+<td data-label="Wo"><code>kunde_id</code> im Kundenstamm</td>
+<td data-label="Wie viel">3 Kundennummern, 6 Stammzeilen, 9 Bestellungen</td>
+<td data-label="Warum problematisch">jede dieser Bestellungen wird doppelt gezählt</td>
+<td data-label="Euro">1.548,50 Euro zu viel</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">B3</th>
+<td data-label="Was">Bestellungen ohne Stammsatz</td>
+<td data-label="Wo">2 Kundennummern</td>
+<td data-label="Wie viel">6 Bestellungen</td>
+<td data-label="Warum problematisch">kein Land, und <code>groupby</code> ignoriert sie ohne Meldung</td>
+<td data-label="Euro">767,60 Euro</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">B4</th>
+<td data-label="Was">Schlüssel-Schmutz</td>
+<td data-label="Wo"><code>produkt_id</code> in <code>bestellungen</code></td>
+<td data-label="Wie viel">8 Zeilen</td>
+<td data-label="Warum problematisch">der Preis fehlt, der Umsatz ist zu niedrig</td>
+<td data-label="Euro">1.472,00 Euro zu wenig</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reihenfolge der Bereinigung, begründet:</strong> B1 kommt zuerst, weil ohne passenden Schlüssel kein Join Treffer liefert und alle 11.520,20 Euro betroffen sind. B2 kommt vor dem Join, weil <code>validate=&quot;m:1&quot;</code> sonst abbricht, und die 1.548,50 Euro sind größer als die 1.472,00 Euro von B4. B4 folgt vor dem Join mit den Produkten. B3 ist keine Bereinigung, sondern eine Entscheidung nach dem Join und mit 767,60 Euro der kleinste Betrag.</p>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Die Join-Verträge</h2><p class="klede">Je Join 4 Antworten vor dem Code.</p></div></div>
+<p>Ein Join meldet selten einen Fehler, obwohl das Ergebnis falsch ist. Darum stehen die Antworten des Vertrags vor dem Code: welche Spalte verbindet, in welcher Beziehung die Tabellen stehen, wie viele Zeilen herauskommen müssen und wie viele Bestellungen keinen Partner finden dürfen.</p>
+<h3>Vertrag für Join 1: Bestellungen mit Kundenstamm</h3>
+<div aria-label="Vertrag für Join 1" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Punkt</th>
+<th scope="col">Antwort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Punkt" scope="row">1 Schlüssel</th>
+<td data-label="Antwort"><code>kunde_id</code>. Links <code>int64</code> (Zahl, zum Beispiel <code>17</code>), rechts Text (<code>K0017</code>): passt nicht. Vor dem Join die Zahl zu <code>K</code> plus 4 Stellen umbauen.</td>
+</tr>
+<tr>
+<th data-label="Punkt" scope="row">2 Beziehung</th>
+<td data-label="Antwort">m:1, viele Bestellungen zu 1 Kunden. Die 1-Seite ist im Rohstand nicht eindeutig (<code>is_unique</code> False, 3 doppelte Kundennummern). Erst auf 28 Zeilen bereinigen, dann <code>validate="m:1"</code>.</td>
+</tr>
+<tr>
+<th data-label="Punkt" scope="row">3 Erwartete Zeilenzahl</th>
+<td data-label="Antwort">80 Zeilen, so viele wie <code>bestellungen</code>. Ohne Bereinigung wären es 89 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="Punkt" scope="row">4 Nicht-Treffer</th>
+<td data-label="Antwort">6 Bestellungen zu 2 Kundennummern, vorab per Mengenvergleich gezählt. Plausibel, weil der Stamm den Stand 31.03.2026 hat und alle Bestellungen vom April sind. <code>left_only</code> muss genau 6 zeigen.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 26</span>
+<p>Die 6 Bestellungen ohne Stammsatz werden behalten und nicht gelöscht, weil dahinter Umsatz von 767,60 Euro steht, den ein <code>inner</code> kommentarlos entfernen würde. Im Report bekommen sie eine eigene Länderzeile <code>ohne Stammsatz</code>. Nachfassen mit einem frischen Export des Kundenstamms wäre die Alternative, ist in dieser Aufgabe aber nicht möglich; die Entscheidung wird nach dem Join mit den Befunden belegt.</p>
+</div>
+<h3>Vertrag für Join 2: Ergebnis mit Produktkatalog</h3>
+<div aria-label="Vertrag für Join 2" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Punkt</th>
+<th scope="col">Antwort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Punkt" scope="row">1 Schlüssel</th>
+<td data-label="Antwort"><code>produkt_id</code>, beide Seiten Text. Bei der Schreibweise: 8 von 80 Bestellzeilen sind unsauber (5 in Kleinbuchstaben, 3 mit Leerzeichen am Rand), der Katalog ist sauber. Vor dem Join <code>strip()</code> und <code>upper()</code>.</td>
+</tr>
+<tr>
+<th data-label="Punkt" scope="row">2 Beziehung</th>
+<td data-label="Antwort">m:1, viele Bestellungen zu 1 Produkt. Die 1-Seite ist eindeutig (<code>is_unique</code> True, 12 Zeilen).</td>
+</tr>
+<tr>
+<th data-label="Punkt" scope="row">3 Erwartete Zeilenzahl</th>
+<td data-label="Antwort">80 Zeilen, so viele wie das Ergebnis des 1. Joins.</td>
+</tr>
+<tr>
+<th data-label="Punkt" scope="row">4 Nicht-Treffer</th>
+<td data-label="Antwort">0 Nicht-Treffer: nach dem Normalisieren steht jeder der 12 Schlüssel im Katalog (vorab geprüft, 0 Bestellzeilen ohne Katalogeintrag).</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 28</span>
+<p>Ein bestelltes Produkt ohne Katalogeintrag wäre ein Befund und kein Putzfall: Der Preis fehlte, der Umsatz wäre zu niedrig, und die Zeile bliebe bei <code>how=&quot;left&quot;</code> stehen. Sie würde behalten, mit <code>indicator=True</code> sichtbar gemacht und nachgefragt, nie gelöscht. Erwartet sind 0 solche Zeilen, und der Katalog ist die Quelle der Preise, nicht die Bestellung.</p>
+</div>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Der Plan vor dem Code</h2><p class="klede">9 Planzeilen mit erwartetem Beleg.</p></div></div>
+<p>Der Plan steht vor dem Code und ist hier in 2 Teilen gesetzt: Zeilen 1 bis 5 und Zeilen 6 bis 9. Die Prio-Nummer ist die Reihenfolge der Ausführung. Jede Zeile nennt den Befund mit Zahl, die Regel, den Grund und den erwarteten Beleg. Die Spalte „Eingetroffen?“ ist nach dem Lauf ausgefüllt, und die Zelle „Plan gegen Messung“ in Kapitel 11 prüft jede Zahl des Plans mit <code>assert</code>.</p>
+<div aria-label="Plan, Zeilen 1 bis 5, mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund (mit Zahl)">B1: <code>kunde_id</code> links Zahl, rechts Text, 80 von 80 Zeilen</td>
+<td data-label="Regel">den Schlüssel bauen: <code>K</code> plus 4 Stellen aus der Zahl</td>
+<td data-label="Begründung">nur in Text gewandelt ergäbe <code>17</code> statt <code>K0017</code> und 0 Treffer ohne Fehlermeldung</td>
+<td data-label="Erwarteter Beleg">die ersten 3 Nummern <code>K0017</code>, <code>K0008</code>, <code>K0004</code>; Rückrechnung gleich der Rohzahl in 80 von 80 Zeilen; nur in Text gewandelt 0 Treffer</td>
+<td data-label="Eingetroffen?">ja: 3 Nummern gleich, 80 von 80 Zeilen, 0 Treffer</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund (mit Zahl)">B2: 3 doppelte Kundennummern, 6 Stammzeilen, 9 Bestellungen, 1.548,50 Euro</td>
+<td data-label="Regel">je Kunde die jüngste Zeile (nach <code>aktualisiert_am</code>) behalten, die anderen in eine eigene Tabelle</td>
+<td data-label="Begründung">Bestellungen im April gehören zu der Adresse, die zuletzt galt; nichts geht verloren, weil die Ausschlusstabelle Zeilen und Grund festhält</td>
+<td data-label="Erwarteter Beleg">31 → 28 Zeilen, <code>is_unique</code> True, <code>K0005</code> in Augsburg, 3 Zeilen in der Ausschlusstabelle</td>
+<td data-label="Eingetroffen?">ja: 31 → 28 Zeilen, True, Augsburg, 3 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund (mit Zahl)">Join 1: Bestellungen mit Kunden</td>
+<td data-label="Regel"><code>how="left"</code>, <code>validate="m:1"</code>, <code>indicator=True</code></td>
+<td data-label="Begründung">keine Bestellung geht verloren, und der Anschnallgurt bricht bei Dubletten laut ab</td>
+<td data-label="Erwarteter Beleg">80 Zeilen, davon <code>both</code> 74 Zeilen und <code>left_only</code> 6 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 80, 74 und 6 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund (mit Zahl)">B3: 6 Bestellungen ohne Stammsatz (2 Kundennummern), 767,60 Euro</td>
+<td data-label="Regel">behalten, im Report mit eigener Länderzeile <code>ohne Stammsatz</code></td>
+<td data-label="Begründung">echter Umsatz; ein <code>inner</code> würde 6 Bestellungen und ihren Umsatz löschen</td>
+<td data-label="Erwarteter Beleg"><code>inner</code> liefert 74 Zeilen; die Länderzeilen ergeben mit der Zeile <code>ohne Stammsatz</code> wieder 11.520,20 Euro</td>
+<td data-label="Eingetroffen?">ja: 74 Zeilen, 11.520,20 Euro</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund (mit Zahl)">B4: 8 unsaubere <code>produkt_id</code> (5 klein, 3 Leerzeichen), 1.472,00 Euro</td>
+<td data-label="Regel"><code>strip()</code> und <code>upper()</code>, dann verbinden</td>
+<td data-label="Begründung">sonst bleibt der Preis leer, und die Zeilenzahl stimmt trotzdem</td>
+<td data-label="Erwarteter Beleg">19 → 12 Schreibweisen, 0 unsaubere nachher</td>
+<td data-label="Eingetroffen?">ja: 19 → 12 Schreibweisen, 0 unsaubere</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="Plan, Zeilen 6 bis 9, mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund (mit Zahl)">Join 2: Ergebnis mit Produkten</td>
+<td data-label="Regel"><code>how="left"</code>, <code>validate="m:1"</code>, <code>indicator=True</code></td>
+<td data-label="Begründung">wie Join 1</td>
+<td data-label="Erwarteter Beleg">80 Zeilen, davon <code>both</code> 80 Zeilen, 0 fehlende Preise</td>
+<td data-label="Eingetroffen?">ja: 80, 80 und 0 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund (mit Zahl)">Report</td>
+<td data-label="Regel">Umsatz je Zeile als Menge mal Preis, dann <code>groupby</code></td>
+<td data-label="Begründung">ohne belegte Joins wäre jede Summe unsicher</td>
+<td data-label="Erwarteter Beleg">Umsatz gesamt 11.520,20 Euro gleich dem Kontrollwert, 5 Kategorien, 3 Länderzeilen</td>
+<td data-label="Eingetroffen?">ja: 11.520,20 Euro, 5 Kategorien, 3 Länderzeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund (mit Zahl)">Phantom-Umsatz</td>
+<td data-label="Regel">beide Joins mit dem unbereinigten Stamm und ohne <code>validate</code></td>
+<td data-label="Begründung">zeigt in Euro, was die Regel aus Prio 2 wert ist</td>
+<td data-label="Erwarteter Beleg">89 Zeilen, 13.068,70 Euro, Differenz 1.548,50 Euro</td>
+<td data-label="Eingetroffen?">ja: 89 Zeilen, 13.068,70 Euro, 1.548,50 Euro</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund (mit Zahl)">Ergebnis sichern</td>
+<td data-label="Regel">als Parquet schreiben und zurücklesen</td>
+<td data-label="Begründung">der Rück-Test zeigt, dass Typen und Inhalt erhalten bleiben</td>
+<td data-label="Erwarteter Beleg">80 Zeilen zurückgelesen, Inhalt gleich</td>
+<td data-label="Eingetroffen?">ja: 80 Zeilen, gleich</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Den Schlüssel angleichen</h2><p class="klede">Zahl gegen Text, mit Copilot-Runde 1.</p></div></div>
+<p>In den Bestellungen steht die Kundennummer als Zahl (<code>17</code>), im Kundenstamm als Text (<code>K0017</code>). Der Join bricht darum mit einem Fehler ab, und der fällt sofort auf. Gefährlicher ist die schnelle Reparatur: Wer die Zahl nur in Text wandelt, bekommt <code>17</code> statt <code>K0017</code>, und der Join läuft ohne Meldung durch, ohne einen einzigen Kunden zu finden.</p>
+<p><strong>Der freundliche Fall und der leise Fall, beide gemessen:</strong> Die nächste Zelle führt den Join mit dem Typfehler aus und zeigt nur die erste Zeile der Fehlermeldung, damit das ausgeführte Notebook keinen roten Kasten behält. Danach wird auf einer Kopie der naive Umbau probiert, die Zahl nur in Text zu wandeln.</p>
+<div class="notebook-zelle" id="zelle-34"><p class="kklein">Notebook Zelle 34, Ausführung 11: der freundliche und der leise Fall</p><pre><code>try:
+    bestellungen.merge(kunden, on="kunde_id", how="left")
+except ValueError as fehler:
+    print("Join mit dem Typfehler bricht ab:", type(fehler).__name__, "|", str(fehler).splitlines()[0])
+naiv = bestellungen.assign(kunde_id=bestellungen["kunde_id"].astype(str)).merge(kunden, on="kunde_id", how="left", indicator=True)
+naiv_treffer = int((naiv["_merge"] == "both").sum())
+print("Nur in Text gewandelt (17 statt K0017): Zeilen", len(naiv), "| Treffer (both):", naiv_treffer, "| ohne Treffer (left_only):", int((naiv["_merge"] == "left_only").sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 34">Join mit dem Typfehler bricht ab: ValueError | You are trying to merge on int64 and str columns for key 'kunde_id'. If you wish to proceed you should use pd.concat
+Nur in Text gewandelt (17 statt K0017): Zeilen 80 | Treffer (both): 0 | ohne Treffer (left_only): 80</pre></div>
+<p>Ergebnis: Der Join mit <code>int64</code> gegen Text bricht laut ab (<code>ValueError</code>). Wird die Zahl nur in Text gewandelt, läuft der Join ohne Meldung durch und liefert 80 Zeilen mit 0 Treffern. Das ist der leise Fall: Alle 80 Bestellungen hätten kein Land.</p>
+<h3>Copilot-Loop</h3>
+<p><strong>So lief der Loop (alle 4 Runden):</strong> Claude war der Copilot (Modell <code>claude-sonnet-5-5</code>). Am 08.12.2026 bekam eine neue Sitzung ohne Dateiwerkzeuge (0 Werkzeuge angeboten, 0 Werkzeugaufrufe, keine Konnektoren) die 4 Prompts nacheinander. Jeder Prompt wurde 1 Mal gesendet, es gibt keine verworfene Antwort. Im Prompt standen nur Ausschnitte: Spaltennamen, wenige Beispielwerte und Zeilenzahlen. Aus dem Kundenstamm gingen Kundennummer, Ort, Land und Datum mit, nie die Spalte <code>name</code>. Jeder Prompt enthält das gemessene Fehlerbild, die Erwartung und den Satz „Verändere sonst nichts an den Daten.“ Prompts und Antworten stehen hier wörtlich. Jede Aussage ist zuerst eine These und wird in der Tabelle „Prüfung der Aussagen“ nachgemessen, mit Umfang je Zeile. Was übernommen wird, entscheidet der Mensch. Vorschläge, die auf keinen Befund zeigen, werden gestrichen.</p>
+<h3>Copilot-Loop, Runde 1 (Schlüssel angleichen)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 37)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Ich arbeite in pandas mit 2 Tabellen und will sie über die Spalte kunde_id verbinden.
+bestellungen hat 80 Zeilen. kunde_id ist dort eine ganze Zahl (int64). Auszug, 3 Zeilen:
+bestell_id,kunde_id
+4001,17
+4002,8
+4003,4
+kunden ist der Kundenstamm mit 31 Zeilen. kunde_id ist dort Text (str). Auszug, 3 Werte: K0017, K0008, K0004
+Der Befehl bestellungen.merge(kunden, on="kunde_id", how="left") bricht mit dieser Fehlermeldung ab:
+ValueError: You are trying to merge on int64 and str columns for key 'kunde_id'. If you wish to proceed you should use pd.concat
+Erwartet: In bestellungen steht danach in kunde_id für 17 der Text K0017, für 8 der Text K0008 und für 4 der Text K0004, also genau die Schreibweise des Kundenstamms.
+Gib mir die Zeile, die das für die ganze Spalte macht, und eine print-Zeile als Beleg, mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Diese Zeile wandelt die ganze Spalte in die Schreibweise des Kundenstamms um (K plus vierstellig mit führenden Nullen):</p>
+<pre><code class="language-python">bestellungen["kunde_id"] = "K" + bestellungen["kunde_id"].astype(str).str.zfill(4)
+</code></pre>
+<p>Beleg:</p>
+<pre><code class="language-python">print("Vorher 17, 8, 4 -&gt; jetzt:", bestellungen["kunde_id"].head(3).tolist())
+</code></pre>
+<p>Erwartete Ausgabe bei deinem Auszug: <code>Vorher 17, 8, 4 -&gt; jetzt: ['K0017', 'K0008', 'K0004']</code></p>
+<p>Danach läuft <code>bestellungen.merge(kunden, on="kunde_id", how="left")</code> ohne den Typfehler, da beide Spalten Text sind.</p>
+<p>Hinweis: Wenn <code>kunde_id</code> in <code>bestellungen</code> fehlende Werte (NaN) enthält, ist die Spalte float64 statt int64 und das Ergebnis wäre z. B. <code>K17.0</code>. Bei int64, wie du es beschreibst, tritt das nicht auf.</p>
+</div>
+<div class="notebook-zelle" id="zelle-39"><p class="kklein">Notebook Zelle 39, Ausführung 12: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 1: nur an Kopien und Prüfvariablen, bestellungen bleibt unverändert
+copilot1 = "K" + bestellungen["kunde_id"].astype(str).str.zfill(4)
+vergleich_zahlenformat = bestellungen["kunde_id"].map("K{:04d}".format)   # nur als Vergleichsweg
+print("Antwort 1, erste 3 Werte:", copilot1.head(3).tolist())
+print("Antwort 1 gleich dem Vergleichsweg mit Zahlenformat:", int((copilot1 == vergleich_zahlenformat).sum()), "von", len(vergleich_zahlenformat), "Zeilen")
+print("Fehlende Werte in kunde_id (Voraussetzung der Antwort):", int(bestellungen["kunde_id"].isna().sum()))
+print("kunde_id ist ein Ganzzahltyp:", pd.api.types.is_integer_dtype(bestellungen["kunde_id"]))
+kommazahl = bestellungen["kunde_id"].astype(float)
+print("Probe mit Kommazahl, Weg der Antwort:", ("K" + kommazahl.astype(str).str.zfill(4)).head(3).tolist())
+try:
+    kommazahl.map("K{:04d}".format)
+except ValueError as fehler:
+    print("Probe mit Kommazahl, Zahlenformat bricht ab:", fehler)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 39">Antwort 1, erste 3 Werte: ['K0017', 'K0008', 'K0004']
+Antwort 1 gleich dem Vergleichsweg mit Zahlenformat: 80 von 80 Zeilen
+Fehlende Werte in kunde_id (Voraussetzung der Antwort): 0
+kunde_id ist ein Ganzzahltyp: True
+Probe mit Kommazahl, Weg der Antwort: ['K17.0', 'K08.0', 'K04.0']
+Probe mit Kommazahl, Zahlenformat bricht ab: Unknown format code 'd' for object of type 'float'</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 1 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>"K" + ...astype(str).str.zfill(4)</code> ergibt <code>K0017</code>, <code>K0008</code> und <code>K0004</code>.</th>
+<td data-label="Umfang">an den ersten 3 Zeilen und an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: die 3 Werte sind gleich, und 80 von 80 Zeilen sind gleich dem Vergleichsweg mit Zahlenformat.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Danach läuft der Join ohne den Typfehler, da beide Spalten Text sind.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt für die ganze Zeile, aber nicht für <code>astype(str)</code> allein: nur in Text gewandelt waren es 0 Treffer. Die Zeile braucht <code>zfill(4)</code> und das <code>K</code>. Der Join selbst wird in Baustein 3 belegt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei fehlenden Werten wäre die Spalte <code>float64</code>, und das Ergebnis wäre <code>K17.0</code>.</th>
+<td data-label="Umfang">an allen 80 Zeilen und an einer Kopie als Kommazahl</td>
+<td data-label="Ergebnis der Prüfung">Trifft hier nicht zu, denn es fehlen 0 Werte. Die Probe an der Kopie zeigt aber, dass der Weg über <code>astype(str)</code> bei einer Kommazahl Texte mit Nachkommastelle bildet, ohne zu warnen. Deshalb steht vor dem Umbau eine Prüfzeile auf den Ganzzahltyp.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Beleg-Zeile mit „Vorher 17, 8, 4“ ist ein Beleg.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: Sie schreibt die Erwartung als festen Text hin, statt sie zu messen. Der Beleg steht in der Zelle unter dem Umbau.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist die Form der Antwort in der Schreibweise der Aufgabe: <code>&quot;K&quot; + ….astype(str).str.zfill(4)</code>. Gestrichen ist die Beleg-Zeile mit fester Erwartung. Ergänzt sind 2 Absicherungen: Eine sichtbare Prüfzeile vor dem Umbau zeigt, dass <code>kunde_id</code> ein Ganzzahltyp ist (bei einer Kommazahl entstünde <code>K17.0</code>, Probe oben), und ein <code>assert</code> auf diesen Typ bricht einen 2. Lauf der Zelle ab, bevor ein zweites <code>K</code> davorgesetzt wird.</p>
+<div class="notebook-zelle" id="zelle-41"><p class="kklein">Notebook Zelle 41, Ausführung 13: Vorher: Datentyp</p><pre><code>print("Vorher: Datentyp", bestellungen["kunde_id"].dtype, "| erste 3 Werte:", bestellungen["kunde_id"].head(3).tolist())
+print("Prüfzeile: kunde_id ist ein Ganzzahltyp:", pd.api.types.is_integer_dtype(bestellungen["kunde_id"]), "| fehlende Werte:", int(bestellungen["kunde_id"].isna().sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 41">Vorher: Datentyp int64 | erste 3 Werte: [17, 8, 4]
+Prüfzeile: kunde_id ist ein Ganzzahltyp: True | fehlende Werte: 0</pre></div>
+<div class="notebook-zelle" id="zelle-42"><p class="kklein">Notebook Zelle 42, Ausführung 14: Umbau mit Prüfzeile, assert und Gegenprobe</p><pre><code>assert pd.api.types.is_integer_dtype(bestellungen["kunde_id"])   # ein 2. Lauf der Zelle bricht hier ab
+bestellungen["kunde_id"] = "K" + bestellungen["kunde_id"].astype(str).str.zfill(4)
+print("Nachher: erste 3 Werte:", bestellungen["kunde_id"].head(3).tolist())
+print("Form K plus 4 Ziffern:", int(bestellungen["kunde_id"].str.fullmatch(r"K\d{4}").sum()), "von", len(bestellungen), "Zeilen | Werte mit doppeltem K:", int(bestellungen["kunde_id"].str.startswith("KK").sum()))
+print("Ein 2. Lauf der Zelle würde am assert abbrechen: kunde_id ist jetzt Text und kein Ganzzahltyp mehr:", not pd.api.types.is_integer_dtype(bestellungen["kunde_id"]))
+rueckprobe = bestellungen["kunde_id"].str[1:].astype(int) == bestellungen_roh["kunde_id"]
+print("Gegenprobe zurück in die Rohschreibweise: Zeilen mit gleicher Zahl wie in der Rohdatei:", int(rueckprobe.sum()), "von", len(bestellungen))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 42">Nachher: erste 3 Werte: ['K0017', 'K0008', 'K0004']
+Form K plus 4 Ziffern: 80 von 80 Zeilen | Werte mit doppeltem K: 0
+Ein 2. Lauf der Zelle würde am assert abbrechen: kunde_id ist jetzt Text und kein Ganzzahltyp mehr: True
+Gegenprobe zurück in die Rohschreibweise: Zeilen mit gleicher Zahl wie in der Rohdatei: 80 von 80</pre></div>
+<p><strong>Der Beleg:</strong> Die ersten drei Kundennummern in <code>bestellungen</code> lauten jetzt <code>K0017</code>, <code>K0008</code>, <code>K0004</code>.</p>
+<figure><a href="../bilder/w02t02-schluessel.png"><img alt="Ausgeführte Notebook-Zellen 34 und 42 mit den Ausführungsnummern 11 und 14: Der Join mit int64 gegen Text bricht mit ValueError ab, nur in Text gewandelt ergibt 80 Zeilen mit 0 Treffern, nach dem Umbau stehen K0017, K0008 und K0004 in der Spalte, 80 von 80 Zeilen haben die Form K plus 4 Ziffern, und die Gegenprobe stimmt in 80 von 80 Zeilen" height="856" src="../bilder/w02t02-schluessel.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 34 und 42 (im Bild In [11] und In [14]): der leise Fall und der Umbau mit Gegenprobe.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 44</span>
+<ul>
+<li><strong>Befund:</strong> <code>kunde_id</code> ist links eine Zahl (<code>int64</code>) und rechts Text (<code>K0017</code>), in 80 von 80 Bestellzeilen. Der Join bricht ab, und der naive Umbau über reinen Text lässt ihn ohne Meldung mit 0 Treffern laufen.</li>
+<li><strong>Regel:</strong> Die Kundennummer wird in <code>bestellungen</code> als <code>K</code> plus 4 Stellen aus der Zahl aufgebaut, in der Schreibweise der Aufgabe mit <code>astype(str)</code> und <code>zfill(4)</code>, nachdem eine Prüfzeile den Ganzzahltyp bestätigt hat.</li>
+<li><strong>Begründung:</strong> Genau diese Schreibweise steht im Kundenstamm. <code>astype(str)</code> allein ergäbe <code>17</code>, erst <code>zfill(4)</code> und das <code>K</code> bauen <code>K0017</code>. Bei einer Kommazahl entstünde dagegen <code>K17.0</code> (Probe oben), deshalb steht davor die Prüfzeile auf den Ganzzahltyp (True, 0 fehlende Werte). Die Zelle darf nur 1 Mal laufen, ein 2. Lauf würde ein zweites <code>K</code> davorsetzen. Der <code>assert</code> auf den Ganzzahltyp bricht ihn deshalb ab.</li>
+<li><strong>Beleg:</strong> Die ersten 3 Nummern lauten <code>K0017</code>, <code>K0008</code>, <code>K0004</code>, alle 80 Zeilen haben die Form K plus 4 Ziffern, und 0 Werte tragen ein doppeltes K. Gegenprobe: Aus <code>K0017</code> wird wieder 17, und alle 80 Zeilen stimmen mit der Rohdatei überein.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Doppelte Kunden im Stamm</h2><p class="klede">3 Umzüge, eine Regel und ihr Delta in Euro, mit Copilot-Runde 2.</p></div></div>
+<p>Im Kundenstamm stehen 3 Kundennummern 2 Mal. Bleiben beide Zeilen, zählt der Join die Bestellungen dieser Kunden doppelt, ohne etwas zu melden. Die Rohdatei bleibt unverändert, bereinigt wird eine Kopie: Je Kunde bleibt 1 Zeile, und für die Auswahl gilt eine begründete Regel. Was dabei wegfällt, wird samt Grund in einer Ausschlusstabelle aufbewahrt.</p>
+<div class="notebook-zelle" id="zelle-46"><p class="kklein">Notebook Zelle 46, Ausführung 15: die doppelten Stammzeilen, name ausgeblendet</p><pre><code>doppelt_stamm = kunden["kunde_id"].duplicated(keep=False)
+print("Stammzeilen mit doppelter kunde_id, die Spalte name ist ausgeblendet:")
+print(kunden.loc[doppelt_stamm, ["kunde_id", "ort", "land", "aktualisiert_am"]].to_string())
+print("Kundennummern mit verschiedenem ort:", int((kunden[doppelt_stamm].groupby("kunde_id")["ort"].nunique() &gt; 1).sum()), "von", kunden.loc[doppelt_stamm, "kunde_id"].nunique(), "| gleiches aktualisiert_am bei derselben Kundennummer:", int(kunden.duplicated(subset=["kunde_id", "aktualisiert_am"]).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 46">Stammzeilen mit doppelter kunde_id, die Spalte name ist ausgeblendet:
+   kunde_id       ort land aktualisiert_am
+4     K0005   München   DE      2025-11-02
+5     K0005  Augsburg   DE      2026-03-14
+12    K0012      Köln   DE      2025-08-21
+13    K0012      Bonn   DE      2026-02-02
+20    K0019      Wien   AT      2025-12-10
+21    K0019      Graz   AT      2026-01-27
+Kundennummern mit verschiedenem ort: 3 von 3 | gleiches aktualisiert_am bei derselben Kundennummer: 0</pre></div>
+<p>Ergebnis: Die doppelten Zeilen unterscheiden sich in <code>ort</code> und <code>aktualisiert_am</code>. Bei 3 von 3 Kundennummern ist der Ort verschieden, ein Gleichstand beim Datum kommt bei 0 Kundennummern vor, die Regel „neuestes Datum gewinnt“ ist also eindeutig.</p>
+<h3>Copilot-Loop, Runde 2 (Regel für die Dubletten)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 2, wörtlich (Notebook Zelle 49)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 2"><span class="frage">Ich arbeite in pandas mit einem Kundenstamm (Tabelle kunden, 31 Zeilen, Spalten kunde_id, name, ort, land, aktualisiert_am). kunde_id soll eindeutig sein, ist es aber nicht: 3 Kundennummern stehen doppelt, es sind also 3 Zeilen überzählig. Namen schicke ich nicht mit. Auszug, alle 6 betroffenen Zeilen ohne die Spalte name:
+kunde_id,ort,land,aktualisiert_am
+K0005,München,DE,2025-11-02
+K0005,Augsburg,DE,2026-03-14
+K0012,Köln,DE,2025-08-21
+K0012,Bonn,DE,2026-02-02
+K0019,Wien,AT,2025-12-10
+K0019,Graz,AT,2026-01-27
+Der Stamm ist ein CRM-Export mit Stand 31.03.2026, die Bestellungen stammen aus dem April 2026. Ein späteres Datum bedeutet vermutlich, dass der Kunde umgezogen ist.
+Erwartet: Eine Regel, welche der 2 Zeilen je Kunde gilt, mit 1 Satz Begründung, und der pandas-Code dazu. Danach hat die neue Tabelle kunden_aktuell 28 Zeilen, kunde_id ist dort eindeutig, und die 3 nicht übernommenen Zeilen sind in einer eigenen Tabelle erhalten. Die Tabelle kunden bleibt unverändert.
+Gib mir den Code und eine print-Zeile als Beleg, mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 2, wörtlich, noch ungeprüft</span>
+<p><strong>Regel:</strong> Pro <code>kunde_id</code> gilt die Zeile mit dem neuesten <code>aktualisiert_am</code>, weil ein späteres Datum den aktuellen Stand (vermutlich nach Umzug) abbildet und alle Datumswerte vor dem Export-Stand 31.03.2026 liegen, also vor den Aprilbestellungen gültig waren.</p>
+<pre><code class="language-python">kunden_sortiert = kunden.assign(aktualisiert_am=pd.to_datetime(kunden["aktualisiert_am"])).sort_values(["kunde_id", "aktualisiert_am"])
+mask_behalten = ~kunden_sortiert.duplicated(subset="kunde_id", keep="last")
+kunden_aktuell = kunden_sortiert[mask_behalten].sort_index()
+kunden_verworfen = kunden_sortiert[~mask_behalten].sort_index()
+</code></pre>
+<p>Beleg:</p>
+<pre><code class="language-python">print("Zeilen kunden_aktuell / verworfen, kunde_id eindeutig:", len(kunden_aktuell), "/", len(kunden_verworfen), "/", kunden_aktuell["kunde_id"].is_unique)
+</code></pre>
+<p>Erwartete Ausgabe: <code>Zeilen kunden_aktuell / verworfen, kunde_id eindeutig: 28 / 3 / True</code></p>
+<p>Hinweise:</p>
+<ul>
+<li><code>kunden</code> bleibt unverändet, denn <code>assign</code> und <code>sort_values</code> arbeiten auf einer Kopie. In <code>kunden_aktuell</code> und <code>kunden_verworfen</code> ist <code>aktualisiert_am</code> allerdings als Datum (datetime64) statt als Text gespeichert. Wenn du den Originaltyp behalten willst, sag Bescheid, dann sortiere ich über einen Hilfsschlüssel statt die Spalte umzuwandeln.</li>
+<li>Bei den 3 gezeigten Paaren fallen <code>München</code>, <code>Köln</code> und <code>Wien</code> weg (jeweils die ältere Zeile). Haben zwei Zeilen desselben Kunden exakt das gleiche Datum, entscheidet die ursprüngliche Reihenfolge (die spätere Zeile gewinnt). Das kommt in deinem Auszug nicht vor.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-51"><p class="kklein">Notebook Zelle 51, Ausführung 16: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 2: nur an Kopien, kunden bleibt unverändert
+sortiert_c = kunden.assign(aktualisiert_am=pd.to_datetime(kunden["aktualisiert_am"])).sort_values(["kunde_id", "aktualisiert_am"])
+behalten_c = ~sortiert_c.duplicated(subset="kunde_id", keep="last")
+aktuell_c = sortiert_c[behalten_c].sort_index()
+verworfen_c = sortiert_c[~behalten_c].sort_index()
+print("Antwort 2, Zeilen kunden_aktuell / verworfen, kunde_id eindeutig:", len(aktuell_c), "/", len(verworfen_c), "/", aktuell_c["kunde_id"].is_unique)
+print("Antwort 2, verworfene Orte:", verworfen_c["ort"].tolist())
+print("Antwort 2, Typ von aktualisiert_am in der neuen Tabelle:", aktuell_c["aktualisiert_am"].dtype, "| in der Datei:", kunden["aktualisiert_am"].dtype)
+mit_text = kunden.sort_values(["kunde_id", "aktualisiert_am"])
+behalten_t = ~mit_text.duplicated(subset="kunde_id", keep="last")
+print("Auswahl mit Text gleich Auswahl mit Datum:", set(mit_text[behalten_t].index) == set(aktuell_c.index))
+print("kunden unverändert:", kunden.equals(pd.read_csv(KUNDEN_PFAD)))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 51">Antwort 2, Zeilen kunden_aktuell / verworfen, kunde_id eindeutig: 28 / 3 / True
+Antwort 2, verworfene Orte: ['München', 'Köln', 'Wien']
+Antwort 2, Typ von aktualisiert_am in der neuen Tabelle: datetime64[us] | in der Datei: str
+Auswahl mit Text gleich Auswahl mit Datum: True
+kunden unverändert: True</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 2 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Pro <code>kunde_id</code> zählt die Zeile mit dem jüngsten <code>aktualisiert_am</code>.</th>
+<td data-label="Umfang">an allen 31 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Übernommen. Es gibt 0 Gleichstände beim Datum, die Auswahl ist eindeutig.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Es bleiben 28 Zeilen, 3 werden verworfen, und <code>kunde_id</code> ist danach eindeutig.</th>
+<td data-label="Umfang">an allen 31 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 28 / 3 / True.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei den 3 Paaren fallen München, Köln und Wien weg, jeweils die ältere Zeile.</th>
+<td data-label="Umfang">an den 3 Paaren</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, die Ausgabe zeigt genau diese 3 Orte.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>kunden</code> bleibt unverändert, denn <code>assign</code> und <code>sort_values</code> arbeiten auf einer Kopie.</th>
+<td data-label="Umfang">Vergleich mit der frisch geladenen Datei</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>True</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>aktualisiert_am</code> wird in ein Datum (<code>datetime64</code>) umgewandelt.</th>
+<td data-label="Umfang">an der Spalte, 31 von 31 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: Kein Befund verlangt es. Der Text im Format JJJJ-MM-TT sortiert wie ein Datum, die Auswahl ist identisch (<code>True</code>). Die Umwandlung würde den Datentyp von <code>aktualisiert_am</code> in den neuen Tabellen ändern, obwohl der Prompt genau das ausgeschlossen hat.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die 3 nicht übernommenen Zeilen werden getrennt aufbewahrt (<code>kunden_verworfen</code>).</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Übernommen, ohne <code>to_datetime</code>. Die Tabelle heißt <code>kunden_ausgeschlossen</code> und bekommt eine Spalte <code>grund</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen sind Regel, Aufteilung in 2 Tabellen und Beleg. Gestrichen ist die Umwandlung des Datums.</p>
+<div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 17: Regel anwenden, Ausschlusstabelle mit Grund</p><pre><code>kunden_sortiert = kunden.sort_values(["kunde_id", "aktualisiert_am"])
+behalten = ~kunden_sortiert.duplicated(subset="kunde_id", keep="last")
+kunden_aktuell = kunden_sortiert[behalten].sort_index()
+kunden_ausgeschlossen = kunden_sortiert[~behalten].sort_index()
+neuestes_datum = kunden_aktuell.set_index("kunde_id")["aktualisiert_am"]
+kunden_ausgeschlossen = kunden_ausgeschlossen.assign(grund="durch die neuere Zeile vom " + kunden_ausgeschlossen["kunde_id"].map(neuestes_datum) + " ersetzt")
+print("Beleg: Stammzeilen vorher und nachher:", len(kunden), "-&gt;", len(kunden_aktuell))
+print("Beleg: Zeilen in der Ausschlusstabelle:", len(kunden_ausgeschlossen), "| zusammen mit kunden_aktuell:", len(kunden_aktuell) + len(kunden_ausgeschlossen))
+print("Beleg: kunde_id jetzt eindeutig?", kunden_aktuell["kunde_id"].is_unique)
+print("Beleg: K0005 gilt jetzt mit", kunden_aktuell.loc[kunden_aktuell["kunde_id"] == "K0005", "ort"].tolist())
+print("Beleg: kunden selbst unverändert:", kunden.equals(pd.read_csv(KUNDEN_PFAD)))
+print("Die Ausschlusstabelle (ohne name):")
+print(kunden_ausgeschlossen[["kunde_id", "ort", "land", "aktualisiert_am", "grund"]].to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 53">Beleg: Stammzeilen vorher und nachher: 31 -&gt; 28
+Beleg: Zeilen in der Ausschlusstabelle: 3 | zusammen mit kunden_aktuell: 31
+Beleg: kunde_id jetzt eindeutig? True
+Beleg: K0005 gilt jetzt mit ['Augsburg']
+Beleg: kunden selbst unverändert: True
+Die Ausschlusstabelle (ohne name):
+   kunde_id      ort land aktualisiert_am                                          grund
+4     K0005  München   DE      2025-11-02  durch die neuere Zeile vom 2026-03-14 ersetzt
+12    K0012     Köln   DE      2025-08-21  durch die neuere Zeile vom 2026-02-02 ersetzt
+20    K0019     Wien   AT      2025-12-10  durch die neuere Zeile vom 2026-01-27 ersetzt</pre></div>
+<div class="notebook-zelle" id="zelle-54"><p class="kklein">Notebook Zelle 54, Ausführung 18: Euro-Delta gegen die verworfene Regel</p><pre><code># Euro-Delta der Regel über Nachschlagen, ohne Join; Prüfvariablen, bestellungen bleibt unverändert
+aelteste = kunden_sortiert.drop_duplicates(subset="kunde_id", keep="first")
+land_neu = bestellungen["kunde_id"].map(kunden_aktuell.set_index("kunde_id")["land"])
+land_alt = bestellungen["kunde_id"].map(aelteste.set_index("kunde_id")["land"])
+ort_neu = bestellungen["kunde_id"].map(kunden_aktuell.set_index("kunde_id")["ort"]).fillna("-")
+ort_alt = bestellungen["kunde_id"].map(aelteste.set_index("kunde_id")["ort"]).fillna("-")
+je_land_neu = umsatz_pruef.groupby(land_neu).sum()
+je_land_alt = umsatz_pruef.groupby(land_alt).sum()
+delta_land = round(float((je_land_neu - je_land_alt).abs().sum()), 2)
+anderer_ort = ort_neu != ort_alt
+print("Umsatz je Land mit neuester Adresse:", {k: round(float(v), 2) for k, v in je_land_neu.items()})
+print("Umsatz je Land mit ältester Adresse (verworfene Regel):", {k: round(float(v), 2) for k, v in je_land_alt.items()})
+print("Delta im Umsatz je Land:", eur(delta_land), "Euro")
+print("Bestellungen, die bei der verworfenen Regel unter einem anderen Ort stünden:", int(anderer_ort.sum()), "mit", eur(round(float(umsatz_pruef[anderer_ort].sum()), 2)), "Euro")
+print("Phantom-Umsatz ohne jede Regel, Vorab-Rechnung:", eur(round(float(umsatz_pruef[bei_umzug_pruef].sum()), 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 54">Umsatz je Land mit neuester Adresse: {'AT': 1946.45, 'DE': 8806.15}
+Umsatz je Land mit ältester Adresse (verworfene Regel): {'AT': 1946.45, 'DE': 8806.15}
+Delta im Umsatz je Land: 0,00 Euro
+Bestellungen, die bei der verworfenen Regel unter einem anderen Ort stünden: 9 mit 1.548,50 Euro
+Phantom-Umsatz ohne jede Regel, Vorab-Rechnung: 1.548,50 Euro</pre></div>
+<figure><a href="../bilder/w02t02-dubletten.png"><img alt="Ausgeführte Notebook-Zellen 53 und 54 mit den Ausführungsnummern 17 und 18: 31 Stammzeilen werden 28, 3 Zeilen stehen mit Grund in der Ausschlusstabelle, kunde_id ist eindeutig, K0005 gilt mit Augsburg, das Delta im Umsatz je Land ist 0,00 Euro, und bei der verworfenen Regel stünden 9 Bestellungen mit 1.548,50 Euro unter einem anderen Ort" height="1454" src="../bilder/w02t02-dubletten.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 53 und 54 (im Bild In [17] und In [18]): die Regel, die Ausschlusstabelle und das Delta in Euro.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 56</span>
+<ul>
+<li><strong>Befund:</strong> 3 Kundennummern stehen im Kundenstamm 2 Mal (6 Zeilen), <code>kunde_id</code> ist nicht eindeutig. Die Zeilen unterscheiden sich in <code>ort</code> und <code>aktualisiert_am</code>, <code>name</code> und <code>land</code> sind gleich: Es sind Umzüge, keine Kopien.</li>
+<li><strong>Regel:</strong> Pro Kunde bleibt die Zeile mit dem jüngsten <code>aktualisiert_am</code>. Die 3 anderen Zeilen stehen mit Grund in der Tabelle <code>kunden_ausgeschlossen</code>, an <code>kunden</code> selbst wird nichts geändert.</li>
+<li><strong>Begründung:</strong> Der Stamm gilt zum 31.03.2026 und die Bestellungen sind aus dem April, also gehört zu jeder Bestellung die zuletzt gemeldete Adresse. Bei allen 3 Kunden ist das Datum verschieden, es gibt keinen Gleichstand. Der Vergleichswert steht in der Datei selbst: die jüngere Zeile desselben Kunden.</li>
+<li><strong>Verworfen:</strong> (a) die älteste Adresse behalten: Sie galt zum Zeitpunkt der Bestellung nicht mehr. (b) beide Zeilen behalten und nur markieren: Dann bleibt der Join nicht <code>m:1</code>, <code>validate</code> müsste wegfallen, und wer den Filter vergisst, hat die Verdopplung zurück.</li>
+<li><strong>Delta in Euro:</strong> Ohne jede Regel wären es 89 statt 80 Zeilen und ein Phantom-Umsatz von 1.548,50 Euro. Gegen die verworfene Regel (älteste Adresse) ändert sich der Umsatz je Land um 0,00 Euro, weil alle 3 Umzüge innerhalb desselben Landes liegen. Im Umsatz je Ort stünden dagegen 9 Bestellungen mit 1.548,50 Euro beim falschen Ort.</li>
+<li><strong>Beleg:</strong> 31 → 28 Zeilen, 3 Zeilen in der Ausschlusstabelle, <code>is_unique</code> True. Handzählung <code>K0005</code>: 2 Zeilen vom 2025-11-02 (München) und vom 2026-03-14 (Augsburg), die jüngere gilt, und der Code zeigt Augsburg.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Join 1: Bestellungen mit Kundenstamm</h2><p class="klede">80 Zeilen, 74 Treffer und 6 Nicht-Treffer.</p></div></div>
+<p>Erst ohne Sicherung, nur auf Kopien: Der Anschnallgurt <code>validate="m:1"</code> bricht beim unbereinigten Stamm laut ab, ohne ihn läuft der Join mit 89 Zeilen durch. Danach folgt der echte Join mit der Kundentabelle ohne Dubletten und dem Protokoll aus <code>indicator=True</code>.</p>
+<div class="notebook-zelle" id="zelle-58"><p class="kklein">Notebook Zelle 58, Ausführung 19: was validate abfängt</p><pre><code># Erst ohne Sicherung, nur als Prüfvariablen: was der Anschnallgurt abfängt
+try:
+    bestellungen.merge(kunden, on="kunde_id", how="left", validate="m:1")
+except Exception as fehler:
+    print("Mit validate und unbereinigtem Stamm:", type(fehler).__name__, "|", str(fehler).splitlines()[0])
+ohne_gurt = bestellungen.merge(kunden, on="kunde_id", how="left")
+inner_ohne_gurt = bestellungen.merge(kunden, on="kunde_id", how="inner")
+print("Ohne validate, left, unbereinigter Stamm:", len(ohne_gurt), "Zeilen statt", len(bestellungen), "| bestellte Stück vorher", int(bestellungen["menge"].sum()), "und nachher", int(ohne_gurt["menge"].sum()))
+print("Ohne validate, inner, unbereinigter Stamm:", len(inner_ohne_gurt), "Zeilen: sieht fast aus wie", len(bestellungen), "und hat 9 Zeilen zu viel und 6 zu wenig")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 58">Mit validate und unbereinigtem Stamm: MergeError | Merge keys are not unique in right dataset; not a many-to-one merge
+Ohne validate, left, unbereinigter Stamm: 89 Zeilen statt 80 | bestellte Stück vorher 192 und nachher 217
+Ohne validate, inner, unbereinigter Stamm: 83 Zeilen: sieht fast aus wie 80 und hat 9 Zeilen zu viel und 6 zu wenig</pre></div>
+<p>Ergebnis: Mit <code>validate=&quot;m:1&quot;</code> bricht der Join beim unbereinigten Stamm laut ab (<code>MergeError</code>). Ohne <code>validate</code> läuft er durch und liefert 89 statt 80 Zeilen. Das <code>inner</code> zeigt 83 Zeilen, das fast wie 80 aussieht: 9 Zeilen zu viel durch die Dubletten und 6 Zeilen zu wenig durch die Bestellungen ohne Stammsatz heben sich auf.</p>
+<div class="notebook-zelle" id="zelle-60"><p class="kklein">Notebook Zelle 60, Ausführung 20: Join 1</p><pre><code>mit_kunden = bestellungen.merge(kunden_aktuell.drop(columns="name"), on="kunde_id", how="left", validate="m:1", indicator=True)
+print("Join 1 fertig:", len(mit_kunden), "Zeilen und", mit_kunden.shape[1], "Spalten")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 60">Join 1 fertig: 80 Zeilen und 9 Spalten</pre></div>
+<div class="notebook-zelle" id="zelle-61"><p class="kklein">Notebook Zelle 61, Ausführung 21: Zeilenzahl gegen den Vertrag</p><pre><code>erwartet_zeilen = 80   # aus dem Vertrag: so viele Zeilen wie bestellungen
+assert len(mit_kunden) == erwartet_zeilen
+print("Beleg: Zeilen erwartet:", erwartet_zeilen, "und bekommen:", len(mit_kunden))
+print("Beleg: bestellte Stück vorher und nachher:", int(bestellungen["menge"].sum()), "und", int(mit_kunden["menge"].sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 61">Beleg: Zeilen erwartet: 80 und bekommen: 80
+Beleg: bestellte Stück vorher und nachher: 192 und 192</pre></div>
+<div class="notebook-zelle" id="zelle-62"><p class="kklein">Notebook Zelle 62, Ausführung 22: Protokoll des Joins und Nicht-Treffer</p><pre><code>print("Protokoll des Joins (Spalte _merge):")
+print(mit_kunden["_merge"].value_counts().to_string())
+print("Nicht-Treffer nach Kundennummer:")
+print(mit_kunden.loc[mit_kunden["_merge"] == "left_only", "kunde_id"].value_counts().to_string())
+print(mit_kunden.loc[mit_kunden["_merge"] == "left_only", ["bestell_id", "datum", "kunde_id", "produkt_id", "menge"]].to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 62">Protokoll des Joins (Spalte _merge):
+_merge
+both          74
+left_only      6
+right_only     0
+Nicht-Treffer nach Kundennummer:
+kunde_id
+K0029    4
+K0031    2
+    bestell_id       datum kunde_id produkt_id  menge
+8         4009  2026-04-05    K0029    SKU-110      2
+30        4031  2026-04-14    K0031    SKU-104      1
+31        4032  2026-04-14    K0029    SKU-110      4
+39        4040  2026-04-16    K0029    SKU-110      1
+66        4067  2026-04-26    K0031    SKU-111      2
+70        4071  2026-04-28    K0029    SKU-106      1</pre></div>
+<figure><a href="../bilder/w02t02-join-protokoll.png"><img alt="Ausgeführte Notebook-Zellen 58 und 62 mit den Ausführungsnummern 19 und 22: Mit validate bricht der Join beim unbereinigten Stamm mit MergeError ab, ohne validate entstehen 89 Zeilen statt 80 und mit inner 83 Zeilen, der Join mit der bereinigten Tabelle ergibt both 74 und left_only 6, die Nicht-Treffer gehören zu K0029 mit 4 und K0031 mit 2 Bestellungen" height="1182" src="../bilder/w02t02-join-protokoll.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 58 und 62 (im Bild In [19] und In [22]): der Join mit und ohne Sicherung und das Protokoll.</figcaption></figure>
+<div class="notebook-zelle" id="zelle-63"><p class="kklein">Notebook Zelle 63, Ausführung 23: die 6 Nicht-Treffer, Vergleichswert gesucht</p><pre><code>fehlende_ids = sorted(mit_kunden.loc[mit_kunden["_merge"] == "left_only", "kunde_id"].unique())
+for nummer in fehlende_ids:
+    zeilen = mit_kunden["kunde_id"] == nummer
+    print(nummer, "|", int(zeilen.sum()), "Bestellungen | Umsatz", eur(round(float(umsatz_pruef[zeilen].sum()), 2)), "Euro | erste Bestellung", mit_kunden.loc[zeilen, "datum"].min())
+print("Höchste Kundennummer im Stamm:", kunden["kunde_id"].max(), "| jüngstes aktualisiert_am im Stamm:", kunden["aktualisiert_am"].max())
+print("K0030 im Stamm:", int((kunden["kunde_id"] == "K0030").sum()), "Zeilen | in den Bestellungen:", int((bestellungen["kunde_id"] == "K0030").sum()), "Zeilen")
+print("Vergleichswert gesucht: Stammzeilen zu diesen Nummern:", int(kunden["kunde_id"].isin(fehlende_ids).sum()), "| Spalten mit Land oder Ort in bestellungen:", [c for c in bestellungen.columns if c in ("land", "ort")])
+inner_nach_regel = bestellungen.merge(kunden_aktuell, on="kunde_id", how="inner")
+verloren = len(mit_kunden) - len(inner_nach_regel)
+print("inner nach der Regel:", len(inner_nach_regel), "Zeilen statt", len(mit_kunden), "| verloren:", verloren, "Bestellungen mit", eur(round(float(umsatz_pruef[ohne_stamm_pruef].sum()), 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 63">K0029 | 4 Bestellungen | Umsatz 657,90 Euro | erste Bestellung 2026-04-05
+K0031 | 2 Bestellungen | Umsatz 109,70 Euro | erste Bestellung 2026-04-14
+Höchste Kundennummer im Stamm: K0028 | jüngstes aktualisiert_am im Stamm: 2026-03-14
+K0030 im Stamm: 0 Zeilen | in den Bestellungen: 0 Zeilen
+Vergleichswert gesucht: Stammzeilen zu diesen Nummern: 0 | Spalten mit Land oder Ort in bestellungen: []
+inner nach der Regel: 74 Zeilen statt 80 | verloren: 6 Bestellungen mit 767,60 Euro</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 65</span>
+<ul>
+<li><strong>Befund:</strong> 6 Bestellungen finden keinen Kunden: <code>K0029</code> mit 4 und <code>K0031</code> mit 2 Bestellungen, zusammen 767,60 Euro. Die Zeilenzahl stimmt mit 80, trotzdem fehlt bei diesen 6 das Land.</li>
+<li><strong>Vermutete Ursache:</strong> Neukunden nach dem Stichtag des Kundenstamms. Belegt ist, dass beide Nummern über der höchsten Nummer im Stamm (<code>K0028</code>) liegen, dass die ersten Bestellungen dieser Nummern am 2026-04-05 und am 2026-04-14 und damit nach dem Stichtag 31.03.2026 liegen und dass der Stamm höchstens bis zum 2026-03-14 gepflegt ist. Bestätigt ist die Ursache nicht: Ob es Neukunden sind, sagt die Datei nicht, das wüsste nur das CRM. <code>K0030</code> kommt weder im Stamm noch in den Bestellungen vor.</li>
+<li><strong>Vergleichswert:</strong> Gesucht, nicht gefunden: Zu beiden Nummern gibt es 0 Stammzeilen, und <code>bestellungen</code> hat keine Spalte mit Land oder Ort. Deshalb wird kein Land geraten oder aufgefüllt.</li>
+<li><strong>Regel:</strong> Behalten und im Report als eigene Länderzeile <code>ohne Stammsatz</code> ausweisen, nichts löschen. Nachfassen mit einem frischen Export wäre der saubere Weg, ist hier aber nicht möglich.</li>
+<li><strong>Begründung:</strong> Dahinter stehen echte Verkäufe von 767,60 Euro, nur ohne Kundenangaben. Die verworfene Alternative <code>inner</code> hätte 6 Bestellungen mit 767,60 Euro kommentarlos gelöscht und 74 Zeilen statt 80 geliefert.</li>
+<li><strong>Beleg:</strong> <code>left_only</code> zeigt genau 6, <code>both</code> 74, und mit <code>inner</code> blieben nur 74 Zeilen.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-67"><p class="kklein">Notebook Zelle 67, Ausführung 24: Protokollspalte umbenennen</p><pre><code>mit_kunden = mit_kunden.rename(columns={"_merge": "stammsatz"})
+print("Protokollspalte umbenannt:", [c for c in mit_kunden.columns if c in ("_merge", "stammsatz")])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 67">Protokollspalte umbenannt: ['stammsatz']</pre></div>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Der Produktkatalog</h2><p class="klede">8 unsaubere Schlüssel, Join 2, mit Copilot-Runde 3.</p></div></div>
+<p>In 8 der 80 Bestellungen ist der Produktschlüssel anders geschrieben als im Katalog: mit Leerzeichen am Rand oder in Kleinbuchstaben. Der Join mit <code>how="left"</code> behält diese Zeilen, aber ohne Preis. Die Zeilenzahl sieht richtig aus, der Umsatz ist aber zu niedrig.</p>
+<div class="notebook-zelle" id="zelle-69"><p class="kklein">Notebook Zelle 69, Ausführung 25: unsaubere Schlüssel zählen, Folgen ohne Bereinigung</p><pre><code>unsauber = mit_kunden["produkt_id"] != mit_kunden["produkt_id"].str.strip().str.upper()
+print("Bestellzeilen mit unsauberem produkt_id:", int(unsauber.sum()), "von", len(mit_kunden))
+zeigen = mit_kunden.loc[unsauber, ["bestell_id"]].assign(geschrieben=mit_kunden.loc[unsauber, "produkt_id"].map(repr))
+print(zeigen.to_string(index=False))
+ohne_normalisieren = mit_kunden.merge(produkte, on="produkt_id", how="left")
+umsatz_ohne = round(float((ohne_normalisieren["menge"] * ohne_normalisieren["preis_eur"]).sum()), 2)
+inner_ohne = mit_kunden.merge(produkte, on="produkt_id", how="inner")
+print("Join ohne Normalisieren, left: Zeilen", len(ohne_normalisieren), "| Zeilen ohne Preis:", int(ohne_normalisieren["preis_eur"].isna().sum()))
+print("Umsatz ohne Normalisieren:", eur(umsatz_ohne), "Euro statt", eur(round(float(umsatz_pruef.sum()), 2)), "Euro, Differenz", eur(round(float(umsatz_pruef.sum()) - umsatz_ohne, 2)), "Euro")
+print("Join ohne Normalisieren, inner: Zeilen", len(inner_ohne), "statt", len(mit_kunden))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 69">Bestellzeilen mit unsauberem produkt_id: 8 von 80
+ bestell_id geschrieben
+       4010   'sku-104'
+       4014   'sku-107'
+       4027   'sku-101'
+       4029   'sku-107'
+       4030  'SKU-110 '
+       4037   'sku-111'
+       4042  'SKU-111 '
+       4055  'SKU-103 '
+Join ohne Normalisieren, left: Zeilen 80 | Zeilen ohne Preis: 8
+Umsatz ohne Normalisieren: 10.048,20 Euro statt 11.520,20 Euro, Differenz 1.472,00 Euro
+Join ohne Normalisieren, inner: Zeilen 72 statt 80</pre></div>
+<p>Ergebnis: Von 80 Zeilen tragen 8 einen unsauberen Schlüssel. Ein <code>left</code> ohne Normalisieren behält alle 80 Zeilen, aber bei 8 fehlt der Preis, und der Umsatz sinkt von 11.520,20 Euro auf 10.048,20 Euro, das sind 1.472,00 Euro zu wenig. Ein <code>inner</code> ließe nur 72 Zeilen übrig.</p>
+<h3>Copilot-Loop, Runde 3 (Schlüssel bereinigen und verbinden)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 3, wörtlich (Notebook Zelle 72)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 3"><span class="frage">Ich verbinde in pandas die Tabelle bestellungen (80 Zeilen) mit dem Produktkatalog produkte über die Spalte produkt_id.
+In bestellungen["produkt_id"] stehen 19 verschiedene Schreibweisen für 12 Produkte. Auszug der unsauberen Werte: 'sku-104', 'sku-107', 'sku-101', 'sku-111', 'SKU-110 ', 'SKU-111 ', 'SKU-103 '
+Im Katalog gibt es genau 12 eindeutige Schlüssel von 'SKU-101' bis 'SKU-112', alle in Großbuchstaben und ohne Leerzeichen.
+Erwartet: Nach der Bereinigung stehen in bestellungen["produkt_id"] nur noch die 12 Schreibweisen aus dem Katalog. Nach dem Join habe ich genau 80 Zeilen und keinen fehlenden Wert in preis_eur.
+Gib mir die Zeile, die produkt_id bereinigt, und den Join-Befehl mit den Angaben, die du für sinnvoll hältst, dazu eine print-Zeile als Beleg mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 3, wörtlich, noch ungeprüft</span>
+<p>Diese Zeile entfernt Leerzeichen am Rand und wandelt in Großbuchstaben um:</p>
+<pre><code class="language-python">bestellungen["produkt_id"] = bestellungen["produkt_id"].str.strip().str.upper()
+</code></pre>
+<p>Join mit Absicherung gegen doppelte Katalogschlüssel (dann bricht pandas ab, statt still Zeilen zu vermehren):</p>
+<pre><code class="language-python">bestellungen_mit_preis = bestellungen.merge(produkte, on="produkt_id", how="left", validate="m:1")
+</code></pre>
+<p>Beleg:</p>
+<pre><code class="language-python">print("Schreibweisen / Zeilen nach Join / fehlende preis_eur:", bestellungen["produkt_id"].nunique(), "/", len(bestellungen_mit_preis), "/", bestellungen_mit_preis["preis_eur"].isna().sum())
+</code></pre>
+<p>Erwartete Ausgabe: <code>Schreibweisen / Zeilen nach Join / fehlende preis_eur: 12 / 80 / 0</code></p>
+<p>Hinweise:</p>
+<ul>
+<li><code>how="left"</code> behält alle 80 Bestellungen, auch falls ein Schlüssel im Katalog fehlt. Das würde dann als fehlender Wert in <code>preis_eur</code> sichtbar, statt dass Zeilen stillschweigend verschwinden (bei <code>inner</code>).</li>
+<li><code>validate="m:1"</code> stellt sicher, dass <code>produkt_id</code> im Katalog eindeutig ist. Bei dir sind es 12 eindeutige Schlüssel, also sollte das durchlaufen.</li>
+<li><code>.str.strip()</code> entfernt nur normale Leerzeichen und Tabs. Falls nach der Bereinigung doch noch mehr als 12 Werte übrig sind, könnten geschützte Leerzeichen (<code>\xa0</code>) im Spiel sein. Dann ersetze <code>.str.strip()</code> durch <code>.str.replace("\xa0", " ").str.strip()</code>.</li>
+<li>Die Zuweisung überschreibt <code>bestellungen["produkt_id"]</code> direkt, wie von dir gewünscht. Sonst ändert sich nichts an den Daten, der Join landet in der neuen Tabelle <code>bestellungen_mit_preis</code>.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-74"><p class="kklein">Notebook Zelle 74, Ausführung 26: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 3: nur an Kopien, mit_kunden bleibt unverändert
+sauber_c = mit_kunden["produkt_id"].str.strip().str.upper()
+print("Antwort 3, Schreibweisen nach strip und upper:", sauber_c.nunique(), "| im Katalog:", produkte["produkt_id"].nunique(), "| gleiche Menge:", set(sauber_c) == set(produkte["produkt_id"]))
+print("Antwort 3, geschützte Leerzeichen in produkt_id:", int(mit_kunden["produkt_id"].str.contains("\xa0", regex=False).sum()), "Zeilen")
+probe_nbsp = pd.Series(["\xa0SKU-101\xa0", "\tSKU-102 "])
+print("Gegenprobe zu strip: Aussage der Antwort, es entferne nur normale Leerzeichen und Tabs:", probe_nbsp.str.strip().map(repr).tolist(), "| geschützte Leerzeichen am Rand mit entfernt:", probe_nbsp.str.strip().tolist()[0] == "SKU-101")
+probe = mit_kunden.assign(produkt_id=sauber_c).merge(produkte, on="produkt_id", how="left", validate="m:1")
+print("Antwort 3, Schreibweisen / Zeilen nach Join / fehlende preis_eur:", sauber_c.nunique(), "/", len(probe), "/", int(probe["preis_eur"].isna().sum()))
+print("Antwort 3, Protokollspalte _merge im Ergebnis vorhanden:", "_merge" in probe.columns)
+print("mit_kunden unverändert:", len(mit_kunden), "Zeilen,", mit_kunden["produkt_id"].nunique(), "Schreibweisen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 74">Antwort 3, Schreibweisen nach strip und upper: 12 | im Katalog: 12 | gleiche Menge: True
+Antwort 3, geschützte Leerzeichen in produkt_id: 0 Zeilen
+Gegenprobe zu strip: Aussage der Antwort, es entferne nur normale Leerzeichen und Tabs: ["'SKU-101'", "'SKU-102'"] | geschützte Leerzeichen am Rand mit entfernt: True
+Antwort 3, Schreibweisen / Zeilen nach Join / fehlende preis_eur: 12 / 80 / 0
+Antwort 3, Protokollspalte _merge im Ergebnis vorhanden: False
+mit_kunden unverändert: 80 Zeilen, 19 Schreibweisen</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 3 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>strip()</code> und <code>upper()</code> bringen alle Schlüssel auf die Schreibweise des Katalogs.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 12 Schreibweisen, und es ist dieselbe Menge wie im Katalog.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>how="left"</code> behält alle 80 Bestellungen, <code>validate="m:1"</code> läuft beim eindeutigen Katalog durch.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 80 Zeilen, kein <code>MergeError</code>, 0 fehlende Preise.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der Join-Befehl der Antwort enthält <code>indicator=True</code>.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Trifft nicht zu: Die Angabe fehlt. Ergänzt, denn nur das Protokoll zeigt, welche Zeilen keinen Partner fanden, und die Aufgabe verlangt sie.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>.str.strip()</code> entferne nur normale Leerzeichen und Tabs. Bleiben mehr als 12 Werte, könnten geschützte Leerzeichen (<code>\xa0</code>) im Spiel sein, dann <code>str.replace("\xa0", " ")</code> einbauen.</th>
+<td data-label="Umfang">an allen 80 Zeilen und an 2 Probewerten</td>
+<td data-label="Ergebnis der Prüfung">Die Behauptung zu <code>strip()</code> stimmt nicht: Die Gegenprobe oben zeigt, dass <code>strip()</code> ein geschütztes Leerzeichen am Rand mit entfernt (<code>'SKU-101'</code> bleibt von <code>"\xa0SKU-101\xa0"</code> übrig). Der Vorschlag selbst trifft hier ebenfalls nicht zu: 0 Zeilen mit <code>\xa0</code>, und nach <code>strip()</code> und <code>upper()</code> bleiben genau 12 Schreibweisen. Der Zusatz zeigt auf keinen Befund und wird gestrichen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Zuweisung überschreibt <code>bestellungen["produkt_id"]</code> direkt, der Join landet in einer neuen Tabelle.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Angepasst: Überschrieben wird die Spalte im Join-Ergebnis <code>mit_kunden</code>, wo der Schlüssel schmutzig ist. <code>bestellungen_roh</code> behält die Rohschreibweise.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Erwartete Ausgabe <code>12 / 80 / 0</code>.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 12 / 80 / 0.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen sind <code>strip()</code>, <code>upper()</code> und der Join mit <code>how=&quot;left&quot;</code> und <code>validate=&quot;m:1&quot;</code>. Ergänzt ist <code>indicator=True</code>. Gestrichen ist der Zusatz für geschützte Leerzeichen.</p>
+<div class="notebook-zelle" id="zelle-76"><p class="kklein">Notebook Zelle 76, Ausführung 27: Schlüssel bereinigen, Gegenprobe vorher und nachher</p><pre><code>vorher_schluessel = mit_kunden["produkt_id"].copy()
+mit_kunden["produkt_id"] = mit_kunden["produkt_id"].str.strip().str.upper()
+print("Beleg: verschiedene Schreibweisen vorher:", vorher_schluessel.nunique(), "und nachher:", mit_kunden["produkt_id"].nunique(), "| im Katalog:", produkte["produkt_id"].nunique())
+print("Beleg: unsaubere Schlüssel nachher:", int((mit_kunden["produkt_id"] != mit_kunden["produkt_id"].str.strip().str.upper()).sum()))
+geaendert = vorher_schluessel != mit_kunden["produkt_id"]
+print("Gegenprobe: geänderte Werte:", int(geaendert.sum()), "| davon nur in der Schreibweise geändert:", int((vorher_schluessel[geaendert].str.strip().str.upper() == mit_kunden.loc[geaendert, "produkt_id"]).sum()))
+print(pd.DataFrame({"vorher": vorher_schluessel[geaendert].map(repr), "nachher": mit_kunden.loc[geaendert, "produkt_id"]}).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 76">Beleg: verschiedene Schreibweisen vorher: 19 und nachher: 12 | im Katalog: 12
+Beleg: unsaubere Schlüssel nachher: 0
+Gegenprobe: geänderte Werte: 8 | davon nur in der Schreibweise geändert: 8
+        vorher  nachher
+9    'sku-104'  SKU-104
+13   'sku-107'  SKU-107
+26   'sku-101'  SKU-101
+28   'sku-107'  SKU-107
+29  'SKU-110 '  SKU-110
+36   'sku-111'  SKU-111
+41  'SKU-111 '  SKU-111
+54  'SKU-103 '  SKU-103</pre></div>
+<div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 28: Join 2</p><pre><code>ergebnis = mit_kunden.merge(produkte, on="produkt_id", how="left", validate="m:1", indicator=True)
+print("Join 2 fertig:", len(ergebnis), "Zeilen und", ergebnis.shape[1], "Spalten")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 77">Join 2 fertig: 80 Zeilen und 13 Spalten</pre></div>
+<div class="notebook-zelle" id="zelle-78"><p class="kklein">Notebook Zelle 78, Ausführung 29: Zeilenzahl, Protokoll und fehlende Preise</p><pre><code>assert len(ergebnis) == erwartet_zeilen
+print("Beleg: Zeilen erwartet:", erwartet_zeilen, "und bekommen:", len(ergebnis))
+print("Protokoll des Joins (Spalte _merge):")
+print(ergebnis["_merge"].value_counts().to_string())
+print("Beleg: fehlende Werte in preis_eur:", int(ergebnis["preis_eur"].isna().sum()))
+ergebnis = ergebnis.rename(columns={"_merge": "katalogsatz"})
+print("Protokollspalte umbenannt auf katalogsatz:", "katalogsatz" in ergebnis.columns)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 78">Beleg: Zeilen erwartet: 80 und bekommen: 80
+Protokoll des Joins (Spalte _merge):
+_merge
+both          80
+left_only      0
+right_only     0
+Beleg: fehlende Werte in preis_eur: 0
+Protokollspalte umbenannt auf katalogsatz: True</pre></div>
+<p><strong>Der Beleg:</strong> 8 unsaubere Schlüssel vor dem Normalisieren (5 in Kleinbuchstaben, 3 mit Leerzeichen), danach 12 verschiedene Werte wie im Katalog. Nach dem Join: 80 Zeilen, <code>both</code> 80, kein fehlender Wert in <code>preis_eur</code>.</p>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 80</span>
+<ul>
+<li><strong>Befund:</strong> 8 von 80 Bestellzeilen tragen einen unsauberen <code>produkt_id</code>, 5 in Kleinbuchstaben und 3 mit Leerzeichen am Rand. Es gibt 19 Schreibweisen für 12 Produkte. Ohne Normalisieren stimmt die Zeilenzahl mit 80, aber bei 8 Zeilen fehlt der Preis.</li>
+<li><strong>Regel:</strong> <code>strip()</code> und <code>upper()</code> auf <code>produkt_id</code>, danach verbinden.</li>
+<li><strong>Begründung:</strong> Der Katalog ist sauber und eindeutig, also bekommt die Bestellung seine Schreibweise und nicht umgekehrt. Ein Wert wird dabei nicht ersetzt, nur die Schreibweise angeglichen: Alle 8 geänderten Werte stimmen nach <code>strip()</code> und <code>upper()</code> mit dem Rohwert überein.</li>
+<li><strong>Vergleichswert:</strong> In der Datei selbst steht der Preis desselben Produkts im Katalog. Mit diesem Vergleichswert sind die 8 Zeilen 1.472,00 Euro wert. Ohne ihn wäre der Umsatz 10.048,20 Euro statt 11.520,20 Euro.</li>
+<li><strong>Verworfen:</strong> <code>how=&quot;inner&quot;</code> ohne Normalisieren: Es ließe 72 Zeilen übrig und löschte 8 Bestellungen kommentarlos.</li>
+<li><strong>Beleg:</strong> 19 → 12 Schreibweisen, 0 unsaubere nachher. Join: 80 Zeilen, <code>both</code> 80, 0 fehlende Preise. Handzählung: 5 plus 3 gleich 8, die Ausgabe zeigt 8 geänderte Werte.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Der Report</h2><p class="klede">Gesamtumsatz und Umsatz nach Kategorie und nach Land, mit Copilot-Runde 4.</p></div></div>
+<p>Erst nach den 2 belegten Joins wird gerechnet. Der Umsatz je Zeile ist Menge mal Preis, danach folgen der Gesamtumsatz gegen den Kontrollwert und die Summen nach Kategorie und nach Land. Beim Land fehlen die 6 Bestellungen, zu denen kein Stammsatz gefunden wurde, weil <code>groupby</code> sie ohne Meldung weglässt.</p>
+<div class="notebook-zelle" id="zelle-82"><p class="kklein">Notebook Zelle 82, Ausführung 30: Umsatz je Zeile</p><pre><code>ergebnis["umsatz"] = ergebnis["menge"] * ergebnis["preis_eur"]
+print("Umsatz je Zeile, die ersten 3 Zeilen (Menge mal Preis):")
+print(ergebnis[["bestell_id", "menge", "preis_eur", "umsatz"]].head(3).to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 82">Umsatz je Zeile, die ersten 3 Zeilen (Menge mal Preis):
+   bestell_id  menge  preis_eur  umsatz
+0        4001      1      19.90    19.9
+1        4002      1     149.00   149.0
+2        4003      4      12.95    51.8</pre></div>
+<div class="notebook-zelle" id="zelle-83"><p class="kklein">Notebook Zelle 83, Ausführung 31: Umsatz gesamt gegen den Kontrollwert</p><pre><code>umsatz_gesamt = round(float(ergebnis["umsatz"].sum()), 2)
+assert umsatz_gesamt == 11520.20
+print("Umsatz gesamt:", eur(umsatz_gesamt), "Euro | Kontrollwert des Shops: 11.520,20 Euro | gleich:", umsatz_gesamt == 11520.20)
+print("Vorab-Rechnung über Nachschlagen gleich dem Ergebnis der Joins:", round(float(umsatz_pruef.sum()), 2) == umsatz_gesamt)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 83">Umsatz gesamt: 11.520,20 Euro | Kontrollwert des Shops: 11.520,20 Euro | gleich: True
+Vorab-Rechnung über Nachschlagen gleich dem Ergebnis der Joins: True</pre></div>
+<div class="notebook-zelle" id="zelle-84"><p class="kklein">Notebook Zelle 84, Ausführung 32: Umsatz je Kategorie</p><pre><code>je_kategorie = ergebnis.groupby("kategorie")["umsatz"].sum().round(2)
+for kategorie, wert in je_kategorie.items():
+    print(f"{kategorie}: {eur(wert)} Euro")
+print("Zeilen je Kategorie:", len(je_kategorie), "| Summe:", eur(round(float(je_kategorie.sum()), 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 84">Audio &amp; Video: 1.438,00 Euro
+Eingabegeräte: 1.166,15 Euro
+Kabel &amp; Adapter: 1.029,05 Euro
+Monitore &amp; Zubehör: 7.438,80 Euro
+Taschen &amp; Schutz: 448,20 Euro
+Zeilen je Kategorie: 5 | Summe: 11.520,20 Euro</pre></div>
+<div class="notebook-zelle" id="zelle-85"><p class="kklein">Notebook Zelle 85, Ausführung 33: Umsatz je Land, 6 Zeilen fehlen</p><pre><code>print(ergebnis.groupby("land")["umsatz"].sum().round(2))
+print("Summe dieser Zeilen:", round(float(ergebnis.groupby("land")["umsatz"].sum().sum()), 2), "| Gesamtumsatz:", umsatz_gesamt, "| Zeilen ohne Land:", int(ergebnis["land"].isna().sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 85">land
+AT    1946.45
+DE    8806.15
+Name: umsatz, dtype: float64
+Summe dieser Zeilen: 10752.6 | Gesamtumsatz: 11520.2 | Zeilen ohne Land: 6</pre></div>
+<h3>Copilot-Loop, Runde 4 (Umsatz je Land mit den Bestellungen ohne Land)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 4, wörtlich (Notebook Zelle 87)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 4"><span class="frage">Ich habe in pandas die Tabelle ergebnis mit den Spalten bestell_id, land und umsatz (80 Zeilen). Bei 6 Zeilen ist land leer (NaN), weil es zu der Kundennummer keinen Stammsatz gibt.
+Das ist die Ausgabe meiner Zelle:
+ergebnis.groupby("land")["umsatz"].sum().round(2)
+land
+AT    1946.45
+DE    8806.15
+Name: umsatz, dtype: float64
+Die Summe dieser Zeilen ist 10752.6, der Gesamtumsatz ist 11520.2. Die 6 Zeilen fehlen in der Auswertung, ohne dass pandas etwas meldet.
+Erwartet: eine 3. Zeile mit dem Namen "ohne Stammsatz" und dem Umsatz dieser 6 Zeilen, sodass die Summe wieder 11520.2 ergibt.
+Gib mir die geänderte Zeile und eine print-Zeile als Beleg mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 4, wörtlich, noch ungeprüft</span>
+<p>Mit <code>dropna=False</code> bleiben die NaN-Zeilen als eigene Gruppe erhalten, <code>fillna</code> benennt sie um. Die Umbenennung passiert erst im Ergebnis, <code>ergebnis</code> selbst bleibt unverändert:</p>
+<pre><code class="language-python">umsatz_je_land = ergebnis.groupby("land", dropna=False)["umsatz"].sum().round(2).rename(index={np.nan: "ohne Stammsatz"})
+</code></pre>
+<p>Falls <code>np.nan</code> bei dir nicht greift (z. B. kein <code>import numpy as np</code>), geht es auch ohne numpy:</p>
+<pre><code class="language-python">umsatz_je_land = ergebnis.groupby(ergebnis["land"].fillna("ohne Stammsatz"))["umsatz"].sum().round(2)
+</code></pre>
+<p>Die zweite Variante ist robuster, ich würde sie nehmen. Das <code>fillna</code> wirkt nur auf den Gruppierungsschlüssel, die Spalte <code>land</code> in <code>ergebnis</code> bleibt unverändert.</p>
+<p>Beleg:</p>
+<pre><code class="language-python">print("Umsatz je Land inkl. ohne Stammsatz, Summe (soll 11520.2):", umsatz_je_land.to_dict(), "/", round(umsatz_je_land.sum(), 2))
+</code></pre>
+<p>Erwartete Ausgabe: <code>Umsatz je Land inkl. ohne Stammsatz, Summe (soll 11520.2): {'AT': 1946.45, 'DE': 8806.15, 'ohne Stammsatz': 767.6} / 11520.2</code></p>
+<p>Der Wert für "ohne Stammsatz" ergibt sich aus 11520.2 − 10752.6 = 767.6. Wegen der Rundung je Gruppe kann die Summe in seltenen Fällen um 0.01 abweichen. Dann ist <code>ergebnis["umsatz"].sum()</code> der maßgebliche Gesamtwert.</p>
+</div>
+<div class="notebook-zelle" id="zelle-89"><p class="kklein">Notebook Zelle 89, Ausführung 34: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 4: nur an Kopien, ergebnis bleibt unverändert
+import numpy as np
+
+try:
+    variante_1 = ergebnis.groupby("land", dropna=False)["umsatz"].sum().round(2).rename(index={np.nan: "ohne Stammsatz"})
+    print("Antwort 4, Variante 1:", variante_1.to_dict())
+except Exception as fehler:
+    variante_1 = None
+    print("Antwort 4, Variante 1 bricht ab:", type(fehler).__name__, "|", str(fehler).splitlines()[0])
+variante_2 = ergebnis.groupby(ergebnis["land"].fillna("ohne Stammsatz"))["umsatz"].sum().round(2)
+print("Antwort 4, Variante 2:", variante_2.to_dict())
+if variante_1 is not None:
+    print("Beide Varianten gleich:", variante_1.sort_index().equals(variante_2.sort_index()))
+print("Summe der gerundeten Gruppen:", round(float(variante_2.sum()), 2), "| Differenz zum Gesamtumsatz:", eur(round(float(variante_2.sum()) - umsatz_gesamt, 2)), "Euro")
+print("land in ergebnis danach: leer", int(ergebnis["land"].isna().sum()), "Zeilen | Zeilen mit dem Text ohne Stammsatz:", int((ergebnis["land"] == "ohne Stammsatz").sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 89">Antwort 4, Variante 1: {'AT': 1946.45, 'DE': 8806.15, 'ohne Stammsatz': 767.6}
+Antwort 4, Variante 2: {'AT': 1946.45, 'DE': 8806.15, 'ohne Stammsatz': 767.6}
+Beide Varianten gleich: True
+Summe der gerundeten Gruppen: 11520.2 | Differenz zum Gesamtumsatz: 0,00 Euro
+land in ergebnis danach: leer 6 Zeilen | Zeilen mit dem Text ohne Stammsatz: 0</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 4 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Mit <code>dropna=False</code> bleiben die Zeilen ohne Land als eigene Gruppe, <code>rename</code> benennt sie um.</th>
+<td data-label="Umfang">Befehl, an einer Kopie</td>
+<td data-label="Ergebnis der Prüfung">Probe in der Zelle oben. Nicht übernommen: Die Variante braucht zusätzlich <code>import numpy</code>, ohne dass ein Befund darauf zeigt, und die 2. Variante liefert dasselbe.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die 2. Variante mit <code>fillna</code> auf dem Gruppierungsschlüssel ist robuster.</th>
+<td data-label="Umfang">Befehl, an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Übernommen. <code>fillna</code> steht auf der Gefahrenliste, weil es Werte setzt; hier wirkt es nur auf den Schlüssel der Gruppierung. Beleg: <code>land</code> in <code>ergebnis</code> hat danach weiter 6 leere Werte und 0 Zeilen mit dem Text <code>ohne Stammsatz</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der Wert für <code>ohne Stammsatz</code> ergibt sich aus dem Gesamtumsatz minus der Summe der Länder.</th>
+<td data-label="Umfang">an den 6 Zeilen ohne Land</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 11.520,20 Euro minus 10.752,60 Euro sind 767,60 Euro, und die Zelle zeigt dasselbe.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Wegen der Rundung je Gruppe kann die Summe in seltenen Fällen um einen Cent abweichen.</th>
+<td data-label="Umfang">an den 3 Gruppen</td>
+<td data-label="Ergebnis der Prüfung">Trifft hier nicht zu: Die Differenz zum Gesamtumsatz ist 0,00 Euro.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist die Zeile mit <code>fillna</code> im Schlüssel der Gruppierung. Gestrichen ist die Variante mit <code>numpy</code>.</p>
+<div class="notebook-zelle" id="zelle-91"><p class="kklein">Notebook Zelle 91, Ausführung 35: Umsatz je Land mit der Zeile ohne Stammsatz</p><pre><code>umsatz_je_land = ergebnis.groupby(ergebnis["land"].fillna("ohne Stammsatz"))["umsatz"].sum().round(2)
+for land, wert in umsatz_je_land.items():
+    print(f"{land}: {eur(wert)} Euro")
+print("Zeilen je Land:", len(umsatz_je_land), "| Summe:", eur(round(float(umsatz_je_land.sum()), 2)), "Euro | gleich dem Gesamtumsatz:", round(float(umsatz_je_land.sum()), 2) == umsatz_gesamt)
+print("Kategorien und Länder zusammen gleich:", round(float(je_kategorie.sum()), 2) == round(float(umsatz_je_land.sum()), 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 91">AT: 1.946,45 Euro
+DE: 8.806,15 Euro
+ohne Stammsatz: 767,60 Euro
+Zeilen je Land: 3 | Summe: 11.520,20 Euro | gleich dem Gesamtumsatz: True
+Kategorien und Länder zusammen gleich: True</pre></div>
+<figure><a href="../bilder/w02t02-report.png"><img alt="Ausgeführte Notebook-Zellen 83 und 91 mit den Ausführungsnummern 31 und 35: Umsatz gesamt 11.520,20 Euro gleich dem Kontrollwert, Umsatz je Land AT 1.946,45 Euro, DE 8.806,15 Euro und ohne Stammsatz 767,60 Euro, Summe 11.520,20 Euro" height="693" src="../bilder/w02t02-report.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 83 und 91 (im Bild In [31] und In [35]): der Gesamtumsatz und der Umsatz je Land.</figcaption></figure>
+<h3>Die Kennzahlen des Reports</h3>
+<div aria-label="Kennzahlen des Reports" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Kennzahl</th>
+<th scope="col">Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Kennzahl" scope="row">Umsatz gesamt</th>
+<td data-label="Wert">11.520,20 Euro</td>
+</tr>
+<tr>
+<th data-label="Kennzahl" scope="row">Umsatz „ohne Stammsatz"</th>
+<td data-label="Wert">767,60 Euro (6 Zeilen)</td>
+</tr>
+<tr>
+<th data-label="Kennzahl" scope="row">Zeilen ohne Dubletten-Regel</th>
+<td data-label="Wert">89 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Kennzahl" scope="row">Gesamtumsatz ohne Dubletten-Regel</th>
+<td data-label="Wert">13.068,70 Euro</td>
+</tr>
+<tr>
+<th data-label="Kennzahl" scope="row">Phantom-Umsatz</th>
+<td data-label="Wert">1.548,50 Euro</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Der Phantom-Umsatz</h2><p class="klede">Was die Dubletten ohne Regel gekostet hätten.</p></div></div>
+<p>Der Phantom-Umsatz beziffert, um wie viel der Report ohne die Regel für die Umzüge zu hoch ausgefallen wäre. Dafür laufen beide Joins noch einmal mit dem unbereinigten Kundenstamm und ohne <code>validate</code>. Die Differenz zum richtigen Gesamtumsatz ist der Phantom-Umsatz.</p>
+<div class="notebook-zelle" id="zelle-92"><p class="kklein">Notebook Zelle 92, Ausführung 36: beide Joins ohne die Regel</p><pre><code>phantom = bestellungen.merge(kunden, on="kunde_id", how="left")   # unbereinigter Stamm, ohne validate
+phantom["produkt_id"] = phantom["produkt_id"].str.strip().str.upper()
+phantom = phantom.merge(produkte, on="produkt_id", how="left")   # ohne validate
+phantom["umsatz"] = phantom["menge"] * phantom["preis_eur"]
+phantom_gesamt = round(float(phantom["umsatz"].sum()), 2)
+phantom_umsatz = round(phantom_gesamt - umsatz_gesamt, 2)
+print("Zeilen ohne Dubletten-Regel:", len(phantom), "statt", len(ergebnis))
+print("Gesamtumsatz ohne Dubletten-Regel:", eur(phantom_gesamt), "Euro")
+print("Phantom-Umsatz:", eur(phantom_umsatz), "Euro, gerundet auf 2 Stellen")
+print("Vorab-Rechnung der 9 doppelten Bestellungen gleich dem Phantom-Umsatz:", round(float(umsatz_pruef[bei_umzug_pruef].sum()), 2) == phantom_umsatz)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 92">Zeilen ohne Dubletten-Regel: 89 statt 80
+Gesamtumsatz ohne Dubletten-Regel: 13.068,70 Euro
+Phantom-Umsatz: 1.548,50 Euro, gerundet auf 2 Stellen
+Vorab-Rechnung der 9 doppelten Bestellungen gleich dem Phantom-Umsatz: True</pre></div>
+<div class="notebook-zelle" id="zelle-93"><p class="kklein">Notebook Zelle 93, Ausführung 37: beide Fehler zusammen</p><pre><code>beide = bestellungen.merge(kunden, on="kunde_id", how="left").merge(produkte, on="produkt_id", how="left")   # Dubletten und unsaubere Schlüssel zusammen
+beide_umsatz = round(float((beide["menge"] * beide["preis_eur"]).sum()), 2)
+abstand = round(beide_umsatz - umsatz_gesamt, 2)
+print("Beide Fehler zusammen: Zeilen", len(beide), "| Zeilen ohne Preis:", int(beide["preis_eur"].isna().sum()), "| Umsatz", eur(beide_umsatz), "Euro")
+print("Abstand zum richtigen Umsatz:", eur(abstand), "Euro, das sind", round(abstand / umsatz_gesamt * 100, 2), "Prozent")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 93">Beide Fehler zusammen: Zeilen 89 | Zeilen ohne Preis: 8 | Umsatz 11.596,70 Euro
+Abstand zum richtigen Umsatz: 76,50 Euro, das sind 0.66 Prozent</pre></div>
+<p>Ergebnis: Läuft der Report ohne die Dubletten-Regel, hat die Tabelle 89 statt 80 Zeilen und einen Gesamtumsatz von 13.068,70 Euro. Als Phantom-Umsatz bleibt die Differenz von 1.548,50 Euro, und das ist genau der Umsatz der 9 Bestellungen der 3 umgezogenen Kunden. Kommen beide Fehler zusammen vor (Dubletten und unsaubere Produktschlüssel), liegt der Umsatz bei 11.596,70 Euro und damit nur 76,50 Euro oder 0,66 Prozent neben dem richtigen Wert, bei 89 statt 80 Zeilen und 8 fehlenden Preisen. Die beiden Fehler verdecken sich so gegenseitig: Die Zahl sieht plausibel aus, die Tabelle ist trotzdem falsch.</p>
+<figure><a href="../bilder/w02t02-phantom.png"><img alt="Ausgeführte Notebook-Zellen 92 und 93 mit den Ausführungsnummern 36 und 37: 89 Zeilen statt 80, Gesamtumsatz ohne Dubletten-Regel 13.068,70 Euro, Phantom-Umsatz 1.548,50 Euro, beide Fehler zusammen 89 Zeilen, 8 Zeilen ohne Preis, Umsatz 11.596,70 Euro, 76,50 Euro oder 0,66 Prozent neben dem richtigen Wert" height="829" src="../bilder/w02t02-phantom.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 92 und 93 (im Bild In [36] und In [37]): der Phantom-Umsatz und die beiden Fehler zusammen.</figcaption></figure>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Ergebnis sichern und zurücklesen</h2><p class="klede">Parquet mit Rück-Test.</p></div></div>
+<p>Das Ergebnis der beiden Joins mit dem Umsatz je Zeile geht als <code>bestellungen_april_ergebnis.parquet</code> in den Tagesordner, ohne die Spalte <code>name</code>. Parquet speichert die Datentypen mit. Der Rück-Test liest die Datei wieder ein und vergleicht Form, Typen und Inhalt.</p>
+<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 38: speichern und zurücklesen</p><pre><code>ergebnis.to_parquet("bestellungen_april_ergebnis.parquet", index=False)
+zurueck = pd.read_parquet("bestellungen_april_ergebnis.parquet")
+print("Zeilen geschrieben und zurückgelesen:", len(ergebnis), "und", len(zurueck))
+print("Spalten:", list(zurueck.columns))
+print("Inhalt gleich dem Ergebnis:", zurueck.equals(ergebnis))
+print("Datentypen gleich:", bool((zurueck.dtypes == ergebnis.dtypes).all()))
+print("Umsatz gesamt aus der Parquet-Datei:", eur(round(float(zurueck["umsatz"].sum()), 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 97">Zeilen geschrieben und zurückgelesen: 80 und 80
+Spalten: ['bestell_id', 'datum', 'kunde_id', 'produkt_id', 'menge', 'ort', 'land', 'aktualisiert_am', 'stammsatz', 'produkt_name', 'kategorie', 'preis_eur', 'katalogsatz', 'umsatz']
+Inhalt gleich dem Ergebnis: True
+Datentypen gleich: True
+Umsatz gesamt aus der Parquet-Datei: 11.520,20 Euro</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 98</span>
+<p>Zurückgelesen sind es 80 Zeilen mit denselben Spalten, Datentypen und Werten wie im Ergebnis, und der Umsatz aus der Datei ist 11.520,20 Euro. Die Spalte <code>name</code> ist nicht in der Datei, weil der Report sie nicht braucht.</p>
+</div>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Protokoll und Plan gegen Messung</h2><p class="klede">27 von 27 Belegen eingetroffen.</p></div></div>
+<p>Das Protokoll der Bereinigung fasst je Planzeile Befund, Regel und Beleg zusammen. Danach prüft die Zelle „Plan gegen Messung“ alle 27 erwarteten Zahlen des Plans.</p>
+<div aria-label="Protokoll der Bereinigung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Planzeile</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Planzeile" scope="row">1 Schlüsseltyp</th>
+<td data-label="Befund">Zahl gegen Text in 80 von 80 Zeilen</td>
+<td data-label="Regel"><code>K</code> plus 4 Stellen aus der Zahl</td>
+<td data-label="Beleg">erste 3 Nummern <code>K0017</code>, <code>K0008</code>, <code>K0004</code>, 80 von 80 Zeilen zurückgerechnet gleich</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">2 Umzugs-Dubletten</th>
+<td data-label="Befund">3 Kundennummern doppelt, 9 Bestellungen, 1.548,50 Euro</td>
+<td data-label="Regel">jüngste Adresse, der Rest in die Ausschlusstabelle</td>
+<td data-label="Beleg">31 → 28 Zeilen, 3 Zeilen ausgeschlossen, <code>is_unique</code> True</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">3 Join 1</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel"><code>how="left"</code>, <code>validate="m:1"</code>, <code>indicator=True</code></td>
+<td data-label="Beleg">80 Zeilen, davon <code>both</code> 74 Zeilen und <code>left_only</code> 6 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">4 Nicht-Treffer</th>
+<td data-label="Befund">6 Bestellungen, 767,60 Euro</td>
+<td data-label="Regel">behalten, im Report mit eigener Länderzeile</td>
+<td data-label="Beleg"><code>left_only</code> 6 Zeilen, <code>inner</code> hätte nur 74 Zeilen geliefert</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">5 Schlüssel-Schmutz</th>
+<td data-label="Befund">8 Zeilen, 1.472,00 Euro</td>
+<td data-label="Regel"><code>strip()</code> und <code>upper()</code></td>
+<td data-label="Beleg">19 → 12 Schreibweisen, 0 unsaubere nachher</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">6 Join 2</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel"><code>how="left"</code>, <code>validate="m:1"</code>, <code>indicator=True</code></td>
+<td data-label="Beleg">80 Zeilen, davon <code>both</code> 80 Zeilen, 0 fehlende Preise</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">7 Report</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel">Menge mal Preis, dann <code>groupby</code></td>
+<td data-label="Beleg">11.520,20 Euro, 5 Kategorien, 3 Länderzeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">8 Phantom-Umsatz</th>
+<td data-label="Befund">9 doppelte Bestellungen</td>
+<td data-label="Regel">beide Joins ohne die Regel wiederholt</td>
+<td data-label="Beleg">89 Zeilen, 13.068,70 Euro, Differenz 1.548,50 Euro</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">9 Ergebnis</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel">Parquet schreiben und zurücklesen</td>
+<td data-label="Beleg">80 Zeilen, Inhalt gleich</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-102"><p class="kklein">Notebook Zelle 102, Ausführung 39: Plan gegen Messung</p><pre><code>plan_pruefung = [
+    ("1", "erste 3 Kundennummern", ["K0017", "K0008", "K0004"], bestellungen["kunde_id"].head(3).tolist()),
+    ("1", "Zeilen gleich der Rohzahl", 80, int(rueckprobe.sum())),
+    ("1", "Treffer bei reinem Text", 0, naiv_treffer),
+    ("2", "Stammzeilen vorher", 31, len(kunden)),
+    ("2", "Stammzeilen nachher", 28, len(kunden_aktuell)),
+    ("2", "kunde_id eindeutig", True, bool(kunden_aktuell["kunde_id"].is_unique)),
+    ("2", "K0005 gilt mit", ["Augsburg"], kunden_aktuell.loc[kunden_aktuell["kunde_id"] == "K0005", "ort"].tolist()),
+    ("2", "Zeilen in der Ausschlusstabelle", 3, len(kunden_ausgeschlossen)),
+    ("3", "Zeilen nach Join 1", 80, len(mit_kunden)),
+    ("3", "both", 74, int((mit_kunden["stammsatz"] == "both").sum())),
+    ("3", "left_only", 6, int((mit_kunden["stammsatz"] == "left_only").sum())),
+    ("4", "inner nach der Regel", 74, len(inner_nach_regel)),
+    ("4", "Umsatz je Land mit der Zeile ohne Stammsatz in Euro", 11520.20, round(float(umsatz_je_land.sum()), 2)),
+    ("5", "Schreibweisen vorher", 19, int(vorher_schluessel.nunique())),
+    ("5", "Schreibweisen nachher", 12, int(mit_kunden["produkt_id"].nunique())),
+    ("5", "unsaubere nachher", 0, int((mit_kunden["produkt_id"] != mit_kunden["produkt_id"].str.strip().str.upper()).sum())),
+    ("6", "Zeilen nach Join 2", 80, len(ergebnis)),
+    ("6", "both", 80, int((ergebnis["katalogsatz"] == "both").sum())),
+    ("6", "fehlende Preise", 0, int(ergebnis["preis_eur"].isna().sum())),
+    ("7", "Umsatz gesamt in Euro", 11520.20, umsatz_gesamt),
+    ("7", "Kategorien", 5, len(je_kategorie)),
+    ("7", "Länderzeilen", 3, len(umsatz_je_land)),
+    ("8", "Zeilen ohne Regel", 89, len(phantom)),
+    ("8", "Gesamtumsatz ohne Regel in Euro", 13068.70, phantom_gesamt),
+    ("8", "Phantom-Umsatz in Euro", 1548.50, phantom_umsatz),
+    ("9", "Zeilen zurückgelesen", 80, len(zurueck)),
+    ("9", "Inhalt gleich", True, bool(zurueck.equals(ergebnis))),
+]
+eingetroffen = 0
+for nummer, was, soll, ist in plan_pruefung:
+    gleich = abs(soll - ist) &lt; 0.005 if isinstance(soll, float) else soll == ist
+    eingetroffen += bool(gleich)
+    print(f"Planzeile {nummer}, {was}: erwartet {soll}, gemessen {ist}, eingetroffen: {'ja' if gleich else 'nein'}")
+print("Eingetroffen:", eingetroffen, "von", len(plan_pruefung), "Belegen")
+assert eingetroffen == len(plan_pruefung)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 102">Planzeile 1, erste 3 Kundennummern: erwartet ['K0017', 'K0008', 'K0004'], gemessen ['K0017', 'K0008', 'K0004'], eingetroffen: ja
+Planzeile 1, Zeilen gleich der Rohzahl: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 1, Treffer bei reinem Text: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 2, Stammzeilen vorher: erwartet 31, gemessen 31, eingetroffen: ja
+Planzeile 2, Stammzeilen nachher: erwartet 28, gemessen 28, eingetroffen: ja
+Planzeile 2, kunde_id eindeutig: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 2, K0005 gilt mit: erwartet ['Augsburg'], gemessen ['Augsburg'], eingetroffen: ja
+Planzeile 2, Zeilen in der Ausschlusstabelle: erwartet 3, gemessen 3, eingetroffen: ja
+Planzeile 3, Zeilen nach Join 1: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 3, both: erwartet 74, gemessen 74, eingetroffen: ja
+Planzeile 3, left_only: erwartet 6, gemessen 6, eingetroffen: ja
+Planzeile 4, inner nach der Regel: erwartet 74, gemessen 74, eingetroffen: ja
+Planzeile 4, Umsatz je Land mit der Zeile ohne Stammsatz in Euro: erwartet 11520.2, gemessen 11520.2, eingetroffen: ja
+Planzeile 5, Schreibweisen vorher: erwartet 19, gemessen 19, eingetroffen: ja
+Planzeile 5, Schreibweisen nachher: erwartet 12, gemessen 12, eingetroffen: ja
+Planzeile 5, unsaubere nachher: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 6, Zeilen nach Join 2: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 6, both: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 6, fehlende Preise: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 7, Umsatz gesamt in Euro: erwartet 11520.2, gemessen 11520.2, eingetroffen: ja
+Planzeile 7, Kategorien: erwartet 5, gemessen 5, eingetroffen: ja
+Planzeile 7, Länderzeilen: erwartet 3, gemessen 3, eingetroffen: ja
+Planzeile 8, Zeilen ohne Regel: erwartet 89, gemessen 89, eingetroffen: ja
+Planzeile 8, Gesamtumsatz ohne Regel in Euro: erwartet 13068.7, gemessen 13068.7, eingetroffen: ja
+Planzeile 8, Phantom-Umsatz in Euro: erwartet 1548.5, gemessen 1548.5, eingetroffen: ja
+Planzeile 9, Zeilen zurückgelesen: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 9, Inhalt gleich: erwartet True, gemessen True, eingetroffen: ja
+Eingetroffen: 27 von 27 Belegen</pre></div>
+<figure><a href="../bilder/w02t02-belege.png"><img alt="Ausgeführte Notebook-Zelle 102 mit der Ausführungsnummer 39: 27 Belege der Planzeilen 1 bis 9, erwartet und gemessen, alle 27 eingetroffen" height="1965" src="../bilder/w02t02-belege.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 102 (im Bild In [39]): 27 von 27 Belegen eingetroffen.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 103</span>
+<p>Alle 27 Belege der Planzeilen 1 bis 9 sind eingetroffen, es gab keine Abweichung. Mit den Kontrollwerten des Shops (80 Bestellungen, Umsatz 11.520,20 Euro) stimmt die eigene Messung überein, ebenso mit den Zahlen der Aufgabe: 80, 31 und 12 Zeilen, 3 doppelte Kundennummern, 89 und 83 Zeilen bei den Joins ohne Regel, danach 28 Stammzeilen und 6 Bestellungen ohne Treffer, 8 unsaubere Produktschlüssel und 1.548,50 Euro Phantomumsatz.</p>
+</div>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Prüfmuster im Überblick</h2><p class="klede">Wo jedes Muster im Notebook steht.</p></div></div>
+<p>Dieselben Prüfmuster tragen den ganzen Tag. Die Tabelle zeigt, wo im Notebook jedes Muster steht (Zellnummern ab 1 gezählt).</p>
+<div aria-label="Prüfmuster und ihre Stellen im Notebook" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Muster</th>
+<th scope="col">Wo im Notebook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Muster" scope="row">Jede Zahl selbst nachzählen</th>
+<td data-label="Wo im Notebook">Zellen 15 bis 24, Handzählung für K0005 in Zelle 56, 5 plus 3 gleich 8 in Zelle 80, Plan gegen Messung in Zelle 102 mit 27 von 27 Belegen</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Befund mit Zahl und Ausgabe, Regel mit Begründung und Beleg</th>
+<td data-label="Wo im Notebook">Befundliste in Zelle 24, Notizen in Zelle 44, 56, 65 und 80, Protokoll in Zelle 101</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Prompts nur mit Ausschnitten, nie die Spalte name</th>
+<td data-label="Wo im Notebook">Beschreibung in Zelle 31, Prompts in Zelle 37, 49, 72 und 87</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Euro je Befund, Reihenfolge der Bereinigung begründet</th>
+<td data-label="Wo im Notebook">Vorab-Rechnung in Zelle 23, Befundliste in Zelle 24, Delta in Zelle 54, Folgen ohne Bereinigung in Zelle 69</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Gestrichener Vorschlag des Copilot mit Ausgabe als Beleg</th>
+<td data-label="Wo im Notebook">Zellen 39 und 40, 51 und 52, 74 und 75, 89 und 90</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Derselbe Schlüssel mit anderem Inhalt</th>
+<td data-label="Wo im Notebook">Umzüge im Kundenstamm in Zelle 19 und 20, 46 und 47, Notiz in Zelle 56</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Plan mit erwartetem Beleg, am Ende „eingetroffen?“</th>
+<td data-label="Wo im Notebook">Plan in Zelle 29, Prüfung in Zelle 102 und 103</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Gegenprobe zurück in die Rohschreibweise</th>
+<td data-label="Wo im Notebook">kunde_id in Zelle 42 mit 80 von 80 Zeilen, produkt_id in Zelle 76 mit 8 Paaren vorher und nachher</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Prüfsumme der Rohdateien</th>
+<td data-label="Wo im Notebook">Zelle 109 mit 3 Rohdateien und der Parquet-Datei</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Vergleichswert zuerst in der Datei suchen</th>
+<td data-label="Wo im Notebook">jüngere Zeile desselben Kunden in Zelle 56, gesucht und nicht gefunden in Zelle 63 und 65, Katalogpreis in Zelle 69 und 80</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Reflexion, Werkzeuge und Grenzen</h2><p class="klede">Wo der Copilot half, was offen bleibt.</p></div></div>
+<blockquote>Bei der Kundennummer kam <code>astype(str)</code> vom Copilot, aber gleich mit <code>zfill(4)</code> und dem <code>K</code> davor, und genau dieser Teil hat den Join gerettet: Nur in Text gewandelt hätte ich 0 von 80 Treffern gehabt, mit der Schreibweise des Kundenstamms waren es 74. Ein <code>inner</code> hat er nie vorgeschlagen, ich habe trotzdem nachgerechnet, was es gekostet hätte, nämlich 6 Bestellungen mit 767,60 Euro. Ehrlich gesagt hat mich überrascht, dass er beim Join der Produkte <code>indicator=True</code> einfach weggelassen hat, obwohl genau dieses Protokoll bei den Kunden die 6 Bestellungen ohne Stammsatz gefunden hat.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 100, 3 Sätze.</p>
+<h3>Warum dieses Werkzeug?</h3>
+<div aria-label="Werkzeuge mit Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Werkzeug</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>merge</code> mit <code>how="left"</code></th>
+<td data-label="Grund">Keine Bestellung geht durch den Join verloren, auch wenn ihr Kunde fehlt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>validate="m:1"</code></th>
+<td data-label="Grund">Der Join bricht laut ab, wenn die 1-Seite Dubletten hat, statt still Zeilen zu vermehren.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>indicator=True</code></th>
+<td data-label="Grund">Die Spalte <code>_merge</code> zeigt, welche Zeilen keinen Partner fanden, und lässt sie zählen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>assert len(...) == 80</code></th>
+<td data-label="Grund">Die Erwartung aus dem Vertrag steht als Code da und bricht bei einer Abweichung ab.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>astype(str)</code> mit <code>zfill(4)</code> und <code>K</code></th>
+<td data-label="Grund">Es baut die Kundennummer in der Schreibweise des Stamms; vorher zeigt <code>is_integer_dtype</code>, dass die Spalte ganzzahlig ist, sonst entstünde <code>K17.0</code>.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>sort_values</code> und <code>duplicated(keep="last")</code></th>
+<td data-label="Grund">Es wählt je Kunde die neueste Zeile und liefert dieselbe Auswahl umgekehrt für die Ausschlusstabelle.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>str.strip()</code> und <code>str.upper()</code></th>
+<td data-label="Grund">Sie bringen den Schlüssel auf die Schreibweise des Katalogs, ohne einen Wert zu ersetzen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>groupby</code> mit <code>fillna</code> im Schlüssel</th>
+<td data-label="Grund">Es zeigt Bestellungen ohne Land als eigene Zeile, ohne die Spalte <code>land</code> zu ändern.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Prüfvariablen mit <code>_pruef</code></th>
+<td data-label="Grund">Die Vorab-Rechnung über Nachschlagen ist ein 2. Weg zur selben Zahl und fängt Fehler der Joins ab.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>to_parquet</code> und <code>read_parquet</code></th>
+<td data-label="Grund">Parquet speichert die Typen mit, und der Rück-Test zeigt, dass nichts verloren ging.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>hashlib.sha256</code> mit Sollwert</th>
+<td data-label="Grund">Es belegt, dass die Rohdateien dieselben sind wie bei der Ablage.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Vergleichsprüfungen an diesen Dateien</h3>
+<p>4 gängige Schreibweisen wurden zusätzlich als eigene Vergleichsprüfungen an diesen Dateien ausgeführt. Die Zelle läuft in eigenen Variablen, die Tabellen bleiben dabei unverändert.</p>
+<div class="notebook-zelle" id="zelle-106"><p class="kklein">Notebook Zelle 106, Ausführung 40: Vergleichsprüfungen</p><pre><code># Vergleichsprüfungen gängiger Schreibweisen an diesen Dateien, in eigenen Variablen
+b1 = "K" + bestellungen_roh["kunde_id"].astype(str).str.zfill(4)
+print("Beispiel 1, Schlüssel als Code aufbauen: gleich meiner Zeile in", int((b1 == bestellungen["kunde_id"]).sum()), "von", len(b1), "Zeilen")
+b2 = (bestellungen_roh["produkt_id"] != bestellungen_roh["produkt_id"].str.strip().str.upper()).sum()
+print("Beispiel 2, unsaubere Schlüssel zählen:", int(b2))
+b3 = kunden.sort_values("aktualisiert_am").drop_duplicates(subset="kunde_id", keep="last").sort_index()
+print("Beispiel 3, neueste Zeile je Kunde: gleich meiner Auswahl:", b3.equals(kunden_aktuell), "| Zeilen:", len(b3), "| ausgeschlossene Zeilen festgehalten: nein")
+b4 = ergebnis.groupby(ergebnis["land"].fillna("ohne Stammsatz"))["umsatz"].sum().round(2)
+print("Beispiel 4, Land mit fillna im Schlüssel: gleich meiner Auswertung:", b4.equals(umsatz_je_land), "| Zeilen:", len(b4))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 106">Beispiel 1, Schlüssel als Code aufbauen: gleich meiner Zeile in 80 von 80 Zeilen
+Beispiel 2, unsaubere Schlüssel zählen: 8
+Beispiel 3, neueste Zeile je Kunde: gleich meiner Auswahl: True | Zeilen: 28 | ausgeschlossene Zeilen festgehalten: nein
+Beispiel 4, Land mit fillna im Schlüssel: gleich meiner Auswertung: True | Zeilen: 3</pre></div>
+<div aria-label="Geprüfte und angepasste Schreibweisen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Schreibweise</th>
+<th scope="col">Geprüft</th>
+<th scope="col">Angepasst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 1: <code>"K" + kid.astype(str).str.zfill(4)</code></th>
+<td data-label="Geprüft">Ausgeführt: gleiches Ergebnis wie ein Vergleichsweg mit Zahlenformat in 80 von 80 Zeilen; an einer Kommazahl entstünde <code>K17.0</code>.</td>
+<td data-label="Angepasst">Übernommen in dieser Form, ergänzt um die Prüfzeile auf den Ganzzahltyp und einen <code>assert</code>, der einen 2. Lauf der Zelle abbricht.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 2: <code>(s != s.str.strip().str.upper()).sum()</code></th>
+<td data-label="Geprüft">Ausgeführt: 8 unsaubere Schlüssel, wie vorab gezählt.</td>
+<td data-label="Angepasst">Übernommen und in 3 mit Leerzeichen und 5 in Kleinbuchstaben aufgeteilt.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 3: <code>sort_values(...).drop_duplicates(subset="kunde_id", keep="last")</code></th>
+<td data-label="Geprüft">Ausgeführt: dieselben 28 Zeilen wie meine Auswahl, aber die 3 entfernten Zeilen gehen verloren.</td>
+<td data-label="Angepasst">Übernommen als Auswahl und ergänzt um die Ausschlusstabelle mit Grund, damit nichts verloren geht.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 4: <code>groupby(df["land"].fillna("ohne Stammsatz"))</code></th>
+<td data-label="Geprüft">Ausgeführt: gleiche Auswertung wie meine, 3 Zeilen.</td>
+<td data-label="Angepasst">Übernommen; geprüft, dass die Spalte <code>land</code> im Ergebnis dabei unverändert bleibt.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Nachweis: Rohdaten unverändert</h3>
+<p>Am Ende werden die Rohstände im Speicher mit frisch geladenen Fassungen verglichen und die SHA256-Prüfsummen der Dateien mit den Sollwerten aus <code>PRUEFSUMMEN.sha256</code>.</p>
+<div class="notebook-zelle" id="zelle-109"><p class="kklein">Notebook Zelle 109, Ausführung 41: Daten unverändert</p><pre><code>import hashlib
+
+print("bestellungen_roh gleich der frisch geladenen Datei:", bestellungen_roh.equals(pd.read_csv(BESTELLUNGEN_PFAD)))
+print("kunden gleich der frisch geladenen Datei:", kunden.equals(pd.read_csv(KUNDEN_PFAD)))
+print("produkte gleich der frisch geladenen Datei:", produkte.equals(pd.read_csv(PRODUKTE_PFAD)))
+soll = {}
+for zeile in Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").splitlines():
+    if zeile.strip():
+        wert, name = zeile.split(maxsplit=1)
+        soll[name.lstrip("*").strip()] = wert.lower()
+for datei in [BESTELLUNGEN_PFAD, KUNDEN_PFAD, PRODUKTE_PFAD, Path("bestellungen_april_ergebnis.parquet")]:
+    ist = hashlib.sha256(datei.read_bytes()).hexdigest()
+    print(datei.name, "| SHA256", ist, "| gleich dem Sollwert:", ist == soll.get(datei.name))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 109">bestellungen_roh gleich der frisch geladenen Datei: True
+kunden gleich der frisch geladenen Datei: True
+produkte gleich der frisch geladenen Datei: True
+bestellungen_april.csv | SHA256 38a0624454c2f6ced344d79539695717ba3064eb2674fad338890e1b88d6b30a | gleich dem Sollwert: True
+kunden.csv | SHA256 aa00141a62d97c0e9ca8e0cf475da7a2a6fdad6303547e6630703cc5159e5999 | gleich dem Sollwert: True
+produkte.csv | SHA256 155e52541b8136fa82221790d21afca10c69ced68aece347d968031f9f8fe6d6 | gleich dem Sollwert: True
+bestellungen_april_ergebnis.parquet | SHA256 0bd8a069a5ca1b6e29e2643dd4c7982066677397ccae31be97159df3fd6cae51 | gleich dem Sollwert: True</pre></div>
+<h3>Grenzen</h3>
+<ul>
+<li>Warum <code>K0029</code> und <code>K0031</code> im Kundenstamm fehlen, ist nicht bestätigt. Belegt ist, dass beide Nummern über der höchsten Nummer im Stamm liegen und ihre ersten Bestellungen nach dem Stichtag 31.03.2026 stehen. Ob es Neukunden sind, sagt die Datei nicht.</li>
+<li>Die Regel „jüngste Zeile gilt“ ist eine begründete Annahme: Der Stamm gilt zum 31.03.2026 und die Bestellungen sind aus dem April. Im Umsatz je Land ändert die verworfene Regel nichts (0,00 €), im Umsatz je Ort stünden 9 Bestellungen mit 1.548,50 € beim falschen Ort.</li>
+<li>Der Umsatz ist Menge mal Preis aus dem Katalog. Ob der Preis am Bestelltag galt, und ob Rabatte, Versand oder Steuern anfielen, steht in keiner der 3 Dateien.</li>
+<li>Die Zelle mit dem Umbau der Kundennummer darf nur 1 Mal laufen. Ein <code>assert</code> auf den Ganzzahltyp bricht einen 2. Lauf ab, bevor ein zweites <code>K</code> davorsteht.</li>
+<li>Der Copilot antwortete in einer neuen Sitzung ohne Dateizugriff und kannte aus den Dateien nur Zählungen und Beispielwerte aus den Prompts. Namen aus dem Kundenstamm bekam er nie.</li>
+<li>Die Kursdaten sind erfunden. Mit echten Kundendaten läge die Datei nicht in einem öffentlichen Repository.</li>
+</ul>
+</section>
+<figure id="plan"><a href="../plan/plan-w02t02-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W02T02: 3 Tabellen mit 80, 31 und 12 Zeilen, 4 Befunde mit Euro, 2 Join-Verträge und Plan mit 9 Zeilen, Schlüssel mit K und 4 Stellen, Dubletten 31 auf 28 Zeilen, Join 1 mit both 74 und left_only 6, Produktschlüssel 19 auf 12 Schreibweisen, Join 2 mit 80 Zeilen, Report mit 11.520,20 Euro, Phantom-Umsatz 1.548,50 Euro, Copilot-Loop mit 4 Runden, Plan gegen Messung 27 von 27, Parquet mit Rück-Test und Nachweis der unveränderten Rohdaten" height="1377" src="../plan/plan-w02t02-v01.png" width="2480"/></a><figcaption>Datenfluss W02T02, Endstand. <a href="../plan/plan-w02t02-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k14-t" class="kapitel" id="k14"><div class="kkopf"><div aria-hidden="true" class="knum">14</div><div><p class="kklein">Kapitel 14</p><h2 id="k14-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 2 Tag 2, 08.12.2026: Aufgabenstellung zum Verbinden von 3 Tabellen mit 80 Bestellungen, 31 Kundenstamm-Zeilen und 12 Produkten.</li>
+<li>Aufgabendateien <code>bestellungen_april.csv</code>, <code>kunden.csv</code>, <code>produkte.csv</code> und Ergebnis <code>bestellungen_april_ergebnis.parquet</code> im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/tree/main/Aufgaben/Woche_2/Tag_02">Tagesordner</a>; SHA256 in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_02/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t02/Aufgaben/Woche_2/Tag_02/Woche2_Tag2.ipynb">Notebook W02T02</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop.</li>
+<li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html">DataFrame.merge</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html">sort_values</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html">duplicated</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html">groupby</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.str.strip.html">str.strip</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html">to_parquet</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html">read_parquet</a>.</li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 2" class="blaettern">
+<a class="knopf zweit" href="w02t01.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 1</a>
+<span class="knopf aus">Weiter: Tag 3 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 2 Tag 2</span><a href="index.html">Woche 2</a><span>Stand 08.12.2026</span></footer>
+</div>
+</body>
+</html>
