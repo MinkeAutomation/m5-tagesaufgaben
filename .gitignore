@@ -9,3 +9,7 @@ Thumbs.db
 # Zugangsdaten nie ins Repository
 .env
 *.env
+
+# Rohdaten mit Personenbezug und Zuordnungstabellen nur in Moodle, nie im oeffentlichen Repo (W02T03-E10)
+Aufgaben/Woche_2/Tag_03/bestellungen_pii.csv
+Aufgaben/Woche_2/Tag_03/mapping_kunde_id.csv

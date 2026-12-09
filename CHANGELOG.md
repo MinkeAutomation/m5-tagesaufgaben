@@ -27,13 +27,33 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w02t03 (2026-12-09)
+
+Status: ✅ Live, abgegeben am Mi 09.12.2026.
+
+### Neu
+- Die PII-Inventur: Ein Export mit 80 Zeilen und 13 Spalten für 64 Personen, 7 Spalten mit Personenbezug. 7 Zahlen der Inventur nachgezählt, je 1 Zelle, dazu 3 Befunde mit Euro (5.142,80 €, 4.465,70 € und 7.083,30 €), Plan mit 9 Zeilen, 31 von 31 Belegen eingetroffen.
+- Wiedererkennung: 23 von 23 Personen sind allein über Postleitzahl und Geburtsdatum eindeutig, je Zeile gezählt wären es nur 18. Das Datum ist ein Quasi-Identifikator: Tag und Ort allein machen 63 von 80 Bestellungen eindeutig.
+- PII-Register mit 13 Zeilen: 5 Spalten entfernt, die E-Mail-Adresse zu 64 stabilen IDs mit Test an 3 Zeilen mit bekannter Wahrheit, das Geburtsdatum zu 4 Altersgruppen, 51 Zeilen als `unbekannt` behalten statt gelöscht.
+- Gegenrechnung: Ohne die Regeln kämen 29, 64 oder 23 Zeilen statt 80 heraus, mit 5.142,80 €, 9.918,00 € oder 4.436,70 € statt 12.226,10 €. Ergebnis `bestellungen_analyse.parquet` mit 80 Zeilen und 8 Spalten und Rück-Test, 0 PII-Spalten, Umsatz vorher gleich nachher.
+- 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet, je Runde mindestens 1 Vorschlag gestrichen. Die Datei gilt als pseudonymisiert, nicht als anonym: `datum` und `ort` machen 53 von 64 Personen allein erkennbar.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_2/Tag_03/PRUEFSUMMEN.sha256` mit 3 Dateien.
+
+### Geändert
+- Die Tagesseiten von Tag 1 und Tag 2, die Wochenseite und die Modulseite verlinken Tag 3. Die Wochenseite zeigt den Plan von Tag 3.
+
+### Behoben
+- Im Eintrag w02t02 ist der Satzanfang „Doppelte Kunden“ großgeschrieben.
+
+Belege: [Notebook](Aufgaben/Woche_2/Tag_03/Woche2_Tag3.ipynb), [Tagesseite](docs/woche2/w02t03.html).
+
 ## w02t02 (2026-12-08)
 
 Status: ✅ Live, abgegeben am Di 08.12.2026.
 
 ### Neu
 - Der Drei-Tabellen-Report: `bestellungen_april.csv` (80 Zeilen, 5 Spalten), `kunden.csv` (31 Zeilen, 5 Spalten) und `produkte.csv` (12 Zeilen, 4 Spalten) zu 1 Umsatz-Report verbunden. 4 Befunde mit Euro nachgezählt, für beide Joins ein Vertrag mit erwarteter Zeilenzahl vor dem Code, Plan mit 9 Zeilen, 27 von 27 Belegen eingetroffen.
-- Schlüssel `kunde_id` von Zahl zu `K` plus 4 Stellen umgebaut; nur in Text gewandelt hätte der Join 0 von 80 Treffern gehabt. doppelte Kunden durch Umzug im Stamm (31 auf 28 Zeilen): je Kunde die jüngste Zeile, 3 ausgeschlossene Zeilen samt Grund in einer Ausschlusstabelle, Delta im Umsatz je Land 0,00 €.
+- Schlüssel `kunde_id` von Zahl zu `K` plus 4 Stellen umgebaut; nur in Text gewandelt hätte der Join 0 von 80 Treffern gehabt. Doppelte Kunden durch Umzug im Stamm (31 auf 28 Zeilen): je Kunde die jüngste Zeile, 3 ausgeschlossene Zeilen samt Grund in einer Ausschlusstabelle, Delta im Umsatz je Land 0,00 €.
 - Join 1 mit `validate="m:1"` und `indicator=True`: 80 Zeilen, 74 Treffer und 6 Bestellungen ohne passenden Stammsatz (767,60 €), die als eigene Länderzeile bleiben. 8 unsaubere Produktschlüssel bereinigt (19 auf 12 Schreibweisen), Join 2 mit 80 Zeilen und 0 fehlenden Preisen.
 - Report: Umsatz 11.520,20 € gleich dem Kontrollwert, aufgeteilt in 5 Kategorien und nach Land mit AT 1.946,45 €, DE 8.806,15 € und ohne Stammsatz 767,60 €. Phantom-Umsatz ohne die Regel für die Umzüge 1.548,50 € (89 statt 80 Zeilen, 13.068,70 €).
 - 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet. Ergebnis `bestellungen_april_ergebnis.parquet` mit Rück-Test.

@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W02T03 PII: Die PII-Inventur</title>
+<meta content="Tagesseite W02T03: PII-Inventur an 80 Bestellungen mit 13 Spalten, Register, stabile Pseudonyme, Altersgruppen, Gegenrechnung, 4 geprüfte Copilot-Runden, Umsatz 12.226,10 Euro und 23 von 23 Personen wiedererkennbar." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 2</span>
+<nav aria-label="Seiten der Woche 2">
+<a href="index.html">Woche 2</a>
+<a href="w02t01.html">Tag 1</a>
+<a href="w02t02.html">Tag 2</a>
+<a aria-current="page" href="w02t03.html">Tag 3</a>
+<span class="aus">Tag 4</span>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W02T03, Mi 09.12.2026, Tag 8 des Moduls, abgegeben</p>
+<h1>Die PII-Inventur</h1>
+<p class="untertitel">Ein Export mit 80 Bestellungen und 13 Spalten, 7 Spalten mit Personenbezug und 23 von 23 Personen, die sich auch ohne Namen wiederfinden lassen. Am Ende steht eine behandelte Tabelle mit 8 Spalten und einem Umsatz von 12.226,10 €, gleich dem Wert vorher, und der Hinweis, dass sie pseudonymisiert und nicht anonym ist.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W02T03" class="messleiste">
+<div><dt>Umsatz</dt><dd>12.226,10 €<small>vorher gleich nachher, per assert</small></dd></div>
+<div><dt>Wiedererkennung</dt><dd>23 von 23<small>Personen allein über plz und Geburtsdatum</small></dd></div>
+<div><dt>PII-Spalten</dt><dd>0 von 7<small>in der behandelten Datei, 80 Zeilen, 64 IDs</small></dd></div>
+<div><dt>Belege</dt><dd>31 von 31<small>Planzeilen 1 bis 9 eingetroffen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>80 Bestellungen von 64 Personen, 13 Spalten, davon 7 mit Personenbezug. Alle 7 Zahlen der Inventur sind nachgezählt, jede mit ihrer Zelle, dazu 3 Befunde mit Euro.</li>
+<li>Auch ohne Name, E-Mail und Telefon bleibt die Tabelle wiederfindbar: Postleitzahl und Geburtsdatum machen 23 von 23 Personen eindeutig, je Zeile gezählt wären es nur 18.</li>
+<li>Das Register legt je Spalte fest: 5 entfernen, 1 pseudonymisieren, 1 aggregieren, 6 behalten. Der Code liest die Liste dort ab. Aus den sortierten Adressen werden 64 stabile IDs, getestet an 3 Zeilen mit bekannter Wahrheit.</li>
+<li>51 Zeilen ohne Geburtsdatum bleiben als <code>unbekannt</code>. Ein <code>dropna</code> hätte 7.083,30 € gelöscht, die Gegenrechnung zeigt mit 3 Abkürzungen, was jede kostet.</li>
+<li>Die behandelte Datei hat 80 Zeilen, 8 Spalten und 12.226,10 €, sie ist pseudonymisiert: <code>datum</code> und <code>ort</code> machen noch 53 von 64 Personen allein erkennbar.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W02T03</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t03/Aufgaben/Woche_2/Tag_03/Woche2_Tag3.ipynb">Notebook des Tages, fester Stand w02t03</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t03.html">Tagesseite W02T03</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe, Lage und Zählen</a></li>
+<li><a href="#k2"><span class="nr">02</span>Wiedererkennung</a></li>
+<li><a href="#k3"><span class="nr">03</span>Zeit- und Freitextspalten</a></li>
+<li><a href="#k4"><span class="nr">04</span>PII-Register und Plan</a></li>
+<li><a href="#k5"><span class="nr">05</span>Entfernen</a></li>
+<li><a href="#k6"><span class="nr">06</span>Stabile Pseudonyme</a></li>
+<li><a href="#k7"><span class="nr">07</span>Altersgruppen</a></li>
+<li><a href="#k8"><span class="nr">08</span>Belege, Gegenrechnung und Export</a></li>
+<li><a href="#k9"><span class="nr">09</span>Was bleibt kombinierbar</a></li>
+<li><a href="#k10"><span class="nr">10</span>Protokoll und Plan gegen Messung</a></li>
+<li><a href="#k11"><span class="nr">11</span>Prüfmuster im Überblick</a></li>
+<li><a href="#k12"><span class="nr">12</span>Reflexion, Werkzeuge und Grenzen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k13"><span class="nr">13</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe, Lage und Zählen</h2><p class="klede">7 Zahlen nachgezählt, 3 Befunde mit Euro.</p></div></div>
+<p>Der Onlineshop der Aufgabe, erfunden wie seine Kundschaft, hat für April einen Export mit 80 Bestellungen und 13 Spalten geschickt. Er läuft fehlerfrei durch pandas und enthält trotzdem zu jeder Person Name, Anschrift, E-Mail-Adresse, Telefonnummer, IP-Adresse und Geburtsdatum. Das Marketing will wissen, wie viel Umsatz je Stadt und je Altersgruppe entsteht und ob Bestandskunden anders kaufen als Neukunden. Für diese 3 Fragen braucht niemand Namen oder Wohnorte der Kundschaft, darum entscheidet bei jeder Spalte die Frage, ob das Marketing sie wirklich braucht.</p>
+<p>Zwei Vorgaben tragen den ganzen Tag. Erstens sieht der Copilot nie Kundenzeilen, sondern nur Spaltennamen, Zählungen und selbst erfundene Beispielwerte. Zweitens zeigt das Notebook Zahlen und keine Personen: In keiner Ausgabe erscheinen Namen, Adressen, Mailadressen, Telefonnummern oder Geburtsdaten, und die Rohdatei wird nie mit <code>head()</code> angesehen. Zahlen vor dem Wort Zeilen zählen Zeilen, vor dem Wort Personen zählen sie verschiedene E-Mail-Adressen, vor dem Wort Euro ist es Umsatz.</p>
+<p>Rohdatei und Zuordnungstabelle enthalten (erfundene) personenbezogene Werte und liegen nicht im öffentlichen Repository. Als Beleg stehen hier nur ihre Prüfsummen, Zeilen- und Spaltenzahl.</p>
+<div aria-label="Prüfsummen der nicht veröffentlichten Dateien" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Datei</th>
+<th scope="col">Zeilen und Spalten</th>
+<th scope="col">Größe</th>
+<th scope="col">SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Datei" scope="row"><code>bestellungen_pii.csv</code></th>
+<td data-label="Zeilen und Spalten">80 mal 13</td>
+<td data-label="Größe">10.596 Byte</td>
+<td data-label="SHA256"><code>820d622a42d5aaba73a275a426d8e352d88e48c66ba7f185dc402091c7cb4ff5</code></td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>mapping_kunde_id.csv</code></th>
+<td data-label="Zeilen und Spalten">64 mal 2</td>
+<td data-label="Größe">2.130 Byte</td>
+<td data-label="SHA256"><code>9d6a79e5853273a00ef33f61860b016626fcd2ea0d5d5fcf3834a7162702d2be</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-8"><p class="kklein">Notebook Zelle 8, Ausführung 2: laden, Prüfsumme der Rohdatei festhalten</p><pre><code>import hashlib
+import pandas as pd
+from pathlib import Path
+
+
+def eur(betrag):
+    """Betrag im deutschen Format: 12226.1 wird zu 12.226,10."""
+    return f"{betrag:,.2f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+# 1 Pfadvariable für Existenzprüfung und Laden; die Datei liegt neben dem Notebook
+if Path("bestellungen_pii.csv").is_file():
+    CSV_PFAD = Path("bestellungen_pii.csv")
+    roh = pd.read_csv(CSV_PFAD, dtype={"plz": str})
+    SHA_ROH_VORHER = hashlib.sha256(CSV_PFAD.read_bytes()).hexdigest()   # Sollwert festhalten, bevor etwas passiert
+else:
+    print("Kursdatei fehlt neben dem Notebook: bestellungen_pii.csv")
+
+print("pandas-Version:", pd.__version__)
+print("Zeilen und Spalten:", roh.shape)
+print("Spaltennamen:", list(roh.columns))
+print("SHA256 der Rohdatei vor jeder Verarbeitung:", SHA_ROH_VORHER)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 8">pandas-Version: 3.1.1
+Zeilen und Spalten: (80, 13)
+Spaltennamen: ['bestell_id', 'datum', 'kunde_name', 'kunde_email', 'kunde_telefon', 'strasse', 'plz', 'ort', 'geburtsdatum', 'ip_adresse', 'produkt', 'menge', 'preis_eur']
+SHA256 der Rohdatei vor jeder Verarbeitung: 820d622a42d5aaba73a275a426d8e352d88e48c66ba7f185dc402091c7cb4ff5</pre></div>
+<h3>Nachgezählt, bevor die Inventur entsteht</h3>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: von Bestellungen zu Personen</p><pre><code>personen = roh.drop_duplicates("kunde_email")
+print("Zeilen im Export:", len(roh))
+print("Personen dahinter:", len(personen))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">Zeilen im Export: 80
+Personen dahinter: 64</pre></div>
+<div class="notebook-zelle" id="zelle-13"><p class="kklein">Notebook Zelle 13, Ausführung 4: Zeilen, Schlüssel, Lücken und Umsatz</p><pre><code>print("roh:", len(roh), "Zeilen,", roh["bestell_id"].nunique(), "verschiedene bestell_id,", roh["kunde_email"].nunique(), "verschiedene kunde_email")
+print("bestell_id eindeutig:", roh["bestell_id"].is_unique)
+fehlend = roh.isna().sum()
+print("Fehlende Werte je Spalte (nur Spalten mit Lücken):", fehlend[fehlend &gt; 0].to_dict())
+print("Bestelldatum von", roh["datum"].min(), "bis", roh["datum"].max(), "| menge von", roh["menge"].min(), "bis", roh["menge"].max(), "| preis_eur von", roh["preis_eur"].min(), "bis", roh["preis_eur"].max())
+print("Umsatz (menge mal preis_eur) in Euro:", eur(round(float((roh["menge"] * roh["preis_eur"]).sum()), 2)))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 13">roh: 80 Zeilen, 80 verschiedene bestell_id, 64 verschiedene kunde_email
+bestell_id eindeutig: True
+Fehlende Werte je Spalte (nur Spalten mit Lücken): {'kunde_telefon': 26, 'geburtsdatum': 51}
+Bestelldatum von 2026-04-01 bis 2026-04-30 | menge von 1 bis 4 | preis_eur von 9.95 bis 149.0
+Umsatz (menge mal preis_eur) in Euro: 12.226,10</pre></div>
+<p>Ergebnis: Die 80 Zeilen tragen 80 verschiedene <code>bestell_id</code>, jede Zeile ist also 1 Bestellung, und sie gehören zu 64 verschiedenen E-Mail-Adressen. Es fehlen Werte in 2 Spalten, 26 Telefonnummern und 51 Geburtsdaten, sonst fehlt nichts. Die Bestellungen liegen zwischen dem 2026-04-01 und dem 2026-04-30, und der Umsatz beträgt 12.226,10 Euro, genau der Kontrollwert.</p>
+<div class="notebook-zelle" id="zelle-16"><p class="kklein">Notebook Zelle 16, Ausführung 5: derselbe Schlüssel mit anderem Inhalt?</p><pre><code>je_adresse = roh.groupby("kunde_email")
+unterschiede = {spalte: int((je_adresse[spalte].nunique() &gt; 1).sum()) for spalte in ["kunde_name", "kunde_telefon", "strasse", "plz", "ort", "geburtsdatum", "ip_adresse"]}
+print("Adressen, deren Zeilen sich in dieser Spalte unterscheiden:", unterschiede)
+print("Adressen mit Telefonnummer in einer Zeile und leer in einer anderen:", int(((je_adresse["kunde_telefon"].count() &gt; 0) &amp; (je_adresse["kunde_telefon"].count() &lt; je_adresse.size())).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 16">Adressen, deren Zeilen sich in dieser Spalte unterscheiden: {'kunde_name': 0, 'kunde_telefon': 0, 'strasse': 0, 'plz': 0, 'ort': 0, 'geburtsdatum': 0, 'ip_adresse': 14}
+Adressen mit Telefonnummer in einer Zeile und leer in einer anderen: 0</pre></div>
+<p>Ergebnis: Bei 0 Adressen unterscheiden sich Name, Telefonnummer, Straße, <code>plz</code>, Ort oder Geburtsdatum zwischen den Zeilen, und keine Telefonnummer fehlt in einer Zeile derselben Person. Nur die IP-Adresse wechselt, bei 14 Adressen, also bei den 14 Personen mit mehr als 1 Bestellung. Die erste Zeile je Adresse trägt damit für alle Spalten außer der IP-Adresse dieselben Werte wie jede andere Zeile derselben Person, und die IP-Adresse wird ohnehin entfernt.</p>
+<h3>Die Inventur mit 7 Zahlen, je Zahl 1 Zelle</h3>
+<div class="notebook-zelle" id="zelle-18"><p class="kklein">Notebook Zelle 18, Ausführung 6</p><pre><code>print("Verschiedene E-Mail-Adressen:", roh["kunde_email"].nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 18">Verschiedene E-Mail-Adressen: 64</pre></div>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 7</p><pre><code>print("Zeilen mit Telefonnummer:", roh["kunde_telefon"].notna().sum(), "| verschiedene Nummern:", roh["kunde_telefon"].nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 19">Zeilen mit Telefonnummer: 54 | verschiedene Nummern: 44</pre></div>
+<div class="notebook-zelle" id="zelle-20"><p class="kklein">Notebook Zelle 20, Ausführung 8</p><pre><code>print("Zeilen mit IP-Adresse:", roh["ip_adresse"].notna().sum(), "| verschiedene IP-Adressen:", roh["ip_adresse"].nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 20">Zeilen mit IP-Adresse: 80 | verschiedene IP-Adressen: 79</pre></div>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 9</p><pre><code>print("Zeilen mit Geburtsdatum:", roh["geburtsdatum"].notna().sum())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 21">Zeilen mit Geburtsdatum: 29</pre></div>
+<div class="notebook-zelle" id="zelle-22"><p class="kklein">Notebook Zelle 22, Ausführung 10</p><pre><code>print("Personen mit Geburtsdatum:", personen["geburtsdatum"].notna().sum())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 22">Personen mit Geburtsdatum: 23</pre></div>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 11</p><pre><code>print("Zeilen mit Name, Straße, PLZ und Ort:", roh[["kunde_name", "strasse", "plz", "ort"]].notna().all(axis=1).sum(), "von", len(roh), "Zeilen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Zeilen mit Name, Straße, PLZ und Ort: 80 von 80 Zeilen</pre></div>
+<div class="notebook-zelle" id="zelle-24"><p class="kklein">Notebook Zelle 24, Ausführung 12</p><pre><code>print("Personen mit mehr als 1 Bestellung:", (roh["kunde_email"].value_counts() &gt; 1).sum())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 24">Personen mit mehr als 1 Bestellung: 14</pre></div>
+<div aria-label="Inventur: Angabe der Aufgabe und eigene Zahl" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Fund</th>
+<th scope="col">Angabe der Aufgabe</th>
+<th scope="col">Eigene Zahl</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Fund" scope="row">Verschiedene E-Mail-Adressen</th>
+<td data-label="Angabe der Aufgabe">64</td>
+<td data-label="Eigene Zahl">64 verschiedene Adressen</td>
+</tr>
+<tr>
+<th data-label="Fund" scope="row">Zeilen mit Telefonnummer</th>
+<td data-label="Angabe der Aufgabe">54</td>
+<td data-label="Eigene Zahl">54 Zeilen (44 verschiedene Nummern)</td>
+</tr>
+<tr>
+<th data-label="Fund" scope="row">Zeilen mit IP-Adresse</th>
+<td data-label="Angabe der Aufgabe">80</td>
+<td data-label="Eigene Zahl">80 Zeilen (79 verschiedene Adressen)</td>
+</tr>
+<tr>
+<th data-label="Fund" scope="row">Zeilen mit Geburtsdatum</th>
+<td data-label="Angabe der Aufgabe">29</td>
+<td data-label="Eigene Zahl">29 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Fund" scope="row">Personen mit Geburtsdatum</th>
+<td data-label="Angabe der Aufgabe">23</td>
+<td data-label="Eigene Zahl">23 Personen</td>
+</tr>
+<tr>
+<th data-label="Fund" scope="row">Zeilen mit Name, Straße, PLZ und Ort</th>
+<td data-label="Angabe der Aufgabe">jede Zeile</td>
+<td data-label="Eigene Zahl">80 Zeilen, in jeder Zeile</td>
+</tr>
+<tr>
+<th data-label="Fund" scope="row">Personen mit mehr als einer Bestellung</th>
+<td data-label="Angabe der Aufgabe">steht nicht in der Aufgabe</td>
+<td data-label="Eigene Zahl">14 Personen</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-26"><p class="kklein">Notebook Zelle 26, Ausführung 13: Soll gegen Ist</p><pre><code># Soll gegen Ist: die Zahlen aus dem Kursmaterial gegen die eigene Messung der Zellen oben
+kursangabe = {
+    "Verschiedene E-Mail-Adressen": (64, int(roh["kunde_email"].nunique())),
+    "Zeilen mit Telefonnummer": (54, int(roh["kunde_telefon"].notna().sum())),
+    "Zeilen mit IP-Adresse": (80, int(roh["ip_adresse"].notna().sum())),
+    "Zeilen mit Geburtsdatum": (29, int(roh["geburtsdatum"].notna().sum())),
+    "Personen mit Geburtsdatum": (23, int(personen["geburtsdatum"].notna().sum())),
+    "Zeilen mit Name, Straße, PLZ und Ort": (80, int(roh[["kunde_name", "strasse", "plz", "ort"]].notna().all(axis=1).sum())),
+    "Personen mit mehr als 1 Bestellung": (14, int((roh["kunde_email"].value_counts() &gt; 1).sum())),
+}
+for fund, (soll, ist) in kursangabe.items():
+    print(f"{fund}: Kursangabe {soll}, gemessen {ist}, gleich: {soll == ist}")
+assert all(soll == ist for soll, ist in kursangabe.values())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 26">Verschiedene E-Mail-Adressen: Kursangabe 64, gemessen 64, gleich: True
+Zeilen mit Telefonnummer: Kursangabe 54, gemessen 54, gleich: True
+Zeilen mit IP-Adresse: Kursangabe 80, gemessen 80, gleich: True
+Zeilen mit Geburtsdatum: Kursangabe 29, gemessen 29, gleich: True
+Personen mit Geburtsdatum: Kursangabe 23, gemessen 23, gleich: True
+Zeilen mit Name, Straße, PLZ und Ort: Kursangabe 80, gemessen 80, gleich: True
+Personen mit mehr als 1 Bestellung: Kursangabe 14, gemessen 14, gleich: True</pre></div>
+<p>Ergebnis: Alle 7 Zahlen der Inventur stimmen mit den Angaben der Aufgabe überein. Die Angabe der Aufgabe mischt dabei 2 Zähleinheiten: Bei der E-Mail-Adresse sind es verschiedene Werte, bei Telefonnummer und IP-Adresse Zeilen mit einem Wert. Gemessen sind die Telefonnummern 54 Zeilen mit 44 verschiedenen Nummern und die IP-Adressen 80 Zeilen mit 79 verschiedenen Adressen, beide Zahlen gehören also in unterschiedliche Spalten der Tabelle und nicht in dieselbe.</p>
+<figure><a href="../bilder/w02t03-inventur.png"><img alt="Ausgeführte Notebook-Zellen 13 und 26 mit den Ausführungsnummern 4 und 13: 80 Zeilen mit 80 verschiedenen bestell_id und 64 verschiedenen kunde_email, Lücken nur bei kunde_telefon mit 26 und geburtsdatum mit 51, Umsatz 12.226,10 Euro, und alle 7 Zahlen der Inventur sind gleich den Angaben der Aufgabe" height="1074" src="../bilder/w02t03-inventur.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 13 und 26 (im Bild In [4] und In [13]): Nachzählen und Soll gegen Ist.</figcaption></figure>
+<h3>Euro je Befund</h3>
+<p>Eine Zahl wie 54 Zeilen sagt nicht, wie viel an ihr hängt. Die nächste Zelle rechnet für 3 Befunde, wie viel Umsatz in Euro an den betroffenen Zeilen hängt. Die Beträge überschneiden sich und werden deshalb nicht addiert.</p>
+<div class="notebook-zelle" id="zelle-29"><p class="kklein">Notebook Zelle 29, Ausführung 14: Euro je Befund</p><pre><code>umsatz_je_zeile = roh["menge"] * roh["preis_eur"]
+mit_geburtsdatum = roh["geburtsdatum"].notna()
+mehrfach = roh["kunde_email"].map(roh["kunde_email"].value_counts()) &gt; 1
+print("Euro je Befund, die Beträge überschneiden sich:")
+print("  B2 Bestellungen von Personen mit Geburtsdatum,", int(mit_geburtsdatum.sum()), "Zeilen:", eur(round(float(umsatz_je_zeile[mit_geburtsdatum].sum()), 2)), "Euro")
+print("  B3 Bestellungen von Personen mit mehr als 1 Bestellung,", int(mehrfach.sum()), "Zeilen:", eur(round(float(umsatz_je_zeile[mehrfach].sum()), 2)), "Euro")
+print("  B4 Bestellungen ohne Geburtsdatum,", int((~mit_geburtsdatum).sum()), "Zeilen:", eur(round(float(umsatz_je_zeile[~mit_geburtsdatum].sum()), 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 29">Euro je Befund, die Beträge überschneiden sich:
+  B2 Bestellungen von Personen mit Geburtsdatum, 29 Zeilen: 5.142,80 Euro
+  B3 Bestellungen von Personen mit mehr als 1 Bestellung, 30 Zeilen: 4.465,70 Euro
+  B4 Bestellungen ohne Geburtsdatum, 51 Zeilen: 7.083,30 Euro</pre></div>
+<div aria-label="Befundliste mit 4 Befunden und Euro" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr</th>
+<th scope="col">Was</th>
+<th scope="col">Wo</th>
+<th scope="col">Wie viel</th>
+<th scope="col">Warum problematisch</th>
+<th scope="col">Euro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr" scope="row">B1</th>
+<td data-label="Was">Personenbezug in der Datei</td>
+<td data-label="Wo">7 von 13 Spalten (Name, E-Mail, Telefon, Straße, PLZ, Geburtsdatum, IP-Adresse)</td>
+<td data-label="Wie viel">in 80 von 80 Zeilen</td>
+<td data-label="Warum problematisch">der Export enthält mehr, als das Marketing braucht</td>
+<td data-label="Euro">alle 12.226,10 Euro hängen an Zeilen mit Personenbezug</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">B2</th>
+<td data-label="Was">Wiedererkennung über PLZ und Geburtsdatum</td>
+<td data-label="Wo"><code>plz</code> und <code>geburtsdatum</code></td>
+<td data-label="Wie viel">23 von 23 Personen mit Geburtsdatum</td>
+<td data-label="Warum problematisch">Name, E-Mail und Telefon zu entfernen genügt nicht, die Tabelle bleibt wiederfindbar</td>
+<td data-label="Euro">5.142,80 Euro in 29 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">B3</th>
+<td data-label="Was">Mehrfachbesteller</td>
+<td data-label="Wo"><code>kunde_email</code></td>
+<td data-label="Wie viel">14 Personen, 30 Zeilen</td>
+<td data-label="Warum problematisch">ohne stabile ID lässt sich nicht erkennen, wer wiederkehrt</td>
+<td data-label="Euro">4.465,70 Euro</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">B4</th>
+<td data-label="Was">Fehlendes Geburtsdatum</td>
+<td data-label="Wo"><code>geburtsdatum</code></td>
+<td data-label="Wie viel">51 von 80 Zeilen</td>
+<td data-label="Warum problematisch">ein <code>dropna</code> würde diese Bestellungen mit löschen</td>
+<td data-label="Euro">7.083,30 Euro</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reihenfolge der Behandlung, begründet:</strong> Der Aufbau der Aufgabe gibt sie vor: entfernen, Pseudonyme, Altersgruppen. Nach Euro geordnet stünde B4 mit 7.083,30 Euro vorn, denn das ist der Betrag, den ein <code>dropna</code> verlöre. Deshalb bekommt B4 bei den Altersgruppen eine eigene Gegenrechnung, und die Gruppe <code>unbekannt</code> behält die 51 Zeilen.</p>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Wiedererkennung</h2><p class="klede">23 von 23 Personen allein über Postleitzahl und Geburtsdatum, mit Copilot-Runde 1.</p></div></div>
+<p>Wer lediglich die Spalten für Name, Mail und Telefon streicht, hält die Tabelle schnell für anonym. Die Probe prüft das: Sie entfernt genau diese 3 Spalten und zählt dann, wie viele Personen allein über Postleitzahl und Geburtsdatum noch auffindbar sind. Re-Identifikation bedeutet, jemanden ohne den Namen wiederzuerkennen. Gezählt wird je Person und nicht je Zeile, weil Mehrfachbesteller sonst mehrfach auftauchen.</p>
+<div class="notebook-zelle" id="zelle-33"><p class="kklein">Notebook Zelle 33, Ausführung 15: Probe-Tabelle ohne Name, E-Mail und Telefon</p><pre><code>probe = personen.drop(columns=["kunde_name", "kunde_email", "kunde_telefon"])   # personen und roh bleiben unverändert
+print("Probe-Tabelle, Zeilen und Spalten:", probe.shape)
+print("Spalten der Probe-Tabelle:", list(probe.columns))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 33">Probe-Tabelle, Zeilen und Spalten: (64, 10)
+Spalten der Probe-Tabelle: ['bestell_id', 'datum', 'strasse', 'plz', 'ort', 'geburtsdatum', 'ip_adresse', 'produkt', 'menge', 'preis_eur']</pre></div>
+<p><strong>Das Fehlerbild zuerst, gemessen:</strong> Wer die Zeilen des Exports zählt statt der Personen, bekommt eine falsche Zahl. Die nächste Zelle zählt zur Probe, wie viele Kombinationen aus <code>plz</code> und <code>geburtsdatum</code> im Export genau 1 Zeile haben, und die Antwort wird dem Copilot als Fehlerbild gegeben.</p>
+<div class="notebook-zelle" id="zelle-35"><p class="kklein">Notebook Zelle 35, Ausführung 16: das Fehlerbild: je Zeile gezählt</p><pre><code>je_zeile = roh.dropna(subset=["geburtsdatum"]).value_counts(["plz", "geburtsdatum"])
+print("Je Zeile gezählt: Kombinationen mit genau 1 Zeile:", int((je_zeile == 1).sum()), "| Zeilen mit Geburtsdatum:", int(roh["geburtsdatum"].notna().sum()), "| Personen mit Geburtsdatum:", int(personen["geburtsdatum"].notna().sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 35">Je Zeile gezählt: Kombinationen mit genau 1 Zeile: 18 | Zeilen mit Geburtsdatum: 29 | Personen mit Geburtsdatum: 23</pre></div>
+<p>Ergebnis: Je Zeile gezählt kommen 18 Kombinationen mit genau 1 Zeile heraus, bei 29 Zeilen mit Geburtsdatum und 23 Personen. Die 23 Personen kommen in 29 Zeilen vor, einige Personen also in mehreren, und deren Kombination steht dann mehrfach in der Tabelle, obwohl sie nur 1 Person betrifft. Gezählt wird deshalb in der Tabelle <code>personen</code>, mit 1 Zeile je Person.</p>
+<h3>Copilot-Loop</h3>
+<p><strong>So lief der Loop (alle 4 Runden):</strong> Claude war der Copilot (Modell <code>claude-sonnet-5-5</code>). Am 09.12.2026 bekam eine neue Sitzung ohne Dateiwerkzeuge (0 Werkzeuge angeboten, 0 Werkzeugaufrufe, keine Konnektoren) die 4 Prompts nacheinander. Jeder Prompt wurde 1 Mal gesendet, es gibt keine verworfene Antwort. Im Prompt standen nur Spaltennamen, Zählungen und erfundene Beispielwerte, nie eine Zeile aus der Datei. Die Prompts 1 und 3 nennen ein gemessenes Fehlerbild, die Prompts 2 und 4 keins, weil dort noch nichts schiefgelaufen war und keine Fehlermeldung erfunden wird. Jeder Prompt nennt die Erwartung und enthält den Satz „Verändere sonst nichts an den Daten.“ Prompts und Antworten stehen hier wörtlich. Jede Aussage ist zuerst eine These und wird in einer Tabelle „Prüfung der Aussagen“ nachgemessen, mit Umfang je Zeile. Was übernommen wird, entscheidet der Mensch, und jeder Vorschlag ohne Befund fliegt raus.</p>
+<h3>Copilot-Loop, Runde 1 (Wiedererkennung zählen)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 38)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Ich arbeite in pandas mit einer Tabelle personen. Sie hat 64 Zeilen, eine Zeile je Person, abgeleitet aus einem Bestell-Export mit 80 Zeilen (eine Zeile je Bestellung) per drop_duplicates auf die Spalte kunde_email. Die Spalten sind:
+bestell_id, datum, kunde_name, kunde_email, kunde_telefon, strasse, plz, ort, geburtsdatum, ip_adresse, produkt, menge, preis_eur
+Echte Zeilen bekommst du nicht. Erfundene Beispielwerte für die Schreibweise: plz "12345" (Text) und geburtsdatum "1980-01-31" (Text im Format JJJJ-MM-TT). Bei 41 der 64 Personen ist geburtsdatum leer (NaN).
+Ich habe aus personen die Spalten kunde_name, kunde_email und kunde_telefon entfernt (Tabelle probe) und will zählen, wie viele Personen allein über die Kombination aus plz und geburtsdatum eindeutig sind, also als Einzige genau diese Kombination haben.
+Mein erster Versuch zählte die Zeilen des Exports statt der Personen und kam auf 18.
+Erwartet: 23 Personen haben ein Geburtsdatum, und es sollen 23 von 23 herauskommen.
+Gib mir den pandas-Code, davor je Ausgabe einen kurzen Text. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Der Code arbeitet nur lesend. <code>probe</code> bleibt unverändert, und es wird nur mit Filtern und Kopien gerechnet.</p>
+<p><strong>1. Personen mit Geburtsdatum (Nenner)</strong></p>
+<p><code>probe</code> hat schon eine Zeile je Person, also zählen die Zeilen direkt Personen. Fehlende Geburtsdaten (NaN) scheiden aus, sonst würden sich die 41 leeren Werte gegenseitig als gleiche Kombination zählen.</p>
+<pre><code class="language-python">mit_datum = probe[probe["geburtsdatum"].notna()]
+print("Personen mit Geburtsdatum:", len(mit_datum))
+</code></pre>
+<p><strong>2. Personen, die allein ihre Kombination aus plz und geburtsdatum haben</strong></p>
+<p><code>keep=False</code> markiert alle Zeilen einer mehrfach vorkommenden Kombination. Die Negation <code>~</code> ergibt dann genau die Personen, die als Einzige diese Kombination haben.</p>
+<pre><code class="language-python">einzigartig = ~mit_datum.duplicated(subset=["plz", "geburtsdatum"], keep=False)
+print(f"Eindeutig über plz + geburtsdatum: {einzigartig.sum()} von {len(mit_datum)}")
+</code></pre>
+<p><strong>3. Kontrolle: Kombinationen, die mehrfach vorkommen</strong></p>
+<p>Falls nicht 23 von 23 herauskommen, siehst du hier, welche Kombinationen mehrfach vorkommen und wie oft. Ist alles eindeutig, bleibt die Ausgabe leer.</p>
+<pre><code class="language-python">gruppen = mit_datum.groupby(["plz", "geburtsdatum"]).size()
+print(gruppen[gruppen &gt; 1])
+</code></pre>
+<p>Wenn in <code>plz</code> bei Personen mit Geburtsdatum NaN vorkommt, behandelt <code>duplicated</code> zwei fehlende PLZ mit gleichem Datum als gleiche Kombination. Das Ergebnis weicht dann ggf. von 23 ab. Das prüfst du mit <code>mit_datum["plz"].isna().sum()</code>.</p>
+</div>
+<div class="notebook-zelle" id="zelle-40"><p class="kklein">Notebook Zelle 40, Ausführung 17: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 1: nur an Kopien, probe und roh bleiben unverändert
+mit_datum_c = probe[probe["geburtsdatum"].notna()]
+einzigartig_c = ~mit_datum_c.duplicated(subset=["plz", "geburtsdatum"], keep=False)
+ohne_filter_c = ~probe.duplicated(subset=["plz", "geburtsdatum"], keep=False)
+gruppen_c = mit_datum_c.groupby(["plz", "geburtsdatum"]).size()
+print("Antwort 1, Zeilen in probe:", len(probe), "| verschiedene Adressen in personen:", personen["kunde_email"].nunique())
+print("Antwort 1, leere geburtsdatum in probe:", int(probe["geburtsdatum"].isna().sum()), "| Personen mit Geburtsdatum:", len(mit_datum_c))
+print(f"Antwort 1, eindeutig über plz + geburtsdatum mit dem Filter auf vorhandene Geburtsdaten: {einzigartig_c.sum()} von {len(mit_datum_c)}")
+print(f"Antwort 1, dieselbe Zählung ohne den Filter, über alle {len(probe)} Personen: {ohne_filter_c.sum()}")
+print("Antwort 1, fehlende plz bei Personen mit Geburtsdatum:", int(mit_datum_c["plz"].isna().sum()))
+print("Antwort 1, Kontrollausgabe 3 zeigt Kombinationen mit mehr als 1 Person, hier:", int((gruppen_c &gt; 1).sum()), "| ihr Index enthält die Spalten", list(gruppen_c.index.names))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">Antwort 1, Zeilen in probe: 64 | verschiedene Adressen in personen: 64
+Antwort 1, leere geburtsdatum in probe: 41 | Personen mit Geburtsdatum: 23
+Antwort 1, eindeutig über plz + geburtsdatum mit dem Filter auf vorhandene Geburtsdaten: 23 von 23
+Antwort 1, dieselbe Zählung ohne den Filter, über alle 64 Personen: 25
+Antwort 1, fehlende plz bei Personen mit Geburtsdatum: 0
+Antwort 1, Kontrollausgabe 3 zeigt Kombinationen mit mehr als 1 Person, hier: 0 | ihr Index enthält die Spalten ['plz', 'geburtsdatum']</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 1 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>probe</code> hat schon eine Zeile je Person, also zählen die Zeilen direkt Personen.</th>
+<td data-label="Umfang">an allen 64 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 64 Zeilen in <code>probe</code>, 64 verschiedene Adressen in <code>personen</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Fehlende Geburtsdaten scheiden aus, sonst zählen sich die 41 leeren Werte gegenseitig als gleiche Kombination.</th>
+<td data-label="Umfang">an allen 64 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 41 leere Werte, und ohne den Filter zählt dieselbe Zeile 25 statt 23 Personen, weil 2 Personen ohne Geburtsdatum mit ihrer <code>plz</code> allein stehen und fälschlich mitgezählt werden.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Mit <code>duplicated(keep=False)</code> und <code>~</code> ergeben sich die Personen, die allein stehen: 23 von 23.</th>
+<td data-label="Umfang">an den 23 Personen mit Geburtsdatum</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, 23 von 23, gleich der eigenen Zählung mit <code>value_counts</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">In <code>plz</code> kann bei Personen mit Geburtsdatum NaN stehen.</th>
+<td data-label="Umfang">an den 23 Personen</td>
+<td data-label="Ergebnis der Prüfung">Trifft nicht zu, 0 fehlende <code>plz</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Kontrollausgabe 3 zeigt die mehrfach vorkommenden Kombinationen.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Hier wäre sie leer (0 Kombinationen mit mehr als 1 Person). Bei einem Treffer würde sie aber <code>plz</code> und <code>geburtsdatum</code> zeigen, das widerspricht Regel 2.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist der Filter auf vorhandene Geburtsdaten mit <code>duplicated(subset=..., keep=False)</code>, geprüft gegen die eigene Zählung mit <code>value_counts</code>. Gestrichen ist die Kontrollausgabe 3, weil sie bei einem Treffer Werte aus einer Zeile ausgeben würde. An ihre Stelle tritt die Zahl der mehrfach vorkommenden Kombinationen.</p>
+<div class="notebook-zelle" id="zelle-42"><p class="kklein">Notebook Zelle 42, Ausführung 18: übernommene Zählung mit assert</p><pre><code>mit_datum = probe[probe["geburtsdatum"].notna()]
+einzigartig = ~mit_datum.duplicated(subset=["plz", "geburtsdatum"], keep=False)
+mehrfach_kombi = mit_datum.groupby(["plz", "geburtsdatum"]).size()
+print("Personen mit Geburtsdatum in der Probe-Tabelle:", len(mit_datum))
+print("Kombinationen aus plz und geburtsdatum:", len(mehrfach_kombi), "| davon mit mehr als 1 Person:", int((mehrfach_kombi &gt; 1).sum()))
+print("Personen, die allein ihre Kombination haben:", int(einzigartig.sum()), "von", len(mit_datum))
+assert int(einzigartig.sum()) == len(mit_datum) == 23</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 42">Personen mit Geburtsdatum in der Probe-Tabelle: 23
+Kombinationen aus plz und geburtsdatum: 23 | davon mit mehr als 1 Person: 0
+Personen, die allein ihre Kombination haben: 23 von 23</pre></div>
+<figure><a href="../bilder/w02t03-wiedererkennung.png"><img alt="Ausgeführte Notebook-Zellen 35 und 42 mit den Ausführungsnummern 16 und 18: je Zeile gezählt 18 Kombinationen mit genau 1 Zeile bei 29 Zeilen mit Geburtsdatum und 23 Personen, in der Probe-Tabelle 23 Kombinationen, keine davon mit mehr als 1 Person, und 23 von 23 Personen haben allein ihre Kombination" height="611" src="../bilder/w02t03-wiedererkennung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 35 und 42 (im Bild In [16] und In [18]): je Zeile 18, je Person 23 von 23.</figcaption></figure>
+<h3>Einzeln und kombiniert</h3>
+<p>Erst die Zählung zeigt, ob eine Spalte für sich genommen harmlos ist. Die Funktion nimmt eine Spaltenliste und zählt die Personen, deren Wertekombination kein anderer hat, zuerst je Spalte und dann gemeinsam.</p>
+<div class="notebook-zelle" id="zelle-45"><p class="kklein">Notebook Zelle 45, Ausführung 19: Funktion und Zählung</p><pre><code>def eindeutig_je_kombination(personentabelle, spalten):
+    """Zählt Personen (1 Zeile je Person), die mit den Werten der Spalten allein dastehen. Gibt (allein, Personen mit Werten) zurück."""
+    sicht = personentabelle.dropna(subset=spalten)
+    anzahl = sicht.value_counts(spalten)
+    return int((anzahl == 1).sum()), len(sicht)
+
+
+for spalten in (["ort"], ["plz"], ["geburtsdatum"], ["plz", "geburtsdatum"]):
+    allein, von = eindeutig_je_kombination(probe, spalten)
+    print("Personen allein über", " + ".join(spalten), ":", allein, "von", von, "Personen mit diesen Werten")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 45">Personen allein über ort : 0 von 64 Personen mit diesen Werten
+Personen allein über plz : 1 von 64 Personen mit diesen Werten
+Personen allein über geburtsdatum : 23 von 23 Personen mit diesen Werten
+Personen allein über plz + geburtsdatum : 23 von 23 Personen mit diesen Werten</pre></div>
+<p>Ergebnis: Der Ort allein macht niemanden eindeutig (0 von 64 Personen), die <code>plz</code> allein fast niemanden (1 von 64). Das volle Geburtsdatum dagegen ist schon einzeln eindeutig: 23 von 23 Personen. Zusammen mit der <code>plz</code> bleibt es bei 23 von 23. Einzeln harmlos stimmt in dieser Datei also nur für Ort und <code>plz</code>, nicht für das Geburtsdatum.</p>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 47</span>
+<p>Nein, anonym ist die Tabelle nach dem Entfernen von Name, Mail und Telefon nicht: 23 von 23 Personen mit Geburtsdatum lassen sich allein über <code>plz</code> und <code>geburtsdatum</code> wiederfinden. Gezählt wurde je Person, je Zeile wären es nur 18 gewesen, und das Geburtsdatum ist hier schon allein für alle 23 Personen eindeutig.</p>
+</div>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Zeit- und Freitextspalten</h2><p class="klede">Das Datum als möglicher Fingerabdruck.</p></div></div>
+<p>Auch Zeitangaben und Freitext können eine Person verraten, zum Beispiel über den Tag, an dem bestellt wurde. Die Zelle prüft darum zwei Dinge: wie viele Bestellungen allein über <code>datum</code>, Ort und Produkt eindeutig sind, und ob in irgendeiner Textspalte ein Wert länger als 3 Wörter ist. Sie zählt nur und zeigt keine Zeile.</p>
+<div class="notebook-zelle" id="zelle-50"><p class="kklein">Notebook Zelle 50, Ausführung 20: Zeitspalte und Freitext prüfen</p><pre><code>tag = pd.to_datetime(roh["datum"], format="%Y-%m-%d")
+print("datum im Format JJJJ-MM-TT:", int(roh["datum"].str.fullmatch(r"\d{4}-\d{2}-\d{2}").sum()), "von", len(roh), "Zeilen, ohne Uhrzeit | verschiedene Tage:", roh["datum"].nunique(), "| verschiedene Monate:", tag.dt.month.nunique())
+for spalten in (["datum"], ["datum", "ort"], ["datum", "ort", "produkt"]):
+    anzahl = roh.groupby(spalten).size()
+    print("Bestellungen, die allein über", " + ".join(spalten), "dastehen:", int((anzahl == 1).sum()), "von", len(roh), "Zeilen")
+woche = tag.dt.isocalendar().week
+for name, schluessel in (("Kalenderwoche + ort", [woche, roh["ort"]]), ("Kalenderwoche + ort + produkt", [woche, roh["ort"], roh["produkt"]])):
+    anzahl = roh.groupby(schluessel).size()
+    print("Mildere Variante, datum nur als", name, ":", int((anzahl == 1).sum()), "Bestellungen allein von", len(roh), "Zeilen")
+print("Freitextprüfung, je Textspalte verschiedene Werte und längster Wert in Wörtern:")
+for spalte in roh.columns:
+    if pd.api.types.is_string_dtype(roh[spalte]):
+        woerter = roh[spalte].dropna().str.split().str.len()
+        print(" ", spalte, "|", roh[spalte].nunique(), "verschiedene Werte |", int(woerter.max()), "Wörter")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 50">datum im Format JJJJ-MM-TT: 80 von 80 Zeilen, ohne Uhrzeit | verschiedene Tage: 29 | verschiedene Monate: 1
+Bestellungen, die allein über datum dastehen: 5 von 80 Zeilen
+Bestellungen, die allein über datum + ort dastehen: 63 von 80 Zeilen
+Bestellungen, die allein über datum + ort + produkt dastehen: 76 von 80 Zeilen
+Mildere Variante, datum nur als Kalenderwoche + ort : 6 Bestellungen allein von 80 Zeilen
+Mildere Variante, datum nur als Kalenderwoche + ort + produkt : 68 Bestellungen allein von 80 Zeilen
+Freitextprüfung, je Textspalte verschiedene Werte und längster Wert in Wörtern:
+  datum | 29 verschiedene Werte | 1 Wörter
+  kunde_name | 64 verschiedene Werte | 2 Wörter
+  kunde_email | 64 verschiedene Werte | 1 Wörter
+  kunde_telefon | 44 verschiedene Werte | 3 Wörter
+  strasse | 61 verschiedene Werte | 3 Wörter
+  plz | 13 verschiedene Werte | 1 Wörter
+  ort | 8 verschiedene Werte | 1 Wörter
+  geburtsdatum | 23 verschiedene Werte | 1 Wörter
+  ip_adresse | 79 verschiedene Werte | 1 Wörter
+  produkt | 8 verschiedene Werte | 3 Wörter</pre></div>
+<p>Ergebnis zu <code>datum</code>: Das Datum steht in 80 von 80 Zeilen als Tag ohne Uhrzeit, es gibt 29 verschiedene Tage in 1 Monat. Allein macht der Tag nur 5 von 80 Bestellungen eindeutig, zusammen mit dem Ort sind es 63 von 80 und mit dem Produkt 76 von 80 Bestellungen. Wer eine Bestellung kennt, etwa durch einen Beleg, findet sie also in der Tabelle und sieht über die spätere <code>kunde_id</code> alle weiteren Bestellungen derselben Person. Eine Kürzung auf die Kalenderwoche senkt Tag und Ort auf 6 von 80, mit dem Produkt bleiben es 68 von 80, und auf den Monat gekürzt bliebe nichts übrig, denn alle 80 Zeilen liegen im April. Die Zeitspalte ist damit ein Quasi-Identifikator.</p>
+<p>Ergebnis zum Freitext: Keine Textspalte hat einen Wert mit mehr als 3 Wörtern, die verschiedenen Werte sind Namen, Straßen, Adressen, Telefonnummern, Orte oder Produkte. Es gibt keine Spalte mit frei geschriebenen Sätzen, also keinen Freitext, der Dritte nennen könnte.</p>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">PII-Register und Plan</h2><p class="klede">13 Spalten, 9 Planzeilen vor dem ersten Eingriff.</p></div></div>
+<p>Das Register entscheidet vor dem ersten Eingriff für alle 13 Spalten, wie sie eingestuft und behandelt werden, jeweils mit einer Begründung aus Sicht des Marketings. Es hält Entscheidungen fest und enthält selbst keine Daten. Zur Einstufung gibt es 4 Stufen (direkte PII, Quasi-Identifikator, personenbezogener Grenzfall, keine PII), zur Behandlung 4 Maßnahmen (entfernen, pseudonymisieren, aggregieren, behalten).</p>
+<div aria-label="PII-Register mit 13 Spalten, Einstufung, Behandlung und Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Spalte</th>
+<th scope="col">Einstufung</th>
+<th scope="col">Behandlung</th>
+<th scope="col">Begründung (Stichwort, mit Blick auf das Marketing)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Spalte" scope="row"><code>bestell_id</code></th>
+<td data-label="Einstufung">personenbezogen (Grenzfall)</td>
+<td data-label="Behandlung">behalten</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Marketing zählt damit Bestellungen; die Nummer verweist nur über das Shop-System auf eine Person, im Zweifel wie PII dokumentiert</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>datum</code></th>
+<td data-label="Einstufung">Quasi-Identifikator (Zeitangabe, in K1 gemessen)</td>
+<td data-label="Behandlung">behalten</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">die 3 Fragen des Marketings brauchen kein Datum, die Aufgabe nennt die Spalte aber unter den erlaubten; tagesgenau ohne Uhrzeit, Risiko gemessen (63 von 80 Bestellungen über Tag und Ort allein), die Datei gilt deshalb als pseudonymisiert</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>kunde_name</code></th>
+<td data-label="Einstufung">direkte PII</td>
+<td data-label="Behandlung">entfernen</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Marketing braucht keinen Namen für Stadt, Altersgruppe oder Bestandskunden</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>kunde_email</code></th>
+<td data-label="Einstufung">direkte PII</td>
+<td data-label="Behandlung">pseudonymisieren</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Wiedererkennung nötig, Identität nicht (Marketing: Bestandskunden gegen Neukunden)</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>kunde_telefon</code></th>
+<td data-label="Einstufung">direkte PII</td>
+<td data-label="Behandlung">entfernen</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">kein Zweck für Marketing, keine seiner 3 Fragen braucht eine Telefonnummer</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>strasse</code></th>
+<td data-label="Einstufung">direkte PII (Postadresse)</td>
+<td data-label="Behandlung">entfernen</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Marketing braucht keine Anschrift, die Stadt reicht</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>plz</code></th>
+<td data-label="Einstufung">Quasi-Identifikator</td>
+<td data-label="Behandlung">entfernen</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">der Ort deckt den Zweck des Marketings, Umsatz je Stadt; plz und Geburtsdatum zusammen machen 23 von 23 Personen eindeutig</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>ort</code></th>
+<td data-label="Einstufung">Quasi-Identifikator (grob, 8 Orte)</td>
+<td data-label="Behandlung">behalten</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Umsatz je Stadt ist die erste Frage des Marketings; allein macht der Ort 0 von 64 Personen eindeutig</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>geburtsdatum</code></th>
+<td data-label="Einstufung">Quasi-Identifikator</td>
+<td data-label="Behandlung">aggregieren</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Altersgruppe deckt den Zweck (Marketing: Umsatz je Altersgruppe)</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>ip_adresse</code></th>
+<td data-label="Einstufung">personenbezogen (EuGH)</td>
+<td data-label="Behandlung">entfernen</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">kein Zweck (Marketing braucht keine IP-Adresse)</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>produkt</code></th>
+<td data-label="Einstufung">keine PII</td>
+<td data-label="Behandlung">behalten</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">sagt allein nichts über eine Person; Marketing wertet den Umsatz aus, in der Kombination mit Tag und Ort aber Teil eines Fingerabdrucks (K2)</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>menge</code></th>
+<td data-label="Einstufung">keine PII</td>
+<td data-label="Behandlung">behalten</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Marketing rechnet den Umsatz als menge mal preis_eur</td>
+</tr>
+<tr>
+<th data-label="Spalte" scope="row"><code>preis_eur</code></th>
+<td data-label="Einstufung">keine PII</td>
+<td data-label="Behandlung">behalten</td>
+<td data-label="Begründung (Stichwort, mit Blick auf das Marketing)">Marketing rechnet den Umsatz als menge mal preis_eur</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-54"><p class="kklein">Notebook Zelle 54, Ausführung 21: Register als Tabelle prüfen</p><pre><code>register = pd.DataFrame([
+    ('bestell_id', 'personenbezogen (Grenzfall)', 'behalten', 'Marketing zählt damit Bestellungen; die Nummer verweist nur über das Shop-System auf eine Person, im Zweifel wie PII dokumentiert'),
+    ('datum', 'Quasi-Identifikator (Zeitangabe, in K1 gemessen)', 'behalten', 'die 3 Fragen des Marketings brauchen kein Datum, die Aufgabe nennt die Spalte aber unter den erlaubten; tagesgenau ohne Uhrzeit, Risiko gemessen (63 von 80 Bestellungen über Tag und Ort allein), die Datei gilt deshalb als pseudonymisiert'),
+    ('kunde_name', 'direkte PII', 'entfernen', 'Marketing braucht keinen Namen für Stadt, Altersgruppe oder Bestandskunden'),
+    ('kunde_email', 'direkte PII', 'pseudonymisieren', 'Wiedererkennung nötig, Identität nicht (Marketing: Bestandskunden gegen Neukunden)'),
+    ('kunde_telefon', 'direkte PII', 'entfernen', 'kein Zweck für Marketing, keine seiner 3 Fragen braucht eine Telefonnummer'),
+    ('strasse', 'direkte PII (Postadresse)', 'entfernen', 'Marketing braucht keine Anschrift, die Stadt reicht'),
+    ('plz', 'Quasi-Identifikator', 'entfernen', 'der Ort deckt den Zweck des Marketings, Umsatz je Stadt; plz und Geburtsdatum zusammen machen 23 von 23 Personen eindeutig'),
+    ('ort', 'Quasi-Identifikator (grob, 8 Orte)', 'behalten', 'Umsatz je Stadt ist die erste Frage des Marketings; allein macht der Ort 0 von 64 Personen eindeutig'),
+    ('geburtsdatum', 'Quasi-Identifikator', 'aggregieren', 'Altersgruppe deckt den Zweck (Marketing: Umsatz je Altersgruppe)'),
+    ('ip_adresse', 'personenbezogen (EuGH)', 'entfernen', 'kein Zweck (Marketing braucht keine IP-Adresse)'),
+    ('produkt', 'keine PII', 'behalten', 'sagt allein nichts über eine Person; Marketing wertet den Umsatz aus, in der Kombination mit Tag und Ort aber Teil eines Fingerabdrucks (K2)'),
+    ('menge', 'keine PII', 'behalten', 'Marketing rechnet den Umsatz als menge mal preis_eur'),
+    ('preis_eur', 'keine PII', 'behalten', 'Marketing rechnet den Umsatz als menge mal preis_eur')
+], columns=["spalte", "einstufung", "behandlung", "begruendung"])
+print("Zeilen im Register:", len(register), "| leere Zellen:", int((register == "").sum().sum() + register.isna().sum().sum()))
+print("Spalten der Datei ohne Registerzeile:", sorted(set(roh.columns) - set(register["spalte"])), "| Registerzeilen ohne Spalte:", sorted(set(register["spalte"]) - set(roh.columns)))
+print("Begründungen, in denen der Abnehmer Marketing steht:", int(register["begruendung"].str.contains("Marketing").sum()), "von", len(register))
+print("Behandlungen:", register["behandlung"].value_counts().to_dict())
+assert len(register) == 13 and set(register["spalte"]) == set(roh.columns) and register["begruendung"].str.contains("Marketing").all()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 54">Zeilen im Register: 13 | leere Zellen: 0
+Spalten der Datei ohne Registerzeile: [] | Registerzeilen ohne Spalte: []
+Begründungen, in denen der Abnehmer Marketing steht: 13 von 13
+Behandlungen: {'behalten': 6, 'entfernen': 5, 'pseudonymisieren': 1, 'aggregieren': 1}</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 55</span>
+<p>Die <code>plz</code> fliegt, der <code>ort</code> bleibt. Der Ort deckt die erste Frage des Marketings (Umsatz je Stadt) und macht allein 0 von 64 Personen eindeutig, die <code>plz</code> dagegen ist ein Quasi-Identifikator, der mit dem Geburtsdatum zusammen 23 von 23 Personen eindeutig macht und für keine der 3 Fragen gebraucht wird. Am schwersten fiel <code>datum</code>: Das Marketing braucht für seine 3 Fragen kein Datum, die Aufgabe nennt die Spalte aber ausdrücklich unter den erlaubten, und gemessen ist sie ein Quasi-Identifikator (63 von 80 Bestellungen über Tag und Ort allein). Sie bleibt als Spalte stehen, und die Datei heißt deshalb pseudonymisiert, nicht anonym.</p>
+</div>
+<h3>Der Plan vor dem Code</h3>
+<p>Der Plan steht vor den Behandlungen und ist hier in 2 Teilen gesetzt: Zeilen 1 bis 5 und Zeilen 6 bis 9. Die Prio-Nummer ist die Reihenfolge der Ausführung. Die Spalte „Eingetroffen?“ ist nach dem Lauf ausgefüllt, und die Zelle „Plan gegen Messung“ in Kapitel 10 prüft jede Zahl des Plans mit <code>assert</code>.</p>
+<div aria-label="Plan, Zeilen 1 bis 5, mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund (mit Zahl)">B1: 7 von 13 Spalten mit Personenbezug, 13 Zeilen im Register</td>
+<td data-label="Regel">Register vor dem ersten Eingriff, Abnehmer Marketing</td>
+<td data-label="Begründung">ohne Register entscheidet jeder aus dem Bauch</td>
+<td data-label="Erwarteter Beleg">13 Registerzeilen, 0 leere Zellen, 5 Spalten mit entfernen</td>
+<td data-label="Eingetroffen?">ja: 13 Zeilen, 0 leere Zellen, 5 Spalten</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund (mit Zahl)">B2: 23 von 23 Personen über <code>plz</code> und <code>geburtsdatum</code> eindeutig</td>
+<td data-label="Regel"><code>plz</code> entfernen, <code>geburtsdatum</code> zu Gruppen</td>
+<td data-label="Begründung">Löschen von Name, E-Mail und Telefon reicht nicht</td>
+<td data-label="Erwarteter Beleg">23 von 23 je Person, je Zeile 18</td>
+<td data-label="Eingetroffen?">ja: 23 von 23, je Zeile 18</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund (mit Zahl)">5 Spalten laut Register mit entfernen</td>
+<td data-label="Regel"><code>drop</code> der Spalten laut Register</td>
+<td data-label="Begründung">Marketing braucht sie nicht</td>
+<td data-label="Erwarteter Beleg">8 Spalten, 80 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 8 Spalten, 80 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund (mit Zahl)">B3: 14 Personen mit mehr als 1 Bestellung (30 Zeilen, 4.465,70 Euro)</td>
+<td data-label="Regel">stabile IDs aus den sortierten E-Mail-Adressen, Zuordnung in eigener Datei</td>
+<td data-label="Begründung">Wiedererkennung ja, Identität nein</td>
+<td data-label="Erwarteter Beleg">3 Testzeilen mit bekannter Wahrheit gleich, 64 IDs, 64 Zeilen Mapping, Bestellung 3001 gleich <code>K0045</code>, 14 IDs mehr als 1-mal</td>
+<td data-label="Eingetroffen?">ja: Test gleich, 64, 64, K0045, 14</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund (mit Zahl)">B4: 51 Zeilen ohne Geburtsdatum (7.083,30 Euro)</td>
+<td data-label="Regel">Gruppe <code>unbekannt</code>, keine Zeile löschen</td>
+<td data-label="Begründung">gültige Bestellungen, ihr Umsatz zählt</td>
+<td data-label="Erwarteter Beleg">51 Zeilen <code>unbekannt</code>, 13, 9 und 7 Zeilen in den 3 Gruppen, Summe 80 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 51, 13, 9, 7, Summe 80</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="Plan, Zeilen 6 bis 9, mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund (mit Zahl)">Gegenrechnung: was ohne die Regeln herausgekäme</td>
+<td data-label="Regel">2 typische Abkürzungen und ihre Summe rechnen</td>
+<td data-label="Begründung">zeigt, was jede Regel wert ist</td>
+<td data-label="Erwarteter Beleg"><code>dropna</code> 29 Zeilen mit 5.142,80 Euro, nur Personen 64 Zeilen, beide zusammen 23 Zeilen</td>
+<td data-label="Eingetroffen?">ja: 29, 64 und 23 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund (mit Zahl)">Belege der Aufgabe</td>
+<td data-label="Regel">4 Ausgaben je 1 Zelle</td>
+<td data-label="Begründung">zeigt, dass nichts verloren ging</td>
+<td data-label="Erwarteter Beleg">0 PII-Spalten, 64 IDs, 80 Zeilen, Umsatz zweimal 12.226,10 Euro</td>
+<td data-label="Eingetroffen?">ja: 0, 64, 80, 12.226,10 Euro</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund (mit Zahl)">Export</td>
+<td data-label="Regel">Parquet schreiben und zurücklesen</td>
+<td data-label="Begründung">der Rück-Test zeigt, dass Typen und Inhalt bleiben</td>
+<td data-label="Erwarteter Beleg">80 Zeilen mal 8 Spalten, ohne PII-Spalte</td>
+<td data-label="Eingetroffen?">ja: 80 mal 8, 0 PII-Spalten</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund (mit Zahl)">Rohdatei unverändert</td>
+<td data-label="Regel">SHA256 gegen den Sollwert</td>
+<td data-label="Begründung">belegt, dass nur Kopien bearbeitet wurden</td>
+<td data-label="Erwarteter Beleg">Hash vorher gleich Hash nachher gleich Sollwert</td>
+<td data-label="Eingetroffen?">ja: gleich</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Entfernen</h2><p class="klede">5 Spalten laut Register.</p></div></div>
+<p>Von hier an wird nur noch die Arbeitskopie <code>df</code> verändert, die Rohtabelle im Speicher und die Datei auf der Platte bleiben unberührt. Welche Spalten wegfallen, liest der Code aus dem Register ab.</p>
+<div class="notebook-zelle" id="zelle-58"><p class="kklein">Notebook Zelle 58, Ausführung 22: Arbeitskopie</p><pre><code>df = roh.copy()
+print("Arbeitskopie, Zeilen und Spalten:", df.shape)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 58">Arbeitskopie, Zeilen und Spalten: (80, 13)</pre></div>
+<div class="notebook-zelle" id="zelle-61"><p class="kklein">Notebook Zelle 61, Ausführung 23: entfernen laut Register</p><pre><code>ENTFERNEN = register.loc[register["behandlung"] == "entfernen", "spalte"].tolist()   # das Register steuert den Code
+print("Laut Register zu entfernen:", ENTFERNEN)
+df = df.drop(columns=ENTFERNEN)
+nach_entfernen = df.shape
+print("Nach dem Entfernen, Zeilen und Spalten:", df.shape)
+print("Verbleibende Spalten:", list(df.columns))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 61">Laut Register zu entfernen: ['kunde_name', 'kunde_telefon', 'strasse', 'plz', 'ip_adresse']
+Nach dem Entfernen, Zeilen und Spalten: (80, 8)
+Verbleibende Spalten: ['bestell_id', 'datum', 'kunde_email', 'ort', 'geburtsdatum', 'produkt', 'menge', 'preis_eur']</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 62</span>
+<p><strong>Befund:</strong> 5 Spalten sind für das Marketing überflüssig und tragen Personenbezug (<code>kunde_name</code>, <code>kunde_telefon</code>, <code>strasse</code>, <code>plz</code>, <code>ip_adresse</code>). <strong>Regel:</strong> Entfernt wird, was im Register als entfernen steht, und der Code liest es dort ab. <strong>Begründung:</strong> Eine Spalte zu streichen ist das sicherste Mittel, wenn der Abnehmer sie nicht braucht. <strong>Beleg:</strong> <code>df</code> hat danach 8 Spalten und weiterhin 80 Zeilen.</p>
+</div>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Stabile Pseudonyme</h2><p class="klede">64 IDs, Test an 3 Zeilen, mit Copilot-Runde 2.</p></div></div>
+<p>Die E-Mail-Adresse wird durch eine <code>kunde_id</code> ersetzt. Das Marketing kann so wiederkehrende Kunden erkennen, ohne zu erfahren, um wen es geht. Eine ID gilt als stabil, wenn eine Person in jedem neuen Export dieselbe bekommt. Das gelingt, wenn die sortierten Adressen durchnummeriert werden, und misslingt, wenn die Nummern der Zeilenreihenfolge folgen: Dann wechselt der Wert einer Person von Export zu Export.</p>
+<h3>Copilot-Loop, Runde 2 (stabile IDs)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 2, wörtlich (Notebook Zelle 66)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 2"><span class="frage">Ich arbeite in pandas mit einem Bestell-Export in der Tabelle df, 80 Zeilen, eine Zeile je Bestellung. Die Spalte kunde_email ist Text, ohne fehlende Werte, mit 64 verschiedenen Werten. 14 dieser Adressen kommen mehr als einmal vor. Echte Adressen bekommst du nicht.
+Ich will die Spalte kunde_email durch eine Pseudonym-Spalte kunde_id ersetzen: Aus jeder Adresse wird ein Text der Form K0001, K0002 und so weiter (K plus 4 Ziffern). Die ID soll stabil sein: Dieselbe Person bekommt in jedem künftigen Export dieselbe ID, auch wenn die Zeilen in anderer Reihenfolge stehen. Die Zuordnung von Adresse zu ID will ich als eigene Tabelle mapping behalten und in einer eigenen Datei mapping_kunde_id.csv speichern.
+Erwartet: 64 verschiedene Werte in kunde_id, 64 Zeilen in mapping, und die Spalte kunde_email ist danach aus df entfernt.
+Gib mir den pandas-Code, davor je Ausgabe einen kurzen Text. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 2, wörtlich, noch ungeprüft, Beispieladressen gekürzt</span>
+<p>Der Code legt die Zuordnung in <code>mapping_kunde_id.csv</code> ab und liest sie bei jedem künftigen Export wieder ein. Ein Hash der Adresse wäre nicht geeignet: Bei vier Ziffern kollidieren 64 Werte leicht, und die Adressen ließen sich durch Ausprobieren zurückrechnen. Stabil wird die ID dadurch, dass bekannte Adressen ihre ID behalten und nur neue Adressen die nächsten freien Nummern bekommen. Die Zeilenreihenfolge im Export spielt dabei keine Rolle.</p>
+<p><strong>1. Bestehende Zuordnung laden oder neu anlegen</strong></p>
+<p>Beim ersten Lauf gibt es noch keine Datei, dann startet <code>mapping</code> leer. Bei späteren Exporten wird die Datei mit <code>dtype=str</code> gelesen, damit die IDs Text bleiben.</p>
+<pre><code class="language-python">import os
+import pandas as pd
+
+pfad = "mapping_kunde_id.csv"
+
+if os.path.exists(pfad):
+    mapping = pd.read_csv(pfad, dtype=str)
+else:
+    mapping = pd.DataFrame({"kunde_email": pd.Series(dtype=str),
+                            "kunde_id": pd.Series(dtype=str)})
+print("Bereits bekannte Adressen:", len(mapping))
+</code></pre>
+<p><strong>2. Neue Adressen ergänzen</strong></p>
+<p>Nur Adressen, die noch nicht im Mapping stehen, bekommen eine neue ID. Sie werden alphabetisch sortiert und ab der höchsten vorhandenen Nummer fortlaufend vergeben. Beim ersten Lauf ergibt das K0001 bis K0064.</p>
+<pre><code class="language-python">neu = sorted(set(df["kunde_email"]) - set(mapping["kunde_email"]))
+start = int(mapping["kunde_id"].str[1:].astype(int).max()) if len(mapping) else 0
+
+neu_mapping = pd.DataFrame({
+    "kunde_email": neu,
+    "kunde_id": [f"K{start + i + 1:04d}" for i in range(len(neu))],
+})
+mapping = pd.concat([mapping, neu_mapping], ignore_index=True)
+print("Neu vergebene IDs:", len(neu), "| Zeilen in mapping:", len(mapping))
+</code></pre>
+<p><strong>3. kunde_id einsetzen und kunde_email entfernen</strong></p>
+<p>Die neue Spalte kommt an die Stelle von <code>kunde_email</code>, alle anderen Spalten und Zeilen bleiben unverändert.</p>
+<pre><code class="language-python">zuordnung = dict(zip(mapping["kunde_email"], mapping["kunde_id"]))
+pos = df.columns.get_loc("kunde_email")
+df.insert(pos, "kunde_id", df["kunde_email"].map(zuordnung))
+df = df.drop(columns="kunde_email")
+print("Spalten:", list(df.columns))
+</code></pre>
+<p><strong>4. Mapping speichern</strong></p>
+<p>Die Datei wird mit den Adressen im Klartext geschrieben, weil sie die Zuordnung ja festhalten soll. Bewahre sie getrennt von <code>df</code> und den Auswertungen auf, sonst hebt sie die Pseudonymisierung wieder auf.</p>
+<pre><code class="language-python">mapping.to_csv(pfad, index=False, encoding="utf-8")
+print("Gespeichert:", os.path.abspath(pfad))
+</code></pre>
+<p><strong>5. Kontrolle gegen die Erwartung</strong></p>
+<p>Hier siehst du, ob 64 verschiedene IDs, 64 Mapping-Zeilen, keine fehlenden IDs und keine Spalte <code>kunde_email</code> mehr vorliegen.</p>
+<pre><code class="language-python">print("Verschiedene kunde_id:", df["kunde_id"].nunique())
+print("Zeilen in mapping:", len(mapping))
+print("Fehlende kunde_id:", df["kunde_id"].isna().sum())
+print("kunde_email noch in df:", "kunde_email" in df.columns)
+print("Zeilen in df:", len(df))
+</code></pre>
+<p>Die Adressen werden exakt so verglichen, wie sie im Export stehen. Wenn dieselbe Person einmal mit <code>Max@...</code> und einmal mit <code>max@...</code> auftaucht, bekommt sie zwei IDs. Bei genau 64 verschiedenen Werten stimmt das mit deiner Erwartung überein. Willst du Groß-/Kleinschreibung und Leerzeichen vereinheitlichen, müsste das vor Schritt 2 als Schlüsselbildung ergänzt werden.</p>
+</div>
+<div class="notebook-zelle" id="zelle-68"><p class="kklein">Notebook Zelle 68, Ausführung 24: Aussagen der Antwort prüfen, nur an Kopien und erfundenen Werten</p><pre><code># Prüfung der Aussagen aus Antwort 2: nur an Kopien und an erfundenen Werten, df und alle Dateien bleiben unverändert
+def antwort2_vergabe(adressen, mapping_alt):
+    """Schritt 2 der Antwort als Funktion: nur Adressen ohne ID bekommen die nächste freie Nummer, alphabetisch sortiert."""
+    neu = sorted(set(adressen) - set(mapping_alt["kunde_email"]))
+    start = int(mapping_alt["kunde_id"].str[1:].astype(int).max()) if len(mapping_alt) else 0
+    neu_mapping = pd.DataFrame({"kunde_email": neu, "kunde_id": [f"K{start + i + 1:04d}" for i in range(len(neu))]})
+    return pd.concat([mapping_alt, neu_mapping], ignore_index=True)
+
+
+leer = pd.DataFrame({"kunde_email": pd.Series(dtype=str), "kunde_id": pd.Series(dtype=str)})
+lauf1 = antwort2_vergabe(df["kunde_email"], leer)
+kursweg = {mail: f"K{i:04d}" for i, mail in enumerate(sorted(df["kunde_email"].unique()), start=1)}
+print("Antwort 2, 1. Lauf mit leerem mapping: IDs", lauf1["kunde_id"].nunique(), "| Zeilen mit gleicher ID wie der sortierte Kursweg:", int((df["kunde_email"].map(dict(zip(lauf1["kunde_email"], lauf1["kunde_id"]))) == df["kunde_email"].map(kursweg)).sum()), "von", len(df), "Zeilen")
+alt2 = pd.DataFrame({"kunde_email": ["person-b"], "kunde_id": ["K0001"]})
+lauf2 = dict(zip(*[antwort2_vergabe(["person-a", "person-b"], alt2)[c] for c in ("kunde_email", "kunde_id")]))
+sortiert2 = {w: f"K{i:04d}" for i, w in enumerate(sorted(["person-a", "person-b"]), start=1)}
+print("Antwort 2, Fortschreiben mit erfundenen Werten: person-b behält K0001:", lauf2["person-b"] == "K0001", "| im sortierten Weg bekäme person-b:", sortiert2["person-b"])
+gespeichert = hashlib.sha256("person-a".encode()).hexdigest()
+print("Hash über eine Kandidatenliste zurückgerechnet (erfundene Werte):", [k for k in ["person-c", "person-a", "person-b"] if hashlib.sha256(k.encode()).hexdigest() == gespeichert])
+verkuerzt = [int(hashlib.sha256(a.encode()).hexdigest(), 16) % 10000 for a in sorted(df["kunde_email"].unique())]
+keine_kollision = 1.0
+for i in range(len(verkuerzt)):
+    keine_kollision *= 1 - i / 10000
+print("Hash auf 4 Ziffern verkürzt, Kollisionen bei", len(verkuerzt), "Adressen:", len(verkuerzt) - len(set(verkuerzt)), "| rechnerisch mindestens 1 Kollision mit", round(100 * (1 - keine_kollision), 1), "Prozent")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">Antwort 2, 1. Lauf mit leerem mapping: IDs 64 | Zeilen mit gleicher ID wie der sortierte Kursweg: 80 von 80 Zeilen
+Antwort 2, Fortschreiben mit erfundenen Werten: person-b behält K0001: True | im sortierten Weg bekäme person-b: K0002
+Hash über eine Kandidatenliste zurückgerechnet (erfundene Werte): ['person-a']
+Hash auf 4 Ziffern verkürzt, Kollisionen bei 64 Adressen: 1 | rechnerisch mindestens 1 Kollision mit 18.3 Prozent</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 2 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Beim ersten Lauf ergibt die Vergabe K0001 bis K0064 über alphabetisch sortierte Adressen.</th>
+<td data-label="Umfang">an allen 80 Zeilen, an einer Kopie</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 64 IDs, und in 80 von 80 Zeilen ist die ID gleich dem sortierten Weg der Aufgabe.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bekannte Adressen behalten ihre ID, neue bekommen die nächsten freien Nummern, auch bei anderer Zeilenreihenfolge.</th>
+<td data-label="Umfang">an 2 erfundenen Werten</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: person-b behält K0001, im sortierten Weg würde sie K0002 bekommen. Das Fortschreiben ist also die stabilere Form, braucht aber eine gespeicherte Datei als Quelle.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Ein Hash der Adresse wäre nicht geeignet, die Adressen ließen sich durch Ausprobieren zurückrechnen.</th>
+<td data-label="Umfang">an 3 erfundenen Kandidaten</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: der Hash von person-a wird über die Kandidatenliste gefunden.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei 4 Ziffern kollidieren 64 Werte leicht.</th>
+<td data-label="Umfang">an den 64 echten Adressen, auf 4 Ziffern verkürzt</td>
+<td data-label="Ergebnis der Prüfung">Teilweise: 1 Kollision in diesen Daten, rechnerisch 18,3 Prozent Wahrscheinlichkeit für mindestens 1. Ob das „leicht“ ist, ist Wertung.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die ID verrät, wo die Adresse alphabetisch steht.</th>
+<td data-label="Umfang">an allen 64 Zeilen der Mapping-Datei, unten gemessen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: In der Mapping-Datei laufen die Adressen in der Reihenfolge der IDs.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Zeilenreihenfolge des Exports spielt keine Rolle.</th>
+<td data-label="Umfang">an den 3 Testzeilen weiter unten</td>
+<td data-label="Ergebnis der Prüfung">Wird dort mit bekannter Wahrheit geprüft.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist die sortierte Vergabe von <code>K</code> plus 4 Ziffern, geprüft gleich dem Weg der Aufgabe. Nicht übernommen ist das Laden einer vorhandenen Zuordnungsdatei: Das Ergebnis hinge dann vom Zustand einer Datei ab, und diese Aufgabe hat nur 1 Export. Der Hinweis bleibt als Grenze stehen: Stabil über mehrere Exporte ist die sortierte Vergabe nur bei gleicher Adressmenge, bei einem fortgeschriebenen Mapping auch darüber hinaus. Die Position der neuen Spalte (<code>insert</code> an die Stelle der E-Mail) ändert nichts am Inhalt und wird nicht übernommen.</p>
+<h3>Die Funktion an 3 Testzeilen mit bekannter Wahrheit prüfen</h3>
+<p>Bevor die Funktion an den 80 Zeilen läuft, bekommt sie 3 selbst gebaute Zeilen mit erfundenen Werten, deren richtiges Ergebnis vorher feststeht. Die Zeilen 1 und 2 sind dieselbe Person, Zeile 3 ist eine andere. Die Zelle vergleicht außerdem mit umgekehrter Zeilenreihenfolge und mit einer Nummerierung nach Zeilenreihenfolge, die den Test bestehen dürfte, wenn er nichts unterscheiden könnte.</p>
+<div class="notebook-zelle" id="zelle-71"><p class="kklein">Notebook Zelle 71, Ausführung 25: Test mit bekannter Wahrheit</p><pre><code>def pseudonym_mapping(werte, praefix="K", stellen=4):
+    """Stabile Pseudonyme: die verschiedenen Werte alphabetisch sortieren und von 1 an durchnummerieren (K0001, K0002, ...)."""
+    werte = list(werte)
+    if any(pd.isna(w) for w in werte):
+        raise ValueError("Fehlende Werte lassen sich nicht pseudonymisieren")
+    return {w: f"{praefix}{nr:0{stellen}d}" for nr, w in enumerate(sorted(set(werte)), start=1)}
+
+
+test = pd.DataFrame({"bestell_id": [1, 2, 3], "kunde": ["person-b", "person-b", "person-a"]})
+wahrheit = ["K0002", "K0002", "K0001"]
+abbildung = pseudonym_mapping(test["kunde"])
+ids = test["kunde"].map(abbildung).tolist()
+print("Testzeilen, erwartet", wahrheit, "| gemessen", ids, "| gleich:", ids == wahrheit)
+print("Gleiche Person, gleiches Pseudonym (Zeile 1 und 2):", ids[0] == ids[1])
+print("Verschiedene Personen, verschiedene Pseudonyme (Zeile 1 und 3):", ids[0] != ids[2])
+print("Wiederholung gibt dasselbe:", pseudonym_mapping(test["kunde"]) == abbildung)
+umgekehrt_ids = test.iloc[::-1]["kunde"].map(pseudonym_mapping(test.iloc[::-1]["kunde"])).tolist()[::-1]
+print("Zeilen in umgekehrter Reihenfolge, dieselben IDs je Person:", umgekehrt_ids == ids)
+nach_reihenfolge = (pd.factorize(test["kunde"])[0] + 1).tolist()
+nach_reihenfolge_umgekehrt = (pd.factorize(test.iloc[::-1]["kunde"])[0] + 1).tolist()[::-1]
+print("Gegenprobe, Nummerierung nach Zeilenreihenfolge (factorize): Zeile 1 gleich der Wahrheit:", nach_reihenfolge[0] == 2, "| bei umgekehrter Reihenfolge dieselben Nummern:", nach_reihenfolge == nach_reihenfolge_umgekehrt)
+grenze = pseudonym_mapping(["person-0"] + list(test["kunde"]))
+print("Grenze: mit 1 zusätzlichen Adresse, die alphabetisch vorn liegt, wird aus K0001 für person-a nun", grenze["person-a"], "| stabil nur bei gleicher Adressmenge")
+assert ids == wahrheit and umgekehrt_ids == ids</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 71">Testzeilen, erwartet ['K0002', 'K0002', 'K0001'] | gemessen ['K0002', 'K0002', 'K0001'] | gleich: True
+Gleiche Person, gleiches Pseudonym (Zeile 1 und 2): True
+Verschiedene Personen, verschiedene Pseudonyme (Zeile 1 und 3): True
+Wiederholung gibt dasselbe: True
+Zeilen in umgekehrter Reihenfolge, dieselben IDs je Person: True
+Gegenprobe, Nummerierung nach Zeilenreihenfolge (factorize): Zeile 1 gleich der Wahrheit: False | bei umgekehrter Reihenfolge dieselben Nummern: False
+Grenze: mit 1 zusätzlichen Adresse, die alphabetisch vorn liegt, wird aus K0001 für person-a nun K0002 | stabil nur bei gleicher Adressmenge</pre></div>
+<p>Ergebnis: Die 3 Testzeilen bekommen <code>K0002</code>, <code>K0002</code> und <code>K0001</code>, genau die vorher festgelegte Wahrheit. Dieselbe Person bekommt dasselbe Pseudonym, verschiedene Personen bekommen verschiedene, die Wiederholung gibt dasselbe, und auch bei umgekehrter Zeilenreihenfolge bleibt jede Person bei ihrer ID. Die Nummerierung nach Zeilenreihenfolge besteht denselben Test nicht: Sie gibt der ersten Zeile <code>K0001</code> statt <code>K0002</code> und ändert sich mit der Reihenfolge. Der Test kann also richtig von falsch unterscheiden. Die Grenze gilt für beide Wege: Kommt eine Adresse hinzu, die alphabetisch vorn liegt, verschieben sich die IDs der anderen.</p>
+<p>Die Zuordnung aus den 64 echten Adressen wird in einer eigenen Datei gespeichert, getrennt von allem, was weitergegeben wird. Die Tabelle erscheint in keiner Ausgabe.</p>
+<div class="notebook-zelle" id="zelle-74"><p class="kklein">Notebook Zelle 74, Ausführung 26: Mapping speichern und zurücklesen</p><pre><code>abbildung = pseudonym_mapping(df["kunde_email"])
+mapping = pd.DataFrame({"kunde_email": list(abbildung.keys()), "kunde_id": list(abbildung.values())})
+MAPPING_PFAD = Path("mapping_kunde_id.csv")
+mapping.to_csv(MAPPING_PFAD, index=False, lineterminator="\n")
+mapping_datei = pd.read_csv(MAPPING_PFAD, dtype=str)
+print("Mapping gespeichert und zurückgelesen, Zeilen und Spalten:", mapping_datei.shape, "| Datei gleich dem Mapping im Speicher:", mapping_datei.equals(mapping.astype(str)))
+print("Adressen in der Reihenfolge der IDs alphabetisch sortiert:", mapping_datei["kunde_email"].is_monotonic_increasing)
+print("IDs sind Text mit führenden Nullen, Form K plus 4 Ziffern:", int(mapping_datei["kunde_id"].str.fullmatch(r"K\d{4}").sum()), "von", len(mapping_datei), "Zeilen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 74">Mapping gespeichert und zurückgelesen, Zeilen und Spalten: (64, 2) | Datei gleich dem Mapping im Speicher: True
+Adressen in der Reihenfolge der IDs alphabetisch sortiert: True
+IDs sind Text mit führenden Nullen, Form K plus 4 Ziffern: 64 von 64 Zeilen</pre></div>
+<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 27: kunde_id einsetzen, Gegenprobe zurück zur Adresse</p><pre><code>df["kunde_id"] = df["kunde_email"].map(abbildung)
+rueck = df["kunde_id"].map(dict(zip(mapping_datei["kunde_id"], mapping_datei["kunde_email"])))   # Gegenprobe zurück zur Adresse über die gespeicherte Datei
+print("Gegenprobe zurück zur Adresse über die gespeicherte Datei:", int((rueck == roh["kunde_email"]).sum()), "von", len(df), "Zeilen gleich der Rohdatei")
+print("Zeilen ohne kunde_id:", int(df["kunde_id"].isna().sum()))
+df = df.drop(columns=["kunde_email"])
+print("Zeilen und Spalten nach dem Ersetzen:", df.shape)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">Gegenprobe zurück zur Adresse über die gespeicherte Datei: 80 von 80 Zeilen gleich der Rohdatei
+Zeilen ohne kunde_id: 0
+Zeilen und Spalten nach dem Ersetzen: (80, 8)</pre></div>
+<div class="notebook-zelle" id="zelle-76"><p class="kklein">Notebook Zelle 76, Ausführung 28: 64 IDs, 14 mehrfach, Bestellung 3001</p><pre><code>print("Verschiedene Werte in kunde_id:", df["kunde_id"].nunique(), "| Zeilen in der Mapping-Tabelle:", len(mapping_datei))
+print("IDs, die mehr als 1-mal vorkommen:", int((df["kunde_id"].value_counts() &gt; 1).sum()))
+print("Bestellung 3001 hat die ID:", df.loc[df["bestell_id"] == 3001, "kunde_id"].iloc[0], "| in der Reihenfolge der Zeilen nummeriert wäre es K0001")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 76">Verschiedene Werte in kunde_id: 64 | Zeilen in der Mapping-Tabelle: 64
+IDs, die mehr als 1-mal vorkommen: 14
+Bestellung 3001 hat die ID: K0045 | in der Reihenfolge der Zeilen nummeriert wäre es K0001</pre></div>
+<figure><a href="../bilder/w02t03-pseudonyme.png"><img alt="Ausgeführte Notebook-Zellen 71 und 76 mit den Ausführungsnummern 25 und 28: Die 3 Testzeilen bekommen K0002, K0002 und K0001 und damit die vorher festgelegte Wahrheit, die Nummerierung nach Zeilenreihenfolge besteht den Test nicht, es gibt 64 verschiedene kunde_id bei 64 Zeilen im Mapping, 14 IDs kommen mehr als 1 Mal vor, und Bestellung 3001 hat K0045 statt K0001" height="1346" src="../bilder/w02t03-pseudonyme.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 71 und 76 (im Bild In [25] und In [28]): der Test an 3 Zeilen und die Zahlen der 80 Zeilen.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 78</span>
+<p><strong>Befund:</strong> Die 64 verschiedenen E-Mail-Adressen sind direkte PII, und 14 Personen kommen mit 30 Zeilen mehrfach vor. <strong>Regel:</strong> Aus den sortierten Adressen wird <code>K</code> plus 4 Ziffern vergeben, die Zuordnung liegt in der eigenen Datei <code>mapping_kunde_id.csv</code>, und <code>kunde_email</code> verschwindet aus <code>df</code>. <strong>Begründung:</strong> Wiedererkennung ist nötig, damit das Marketing Bestandskunden findet, die Identität nicht. <strong>Beleg:</strong> 64 IDs und 64 Zeilen im Mapping, 14 IDs mit mehr als 1 Bestellung, Bestellung 3001 mit <code>K0045</code> statt <code>K0001</code>, die 3 Testzeilen gleich der Wahrheit und die Gegenprobe zurück zur Adresse in 80 von 80 Zeilen.</p>
+<p><strong>Zur Mapping-Datei:</strong> Im Betrieb gehört sie in einen eigenen, zugriffsgeschützten Speicher, weit weg von dem, was ans Marketing geht. Sie führt jede E-Mail-Adresse neben ihrer ID und ist deshalb selbst personenbezogen: Wer Export und Datei besitzt, kann jede <code>kunde_id</code> zurück zur Person auflösen.</p>
+</div>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Altersgruppen</h2><p class="klede">51 Zeilen unbekannt, keine gelöscht, mit Copilot-Runde 3.</p></div></div>
+<p>Das Geburtsdatum wird zur Altersgruppe, berechnet zum festen Stichtag 30.04.2026 mit den Gruppen 18 bis 29, 30 bis 44, 45 bis 59 und 60 plus. In 51 Zeilen fehlt das Datum. Diese Zeilen erhalten die Gruppe <code>unbekannt</code> und bleiben erhalten, denn es sind gültige Bestellungen mit Umsatz. Zuvor wird geprüft, ob dieselbe Person in einer anderen Zeile ein Geburtsdatum hat, das sich übernehmen ließe.</p>
+<div class="notebook-zelle" id="zelle-81"><p class="kklein">Notebook Zelle 81, Ausführung 29: Vergleichswert in der Datei gesucht</p><pre><code>je_person = roh.groupby("kunde_email")["geburtsdatum"]
+teilweise = int(((je_person.count() &gt; 0) &amp; (je_person.count() &lt; je_person.size())).sum())
+print("Personen mit Geburtsdatum in einer Zeile und leer in einer anderen:", teilweise, "| Personen ganz ohne Geburtsdatum:", int((je_person.count() == 0).sum()), "| Personen mit Geburtsdatum:", int((je_person.count() &gt; 0).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 81">Personen mit Geburtsdatum in einer Zeile und leer in einer anderen: 0 | Personen ganz ohne Geburtsdatum: 41 | Personen mit Geburtsdatum: 23</pre></div>
+<p>Ergebnis: Bei 0 Personen steht das Geburtsdatum in einer Zeile und fehlt in einer anderen. 41 Personen haben in keiner Zeile ein Geburtsdatum, 23 Personen in allen ihren Zeilen. Ein Vergleichswert in der Datei existiert nicht, deshalb wird nichts ergänzt: Die 51 Zeilen werden als <code>unbekannt</code> geführt.</p>
+<h3>Copilot-Loop, Runde 3 (Altersgruppen)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 3, wörtlich (Notebook Zelle 84) (Gruppenetiketten hier mit Bindestrich)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 3"><span class="frage">Ich arbeite in pandas mit einem Bestell-Export in der Tabelle df, 80 Zeilen. Die Spalte geburtsdatum ist Text im Format JJJJ-MM-TT, erfundener Beispielwert für die Schreibweise: "1980-01-31". Sie ist nur in 29 von 80 Zeilen gefüllt, in 51 Zeilen steht NaN.
+Ich will daraus die Spalte altersgruppe machen. Das Alter wird zu einem festen Stichtag berechnet, dem 30.04.2026. Die Gruppen heißen 18-29, 30-44, 45-59 und 60+. Zeilen ohne Geburtsdatum bekommen die Gruppe "unbekannt". Danach wird geburtsdatum aus df entfernt.
+Mein erster Versuch mit pd.cut ließ die Gruppe in genau diesen 51 Zeilen leer (NaN).
+Erwartet: df hat danach weiterhin 80 Zeilen, und in altersgruppe steht "unbekannt" 51-mal, 30-44 13-mal, 45-59 9-mal und 18-29 7-mal.
+Gib mir den pandas-Code, davor je Ausgabe einen kurzen Text. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 3, wörtlich, noch ungeprüft</span>
+<p>Schritte 1 bis 4 berechnen das Alter zum Stichtag und setzen die Gruppen. Danach folgen die Kontrollen. Der Fehler aus deinem ersten Versuch entsteht, weil <code>pd.cut</code> für fehlende Werte immer NaN liefert. Deshalb wird "unbekannt" erst nach dem Zuschneiden gesetzt, und zwar nur dort, wo das Alter fehlt.</p>
+<p><strong>1. Geburtsdatum in Datumswerte umwandeln</strong></p>
+<p>Ungültige Texte würden bei <code>errors="coerce"</code> stillschweigend zu NaT. Deshalb wird gleich gegengeprüft, dass genau die 51 leeren Zeilen ohne Datum bleiben. <code>df</code> selbst ändert sich dabei nicht.</p>
+<pre><code class="language-python">import numpy as np
+import pandas as pd
+
+geb = pd.to_datetime(df["geburtsdatum"], format="%Y-%m-%d", errors="coerce")
+print("Ohne Datum:", geb.isna().sum(), "| davon ursprünglich leer:", df["geburtsdatum"].isna().sum())
+</code></pre>
+<p><strong>2. Alter in vollen Jahren zum Stichtag 30.04.2026</strong></p>
+<p>Vom Jahresunterschied wird 1 abgezogen, wenn der Geburtstag im Jahr 2026 nach dem 30.04. liegt. Wer genau am 30.04. Geburtstag hat, zählt schon als älter.</p>
+<pre><code class="language-python">stichtag = pd.Timestamp("2026-04-30")
+alter = (stichtag.year - geb.dt.year
+         - ((geb.dt.month * 100 + geb.dt.day) &gt; (stichtag.month * 100 + stichtag.day)).astype(int))
+print(alter.describe())
+</code></pre>
+<p><strong>3. Altersgruppen bilden, fehlende Geburtsdaten als "unbekannt"</strong></p>
+<p><code>right=False</code> macht die Grenzen links geschlossen: 18 bis 29, 30 bis 44, 45 bis 59, ab 60. Die Umwandlung in <code>object</code> ist nötig, weil in eine Kategorie-Spalte kein neuer Wert wie "unbekannt" geschrieben werden kann.</p>
+<pre><code class="language-python">gruppe = pd.cut(alter, bins=[18, 30, 45, 60, np.inf], right=False,
+                labels=["18-29", "30-44", "45-59", "60+"]).astype(object)
+gruppe = gruppe.where(alter.notna(), "unbekannt")
+</code></pre>
+<p><strong>4. Spalte an die Stelle von geburtsdatum setzen und geburtsdatum entfernen</strong></p>
+<pre><code class="language-python">pos = df.columns.get_loc("geburtsdatum")
+df.insert(pos, "altersgruppe", gruppe)
+df = df.drop(columns="geburtsdatum")
+print("Zeilen in df:", len(df))
+</code></pre>
+<p><strong>5. Verteilung gegen die Erwartung prüfen</strong></p>
+<p>Erwartet sind unbekannt 51, 30-44 13, 45-59 9 und 18-29 7.</p>
+<pre><code class="language-python">print(df["altersgruppe"].value_counts(dropna=False))
+</code></pre>
+<p><strong>6. Kontrolle auf Personen unter 18</strong></p>
+<p>Unter 18-Jährige fallen aus allen vier Gruppen und blieben als NaN stehen. Sie würden also nicht als "unbekannt" getarnt, sondern hier sichtbar. Erwartet ist 0.</p>
+<pre><code class="language-python">print("Bekanntes Alter, aber keine Gruppe:", df["altersgruppe"].isna().sum())
+</code></pre>
+<p>Die 80 Zeilen bleiben erhalten, weil nur eine Spalte ergänzt und eine entfernt wird. Die Erwartung geht auf, wenn die Summe 51 + 13 + 9 + 7 = 80 ergibt. Das heißt, in den 29 gefüllten Zeilen gibt es weder Personen ab 60 noch unter 18.</p>
+</div>
+<div class="notebook-zelle" id="zelle-86"><p class="kklein">Notebook Zelle 86, Ausführung 30: Aussagen der Antwort prüfen (Gruppenetiketten hier mit Bindestrich)</p><pre><code># Prüfung der Aussagen aus Antwort 3: nur an Kopien, df und roh bleiben unverändert
+import numpy as np
+
+geb_c = pd.to_datetime(roh["geburtsdatum"], format="%Y-%m-%d", errors="coerce")
+stichtag_c = pd.Timestamp("2026-04-30")
+alter_antwort = stichtag_c.year - geb_c.dt.year - ((geb_c.dt.month * 100 + geb_c.dt.day) &gt; (stichtag_c.month * 100 + stichtag_c.day)).astype(int)
+alter_kurs = ((stichtag_c - geb_c).dt.days / 365.25) // 1
+gruppe_antwort = pd.cut(alter_antwort, bins=[18, 30, 45, 60, np.inf], right=False, labels=["18-29", "30-44", "45-59", "60+"]).astype(object)
+gruppe_antwort = gruppe_antwort.where(alter_antwort.notna(), "unbekannt")
+gruppe_kurs = pd.cut(alter_kurs, bins=[17, 29, 44, 59, 120], labels=["18-29", "30-44", "45-59", "60+"]).astype(object).fillna("unbekannt")
+print("Antwort 3, ohne Datum nach der Umwandlung:", int(geb_c.isna().sum()), "| davon ursprünglich leer:", int(roh["geburtsdatum"].isna().sum()))
+print("Antwort 3, Alter gleich dem Kursweg in", int(((alter_antwort == alter_kurs) &amp; geb_c.notna()).sum()), "von", int(geb_c.notna().sum()), "Zeilen mit Geburtsdatum")
+print("Antwort 3, Gruppe gleich dem Kursweg in", int((gruppe_antwort == gruppe_kurs).sum()), "von", len(roh), "Zeilen | Verteilung:", gruppe_antwort.value_counts().to_dict())
+print("Antwort 3, bekanntes Alter ohne Gruppe:", int(gruppe_antwort.isna().sum()))
+print("Antwort 3, kleinstes und größtes Alter:", int(alter_antwort.min()), "und", int(alter_antwort.max()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 86">Antwort 3, ohne Datum nach der Umwandlung: 51 | davon ursprünglich leer: 51
+Antwort 3, Alter gleich dem Kursweg in 29 von 29 Zeilen mit Geburtsdatum
+Antwort 3, Gruppe gleich dem Kursweg in 80 von 80 Zeilen | Verteilung: {'unbekannt': 51, '30-44': 13, '45-59': 9, '18-29': 7}
+Antwort 3, bekanntes Alter ohne Gruppe: 0
+Antwort 3, kleinstes und größtes Alter: 21 und 58</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 3 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>pd.cut</code> liefert für fehlende Werte immer NaN, deshalb wird <code>unbekannt</code> erst danach gesetzt.</th>
+<td data-label="Umfang">an den 51 leeren Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: ohne Datum nach der Umwandlung 51, alle 51 waren schon leer.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Das Alter in vollen Jahren über Jahr, Monat und Tag ist das richtige Alter zum Stichtag.</th>
+<td data-label="Umfang">an den 29 Zeilen mit Geburtsdatum</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, ist aber nicht nötig: Der Weg der Aufgabe (<code>dt.days / 365.25</code>) gibt in 29 von 29 Zeilen dasselbe Alter.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Grenzen 18, 30, 45, 60 und <code>np.inf</code> mit <code>right=False</code> ergeben dieselben Gruppen.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 80 von 80 Zeilen mit derselben Gruppe wie der Weg der Aufgabe, Verteilung 51, 13, 9 und 7 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Wer jünger als 18 ist, bleibt NaN und fällt so auf.</th>
+<td data-label="Umfang">an den 29 Zeilen mit Geburtsdatum</td>
+<td data-label="Ergebnis der Prüfung">Stimmt in der Sache, hier ohne Fall: bekanntes Alter ohne Gruppe 0, kleinstes Alter 21.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Spalte wird mit <code>insert</code> an die Stelle von <code>geburtsdatum</code> gesetzt.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: ändert nichts am Inhalt.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen sind das explizite Format <code>%Y-%m-%d</code> mit der Gegenzählung (ohne Datum nach der Umwandlung gleich ursprünglich leer) und die Kontrolle auf bekanntes Alter ohne Gruppe. Gestrichen ist der Weg über <code>numpy</code> mit <code>np.inf</code> und die Altersrechnung über Monat und Tag, weil der Weg der Aufgabe in allen 29 Zeilen dasselbe Alter und in allen 80 Zeilen dieselbe Gruppe gibt und ohne Zusatzpaket auskommt. Beim Weg der Aufgabe gilt die Grenze: Ein Alter unter 18 würde still leer, deshalb prüft die Funktion unten genau diesen Fall.</p>
+<div class="notebook-zelle" id="zelle-88"><p class="kklein">Notebook Zelle 88, Ausführung 31: Funktion mit Bericht und assert (Gruppenetiketten hier mit Bindestrich)</p><pre><code>def altersgruppen_zum_stichtag(geburtsdaten, stichtag, format="%Y-%m-%d"):
+    """Alter zum festen Stichtag in Gruppen (Weg des Kursmaterials). Gibt Gruppen als Text und einen Bericht mit Zählungen zurück."""
+    datum = pd.to_datetime(geburtsdaten, format=format, errors="coerce")
+    alter = ((stichtag - datum).dt.days / 365.25) // 1
+    gruppe = pd.cut(alter, bins=[17, 29, 44, 59, 120], labels=["18-29", "30-44", "45-59", "60+"])
+    bericht = {
+        "leer_vorher": int(geburtsdaten.isna().sum()),
+        "ohne_datum_nach_umwandlung": int(datum.isna().sum()),
+        "ohne_gruppe": int(gruppe.isna().sum()),
+        "bekanntes_alter_ohne_gruppe": int((gruppe.isna() &amp; datum.notna()).sum()),
+    }
+    return gruppe.astype(object).where(gruppe.notna(), "unbekannt").astype("str"), bericht
+
+
+STICHTAG = pd.Timestamp("2026-04-30")   # fester Stichtag, kein today()
+gruppen, bericht = altersgruppen_zum_stichtag(df["geburtsdatum"], STICHTAG)
+print("Bericht:", bericht)
+assert bericht["leer_vorher"] == bericht["ohne_datum_nach_umwandlung"] == bericht["ohne_gruppe"]   # nichts ist durch die Umwandlung leer geworden
+assert bericht["bekanntes_alter_ohne_gruppe"] == 0
+df["altersgruppe"] = gruppen
+df = df.drop(columns=["geburtsdatum"])
+print("Zeilen und Spalten nach den Altersgruppen:", df.shape)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 88">Bericht: {'leer_vorher': 51, 'ohne_datum_nach_umwandlung': 51, 'ohne_gruppe': 51, 'bekanntes_alter_ohne_gruppe': 0}
+Zeilen und Spalten nach den Altersgruppen: (80, 8)</pre></div>
+<div class="notebook-zelle" id="zelle-89"><p class="kklein">Notebook Zelle 89, Ausführung 32: Zeilen und Umsatz je Altersgruppe (Gruppenetiketten hier mit Bindestrich)</p><pre><code>print("Zeilen je Altersgruppe:")
+print(df["altersgruppe"].value_counts().to_string())
+print("Summe der Gruppen:", int(df["altersgruppe"].value_counts().sum()), "Zeilen | Gruppe 60+:", int((df["altersgruppe"] == "60+").sum()), "Zeilen")
+umsatz_df = (df["menge"] * df["preis_eur"])
+je_gruppe = umsatz_df.groupby(df["altersgruppe"]).sum().round(2)
+print("Umsatz je Altersgruppe in Euro:", {gruppe: eur(wert) for gruppe, wert in je_gruppe.items()}, "| Summe:", eur(round(float(je_gruppe.sum()), 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 89">Zeilen je Altersgruppe:
+altersgruppe
+unbekannt    51
+30-44        13
+45-59         9
+18-29         7
+Summe der Gruppen: 80 Zeilen | Gruppe 60+: 0 Zeilen
+Umsatz je Altersgruppe in Euro: {'18-29': '1.371,20', '30-44': '2.277,90', '45-59': '1.493,70', 'unbekannt': '7.083,30'} | Summe: 12.226,10 Euro</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 91</span>
+<p><strong>Befund:</strong> 51 von 80 Zeilen haben kein Geburtsdatum, an ihnen hängen 7.083,30 Euro. <strong>Regel:</strong> Das Alter wird zum festen Stichtag 2026-04-30 berechnet, in die 4 Gruppen der Aufgabe eingeteilt, fehlende Geburtsdaten bekommen <code>unbekannt</code>, kein Datensatz wird gelöscht, und <code>geburtsdatum</code> fällt danach weg. <strong>Begründung:</strong> Gebraucht wird der Umsatz je Altersgruppe, ein Vergleichswert in der Datei existiert nicht (0 Personen mit teils leerem Geburtsdatum), und ein <code>dropna</code> hätte 7.083,30 Euro gelöscht. <strong>Beleg:</strong> <code>unbekannt</code> 51 Zeilen, die 3 belegten Altersgruppen 13, 9 und 7 Zeilen, zusammen 80 Zeilen, die Gruppe <code>60+</code> kommt nicht vor, und der Bericht zeigt 0 Zeilen mit bekanntem Alter ohne Gruppe.</p>
+</div>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Belege, Gegenrechnung und Export</h2><p class="klede">4 Belege, 3 falsche Abkürzungen und die Parquet-Datei mit Rück-Test.</p></div></div>
+<p>Nach der Behandlung zeigen 4 Belege in je 1 Zelle, dass keine der 7 PII-Spalten übrig ist, dass es 64 IDs und weiterhin 80 Zeilen gibt und dass der Umsatz derselbe blieb. Danach rechnet die Gegenrechnung aus, was die naheliegenden Abkürzungen ergeben hätten, und legt jedes Ergebnis neben den Kontrollwert. Ein Wert, der fast stimmt, kann trotzdem falsch sein.</p>
+<div class="notebook-zelle" id="zelle-93"><p class="kklein">Notebook Zelle 93, Ausführung 33: Beleg 1</p><pre><code>PII_SPALTEN = ["kunde_name", "kunde_email", "kunde_telefon", "strasse", "plz", "geburtsdatum", "ip_adresse"]
+uebrig = [spalte for spalte in PII_SPALTEN if spalte in df.columns]
+print("Beleg 1, PII-Spalten, die in df übrig sind:", uebrig, "| Anzahl:", len(uebrig))
+assert uebrig == []</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 93">Beleg 1, PII-Spalten, die in df übrig sind: [] | Anzahl: 0</pre></div>
+<div class="notebook-zelle" id="zelle-94"><p class="kklein">Notebook Zelle 94, Ausführung 34: Beleg 2</p><pre><code>print("Beleg 2, verschiedene Werte in kunde_id:", df["kunde_id"].nunique())
+assert df["kunde_id"].nunique() == 64</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 94">Beleg 2, verschiedene Werte in kunde_id: 64</pre></div>
+<div class="notebook-zelle" id="zelle-95"><p class="kklein">Notebook Zelle 95, Ausführung 35: Beleg 3</p><pre><code>print("Beleg 3, Zeilen in df:", len(df), "| Zeilen in roh:", len(roh))
+assert len(df) == len(roh) == 80</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">Beleg 3, Zeilen in df: 80 | Zeilen in roh: 80</pre></div>
+<div class="notebook-zelle" id="zelle-96"><p class="kklein">Notebook Zelle 96, Ausführung 36: Beleg 4</p><pre><code>umsatz_roh = round(float((roh["menge"] * roh["preis_eur"]).sum()), 2)
+umsatz_nachher = round(float((df["menge"] * df["preis_eur"]).sum()), 2)
+print("Beleg 4, Umsatz aus roh:", umsatz_roh, "| Umsatz aus df:", umsatz_nachher, "| in Euro:", eur(umsatz_roh), "und", eur(umsatz_nachher))
+assert umsatz_roh == umsatz_nachher == 12226.1</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 96">Beleg 4, Umsatz aus roh: 12226.1 | Umsatz aus df: 12226.1 | in Euro: 12.226,10 und 12.226,10</pre></div>
+<h3>Gegenrechnung: was ohne die Regeln herausgekommen wäre</h3>
+<div class="notebook-zelle" id="zelle-98"><p class="kklein">Notebook Zelle 98, Ausführung 37: 2 Abkürzungen, beide zusammen und die Nummerierung nach Zeilenreihenfolge</p><pre><code>KONTROLLWERT = 12226.10
+umsatz_je_zeile = roh["menge"] * roh["preis_eur"]
+wege = {
+    "mit den Regeln (df)": (len(df), round(float(umsatz_nachher), 2)),
+    "Abkürzung 1: dropna bei den Altersgruppen": (int(roh["geburtsdatum"].notna().sum()), round(float(umsatz_je_zeile[roh["geburtsdatum"].notna()].sum()), 2)),
+    "Abkürzung 2: nur 1 Zeile je Person": (len(personen), round(float((personen["menge"] * personen["preis_eur"]).sum()), 2)),
+}
+beide = personen[personen["geburtsdatum"].notna()]
+wege["beide Abkürzungen zusammen"] = (len(beide), round(float((beide["menge"] * beide["preis_eur"]).sum()), 2))
+for weg, (zeilen, euro) in wege.items():
+    print(f"{weg}: {zeilen} Zeilen, {eur(euro)} Euro, Abstand zum Kontrollwert {eur(round(euro - KONTROLLWERT, 2))} Euro")
+nach_reihenfolge = pd.factorize(roh["kunde_email"])[0] + 1
+sortiert_ids = roh["kunde_email"].map(abbildung).str[1:].astype(int)
+print("Nummerierung nach Zeilenreihenfolge (factorize): IDs", len(set(nach_reihenfolge)), "gegen 64 | Bestellung 3001 bekommt K" + format(int(nach_reihenfolge[0]), "04d"), "| Zeilen mit anderer ID als im sortierten Mapping:", int((nach_reihenfolge != sortiert_ids).sum()), "von", len(roh), "Zeilen")
+print("Vorher und nachher: Umsatz", eur(umsatz_roh), "Euro gegen", eur(umsatz_nachher), "Euro | verschiedene Personen", roh["kunde_email"].nunique(), "gegen IDs", df["kunde_id"].nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 98">mit den Regeln (df): 80 Zeilen, 12.226,10 Euro, Abstand zum Kontrollwert 0,00 Euro
+Abkürzung 1: dropna bei den Altersgruppen: 29 Zeilen, 5.142,80 Euro, Abstand zum Kontrollwert -7.083,30 Euro
+Abkürzung 2: nur 1 Zeile je Person: 64 Zeilen, 9.918,00 Euro, Abstand zum Kontrollwert -2.308,10 Euro
+beide Abkürzungen zusammen: 23 Zeilen, 4.436,70 Euro, Abstand zum Kontrollwert -7.789,40 Euro
+Nummerierung nach Zeilenreihenfolge (factorize): IDs 64 gegen 64 | Bestellung 3001 bekommt K0001 | Zeilen mit anderer ID als im sortierten Mapping: 80 von 80 Zeilen
+Vorher und nachher: Umsatz 12.226,10 Euro gegen 12.226,10 Euro | verschiedene Personen 64 gegen IDs 64</pre></div>
+<p>Ergebnis: Mit den Regeln bleiben 80 Zeilen und 12.226,10 Euro, genau der Kontrollwert, und 64 IDs gegen 64 Personen. Ohne sie wäre jede Abkürzung falsch, und die Zahlen sehen trotzdem nach etwas aus: Das <code>dropna</code> ließe 29 Zeilen und 5.142,80 Euro übrig (7.083,30 Euro zu wenig), die Personentabelle 64 Zeilen und 9.918,00 Euro (2.308,10 Euro zu wenig), und beide zusammen nur 23 Zeilen mit 4.436,70 Euro. Die Nummerierung nach Zeilenreihenfolge liefert ebenfalls 64 IDs, wie erwartet, aber in allen 80 Zeilen eine andere ID als der sortierte Weg: Die Zahl der IDs allein hätte den Fehler nicht gezeigt.</p>
+<figure><a href="../bilder/w02t03-gegenrechnung.png"><img alt="Ausgeführte Notebook-Zelle 98 mit der Ausführungsnummer 37: mit den Regeln 80 Zeilen und 12.226,10 Euro, dropna 29 Zeilen und 5.142,80 Euro, nur 1 Zeile je Person 64 Zeilen und 9.918,00 Euro, beide Abkürzungen 23 Zeilen und 4.436,70 Euro, Nummerierung nach Zeilenreihenfolge in 80 von 80 Zeilen mit anderer ID" height="850" src="../bilder/w02t03-gegenrechnung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 98 (im Bild In [37]): jede Abkürzung gegen den Kontrollwert 12.226,10 Euro.</figcaption></figure>
+<h3>Export und Rück-Test</h3>
+<p>Das Ergebnis wird als <code>bestellungen_analyse.parquet</code> im Tagesordner gespeichert und enthält höchstens die 8 erlaubten Spalten. Parquet behält die Datentypen. Der Rück-Test liest die Datei wieder ein und vergleicht Form, Typen und Inhalt.</p>
+<div class="notebook-zelle" id="zelle-101"><p class="kklein">Notebook Zelle 101, Ausführung 38: speichern</p><pre><code>df.to_parquet("bestellungen_analyse.parquet", index=False)</code></pre></div>
+<div class="notebook-zelle" id="zelle-102"><p class="kklein">Notebook Zelle 102, Ausführung 39: zurücklesen und vergleichen</p><pre><code>zurueck = pd.read_parquet("bestellungen_analyse.parquet")
+ERLAUBT = ["bestell_id", "datum", "ort", "produkt", "menge", "preis_eur", "kunde_id", "altersgruppe"]
+print("Zeilen geschrieben und zurückgelesen:", len(df), "und", len(zurueck))
+print("Zeilen und Spalten nach dem Zurücklesen:", zurueck.shape)
+print("Spalten:", list(zurueck.columns))
+print("Inhalt gleich df:", zurueck.equals(df), "| Datentypen gleich:", bool((zurueck.dtypes == df.dtypes).all()))
+print("Spalten außerhalb der 8 erlaubten:", [spalte for spalte in zurueck.columns if spalte not in ERLAUBT], "| PII-Spalten in der Datei:", [spalte for spalte in PII_SPALTEN if spalte in zurueck.columns])
+print("Umsatz aus der Parquet-Datei in Euro:", eur(round(float((zurueck["menge"] * zurueck["preis_eur"]).sum()), 2)))
+assert zurueck.shape == (80, 8) and set(zurueck.columns) &lt;= set(ERLAUBT)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 102">Zeilen geschrieben und zurückgelesen: 80 und 80
+Zeilen und Spalten nach dem Zurücklesen: (80, 8)
+Spalten: ['bestell_id', 'datum', 'ort', 'produkt', 'menge', 'preis_eur', 'kunde_id', 'altersgruppe']
+Inhalt gleich df: True | Datentypen gleich: True
+Spalten außerhalb der 8 erlaubten: [] | PII-Spalten in der Datei: []
+Umsatz aus der Parquet-Datei in Euro: 12.226,10</pre></div>
+<figure><a href="../bilder/w02t03-belege.png"><img alt="Ausgeführte Notebook-Zellen 96 und 102 mit den Ausführungsnummern 36 und 39: Umsatz aus roh und aus df je 12226.1 und 12.226,10 Euro, 80 Zeilen geschrieben und zurückgelesen, 80 Zeilen und 8 Spalten, Inhalt und Datentypen gleich, 0 Spalten außerhalb der 8 erlaubten, keine PII-Spalte in der Datei" height="774" src="../bilder/w02t03-belege.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 96 und 102 (im Bild In [36] und In [39]): Umsatz vorher gleich nachher und der Rück-Test der Parquet-Datei.</figcaption></figure>
+<p>Wer die Zuordnungstabelle besitzt, ordnet jede <code>kunde_id</code> wieder einer Adresse zu. Die Datei ist deshalb pseudonymisiert und nicht anonym, so steht es auch in den Notizen.</p>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Was bleibt kombinierbar</h2><p class="klede">Pseudonymisiert, nicht anonym, mit Copilot-Runde 4.</p></div></div>
+<p>Pseudonymisiert ist nicht anonym. Runde 4 fragt den Copilot deshalb, ob die behandelte Tabelle anonym genannt werden darf und welche Spaltenkombinationen eine Person noch verraten. Seine Funktion zählt an der zurückgelesenen Datei und wird mit der eigenen Funktion aus Kapitel 2 verglichen.</p>
+<h3>Copilot-Loop, Runde 4 (ist die Tabelle jetzt anonym?)</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 4, wörtlich (Notebook Zelle 106) (Gruppenetiketten hier mit Bindestrich)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 4"><span class="frage">Ich habe einen Bestell-Export für das Marketing behandelt. Das Marketing will wissen: Umsatz je Stadt, Umsatz je Altersgruppe, und ob Bestandskunden anders kaufen als Neukunden. Die behandelte Tabelle hat 80 Zeilen (eine Zeile je Bestellung, 64 verschiedene Personen) und genau diese 8 Spalten:
+bestell_id, datum, ort, produkt, menge, preis_eur, kunde_id, altersgruppe
+Entfernt habe ich Name, Telefon, Straße, PLZ und IP-Adresse. Die E-Mail-Adresse ist durch eine stabile ID kunde_id ersetzt (K plus 4 Ziffern, aus den sortierten Adressen, die Zuordnungstabelle liegt in einer getrennten Datei). Das Geburtsdatum ist durch die Altersgruppe ersetzt (18-29, 30-44, 45-59, 60+ oder "unbekannt").
+Meine Frage: Ist die Tabelle jetzt anonym? Und welche Kombination dieser 8 Spalten könnte eine Person noch erkennbar machen?
+Erwartet: eine kurze Einschätzung mit Begründung und pandas-Code, der für eine Kombination von Spalten zählt, wie viele Personen (nicht Zeilen) als Einzige genau diese Kombination haben. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 4, wörtlich, noch ungeprüft</span>
+<p><strong>Einschätzung: Nein, die Tabelle ist nicht anonym, sondern nur pseudonymisiert.</strong> Nach DSGVO sind das weiterhin personenbezogene Daten.</p>
+<ul>
+<li><strong>kunde_id:</strong> Die ID verknüpft alle Bestellungen einer Person zu einem Profil. Die Zuordnungstabelle existiert noch, wer sie hat, kann jede ID wieder einer E-Mail-Adresse zuordnen. Die ID ist außerdem aus den sortierten Adressen vergeben, die Nummer verrät also, wo die Adresse alphabetisch steht.</li>
+<li><strong>bestell_id:</strong> Sie verweist auf das Bestellsystem, in dem Name und Anschrift noch stehen. Wer dort Zugriff hat, erkennt jede Zeile sofort wieder.</li>
+<li><strong>ort + altersgruppe:</strong> Das ist die klassische Kombination aus quasi-identifizierenden Merkmalen. Bei nur 64 Personen und kleinen Orten ist schnell jemand allein in seiner Zelle, und Bekannte, Nachbarn oder Kollegen können sie erraten.</li>
+<li><strong>datum + ort + produkt:</strong> Wer eine bestimmte Bestellung kennt, etwa die Person selbst, findet sie in der Tabelle und sieht dann alle weiteren Bestellungen über die kunde_id.</li>
+</ul>
+<p><strong>1. Prüfen, ob ort und altersgruppe je Person gleich bleiben</strong></p>
+<p>Die Zählung auf Personenebene setzt voraus, dass jede Person nur einen Ort und eine Altersgruppe hat. Erwartet ist jeweils 1.</p>
+<pre><code class="language-python">print("Max. verschiedene Orte je Person:", df.groupby("kunde_id")["ort"].nunique().max())
+print("Max. verschiedene Altersgruppen je Person:", df.groupby("kunde_id")["altersgruppe"].nunique().max())
+</code></pre>
+<p><strong>2. Funktion: Personen, die mit einer Kombination allein dastehen</strong></p>
+<p>Gezählt werden Personen, nicht Zeilen. Eine Person gilt als erkennbar, wenn mindestens eine ihrer Zeilen eine Kombination hat, die keine andere Person hat. <code>dropna=False</code> behält fehlende Werte als eigene Gruppe, "unbekannt" zählt als normaler Wert. <code>df</code> bleibt unverändert.</p>
+<pre><code class="language-python">def eindeutige_personen(tabelle, spalten):
+    personen_je_kombi = tabelle.groupby(spalten, dropna=False)["kunde_id"].transform("nunique")
+    return tabelle.loc[personen_je_kombi == 1, "kunde_id"].nunique()
+</code></pre>
+<p><strong>3. Mehrere Kombinationen im Vergleich</strong></p>
+<p>Die Tabelle zeigt, wie viele der Personen bei welcher Kombination erkennbar wären. Weitere Kombinationen trägst du einfach in die Liste ein.</p>
+<pre><code class="language-python">kombinationen = [
+    ["ort"],
+    ["altersgruppe"],
+    ["ort", "altersgruppe"],
+    ["ort", "altersgruppe", "produkt"],
+    ["datum", "ort"],
+    ["datum", "produkt"],
+    ["datum", "ort", "produkt", "menge"],
+]
+
+gesamt = df["kunde_id"].nunique()
+ergebnis = pd.DataFrame({
+    "kombination": [" + ".join(k) for k in kombinationen],
+    "personen_eindeutig": [eindeutige_personen(df, k) for k in kombinationen],
+})
+ergebnis["von"] = gesamt
+ergebnis["anteil_%"] = (ergebnis["personen_eindeutig"] / gesamt * 100).round(1)
+print(ergebnis.to_string(index=False))
+</code></pre>
+<p><strong>4. Kleinste Gruppengröße bei ort + altersgruppe</strong></p>
+<p>Das ist die k-Anonymität dieser Kombination: Wie wenige Personen teilen sich im ungünstigsten Fall eine Zelle? Bei 1 ist mindestens eine Person allein, ab 5 gilt es meist als unkritisch.</p>
+<pre><code class="language-python">zellen = df.drop_duplicates("kunde_id").groupby(["ort", "altersgruppe"]).size()
+print("Kleinste Gruppe:", zellen.min())
+print(zellen.value_counts().sort_index())
+</code></pre>
+<p><strong>Was für das Marketing reicht, ohne die Tabelle weiterzugeben</strong></p>
+<ul>
+<li><strong>Aggregate statt Einzelzeilen:</strong> Umsatz je Stadt und je Altersgruppe lassen sich als Summen liefern. Zellen mit weniger als 5 Personen fasst du zusammen oder unterdrückst sie.</li>
+<li><strong>Bestands- gegen Neukunden:</strong> Berechne das Merkmal selbst (zum Beispiel <code>bestandskunde</code> ja/nein) und gib es statt der kunde_id weiter.</li>
+<li><strong>Zeilenebene nur wenn nötig:</strong> Lass dann bestell_id und kunde_id weg und verkürze datum auf den Monat.</li>
+<li><strong>Mapping-Datei:</strong> Sie sollte getrennt und zugriffsbeschränkt bleiben.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-108"><p class="kklein">Notebook Zelle 108, Ausführung 40: Aussagen der Antwort prüfen, nur an der zurückgelesenen Datei</p><pre><code># Prüfung der Aussagen aus Antwort 4: nur an der zurückgelesenen Datei, sie bleibt unverändert
+def eindeutige_personen(tabelle, spalten, person="kunde_id"):
+    """Personen, die in mindestens 1 Zeile mit einer Kombination allein dastehen, die keine andere Person hat (Funktion der Antwort 4)."""
+    personen_je_kombi = tabelle.groupby(spalten, dropna=False)[person].transform("nunique")
+    return tabelle.loc[personen_je_kombi == 1, person].nunique()
+
+
+print("Antwort 4, größte Zahl verschiedener Orte je Person:", zurueck.groupby("kunde_id")["ort"].nunique().max(), "| verschiedener Altersgruppen je Person:", zurueck.groupby("kunde_id")["altersgruppe"].nunique().max())
+kombinationen = [["ort"], ["altersgruppe"], ["ort", "altersgruppe"], ["ort", "altersgruppe", "produkt"], ["datum", "ort"], ["datum", "produkt"], ["datum", "ort", "produkt", "menge"]]
+personen_gesamt = zurueck["kunde_id"].nunique()
+for spalten in kombinationen:
+    print("Antwort 4, Personen allein über", " + ".join(spalten), ":", eindeutige_personen(zurueck, spalten), "von", personen_gesamt, "Personen")
+# gleiche Zählung mit der eigenen Funktion aus Schritt 2, an der Personentabelle der behandelten Datei
+person_behandelt = zurueck.drop_duplicates("kunde_id")
+print("Eigene Funktion, Personen allein über ort + altersgruppe:", eindeutig_je_kombination(person_behandelt, ["ort", "altersgruppe"])[0], "von", len(person_behandelt), "Personen")
+zellen = person_behandelt.groupby(["ort", "altersgruppe"]).size()
+print("Antwort 4, kleinste Gruppe bei ort + altersgruppe:", int(zellen.min()), "Personen | Größen der Gruppen:", zellen.value_counts().sort_index().to_dict())
+bekannt = person_behandelt[person_behandelt["altersgruppe"] != "unbekannt"]
+print("Antwort 4, nur Personen mit bekannter Altersgruppe: allein über ort + altersgruppe", eindeutig_je_kombination(bekannt, ["ort", "altersgruppe"])[0], "von", len(bekannt), "Personen")
+print("Antwort 4, verschiedene Monate in datum:", pd.to_datetime(zurueck["datum"]).dt.month.nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 108">Antwort 4, größte Zahl verschiedener Orte je Person: 1 | verschiedener Altersgruppen je Person: 1
+Antwort 4, Personen allein über ort : 0 von 64 Personen
+Antwort 4, Personen allein über altersgruppe : 0 von 64 Personen
+Antwort 4, Personen allein über ort + altersgruppe : 12 von 64 Personen
+Antwort 4, Personen allein über ort + altersgruppe + produkt : 48 von 64 Personen
+Antwort 4, Personen allein über datum + ort : 53 von 64 Personen
+Antwort 4, Personen allein über datum + produkt : 50 von 64 Personen
+Antwort 4, Personen allein über datum + ort + produkt + menge : 64 von 64 Personen
+Eigene Funktion, Personen allein über ort + altersgruppe: 12 von 64 Personen
+Antwort 4, kleinste Gruppe bei ort + altersgruppe: 1 Personen | Größen der Gruppen: {1: 12, 2: 4, 3: 4, 4: 1, 5: 1, 6: 1, 8: 1, 9: 1}
+Antwort 4, nur Personen mit bekannter Altersgruppe: allein über ort + altersgruppe 12 von 23 Personen
+Antwort 4, verschiedene Monate in datum: 1</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 4 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Tabelle ist nicht anonym, nur pseudonymisiert.</th>
+<td data-label="Umfang">an der Datei, mit der Mapping-Datei als Gegenprobe oben</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Über die Mapping-Datei lässt sich jede <code>kunde_id</code> wieder einer Adresse zuordnen (80 von 80 Zeilen gleich der Rohdatei). Das deckt sich mit der Aufgabe.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Zählung auf Personenebene setzt voraus, dass jede Person nur 1 Ort und 1 Altersgruppe hat.</th>
+<td data-label="Umfang">an allen 64 Personen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: höchstens 1 Ort und 1 Altersgruppe je Person.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>ort</code> + <code>altersgruppe</code> ist eine klassische Quasi-Identifikator-Kombination, bei 64 Personen ist schnell jemand allein.</th>
+<td data-label="Umfang">an den 64 Personen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 12 von 64 Personen sind über beide allein, die Ausgabe der Funktion der Antwort und die eigene Funktion zählen dasselbe. Einzeln ist keine der beiden eindeutig (0 von 64).</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>datum</code> + <code>ort</code> + <code>produkt</code> macht eine bekannte Bestellung auffindbar.</th>
+<td data-label="Umfang">an den 64 Personen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Über die Funktion der Antwort sind es mit <code>datum</code> und <code>ort</code> 53 von 64 Personen, mit <code>datum</code>, <code>ort</code>, <code>produkt</code> und <code>menge</code> alle 64.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die kleinste Gruppe bei <code>ort</code> + <code>altersgruppe</code> hat 1 Person, ab 5 gelte es meist als unkritisch.</th>
+<td data-label="Umfang">an der Personentabelle</td>
+<td data-label="Ergebnis der Prüfung">Die 1 stimmt (12 Gruppen mit 1 Person). Die Schwelle 5 ist eine Lehraussage und nicht geprüft.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Man solle <code>datum</code> auf den Monat verkürzen.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Hilft hier nicht: alle 80 Zeilen liegen im April, ein Monatswert wäre überall derselbe (1 verschiedener Monat) und trüge keine Information. Gestrichen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Man solle statt der <code>kunde_id</code> ein Merkmal <code>bestandskunde</code> ja oder nein weitergeben.</th>
+<td data-label="Umfang">Vorschlag</td>
+<td data-label="Ergebnis der Prüfung">Nicht übernommen, weil die Aufgabe <code>kunde_id</code> verlangt (64 IDs als Beleg). Als Gedanke für ein echtes Projekt notiert.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist die Einschätzung, dass die Datei höchstens als pseudonymisiert gelten darf, dazu die Funktion der Antwort und die Kombinationsliste, nachgemessen und gegen die eigene Zählung bestätigt. Gestrichen ist der Rat, das Datum auf den Monat zu kürzen. Für den Export heißt das: <code>datum</code> bleibt (Vorgabe der Aufgabe), das Restrisiko ist gemessen und benannt, und die Mapping-Datei bleibt der Schlüssel zurück zur Person.</p>
+<figure><a href="../bilder/w02t03-kombinierbar.png"><img alt="Ausgeführte Notebook-Zelle 108 mit der Ausführungsnummer 40: höchstens 1 Ort und 1 Altersgruppe je Person, allein über ort 0 von 64 Personen, über ort und altersgruppe 12 von 64, über datum und ort 53 von 64, über datum, ort, produkt und menge 64 von 64, kleinste Gruppe 1 Person, nur 1 verschiedener Monat in datum" height="1176" src="../bilder/w02t03-kombinierbar.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 108 (im Bild In [40]): Personen, die nach der Behandlung allein erkennbar bleiben.</figcaption></figure>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Protokoll und Plan gegen Messung</h2><p class="klede">31 von 31 Belegen eingetroffen.</p></div></div>
+<p>Das Protokoll gibt je Planzeile Befund, Regel und Beleg wieder. Danach legt die Zelle „Plan gegen Messung“ alle 31 erwarteten Zahlen neben die gemessenen, und die Prüfsummen belegen, dass die Rohdatei unverändert blieb.</p>
+<div aria-label="Protokoll der Behandlung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Planzeile</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Planzeile" scope="row">1 Register</th>
+<td data-label="Befund">7 von 13 Spalten mit Personenbezug</td>
+<td data-label="Regel">Register vor jedem Eingriff, Abnehmer Marketing</td>
+<td data-label="Beleg">13 Zeilen, 0 leere Zellen, 5 Spalten mit entfernen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">2 Wiedererkennung</th>
+<td data-label="Befund">23 von 23 Personen über <code>plz</code> und <code>geburtsdatum</code></td>
+<td data-label="Regel"><code>plz</code> entfernen, Geburtsdatum zu Gruppen</td>
+<td data-label="Beleg">23 von 23 je Person, je Zeile 18</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">3 Entfernen</th>
+<td data-label="Befund">5 Spalten ohne Zweck für das Marketing</td>
+<td data-label="Regel"><code>drop</code> laut Register</td>
+<td data-label="Beleg">80 Zeilen mal 8 Spalten</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">4 Pseudonyme</th>
+<td data-label="Befund">14 Personen mit mehr als 1 Bestellung, 4.465,70 Euro</td>
+<td data-label="Regel">stabile IDs aus sortierten Adressen, Zuordnung in eigener Datei</td>
+<td data-label="Beleg">3 Testzeilen gleich der Wahrheit, 64 IDs, 64 Zeilen Mapping, <code>K0045</code> für Bestellung 3001</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">5 Altersgruppen</th>
+<td data-label="Befund">51 Zeilen ohne Geburtsdatum, 7.083,30 Euro</td>
+<td data-label="Regel">Gruppe <code>unbekannt</code>, nichts löschen</td>
+<td data-label="Beleg">51, 13, 9 und 7 Zeilen, zusammen 80 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">6 Gegenrechnung</th>
+<td data-label="Befund">3 Abkürzungen mit falschem Ergebnis</td>
+<td data-label="Regel">alle gegen den Kontrollwert 12.226,10 Euro gerechnet</td>
+<td data-label="Beleg">29, 64 und 23 Zeilen statt 80</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">7 Belege</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel">4 Ausgaben je 1 Zelle</td>
+<td data-label="Beleg">0 PII-Spalten, 64 IDs, 80 Zeilen, 12.226,10 Euro vorher und nachher</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">8 Export</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel">Parquet schreiben und zurücklesen</td>
+<td data-label="Beleg">80 Zeilen mal 8 Spalten, Inhalt und Typen gleich</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">9 Rohdatei</th>
+<td data-label="Befund">keiner</td>
+<td data-label="Regel">Prüfsumme gegen den Sollwert</td>
+<td data-label="Beleg">SHA256 vorher, nachher und Sollwert gleich</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-118"><p class="kklein">Notebook Zelle 118, Ausführung 42: Daten unverändert: Rohtabelle gegen frisch geladene Datei, SHA256 gegen den Sollwert</p><pre><code>print("roh gleich der frisch geladenen Datei:", roh.equals(pd.read_csv(CSV_PFAD, dtype={"plz": str})))
+sha_roh_nachher = hashlib.sha256(CSV_PFAD.read_bytes()).hexdigest()
+print("SHA256 der Rohdatei vorher gleich nachher:", SHA_ROH_VORHER == sha_roh_nachher)
+soll = {}
+for zeile in Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").splitlines():
+    if zeile.strip():
+        wert, name = zeile.split(maxsplit=1)
+        soll[name.lstrip("*").strip()] = wert.lower()
+sha_gleich = {}
+for datei in [CSV_PFAD, MAPPING_PFAD, Path("bestellungen_analyse.parquet")]:
+    ist = hashlib.sha256(datei.read_bytes()).hexdigest()
+    sha_gleich[datei.name] = ist == soll.get(datei.name)
+    print(datei.name, "| SHA256", ist, "| gleich dem Sollwert:", sha_gleich[datei.name])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 118">roh gleich der frisch geladenen Datei: True
+SHA256 der Rohdatei vorher gleich nachher: True
+bestellungen_pii.csv | SHA256 820d622a42d5aaba73a275a426d8e352d88e48c66ba7f185dc402091c7cb4ff5 | gleich dem Sollwert: True
+mapping_kunde_id.csv | SHA256 9d6a79e5853273a00ef33f61860b016626fcd2ea0d5d5fcf3834a7162702d2be | gleich dem Sollwert: True
+bestellungen_analyse.parquet | SHA256 980b4fd558bb3de25159fa027decd630ad0cab1f4c6a1fd45406cff3ad095213 | gleich dem Sollwert: True</pre></div>
+<div class="notebook-zelle" id="zelle-119"><p class="kklein">Notebook Zelle 119, Ausführung 43: Plan gegen Messung (Gruppenetiketten hier mit Bindestrich)</p><pre><code>plan_pruefung = [
+    ("1", "Zeilen im Register", 13, len(register)),
+    ("1", "leere Zellen im Register", 0, int((register == "").sum().sum() + register.isna().sum().sum())),
+    ("1", "Spalten mit entfernen", 5, len(ENTFERNEN)),
+    ("2", "Personen über plz und geburtsdatum eindeutig", 23, int(einzigartig.sum())),
+    ("2", "Kombinationen mit genau 1 Zeile, je Zeile gezählt", 18, int((je_zeile == 1).sum())),
+    ("3", "Zeilen nach dem Entfernen", 80, nach_entfernen[0]),
+    ("3", "Spalten nach dem Entfernen", 8, nach_entfernen[1]),
+    ("4", "Testzeilen gleich der Wahrheit", True, ids == wahrheit),
+    ("4", "verschiedene kunde_id", 64, int(df["kunde_id"].nunique())),
+    ("4", "Zeilen im Mapping", 64, len(mapping_datei)),
+    ("4", "Bestellung 3001 gleich K0045", True, bool(df.loc[df["bestell_id"] == 3001, "kunde_id"].iloc[0] == "K0045")),
+    ("4", "IDs mit mehr als 1 Bestellung", 14, int((df["kunde_id"].value_counts() &gt; 1).sum())),
+    ("5", "Zeilen unbekannt", 51, int((df["altersgruppe"] == "unbekannt").sum())),
+    ("5", "Zeilen 30-44", 13, int((df["altersgruppe"] == "30-44").sum())),
+    ("5", "Zeilen 45-59", 9, int((df["altersgruppe"] == "45-59").sum())),
+    ("5", "Zeilen 18-29", 7, int((df["altersgruppe"] == "18-29").sum())),
+    ("5", "Zeilen 60+", 0, int((df["altersgruppe"] == "60+").sum())),
+    ("5", "Summe der Gruppen in Zeilen", 80, int(df["altersgruppe"].value_counts().sum())),
+    ("6", "Zeilen mit dropna bei den Altersgruppen", 29, wege["Abkürzung 1: dropna bei den Altersgruppen"][0]),
+    ("6", "Zeilen nur 1 Zeile je Person", 64, wege["Abkürzung 2: nur 1 Zeile je Person"][0]),
+    ("6", "Zeilen beide Abkürzungen zusammen", 23, wege["beide Abkürzungen zusammen"][0]),
+    ("6", "Umsatz mit dropna in Euro", 5142.80, wege["Abkürzung 1: dropna bei den Altersgruppen"][1]),
+    ("7", "PII-Spalten übrig", 0, len(uebrig)),
+    ("7", "Zeilen in df", 80, len(df)),
+    ("7", "Umsatz in Euro vorher", 12226.10, umsatz_roh),
+    ("7", "Umsatz in Euro nachher", 12226.10, umsatz_nachher),
+    ("8", "Zeilen zurückgelesen", 80, len(zurueck)),
+    ("8", "Spalten zurückgelesen", 8, zurueck.shape[1]),
+    ("8", "PII-Spalten in der Datei", 0, len([s for s in PII_SPALTEN if s in zurueck.columns])),
+    ("9", "SHA256 der Rohdatei vorher gleich nachher", True, SHA_ROH_VORHER == sha_roh_nachher),
+    ("9", "Sollwerte gleich für 3 Dateien", 3, sum(sha_gleich.values())),
+]
+eingetroffen = 0
+for nummer, was, soll_wert, ist_wert in plan_pruefung:
+    gleich = abs(soll_wert - ist_wert) &lt; 0.005 if isinstance(soll_wert, float) else soll_wert == ist_wert
+    eingetroffen += bool(gleich)
+    print(f"Planzeile {nummer}, {was}: erwartet {soll_wert}, gemessen {ist_wert}, eingetroffen: {'ja' if gleich else 'nein'}")
+print("Eingetroffen:", eingetroffen, "von", len(plan_pruefung), "Belegen")
+assert eingetroffen == len(plan_pruefung)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 119">Planzeile 1, Zeilen im Register: erwartet 13, gemessen 13, eingetroffen: ja
+Planzeile 1, leere Zellen im Register: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 1, Spalten mit entfernen: erwartet 5, gemessen 5, eingetroffen: ja
+Planzeile 2, Personen über plz und geburtsdatum eindeutig: erwartet 23, gemessen 23, eingetroffen: ja
+Planzeile 2, Kombinationen mit genau 1 Zeile, je Zeile gezählt: erwartet 18, gemessen 18, eingetroffen: ja
+Planzeile 3, Zeilen nach dem Entfernen: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 3, Spalten nach dem Entfernen: erwartet 8, gemessen 8, eingetroffen: ja
+Planzeile 4, Testzeilen gleich der Wahrheit: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 4, verschiedene kunde_id: erwartet 64, gemessen 64, eingetroffen: ja
+Planzeile 4, Zeilen im Mapping: erwartet 64, gemessen 64, eingetroffen: ja
+Planzeile 4, Bestellung 3001 gleich K0045: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 4, IDs mit mehr als 1 Bestellung: erwartet 14, gemessen 14, eingetroffen: ja
+Planzeile 5, Zeilen unbekannt: erwartet 51, gemessen 51, eingetroffen: ja
+Planzeile 5, Zeilen 30-44: erwartet 13, gemessen 13, eingetroffen: ja
+Planzeile 5, Zeilen 45-59: erwartet 9, gemessen 9, eingetroffen: ja
+Planzeile 5, Zeilen 18-29: erwartet 7, gemessen 7, eingetroffen: ja
+Planzeile 5, Zeilen 60+: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 5, Summe der Gruppen in Zeilen: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 6, Zeilen mit dropna bei den Altersgruppen: erwartet 29, gemessen 29, eingetroffen: ja
+Planzeile 6, Zeilen nur 1 Zeile je Person: erwartet 64, gemessen 64, eingetroffen: ja
+Planzeile 6, Zeilen beide Abkürzungen zusammen: erwartet 23, gemessen 23, eingetroffen: ja
+Planzeile 6, Umsatz mit dropna in Euro: erwartet 5142.8, gemessen 5142.8, eingetroffen: ja
+Planzeile 7, PII-Spalten übrig: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 7, Zeilen in df: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 7, Umsatz in Euro vorher: erwartet 12226.1, gemessen 12226.1, eingetroffen: ja
+Planzeile 7, Umsatz in Euro nachher: erwartet 12226.1, gemessen 12226.1, eingetroffen: ja
+Planzeile 8, Zeilen zurückgelesen: erwartet 80, gemessen 80, eingetroffen: ja
+Planzeile 8, Spalten zurückgelesen: erwartet 8, gemessen 8, eingetroffen: ja
+Planzeile 8, PII-Spalten in der Datei: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 9, SHA256 der Rohdatei vorher gleich nachher: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 9, Sollwerte gleich für 3 Dateien: erwartet 3, gemessen 3, eingetroffen: ja
+Eingetroffen: 31 von 31 Belegen</pre></div>
+<figure><a href="../bilder/w02t03-eingetroffen.png"><img alt="Ausgeführte Notebook-Zelle 119 mit der Ausführungsnummer 43: 31 Belege der Planzeilen 1 bis 9, erwartet und gemessen, alle 31 eingetroffen" height="2101" src="../bilder/w02t03-eingetroffen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 119 (im Bild In [43]): 31 von 31 Belegen eingetroffen.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 120</span>
+<p>Alle 31 Belege der Planzeilen 1 bis 9 sind eingetroffen, es gab keine Abweichung. Mit den Kontrollwerten der Aufgabe stimmt die eigene Messung überein: 80 Zeilen mal 13 Spalten, 64 Personen, 54, 80, 29 und 23, 23 von 23 Personen eindeutig, 14 Personen mit mehr als 1 Bestellung, 12.226,10 Euro, 64 IDs, <code>K0045</code> für die Bestellung 3001 und die Altersgruppen mit 7, 13 und 9 Zeilen neben <code>unbekannt</code> mit 51 Zeilen. Die Datei gilt als pseudonymisiert, anonym ist sie nicht: Wer die Mapping-Datei besitzt, löst jede <code>kunde_id</code> wieder zu einer Person auf, und Tag, Ort und Produkt bleiben kombinierbar.</p>
+</div>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Prüfmuster im Überblick</h2><p class="klede">Wo jedes Muster im Notebook steht.</p></div></div>
+<p>Dieselben Prüfmuster tragen den ganzen Tag. Die Tabelle zeigt, wo im Notebook jedes Muster steht (Zellnummern ab 1 gezählt).</p>
+<div aria-label="Prüfmuster und ihre Stellen im Notebook" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Muster</th>
+<th scope="col">Wo im Notebook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Muster" scope="row">Jede Zahl selbst nachzählen</th>
+<td data-label="Wo im Notebook">Nachzählen in Zelle 13, Inventur in Zelle 18 bis 24, Soll gegen Ist in Zelle 26, Test an 3 Zeilen in Zelle 71, Gegenprobe zurück in Zelle 75, Plan gegen Messung in Zelle 119 mit 31 von 31 Belegen</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Befund mit Zahl, Regel mit Begründung und Beleg</th>
+<td data-label="Wo im Notebook">Befundliste in Zelle 30, Notizen in Zelle 47, 55, 62, 78 und 91, Protokoll in Zelle 112</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Prompts nur mit Spaltennamen, Zählungen und erfundenen Werten</th>
+<td data-label="Wo im Notebook">Beschreibung in Zelle 6 und 32, Prompts in Zelle 38, 66, 84 und 106</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Euro je Befund, Reihenfolge begründet</th>
+<td data-label="Wo im Notebook">Euro je Befund in Zelle 29, Befundliste in Zelle 30, Euro je Altersgruppe in Zelle 89, Gegenrechnung in Zelle 98</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Gestrichener Vorschlag des Copilot mit Ausgabe als Beleg</th>
+<td data-label="Wo im Notebook">Zellen 40 und 41, 68 und 69, 86 und 87, 108 und 109</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Derselbe Schlüssel mit anderem Inhalt</th>
+<td data-label="Wo im Notebook">Zelle 16 mit 0 Unterschieden außer der IP-Adresse bei 14 Adressen</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Plan mit erwartetem Beleg, am Ende „eingetroffen?“</th>
+<td data-label="Wo im Notebook">Plan in Zelle 56, Prüfung in Zelle 119</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Gegenprobe zurück in die Rohschreibweise</th>
+<td data-label="Wo im Notebook">Zelle 75 mit 80 von 80 Zeilen zurück zur Adresse</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Prüfsumme der Rohdatei</th>
+<td data-label="Wo im Notebook">Zelle 8 vorher, Zelle 118 nachher und gegen die Prüfsummen-Datei</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Vergleichswert zuerst in der Datei suchen</th>
+<td data-label="Wo im Notebook">Zelle 81 und 82, nichts geraten</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Gegenrechnung aller Fehler zusammen</th>
+<td data-label="Wo im Notebook">Zelle 98, dazu Zelle 96</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Zeit- und Freitextspalten als mögliche Quasi-Identifikatoren</th>
+<td data-label="Wo im Notebook">Zelle 49 bis 51, Register-Zeile zu <code>datum</code> in Zelle 53</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Kombinationen zählen statt Einzelspalten</th>
+<td data-label="Wo im Notebook">Zelle 44 bis 46, Zelle 42, nach der Behandlung Zelle 108</td>
+</tr>
+<tr>
+<th data-label="Muster" scope="row">Prüfung der Behandlung an 3 Zeilen mit bekannter Wahrheit</th>
+<td data-label="Wo im Notebook">Zelle 70 bis 72</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Reflexion, Werkzeuge und Grenzen</h2><p class="klede">Wo der Copilot half, was offen bleibt.</p></div></div>
+<blockquote>Der Copilot hat mich gleich gewarnt, dass ein Hash der E-Mail kein echtes Pseudonym ist, weil man ihn mit einer Liste von Adressen zurückrechnen kann. Das hab ich mit erfundenen Werten nachgeprüft und es stimmte. Bremsen musste ich ihn trotzdem: Sein Prüfcode hätte bei einem Treffer PLZ und Geburtsdatum angezeigt, deshalb steht da jetzt nur eine Zahl.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 111, 3 Sätze.</p>
+<h3>Warum dieses Werkzeug?</h3>
+<div aria-label="Werkzeuge mit Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Werkzeug</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>notna().sum()</code> und <code>nunique()</code></th>
+<td data-label="Grund">Sie zählen Zeilen mit einem Wert und verschiedene Werte, ohne eine Zeile zu zeigen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>drop_duplicates("kunde_email")</code></th>
+<td data-label="Grund">Es macht aus 80 Bestellzeilen die 64 Personen, mit denen die Re-Identifikation gezählt wird.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>duplicated(keep=False)</code></th>
+<td data-label="Grund">Es markiert alle Zeilen einer mehrfachen Kombination, und mit <code>~</code> bleiben die Personen, die allein stehen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>sorted(set(...))</code> mit Nummerierung</th>
+<td data-label="Grund">Es gibt bei jedem Lauf dieselbe Reihenfolge und damit dieselben IDs, unabhängig von der Zeilenreihenfolge.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Mapping in einer eigenen Datei</th>
+<td data-label="Grund">Wer Export und Datei hat, kann zurück zur Person, deshalb gehört die Datei getrennt aufbewahrt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>pd.cut</code> mit <code>unbekannt</code></th>
+<td data-label="Grund">Es teilt das Alter in Gruppen ein, und <code>unbekannt</code> hält die 51 Zeilen ohne Geburtsdatum fest, statt sie zu löschen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>assert</code> auf eine Zahl</th>
+<td data-label="Grund">Die Erwartung steht als Code da und bricht bei einer Abweichung ab.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>to_parquet</code> und <code>read_parquet</code></th>
+<td data-label="Grund">Parquet speichert die Typen mit, und der Rück-Test zeigt, dass nichts verloren ging.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>hashlib.sha256</code> mit Sollwert</th>
+<td data-label="Grund">Es belegt, dass die Rohdatei dieselbe ist wie bei der Ablage.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Vergleichsprüfungen an dieser Datei</h3>
+<p>4 gängige Schreibweisen wurden zusätzlich als eigene Vergleichsprüfungen an dieser Datei ausgeführt. Die Zelle läuft in eigenen Variablen, die Tabellen bleiben dabei unverändert.</p>
+<div class="notebook-zelle" id="zelle-114"><p class="kklein">Notebook Zelle 114, Ausführung 41: Vergleichsprüfungen (Gruppenetiketten hier mit Bindestrich)</p><pre><code># Vergleichsprüfungen gängiger Schreibweisen an dieser Datei, in eigenen Variablen
+b1_adressen = sorted(roh["kunde_email"].unique())
+b1_mapping = {mail: f"K{i:04d}" for i, mail in enumerate(b1_adressen, start=1)}
+b1 = roh["kunde_email"].map(b1_mapping)
+print("Beispiel 1, IDs mit sorted und enumerate: gleich der eigenen kunde_id in", int((b1.values == df["kunde_id"].values).sum()), "von", len(df), "Zeilen")
+b2 = roh.drop(columns=["kunde_name", "kunde_telefon", "strasse", "plz", "ip_adresse"])
+print("Beispiel 2, entfernen mit drop: Zeilen und Spalten", b2.shape, "| gleich dem Stand nach dem Entfernen laut Register:", b2.shape == nach_entfernen)
+b3_alter = ((pd.Timestamp("2026-04-30") - pd.to_datetime(roh["geburtsdatum"])).dt.days / 365.25) // 1
+b3 = pd.cut(b3_alter, bins=[17, 29, 44, 59, 120], labels=["18-29", "30-44", "45-59", "60+"])
+print("Beispiel 3, Altersgruppen mit pd.cut: gleich der eigenen Gruppe in", int((b3.astype(object).fillna("unbekannt").values == df["altersgruppe"].values).sum()), "von", len(df), "Zeilen | Zeilen ohne Gruppe:", int(b3.isna().sum()), "(leer statt unbekannt)")
+wert = "person-a"
+print("Beispiel 4, Hash als Pseudonym (erfundener Wert): derselbe Wert gibt denselben Hash:", hashlib.sha256(wert.encode()).hexdigest() == hashlib.sha256(wert.encode()).hexdigest(), "| mit Kandidatenliste zurückgerechnet:", wert in [k for k in ["person-c", "person-a"] if hashlib.sha256(k.encode()).hexdigest() == hashlib.sha256(wert.encode()).hexdigest()])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 114">Beispiel 1, IDs mit sorted und enumerate: gleich der eigenen kunde_id in 80 von 80 Zeilen
+Beispiel 2, entfernen mit drop: Zeilen und Spalten (80, 8) | gleich dem Stand nach dem Entfernen laut Register: True
+Beispiel 3, Altersgruppen mit pd.cut: gleich der eigenen Gruppe in 80 von 80 Zeilen | Zeilen ohne Gruppe: 51 (leer statt unbekannt)
+Beispiel 4, Hash als Pseudonym (erfundener Wert): derselbe Wert gibt denselben Hash: True | mit Kandidatenliste zurückgerechnet: True</pre></div>
+<div aria-label="Geprüfte und angepasste Schreibweisen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Schreibweise</th>
+<th scope="col">Geprüft</th>
+<th scope="col">Angepasst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 1: <code>sorted(...unique())</code>, <code>enumerate(..., start=1)</code>, <code>f"K{i:04d}"</code> und <code>map</code></th>
+<td data-label="Geprüft">Ausgeführt: gleiche ID in 80 von 80 Zeilen wie die eigene Funktion.</td>
+<td data-label="Angepasst">Übernommen als Funktion <code>pseudonym_mapping</code>, ergänzt um die Sperre bei fehlenden Werten und den Test an 3 Zeilen mit bekannter Wahrheit.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 2: <code>df.drop(columns=[...])</code></th>
+<td data-label="Geprüft">Ausgeführt: 80 Zeilen mal 8 Spalten, gleich dem Stand nach dem Entfernen laut Register.</td>
+<td data-label="Angepasst">Übernommen, die Liste der Spalten kommt aus dem Register statt aus einer festen Aufzählung.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 3: Alter als <code>Tage / 365.25</code>, <code>pd.cut</code> mit <code>bins=[17, 29, 44, 59, 120]</code></th>
+<td data-label="Geprüft">Ausgeführt: gleiche Gruppe in 80 von 80 Zeilen, aber 51 Zeilen bleiben leer statt <code>unbekannt</code>.</td>
+<td data-label="Angepasst">Übernommen in der Funktion <code>altersgruppen_zum_stichtag</code>, ergänzt um explizites Datumsformat, die Gruppe <code>unbekannt</code> und die Kontrolle auf bekanntes Alter ohne Gruppe.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 4: <code>hashlib.sha256</code> auf eine Adresse</th>
+<td data-label="Geprüft">Ausgeführt an erfundenen Werten: derselbe Wert gibt denselben Hash, und eine Kandidatenliste findet ihn wieder.</td>
+<td data-label="Angepasst">Nicht verwendet, weil ein Hash ein Pseudonym ist und kein Schutz vor dem Zurückrechnen; stattdessen die Zuordnung in einer eigenen Datei.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Grenzen</h3>
+<ul>
+<li>Die Datei gilt als pseudonymisiert, nicht als anonym. Wer die Zuordnungstabelle besitzt, löst jede <code>kunde_id</code> zurück zu einer Adresse auf, und <code>datum</code> mit <code>ort</code> macht 53 von 64 Personen allein erkennbar.</li>
+<li><code>datum</code> bleibt im Export, obwohl die 3 Fragen des Marketings es nicht brauchen: Die Aufgabe nennt die Spalte unter den erlaubten, das Restrisiko ist gemessen und benannt. Datenminimierung spräche für das Entfernen.</li>
+<li>Sortierte IDs sind nur bei gleicher Adressmenge stabil. Kommt eine Adresse hinzu, die alphabetisch vorn liegt, verschieben sich die IDs der anderen. Wer über mehrere Exporte stabil bleiben will, schreibt die gespeicherte Zuordnung fort.</li>
+<li>Das Alter wird zu einem festen Stichtag gerechnet. Eine Person unter 18 bliebe ohne Gruppe, deshalb prüft die Funktion genau diesen Fall (0 Zeilen). Die älteste Person ist 58 Jahre alt, die Gruppe 60 plus bleibt leer.</li>
+<li>Die Schwelle ab 5 Personen je Gruppe, die der Copilot in Runde 4 nennt, ist eine Lehraussage und nicht geprüft.</li>
+<li>Der Copilot antwortete in einer neuen Sitzung ohne Dateizugriff und kannte nur Spaltennamen, Zählungen und erfundene Beispielwerte aus den Prompts. Eine Zeile aus der Datei bekam er nie.</li>
+<li>Alle Personen in den Daten sind erfunden. Mit echten Personen gehörten weder Rohdatei noch Zuordnungstabelle in ein Repository.</li>
+<li>Ohne die Rohdatei neben dem Notebook läuft es nicht durch. Die gespeicherten Ausgaben zeigen den vollständigen Lauf.</li>
+<li>In den Zellen zu den Altersgruppen stehen die Gruppenetiketten im Notebook mit einem Bis-Strich. Auf dieser Seite sind sie mit Bindestrich gesetzt, damit die Seite keinen Gedankenstrich trägt.</li>
+</ul>
+</section>
+<figure id="plan"><a href="../plan/plan-w02t03-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W02T03: Rohdatei mit 80 Zeilen und 13 Spalten, Nachzählen, Inventur mit 7 Zahlen, Euro je Befund, Wiedererkennung 23 von 23, PII-Register mit 13 Zeilen, Plan mit 9 Zeilen, Entfernen von 5 Spalten, stabile Pseudonyme mit Test an 3 Zeilen, Altersgruppen mit 51 Zeilen unbekannt, Gegenrechnung, 4 Belege, Export mit Rück-Test, Danach kombinierbar, Copilot-Loop mit 4 Runden, Plan gegen Messung 31 von 31, Nachweis der unveränderten Daten und Reflexion" height="1377" src="../plan/plan-w02t03-v01.png" width="2480"/></a><figcaption>Datenfluss W02T03, Endstand. <a href="../plan/plan-w02t03-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 2 Tag 3, 09.12.2026: Aufgabenstellung zur PII-Inventur mit 80 Bestellungen und 13 Spalten.</li>
+<li>Ergebnis <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_03/bestellungen_analyse.parquet">bestellungen_analyse.parquet</a>; SHA256 in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_03/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t03/Aufgaben/Woche_2/Tag_03/Woche2_Tag3.ipynb">Notebook W02T03</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop.</li>
+<li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop.html">DataFrame.drop</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html">drop_duplicates</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html">duplicated</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html">groupby</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.cut.html">cut</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html">to_datetime</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html">to_parquet</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html">read_parquet</a>.</li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 2" class="blaettern">
+<a class="knopf zweit" href="w02t02.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 2</a>
+<span class="knopf aus">Weiter: Tag 4 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 2 Tag 3</span><a href="index.html">Woche 2</a><span>Stand 09.12.2026</span></footer>
+</div>
+</body>
+</html>
