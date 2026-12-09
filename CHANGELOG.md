@@ -32,12 +32,12 @@ Noch nichts.
 Status: ✅ Live, abgegeben am Mi 09.12.2026.
 
 ### Neu
-- Die PII-Inventur: Ein Export mit 80 Zeilen und 13 Spalten für 64 Personen, 7 Spalten mit Personenbezug. 7 Zahlen der Inventur nachgezählt, je 1 Zelle, dazu 3 Befunde mit Euro (5.142,80 €, 4.465,70 € und 7.083,30 €), Plan mit 9 Zeilen, 31 von 31 Belegen eingetroffen.
+- Die PII-Inventur: Ein Export mit 80 Zeilen und 13 Spalten für 64 Personen, 10 Spalten mit Personenbezug, davon 7 entfernt oder ersetzt. 7 Zahlen der Inventur nachgezählt, je 1 Zelle, dazu 3 Befunde mit Euro (5.142,80 €, 4.465,70 € und 7.083,30 €), Plan mit 9 Zeilen, 31 von 31 Belegen eingetroffen.
 - Wiedererkennung: 23 von 23 Personen sind allein über Postleitzahl und Geburtsdatum eindeutig, je Zeile gezählt wären es nur 18. Das Datum ist ein Quasi-Identifikator: Tag und Ort allein machen 63 von 80 Bestellungen eindeutig.
 - PII-Register mit 13 Zeilen: 5 Spalten entfernt, die E-Mail-Adresse zu 64 stabilen IDs mit Test an 3 Zeilen mit bekannter Wahrheit, das Geburtsdatum zu 4 Altersgruppen, 51 Zeilen als `unbekannt` behalten statt gelöscht.
 - Gegenrechnung: Ohne die Regeln kämen 29, 64 oder 23 Zeilen statt 80 heraus, mit 5.142,80 €, 9.918,00 € oder 4.436,70 € statt 12.226,10 €. Ergebnis `bestellungen_analyse.parquet` mit 80 Zeilen und 8 Spalten und Rück-Test, 0 PII-Spalten, Umsatz vorher gleich nachher.
 - 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet, je Runde mindestens 1 Vorschlag gestrichen. Die Datei gilt als pseudonymisiert, nicht als anonym: `datum` und `ort` machen 53 von 64 Personen allein erkennbar.
-- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_2/Tag_03/PRUEFSUMMEN.sha256` mit 3 Dateien.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion; `Aufgaben/Woche_2/Tag_03/PRUEFSUMMEN.sha256` mit 3 Dateien. Die Dateigrößen (10.596, 2.130 und 6.288 Byte) und die Zählung der Spalten mit Personenbezug (10 von 13, davon 7 entfernt oder ersetzt) stehen als eigene Ausgabe im Notebook.
 
 ### Geändert
 - Die Tagesseiten von Tag 1 und Tag 2, die Wochenseite und die Modulseite verlinken Tag 3. Die Wochenseite zeigt den Plan von Tag 3.
