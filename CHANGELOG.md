@@ -32,16 +32,17 @@ Noch nichts.
 Status: ✅ Live, abgegeben am Do 10.12.2026.
 
 ### Neu
-- Vom Chaos zum Beweis: Aus dem Chaos-Notebook eines Kollegen (5 Fehlerquellen mit Fundstelle) wird das Skript `clean_bestellungen.py` mit 7 Regeln. 7 Befunde an der Rohdatei mit 80 Zeilen auf 2 Wegen nachgezählt (Summe 67), Euro je Befund, Plan mit 11 Zeilen, 24 von 24 Belegen eingetroffen.
+- Vom Chaos zum Beweis: Aus dem Chaos-Notebook eines Kollegen (5 Fehlerquellen mit Fundstelle) wird das Skript `clean_bestellungen.py` mit 7 Regeln. 7 Befunde an der Rohdatei mit 80 Zeilen auf 2 Wegen nachgezählt (Summe 67), Euro je Befund, Plan mit 11 Zeilen, 24 von 24 Belegen eingetroffen. Der betroffene Umsatz je Befund ist an je 3 Zeilen von Hand nachgerechnet.
 - Ergebnis: 80 Zeilen werden 71 (6 Kopien, 3 Zeilen vor dem April), der Umsatz beträgt 10.602,60 € statt 11.861,20 €. Die Prüfsumme der Ausgabe `c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3` ist gleich in 2 Läufen im frischen Ordner, in 2 getrennten Ordnern und in einer frischen virtuellen Umgebung mit `pip install -r requirements.txt`.
-- 8 Testzeilen mit bekannter Wahrheit (5 Zeilen, 93,00 €) und 3 absichtlich eingebaute Fehlerarten, die alle gemeldet werden. Gegenrechnung gegen das Chaos-Notebook an festen Stichtagen: Seine Zelle mit `today()` trifft den April nur am 29.06.2026.
-- 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage nachgemessen. Die Aussage „kein Tag liefert genau den April“ war falsch (1 von 336 Tagen).
-- `Aufgaben/Woche_2/Tag_04/` mit Notebook, Skript, `requirements.txt`, README, `chaos_notebook.txt` und `PRUEFSUMMEN.sha256`. Die Rohdatei mit erfundenen E-Mail-Adressen liegt nicht im Repository, nur ihre Prüfsumme. `.gitignore` schließt sie sowie `data/clean/` und `von_null/` aus.
+- 8 Testzeilen mit bekannter Wahrheit (5 Zeilen, 93,00 €, alle 8 Spalten verglichen, je 1 Änderung in 1 Spalte wird bemerkt) und 3 absichtlich eingebaute Fehlerarten, die alle gemeldet werden. Gegenrechnung gegen das Chaos-Notebook an festen Stichtagen: Seine Zelle mit `today()` trifft den April nur am 29.06.2026.
+- 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Umfang und Ergebnis eingeordnet (den vorgeschlagenen Fehlerblock selbst ausgeführt, den März 2027 an allen 31 Tagen gemessen). Die Aussage „kein Tag liefert genau den April“ war falsch (1 von 336 Tagen).
+- `Aufgaben/Woche_2/Tag_04/` mit Notebook, Skript, `requirements.txt`, README, `chaos_notebook.txt` und `PRUEFSUMMEN.sha256`. Die Rohdatei mit erfundenen E-Mail-Adressen liegt nicht im Repository, nur ihre Prüfsumme. Zum Ausführen des Notebooks liegt sie neben dem Notebook. `.gitignore` schließt sie sowie `data/clean/` und `von_null/` aus.
 - Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion.
 
 ### Geändert
 - Der Rabatt wird mit `astype(float)` gewandelt statt mit `astype(int)`, in der Ausgabedatei steht `10.00`. Die Prüfsumme der Ausgabe war vorher `44b8afcc667c74a6da5b765b7732ae34d1c518982b5bd8c0a11f5b1d705862f9`.
 - Typangaben an den 5 Funktionen des Skripts, die Ausgabe bleibt gleich.
+- Nachbesserung nach der Gegenprüfung: Ablageort der Rohdatei, Umfang der Prüfaussagen, Handrechnungen, Dateigrößen als Ausgabe, Begründung zu `reset_index`, Einheiten im Plan, Zählweise 80 Zeilen und Beschreibung des Copilot-Kontexts.
 - Notebook: Tabelle „Die 4 Prinzipien“, Sätze zu den Testzeilen, zu `kunde_email`, zu `pip install`, zur Geisterausgabe und zum Abbruch ohne neue Ergebnisdatei. README mit den neuen Prüfsummen.
 - Die Tagesseiten von Tag 1 bis Tag 3, die Wochenseite und die Modulseite verlinken Tag 4. Die Wochenseite zeigt den Plan von Tag 4.
 
@@ -53,7 +54,7 @@ Status: ✅ Live, abgegeben am Mi 09.12.2026.
 
 ### Neu
 - Die PII-Inventur: Ein Export mit 80 Zeilen und 13 Spalten für 64 Personen, 10 Spalten mit Personenbezug, davon 7 entfernt oder ersetzt. 7 Zahlen der Inventur nachgezählt, je 1 Zelle, dazu 3 Befunde mit Euro (5.142,80 €, 4.465,70 € und 7.083,30 €), Plan mit 9 Zeilen, 31 von 31 Belegen eingetroffen.
-- Wiedererkennung: 23 von 23 Personen sind allein über Postleitzahl und Geburtsdatum eindeutig, je Zeile gezählt wären es nur 18. Das Datum ist ein Quasi-Identifikator: Tag und Ort allein machen 63 von 80 Bestellungen eindeutig.
+- Wiedererkennung: 23 von 23 Personen sind allein über Postleitzahl und Geburtsdatum eindeutig, je Zeile gezählt wären es nur 18. Das Datum ist ein Quasi-Identifikator: Tag und Ort allein machen 63 von 80 Zeilen eindeutig.
 - PII-Register mit 13 Zeilen: 5 Spalten entfernt, die E-Mail-Adresse zu 64 stabilen IDs mit Test an 3 Zeilen mit bekannter Wahrheit, das Geburtsdatum zu 4 Altersgruppen, 51 Zeilen als `unbekannt` behalten statt gelöscht.
 - Gegenrechnung: Ohne die Regeln kämen 29, 64 oder 23 Zeilen statt 80 heraus, mit 5.142,80 €, 9.918,00 € oder 4.436,70 € statt 12.226,10 €. Ergebnis `bestellungen_analyse.parquet` mit 80 Zeilen und 8 Spalten und Rück-Test, 0 PII-Spalten, Umsatz vorher gleich nachher.
 - 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage mit Ergebnis eingeordnet, je Runde mindestens 1 Vorschlag gestrichen. Die Datei gilt als pseudonymisiert, nicht als anonym: `datum` und `ort` machen 53 von 64 Personen allein erkennbar.
