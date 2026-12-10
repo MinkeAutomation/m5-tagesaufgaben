@@ -27,6 +27,26 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w02t04 (2026-12-10)
+
+Status: ✅ Live, abgegeben am Do 10.12.2026.
+
+### Neu
+- Vom Chaos zum Beweis: Aus dem Chaos-Notebook eines Kollegen (5 Fehlerquellen mit Fundstelle) wird das Skript `clean_bestellungen.py` mit 7 Regeln. 7 Befunde an der Rohdatei mit 80 Zeilen auf 2 Wegen nachgezählt (Summe 67), Euro je Befund, Plan mit 11 Zeilen, 24 von 24 Belegen eingetroffen.
+- Ergebnis: 80 Zeilen werden 71 (6 Kopien, 3 Zeilen vor dem April), der Umsatz beträgt 10.602,60 € statt 11.861,20 €. Die Prüfsumme der Ausgabe `c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3` ist gleich in 2 Läufen im frischen Ordner, in 2 getrennten Ordnern und in einer frischen virtuellen Umgebung mit `pip install -r requirements.txt`.
+- 8 Testzeilen mit bekannter Wahrheit (5 Zeilen, 93,00 €) und 3 absichtlich eingebaute Fehlerarten, die alle gemeldet werden. Gegenrechnung gegen das Chaos-Notebook an festen Stichtagen: Seine Zelle mit `today()` trifft den April nur am 29.06.2026.
+- 4 Copilot-Runden mit Prompt und Antwort im Wortlaut, jede Aussage nachgemessen. Die Aussage „kein Tag liefert genau den April“ war falsch (1 von 336 Tagen).
+- `Aufgaben/Woche_2/Tag_04/` mit Notebook, Skript, `requirements.txt`, README, `chaos_notebook.txt` und `PRUEFSUMMEN.sha256`. Die Rohdatei mit erfundenen E-Mail-Adressen liegt nicht im Repository, nur ihre Prüfsumme. `.gitignore` schließt sie sowie `data/clean/` und `von_null/` aus.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion.
+
+### Geändert
+- Der Rabatt wird mit `astype(float)` gewandelt statt mit `astype(int)`, in der Ausgabedatei steht `10.00`. Die Prüfsumme der Ausgabe war vorher `44b8afcc667c74a6da5b765b7732ae34d1c518982b5bd8c0a11f5b1d705862f9`.
+- Typangaben an den 5 Funktionen des Skripts, die Ausgabe bleibt gleich.
+- Notebook: Tabelle „Die 4 Prinzipien“, Sätze zu den Testzeilen, zu `kunde_email`, zu `pip install`, zur Geisterausgabe und zum Abbruch ohne neue Ergebnisdatei. README mit den neuen Prüfsummen.
+- Die Tagesseiten von Tag 1 bis Tag 3, die Wochenseite und die Modulseite verlinken Tag 4. Die Wochenseite zeigt den Plan von Tag 4.
+
+Belege: [Notebook](Aufgaben/Woche_2/Tag_04/Woche2_Tag4.ipynb), [Tagesseite](docs/woche2/w02t04.html).
+
 ## w02t03 (2026-12-09)
 
 Status: ✅ Live, abgegeben am Mi 09.12.2026.

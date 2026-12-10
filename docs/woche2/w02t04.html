@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W02T04 Reproduzierbarkeit: Vom Chaos zum Beweis</title>
+<meta content="Tagesseite W02T04: Aus einem Chaos-Notebook wird ein Skript, das bei jedem Lauf dieselbe Datei schreibt. 7 Befunde, 4 geprüfte Copilot-Runden, 80 auf 71 Zeilen, 10.602,60 Euro und 2 gleiche Prüfsummen." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 2</span>
+<nav aria-label="Seiten der Woche 2">
+<a href="index.html">Woche 2</a>
+<a href="w02t01.html">Tag 1</a>
+<a href="w02t02.html">Tag 2</a>
+<a href="w02t03.html">Tag 3</a>
+<a aria-current="page" href="w02t04.html">Tag 4</a>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W02T04, Do 10.12.2026, Tag 9 des Moduls, abgegeben</p>
+<h1>Vom Chaos zum Beweis</h1>
+<p class="untertitel">Das hinterlassene Notebook eines Kollegen wird zu einem Skript mit 7 Regeln und 7 gezählten Befunden. Aus 80 Zeilen werden 71 mit 10.602,60 €, und 2 Läufe in einem leeren Ordner schreiben byte-gleiche Dateien. Die Rohdatei mit den erfundenen E-Mail-Adressen liegt nicht im Repository, nur ihre Prüfsumme.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W02T04" class="messleiste">
+<div><dt>Zeilen</dt><dd>80 auf 71<small>6 Kopien und 3 Zeilen vor dem April entfernt</small></dd></div>
+<div><dt>Umsatz</dt><dd>10.602,60 €<small>Rohdatei mit allen Fehlern: 11.861,20 €</small></dd></div>
+<div><dt>Prüfsummen</dt><dd>2 von 2 gleich<small>c07fcc37, auch in 2 getrennten Ordnern</small></dd></div>
+<div><dt>Belege</dt><dd>24 von 24<small>Planzeilen 1 bis 11 eingetroffen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>Im Chaos-Notebook des Kollegen stecken 5 Fehlerquellen mit Fundstelle: 2 Zellen außer der Reihe (<code>In [9]</code> gehört gleich zu 2 Killern), eine überschriebene Rohdatei, das heutige Datum im Code und eine undokumentierte Umgebung, dazu ein Handgriff in Excel.</li>
+<li>7 Befunde sind an der Rohdatei nachgezählt, jeder auf 2 Wegen, zusammen 67. Am meisten Umsatz hängt an den 5 Schreibweisen von <code>land</code> (4.435,80 € in 37 Zeilen).</li>
+<li>Das Skript <code>clean_bestellungen.py</code> hat 7 Regeln, jeder gezählte Befund steht als Assert davor, und es schreibt sortiert nach <code>data/clean</code>. An der Rohdatei ändert sich nichts.</li>
+<li>2 Läufe im frischen Ordner und 2 weitere in getrennten Ordnern ergeben dieselbe Prüfsumme <code>c07fcc37</code>. 8 Testzeilen mit bekannter Wahrheit ergeben 5 Zeilen und 93,00 €, und 3 absichtlich eingebaute Fehlerarten werden gemeldet.</li>
+<li>Die Zelle des Kollegen mit <code>today()</code> trifft den April nur an 1 von 336 Tagen (29.06.2026). Der Copilot behauptete, es gebe keinen solchen Tag, und irrte.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W02T04</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t04/Aufgaben/Woche_2/Tag_04/Woche2_Tag4.ipynb">Notebook des Tages, fester Stand w02t04</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t04.html">Tagesseite W02T04</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe und Lage</a></li>
+<li><a href="#k2"><span class="nr">02</span>Killer im Chaos-Notebook</a></li>
+<li><a href="#k3"><span class="nr">03</span>Befunde zählen</a></li>
+<li><a href="#k4"><span class="nr">04</span>Das Skript bauen</a></li>
+<li><a href="#k5"><span class="nr">05</span>Lauf des Skripts</a></li>
+<li><a href="#k6"><span class="nr">06</span>Die Umgebung festhalten</a></li>
+<li><a href="#k7"><span class="nr">07</span>Der Von-Null-Test</a></li>
+<li><a href="#k8"><span class="nr">08</span>Testzeilen mit bekannter Wahrheit</a></li>
+<li><a href="#k9"><span class="nr">09</span>Gegenrechnung</a></li>
+<li><a href="#k10"><span class="nr">10</span>Plan gegen Messung</a></li>
+<li><a href="#k11"><span class="nr">11</span>Werkzeuge, Prinzipien und Gegenproben</a></li>
+<li><a href="#k12"><span class="nr">12</span>Reflexion und Grenzen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k13"><span class="nr">13</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe und Lage</h2><p class="klede">80 Bestellungen, 8 Spalten und ein Notebook, das nur beim Kollegen lief.</p></div></div>
+<p>Ein Kollege hat vor seinem Urlaub ein Notebook hinterlassen und gesagt, bei ihm laufe alles. Der April-Report muss neu entstehen, und jeder im Team soll ihn jederzeit mit demselben Ergebnis erzeugen können. Dafür entsteht ein Skript, und 2 gleiche Prüfsummen sollen das belegen. Die Daten sind der April-Export eines Shops mit erfundenen Kunden: 80 Bestellungen, 8 Spalten. Seine Arbeit liegt als Textdatei vor und wird nur gelesen.</p>
+<p>3 Regeln gelten den ganzen Tag. Die Rohdatei bleibt unverändert, das Ergebnis landet in einem eigenen Ordner. Jede Zahl im Text ist selbst an der Rohdatei nachgezählt, und der Copilot bekommt nie eine Zeile der Datei zu sehen. Zahlen vor dem Wort Zeilen zählen Zeilen, vor dem Wort Euro ist es Umsatz (Menge mal Preis), vor dem Wort Schreibweisen sind es verschiedene Schreibweisen.</p>
+<p>Die Rohdatei enthält erfundene E-Mail-Adressen in der Spalte <code>kunde_email</code> und liegt deshalb nicht im öffentlichen Repository. Hier stehen nur ihre Prüfsumme, Zeilen- und Spaltenzahl und Größe. Wer das Notebook ausführen will, legt die Datei in den Ordner <code>data/raw</code> und vergleicht ihre Prüfsumme.</p>
+<div aria-label="Dateien des Tages mit Prüfsummen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Datei</th>
+<th scope="col">Zeilen und Spalten</th>
+<th scope="col">Größe</th>
+<th scope="col">SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Datei" scope="row"><code>bestellungen_april_roh.csv</code> (nicht im Repository)</th>
+<td data-label="Zeilen und Spalten">80 mal 8</td>
+<td data-label="Größe">5.397 Byte</td>
+<td data-label="SHA256"><code>9f28d34cd16812d6f5e83eaf175929663413691b2ca1a5665e0fc9db7288b2cb</code></td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>chaos_notebook.txt</code> (im Repository)</th>
+<td data-label="Zeilen und Spalten">Textdatei des Kollegen</td>
+<td data-label="Größe">2.227 Byte</td>
+<td data-label="SHA256"><code>e92cc651276c7d9b2998ae5c0431bf3e3721efcf845d82cc7d3d613a9aa3c136</code></td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>bestellungen_april_clean.csv</code> (entsteht bei jedem Lauf, nicht im Repository)</th>
+<td data-label="Zeilen und Spalten">71 mal 8</td>
+<td data-label="Größe">72 Textzeilen</td>
+<td data-label="SHA256"><code>c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1: Vorbereitung: liegen die Dateien neben dem Notebook?</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+import os
+
+DATEIEN = ['bestellungen_april_roh.csv', 'chaos_notebook.txt']
+fehlt = [d for d in DATEIEN if not os.path.exists(d)]
+if fehlt:
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print("Bitte hochladen:", ", ".join(fehlt))
+        files.upload()
+    except ImportError:
+        print("Fehlt im Ordner des Notebooks:", ", ".join(fehlt))
+else:
+    print("Alle Dateien der Aufgabe sind da:", ", ".join(DATEIEN))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 4">Alle Dateien der Aufgabe sind da: bestellungen_april_roh.csv, chaos_notebook.txt</pre></div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Killer im Chaos-Notebook</h2><p class="klede">5 Killer mit Fundstelle, ohne etwas auszuführen.</p></div></div>
+<p>Das Chaos-Notebook wird wie ein Text gelesen. Gesucht sind die 4 Killer der Reproduzierbarkeit und ein Bonus: Zellen außer der Reihe, eine überschriebene Rohdatei, das heutige Datum im Code, eine undokumentierte Umgebung und ein Handgriff in Excel. Die Suche in Zelle 10 liest den Text, führt nichts daraus aus und nennt für jeden Fund die <code>In [ ]</code>-Nummer und die Zeile in der Textdatei.</p>
+<div class="notebook-zelle" id="zelle-8"><p class="kklein">Notebook Zelle 8, Ausführung 2: Text des Chaos-Notebooks anzeigen, nur lesen</p><pre><code>print("Inhalt von chaos_notebook.txt (nur lesen, nicht ausführen):")
+print()
+print(open("chaos_notebook.txt", encoding="utf-8").read())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 8">Inhalt von chaos_notebook.txt (nur lesen, nicht ausführen):
+
+# ============================================================================
+#  chaos_notebook.txt &#8212; Text-Export aus "bereinigung_april_FINAL_v3.ipynb"
+#
+#  Hinterlassen von einem Kollegen (jetzt 3 Wochen im Urlaub).
+#  Die Zellen stehen hier so, wie sie im Notebook standen &#8212; die In[…]-Nummern
+#  zeigen, in welcher Reihenfolge er sie WIRKLICH ausgeführt hat.
+#
+#  ⚠️  NICHT AUSFÜHREN &#8212; erst lesen. (Tipp: Zelle In [9] steht ganz oben …)
+#  (Python würde die Datei trotz .txt-Endung ausführen: python chaos_notebook.txt)
+# ============================================================================
+
+
+# In [9]:  („der Export &#8212; hab ich nach oben gezogen, damit ich ihn gleich finde")
+df_clean.to_csv("bestellungen_april_roh.csv", index=False)   # spart eine Datei :-)
+print("fertig!", len(df_clean), "Zeilen exportiert")
+
+
+# In [1]:
+import pandas as pd
+
+df = pd.read_csv("bestellungen_april_roh.csv")
+df.head()
+
+
+# In [2]:
+# !pip install pandas    # lief irgendwann mal &#8212; welche Version? keine Ahnung
+
+
+# In [4]:
+# Preise sind Text ("39,90") -&gt; Zahlen draus machen
+df["preis_eur"] = df["preis_eur"].str.replace(",", ".").astype(float)
+
+
+# In [3]:
+# doppelte Zeilen rausgeworfen (waren glaube ich 6?)
+df = df.drop_duplicates()
+len(df)
+
+
+# In [7]:
+# nur die aktuellen Bestellungen behalten &#8212; der April-Report soll ja frisch sein
+stichtag = pd.Timestamp.today()
+df = df[df["datum_parsed"] &gt; stichtag - pd.Timedelta(days=90)]
+len(df)
+
+
+# In [5]:
+# Datumsspalte hat zwei Formate (ISO + deutsch) -&gt; beide explizit parsen
+iso = pd.to_datetime(df["datum"], format="%Y-%m-%d", errors="coerce")
+de  = pd.to_datetime(df["datum"], format="%d.%m.%Y", errors="coerce")
+df["datum_parsed"] = iso.fillna(de)
+
+
+# In [6]:
+# Länder-Wildwuchs vereinheitlichen (wie letzte Woche)
+mapping = {"DE": "DE", "de": "DE", "Deutschland": "DE",
+           "AT": "AT", "Österreich": "AT"}
+df["land"] = df["land"].map(mapping)
+
+
+# (Markdown-Zelle:)
+# TODO: rabatt_pct hatte teilweise %-Zeichen drin ("10%") &#8212; hab ich eben
+# schnell in Excel rausgelöscht und die Datei neu gespeichert. 2 Minuten. ✔
+
+
+# In [8]:
+df_clean = df.copy()
+df_clean["bereinigt_am"] = pd.Timestamp.now()   # wann zuletzt geputzt wurde
+df_clean.head()</pre></div>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: Fundstellen per Suche belegen</p><pre><code>import re
+from pathlib import Path
+
+chaos = Path("chaos_notebook.txt").read_text(encoding="utf-8")
+zeilen = chaos.splitlines()
+marken = []   # (Zeilennummer in der Datei, In-Nummer oder "Notiz")
+for nummer, zeile in enumerate(zeilen, start=1):
+    treffer = re.match(r"# (?:In \[(\d+)\]:|\(Markdown-Zelle:\))", zeile)
+    if treffer:
+        marken.append((nummer, treffer.group(1) or "Notiz"))
+
+bloecke = {}   # In-Nummer -&gt; (erste Zeile, Text der Zelle)
+for (start, nr), (ende, _) in zip(marken, marken[1:] + [(len(zeilen) + 1, "")]):
+    bloecke[nr] = (start, "\n".join(zeilen[start - 1:ende - 1]))
+
+reihenfolge = [nr for _, nr in marken]
+print("Zellen in der Reihenfolge des Textes:", ", ".join(reihenfolge))
+print("Ausgeführt wurde laut In-Nummern in der Reihenfolge:", ", ".join(str(n) for n in sorted(int(x) for x in reihenfolge if x != "Notiz")))
+
+
+def zeile_von(nr, muster):
+    start, text = bloecke[nr]
+    for versatz, zeile in enumerate(text.splitlines()):
+        if re.search(muster, zeile):
+            return start + versatz
+    return None
+
+
+def position(nr):
+    return reihenfolge.index(nr) + 1
+
+
+def entsteht_in(name):
+    return [nr for nr, (_, text) in bloecke.items() if re.search(rf'{name}"?\]?\s*=(?!=)', text)]
+
+
+def gelesen_in(name):
+    return [nr for nr, (_, text) in bloecke.items() if name in text and nr not in entsteht_in(name)]
+
+
+print()
+print("Killer 1, Zellen außer der Reihe:")
+for name in ("df_clean", "datum_parsed"):
+    for leser in gelesen_in(name):
+        for erzeuger in entsteht_in(name):
+            if position(leser) &lt; position(erzeuger):
+                print(f"  In [{leser}] (Position {position(leser)} im Text, Zeile {zeile_von(leser, name)}) liest {name}, das erst In [{erzeuger}] (Position {position(erzeuger)} im Text) entsteht")
+print()
+print("Killer 2, Rohdatei in-place überschrieben:")
+print("  In [1], Zeile", zeile_von("1", r'read_csv\("bestellungen_april_roh.csv"\)'), "liest bestellungen_april_roh.csv, In [9], Zeile", zeile_von("9", r'to_csv\("bestellungen_april_roh.csv"'), "schreibt unter demselben Namen")
+print()
+print("Killer 3, Heutiges Datum im Code:")
+for nr in ("7", "8"):
+    for muster in (r"today\(\)", r"now\(\)"):
+        zeile = zeile_von(nr, muster)
+        if zeile:
+            print(f"  In [{nr}], Zeile {zeile}: {muster.replace(chr(92), '')}")
+print()
+print("Killer 4, Umgebung undokumentiert:")
+print("  In [2], Zeile", zeile_von("2", r"pip install"), ": die Installation ist auskommentiert, die Version unbekannt")
+print()
+print("Bonus, der Excel-Handgriff:")
+print("  Notiz, Zeile", zeile_von("Notiz", r"Excel"), ": Ein Schritt wurde von Hand in Excel gemacht und steht in keinem Code")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">Zellen in der Reihenfolge des Textes: 9, 1, 2, 4, 3, 7, 5, 6, Notiz, 8
+Ausgeführt wurde laut In-Nummern in der Reihenfolge: 1, 2, 3, 4, 5, 6, 7, 8, 9
+
+Killer 1, Zellen außer der Reihe:
+  In [9] (Position 1 im Text, Zeile 14) liest df_clean, das erst In [8] (Position 10 im Text) entsteht
+  In [7] (Position 6 im Text, Zeile 43) liest datum_parsed, das erst In [5] (Position 7 im Text) entsteht
+
+Killer 2, Rohdatei in-place überschrieben:
+  In [1], Zeile 21 liest bestellungen_april_roh.csv, In [9], Zeile 14 schreibt unter demselben Namen
+
+Killer 3, Heutiges Datum im Code:
+  In [7], Zeile 42: today()
+  In [8], Zeile 68: now()
+
+Killer 4, Umgebung undokumentiert:
+  In [2], Zeile 26 : die Installation ist auskommentiert, die Version unbekannt
+
+Bonus, der Excel-Handgriff:
+  Notiz, Zeile 63 : Ein Schritt wurde von Hand in Excel gemacht und steht in keinem Code</pre></div>
+<p>Ergebnis: In der obersten Zelle (<code>In [9]</code>) stecken 2 Killer (Killer 1 und Killer 2). Sie steht an Position 1 im Text, wurde aber als 9. Zelle ausgeführt, und sie schreibt unter dem Namen der Rohdatei. <code>In [7]</code> steht vor <code>In [5]</code>, liest aber <code>datum_parsed</code>, das erst <code>In [5]</code> erzeugt. Das heutige Datum (Killer 3) steckt an 2 Stellen: <code>today()</code> in <code>In [7]</code> und <code>now()</code> in <code>In [8]</code>.</p>
+<div aria-label="Killer-Liste mit Fundstellen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr.</th>
+<th scope="col">Killer</th>
+<th scope="col">Fundstelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr." scope="row">1</th>
+<td data-label="Killer">Zellen außer der Reihe</td>
+<td data-label="Fundstelle"><code>In [9]</code> und <code>In [7]</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">2</th>
+<td data-label="Killer">Rohdatei in-place überschrieben</td>
+<td data-label="Fundstelle"><code>In [9]</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">3</th>
+<td data-label="Killer">Heutiges Datum im Code</td>
+<td data-label="Fundstelle"><code>In [7]</code> (<code>today()</code>) und <code>In [8]</code> (<code>now()</code>)</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">4</th>
+<td data-label="Killer">Umgebung undokumentiert</td>
+<td data-label="Fundstelle"><code>In [2]</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">Bonus</th>
+<td data-label="Killer">der Excel-Handgriff</td>
+<td data-label="Fundstelle">Notiz</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="../bilder/w02t04-killer.png"><img alt="Ausgeführte Notebook-Zelle 10 mit der Ausführungsnummer 3: Reihenfolge der Zellen im Text 9, 1, 2, 4, 3, 7, 5, 6, Notiz, 8, ausgeführt in der Reihenfolge 1 bis 9, Killer 1 in In [9] und In [7], Killer 2 in In [1] und In [9], Killer 3 mit today() in In [7] und now() in In [8], Killer 4 in In [2] und der Excel-Handgriff in der Notiz" height="2454" src="../bilder/w02t04-killer.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 10 (im Bild In [3]): alle Fundstellen mit Zeilennummer.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 13</span>
+<p>Zu jedem Killer 1 Satz zum Problem und 1 Satz zum Fix.</p>
+<ol>
+<li><strong>Zellen außer der Reihe.</strong> Problem: Von oben nach unten ausgeführt rechnet <code>In [9]</code> mit <code>df_clean</code> und <code>In [7]</code> mit <code>datum_parsed</code>, die erst <code>In [8]</code> und <code>In [5]</code> anlegen, und das Notebook bricht ab. Fix: Alle Schritte stehen in der richtigen Reihenfolge in 1 Skript, und ein Neustart mit Durchlauf von oben belegt es. Auch gespeicherte Ausgaben können täuschen: Eine Ausgabe, die aus einer früheren Sitzung stammt oder von einer späteren Zelle überholt wurde, zeigt einen Stand, den der Kernel nicht mehr hat (Geisterausgabe).</li>
+<li><strong>Rohdatei in-place überschrieben.</strong> Problem: <code>In [9]</code> schreibt das Ergebnis unter dem Namen der Rohdatei und zerstört damit den Export, den niemand ohne die Quelle neu holen kann. Fix: Die Rohdatei liegt in <code>data/raw</code> und wird nur gelesen, das Ergebnis geht nach <code>data/clean</code>, und ihre Prüfsumme belegt, dass sie unverändert blieb.</li>
+<li><strong>Heutiges Datum im Code.</strong> Problem: <code>today()</code> verschiebt den 90-Tage-Zeitraum an jedem Tag, und <code>now()</code> schreibt bei jedem Lauf einen neuen Zeitpunkt in die Datei, also ändern sich Zeilenzahl und Datei von Lauf zu Lauf. Fix: Der Zeitraum steht fest als Parameter oben im Skript, und keine Spalte trägt den Zeitpunkt des Laufs.</li>
+<li><strong>Umgebung undokumentiert.</strong> Problem: In <code>In [2]</code> weiß niemand mehr, welche pandas-Version lief, und eine andere Version kann Datum oder Dateiausgabe anders behandeln. Fix: <code>requirements.txt</code> mit fester Version, die auch der Von-Null-Test benutzt.</li>
+<li><strong>Der Excel-Handgriff (Bonus).</strong> Problem: Das Entfernen des <code>%</code> im Rabatt passierte per Hand in Excel, also kennt kein Code diesen Schritt, und die Rohdatei enthält 9 Rabatte mit <code>%</code>. Fix: Eine Regel im Skript entfernt das Zeichen, und ein Assert zählt die 9 Werte vorher.</li>
+</ol>
+</div>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Befunde zählen</h2><p class="klede">7 Befunde auf 2 Wegen, Summe 67, Euro je Befund und der Plan.</p></div></div>
+<p>Im Notebook des Kollegen steckt eine Bereinigung, die im Kern stimmt, deren Zellen aber durcheinander stehen und die mit geschätzten Zahlen arbeitet. Darum wird zuerst gezählt: 7 Befunde an der echten Rohdatei, jeder auf 2 Wegen (pandas und Textdatei oder csv-Modul). Die 7 Zahlen ergeben zusammen 67. Danach folgt die Liste Befund, Regel, Beleg.</p>
+<div class="notebook-zelle" id="zelle-16"><p class="kklein">Notebook Zelle 16, Ausführung 4: Rohdatei laden, Zeilen und Spalten, Kopien (ohne E-Mail-Spalte)</p><pre><code>import pandas as pd
+from pathlib import Path
+
+if Path("bestellungen_april_roh.csv").is_file():
+    ROH_PFAD = Path("bestellungen_april_roh.csv")
+    roh = pd.read_csv(ROH_PFAD)
+else:
+    print("Kursdatei fehlt neben dem Notebook: bestellungen_april_roh.csv")
+print("Zeilen und Spalten:", roh.shape)
+print("Vollständig doppelte Zeilen:", roh.duplicated().sum())
+roh.drop(columns="kunde_email").head(3)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 16">Zeilen und Spalten: (80, 8)
+Vollständig doppelte Zeilen: 6</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 16">   bestell_id       datum land         produkt  menge preis_eur rabatt_pct
+0        3060  2026-04-05   de         Headset      2      9.95         10
+1        3034  07.04.2026   DE     USB-C-Kabel      3     19.90         10
+2        3058  2026-04-02   DE  Dockingstation      3    129,00          0</pre></div>
+<p><strong>Abweichung:</strong> Die Zelle der Aufgabe liest die Datei direkt und zeigt <code>roh.head(3)</code>. Hier steht eine gemeinsame Pfadvariable mit Existenzprüfung, und <code>head(3)</code> wird ohne die Spalte <code>kunde_email</code> angezeigt (<code>roh.drop(columns=&quot;kunde_email&quot;).head(3)</code>), damit keine Adresse in der gespeicherten Ausgabe steht. Zeilen, Spalten und die Zahlen bleiben dieselben.</p>
+<h3>Befund 1: vollständig doppelte Zeilen</h3>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 5: Kopien auf 2 Wegen zählen</p><pre><code>from pathlib import Path
+import csv
+import re
+from collections import Counter
+
+text_roh = ROH_PFAD.read_text(encoding="utf-8")
+with ROH_PFAD.open(encoding="utf-8", newline="") as f:
+    csv_zeilen = list(csv.DictReader(f))   # zweiter Weg: das csv-Modul, ohne pandas
+gezaehlt = {}
+
+# Befund 1: vollständig doppelte Zeilen, pandas und Textzeilen der Datei
+dubletten_pandas = int(roh.duplicated().sum())
+datenzeilen = text_roh.splitlines()[1:]
+dubletten_text = len(datenzeilen) - len(set(datenzeilen))
+gezaehlt["Dubletten"] = dubletten_pandas
+print("Befund 1, vollständig doppelte Zeilen: pandas", dubletten_pandas, "| Textzeilen der Datei", dubletten_text, "| gleich:", dubletten_pandas == dubletten_text)
+print("Verschiedene bestell_id:", roh["bestell_id"].nunique(), "bei", len(roh), "Zeilen")
+ohne_kopien = roh.drop_duplicates()
+print("Nach dem Entfernen der Kopien:", len(ohne_kopien), "Zeilen, davon mit mehrfach vorkommender bestell_id:", int(ohne_kopien["bestell_id"].duplicated().sum()), "(0 heißt: keine Bestellnummer mit abweichendem Inhalt)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 19">Befund 1, vollständig doppelte Zeilen: pandas 6 | Textzeilen der Datei 6 | gleich: True
+Verschiedene bestell_id: 74 bei 80 Zeilen
+Nach dem Entfernen der Kopien: 74 Zeilen, davon mit mehrfach vorkommender bestell_id: 0 (0 heißt: keine Bestellnummer mit abweichendem Inhalt)</pre></div>
+<p>Ergebnis: Von 80 Zeilen sind 6 vollständig gleich einer früheren Zeile, pandas und die Textzeilen der Datei zählen dasselbe. Es bleiben 74 verschiedene Bestellnummern bei 74 Zeilen, es kommt also keine Bestellnummer mit abweichendem Inhalt mehrfach vor. Die 6 Zeilen sind echte Kopien, nicht 6 verschiedene Bestellungen mit gleicher Nummer.</p>
+<h3>Befund 2: Datum im deutschen Format</h3>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 6: deutsche Datumswerte zählen</p><pre><code># Befund 2: Datumswerte im deutschen Format (07.04.2026), pandas und csv-Modul
+muster_de = r"\d{2}\.\d{2}\.\d{4}"
+muster_iso = r"\d{4}-\d{2}-\d{2}"
+de_pandas = int(roh["datum"].str.match(muster_de).sum())
+de_csv = sum(1 for z in csv_zeilen if re.fullmatch(muster_de, z["datum"]))
+iso_pandas = int(roh["datum"].str.match(muster_iso).sum())
+gezaehlt["Datum deutsch"] = de_pandas
+print("Befund 2, deutsche Datumswerte: pandas", de_pandas, "| csv-Modul", de_csv, "| gleich:", de_pandas == de_csv)
+print("ISO-Datumswerte:", iso_pandas, "| zusammen mit den deutschen:", de_pandas + iso_pandas, "von", len(roh), "Zeilen")
+mehrdeutig = int((roh["datum"].str.match(muster_de) &amp; (roh["datum"].str[:2].astype(int) &lt;= 12)).sum())
+print("Deutsche Datumswerte mit einem Tag bis 12 (Tag und Monat verwechselbar):", mehrdeutig)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 21">Befund 2, deutsche Datumswerte: pandas 17 | csv-Modul 17 | gleich: True
+ISO-Datumswerte: 63 | zusammen mit den deutschen: 80 von 80 Zeilen
+Deutsche Datumswerte mit einem Tag bis 12 (Tag und Monat verwechselbar): 4</pre></div>
+<p>Ergebnis: 17 Zeilen tragen das Datum im deutschen Format, 63 Zeilen im ISO-Format, es gibt keine dritte Schreibweise. Bei 4 der 17 deutschen Daten liegt der Tag bei 12 oder darunter: Dort würde ein geratenes Format Tag und Monat vertauschen, ohne dass etwas abbricht. Die Regel liest deshalb beide Schreibweisen mit je einem festen Format.</p>
+<h3>Befund 3: Bestellungen außerhalb des April</h3>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 7: Zeilen vor dem April, 2 Wege</p><pre><code># Befund 3: Bestellungen außerhalb des April 2026, 2 Wege: über das Datum und über die Bestellnummer
+iso_pruef = pd.to_datetime(roh["datum"], format="%Y-%m-%d", errors="coerce")
+de_pruef = pd.to_datetime(roh["datum"], format="%d.%m.%Y", errors="coerce")
+datum_pruef = iso_pruef.fillna(de_pruef)   # Prüfvariable, roh bleibt unverändert
+print("Datumswerte, die zu keinem der 2 Formate passen:", int(datum_pruef.isna().sum()))
+vor_april = int((datum_pruef &lt; "2026-04-01").sum())
+nach_april = int((datum_pruef &gt; "2026-04-30").sum())
+gezaehlt["Außerhalb April"] = vor_april + nach_april
+print("Befund 3, außerhalb des April 2026 über das Datum:", vor_april + nach_april, "Zeilen, davon davor:", vor_april, "und danach:", nach_april)
+print("Die 6 kleinsten Bestellnummern mit ihrem Datum:")
+print(roh.sort_values("bestell_id").head(6)[["bestell_id", "datum"]].to_string(index=False))
+unter_3001 = int((roh["bestell_id"] &lt; 3001).sum())
+print("Zeilen mit Bestellnummer unter 3001 (der kürzere Weg):", unter_3001, "| gleich dem Weg über das Datum:", unter_3001 == vor_april + nach_april)
+print("Zeilen vor dem April, die zugleich Kopien sind:", int((roh.duplicated(keep=False) &amp; (datum_pruef &lt; "2026-04-01")).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Datumswerte, die zu keinem der 2 Formate passen: 0
+Befund 3, außerhalb des April 2026 über das Datum: 3 Zeilen, davon davor: 3 und danach: 0
+Die 6 kleinsten Bestellnummern mit ihrem Datum:
+ bestell_id      datum
+       2958 28.03.2026
+       2971 2026-03-29
+       2983 2026-03-31
+       3001 2026-04-01
+       3002 2026-04-30
+       3003 2026-04-03
+Zeilen mit Bestellnummer unter 3001 (der kürzere Weg): 3 | gleich dem Weg über das Datum: True
+Zeilen vor dem April, die zugleich Kopien sind: 0</pre></div>
+<p>Ergebnis: 3 Zeilen liegen vor dem 01.04.2026 (die Bestellnummern 2958, 2971 und 2983, alle im März), nach dem 30.04.2026 liegt keine. Der kürzere Weg über die Bestellnummer ergibt dieselben 3 Zeilen, weil die April-Bestellungen bei 3001 beginnen. Keine dieser 3 Zeilen ist eine Kopie, die 6 Kopien und die 3 März-Zeilen überschneiden sich nicht.</p>
+<h3>Befund 4: Preise mit Komma</h3>
+<div class="notebook-zelle" id="zelle-25"><p class="kklein">Notebook Zelle 25, Ausführung 8: Preise mit Dezimalkomma zählen</p><pre><code># Befund 4: Preise mit Dezimalkomma, pandas und Textdatei
+komma_pandas = int(roh["preis_eur"].str.contains(",", regex=False).sum())
+komma_text = text_roh.count('"') // 2   # zweiter Weg: nur Felder mit Komma stehen in Anführungszeichen
+punkt_pandas = int(roh["preis_eur"].str.contains(".", regex=False).sum())
+gezaehlt["Preis mit Komma"] = komma_pandas
+print("Befund 4, Preise mit Komma: pandas", komma_pandas, "| Anführungszeichenpaare in der Textdatei", komma_text, "| gleich:", komma_pandas == komma_text)
+print("Preise mit Punkt:", punkt_pandas, "| zusammen:", komma_pandas + punkt_pandas, "von", len(roh), "Zeilen")
+print("Datentyp von preis_eur:", roh["preis_eur"].dtype, "(Text, deshalb ist ohne Regel keine Summe möglich)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 25">Befund 4, Preise mit Komma: pandas 23 | Anführungszeichenpaare in der Textdatei 23 | gleich: True
+Preise mit Punkt: 57 | zusammen: 80 von 80 Zeilen
+Datentyp von preis_eur: str (Text, deshalb ist ohne Regel keine Summe möglich)</pre></div>
+<p>Ergebnis: 23 Preise stehen mit Komma (in der Textdatei in Anführungszeichen, weil das Komma sonst Felder trennt), 57 mit Punkt. Die Spalte ist Text, bis eine Regel sie in Zahlen wandelt.</p>
+<h3>Befund 5: Rabatte mit Prozentzeichen</h3>
+<div class="notebook-zelle" id="zelle-27"><p class="kklein">Notebook Zelle 27, Ausführung 9: Rabatte mit Prozentzeichen zählen</p><pre><code># Befund 5: Rabatte mit Prozentzeichen, pandas und Textdatei
+prozent_pandas = int(roh["rabatt_pct"].str.contains("%", regex=False).sum())
+prozent_text = text_roh.count("%")
+gezaehlt["Rabatt mit Prozentzeichen"] = prozent_pandas
+print("Befund 5, Rabatte mit %: pandas", prozent_pandas, "| Zeichen % in der Textdatei", prozent_text, "| gleich:", prozent_pandas == prozent_text)
+print("Schreibweisen im Rabatt:", dict(sorted(roh["rabatt_pct"].value_counts().items())))
+print("Zahl der Schreibweisen im Rabatt:", roh["rabatt_pct"].nunique())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 27">Befund 5, Rabatte mit %: pandas 9 | Zeichen % in der Textdatei 9 | gleich: True
+Schreibweisen im Rabatt: {'0': 40, '0%': 5, '10': 13, '10%': 1, '15': 11, '15%': 2, '5': 7, '5%': 1}
+Zahl der Schreibweisen im Rabatt: 8</pre></div>
+<p>Ergebnis: 9 Rabatte tragen ein <code>%</code>, die Textdatei enthält genau 9 dieser Zeichen. Es gibt 8 Schreibweisen (<code>0</code>, <code>5</code>, <code>10</code>, <code>15</code> und dieselben Werte mit <code>%</code>). Das ist der Befund, den der Kollege in Excel von Hand bereinigte.</p>
+<h3>Befund 6: Schreibweisen in land</h3>
+<div class="notebook-zelle" id="zelle-29"><p class="kklein">Notebook Zelle 29, Ausführung 10: Schreibweisen zählen</p><pre><code># Befund 6: Schreibweisen in land, value_counts und Counter über das csv-Modul
+land_zahlen = roh["land"].value_counts(dropna=False)
+print("Befund 6, Schreibweisen in land:", len(land_zahlen))
+print(land_zahlen.to_string())
+land_csv = Counter(z["land"] for z in csv_zeilen)
+gezaehlt["Schreibweisen land"] = len(land_zahlen)
+print("Gleich dem Zählen mit dem csv-Modul:", dict(land_zahlen) == dict(land_csv))
+print("Zeilen, die weder DE noch AT heißen:", int((~roh["land"].isin(["DE", "AT"])).sum()), "von", len(roh))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 29">Befund 6, Schreibweisen in land: 5
+land
+DE             34
+Österreich     17
+de             12
+AT              9
+Deutschland     8
+Gleich dem Zählen mit dem csv-Modul: True
+Zeilen, die weder DE noch AT heißen: 37 von 80</pre></div>
+<p>Ergebnis: <code>land</code> hat 5 Schreibweisen: <code>DE</code> (34 Zeilen), <code>Österreich</code> (17 Zeilen), <code>de</code> (12 Zeilen), <code>AT</code> (9 Zeilen) und <code>Deutschland</code> (8 Zeilen). In 37 von 80 Zeilen steht also nicht der Code <code>DE</code> oder <code>AT</code>. Jede der 5 Schreibweisen bekommt in der Regel einen eigenen Eintrag.</p>
+<h3>Befund 7: fehlende E-Mail-Adressen</h3>
+<div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 11: fehlende Werte zählen, nur Zahlen</p><pre><code># Befund 7: fehlende E-Mail-Adressen, pandas und csv-Modul (es werden nur Zahlen gezeigt)
+fehlt_pandas = int(roh["kunde_email"].isna().sum())
+fehlt_csv = sum(1 for z in csv_zeilen if z["kunde_email"] == "")
+gezaehlt["E-Mail fehlt"] = fehlt_pandas
+print("Befund 7, fehlende E-Mail-Adressen: pandas", fehlt_pandas, "| csv-Modul", fehlt_csv, "| gleich:", fehlt_pandas == fehlt_csv)
+print("Fehlende Werte in allen Spalten:", roh.isna().sum().to_dict())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 31">Befund 7, fehlende E-Mail-Adressen: pandas 4 | csv-Modul 4 | gleich: True
+Fehlende Werte in allen Spalten: {'bestell_id': 0, 'datum': 0, 'kunde_email': 4, 'land': 0, 'produkt': 0, 'menge': 0, 'preis_eur': 0, 'rabatt_pct': 0}</pre></div>
+<p>Ergebnis: In 4 Zeilen fehlt die E-Mail-Adresse, in keiner anderen Spalte fehlt ein Wert. Für einen Umsatz-Report spielt das keine Rolle, für einen Mailversand wäre es ein Befund mit Folgen. Die Regel lässt die 4 Zeilen stehen und füllt nichts.</p>
+<h3>Liste Befund, Regel und die Summe 67</h3>
+<div aria-label="Liste Befund, Gezählt und Regel" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr.</th>
+<th scope="col">Befund</th>
+<th scope="col">Gezählt</th>
+<th scope="col">Regel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr." scope="row">1</th>
+<td data-label="Befund">Vollständig doppelte Zeilen</td>
+<td data-label="Gezählt">6 Zeilen</td>
+<td data-label="Regel">Nur die erste Zeile jeder Kopie behalten (<code>drop_duplicates()</code>).</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">2</th>
+<td data-label="Befund">Datumswerte im deutschen Format (<code>07.04.2026</code>)</td>
+<td data-label="Gezählt">17 Zeilen</td>
+<td data-label="Regel">Beide Schreibweisen lesen, jede mit ihrem festen Format, nie raten.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">3</th>
+<td data-label="Befund">Bestellungen außerhalb des April 2026</td>
+<td data-label="Gezählt">3 Zeilen</td>
+<td data-label="Regel">Nur den festen Zeitraum 2026-04-01 bis 2026-04-30 behalten, ohne Bezug zum heutigen Tag.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">4</th>
+<td data-label="Befund">Preise mit Dezimalkomma</td>
+<td data-label="Gezählt">23 Zeilen</td>
+<td data-label="Regel">Das Komma durch einen Punkt ersetzen und die Spalte in eine Kommazahl wandeln.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">5</th>
+<td data-label="Befund">Rabatte mit <code>%</code>-Zeichen</td>
+<td data-label="Gezählt">9 Zeilen</td>
+<td data-label="Regel">Das <code>%</code> am Ende entfernen und den Rabatt als Kommazahl (<code>float</code>) führen.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">6</th>
+<td data-label="Befund">Schreibweisen in <code>land</code></td>
+<td data-label="Gezählt">5 Schreibweisen</td>
+<td data-label="Regel">Jede der 5 Schreibweisen in einer Tabelle auf <code>DE</code> oder <code>AT</code> abbilden, eine nicht aufgeführte bricht ab.</td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">7</th>
+<td data-label="Befund">Fehlende Werte in <code>kunde_email</code></td>
+<td data-label="Gezählt">4 Zeilen</td>
+<td data-label="Regel">Stehen lassen und nicht füllen, die Zahl im Skript als Assert festhalten.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-34"><p class="kklein">Notebook Zelle 34, Ausführung 12: Summe der 7 Zahlen</p><pre><code>summe = sum(gezaehlt.values())
+print("Die 7 gezählten Zahlen:", gezaehlt)
+print("Summe der 7 Zahlen:", summe, "| gleich dem Wert 67 aus dem Kursmaterial:", summe == 67)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 34">Die 7 gezählten Zahlen: {'Dubletten': 6, 'Datum deutsch': 17, 'Außerhalb April': 3, 'Preis mit Komma': 23, 'Rabatt mit Prozentzeichen': 9, 'Schreibweisen land': 5, 'E-Mail fehlt': 4}
+Summe der 7 Zahlen: 67 | gleich dem Wert 67 aus dem Kursmaterial: True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 35</span>
+<p>Nicht übernommen sind die beiden Stellen, an denen der Kollege mit dem Heute rechnet: <code>In [7]</code> behält nur Bestellungen der letzten 90 Tage ab <code>today()</code>, <code>In [8]</code> schreibt mit <code>now()</code> einen Zeitpunkt in jede Zeile. An die Stelle von <code>In [7]</code> tritt der feste Zeitraum 2026-04-01 bis 2026-04-30 als Parameter oben im Skript. Die Spalte <code>bereinigt_am</code> entfällt, denn Wissen über den Lauf gehört ins Protokoll auf dem Bildschirm und nicht in die Daten, sonst sind 2 Läufe nie gleich. <code>In [9]</code> wird ebenfalls nicht übernommen, weil es die Rohdatei überschreibt (Killer 2 der Killer-Liste), das Ergebnis geht nach <code>data/clean</code>.</p>
+<p><strong>Reihenfolge der 7 Regeln im Skript:</strong> Zuerst die Befunde zählen (7 Asserts an der rohen Tabelle), dann 1 Kopien entfernen, 2 Datum lesen, 3 Zeitraum festlegen (braucht das gelesene Datum), 4 Preis wandeln, 5 Rabatt wandeln, 6 Länder vereinheitlichen, 7 E-Mail stehen lassen, am Ende nach <code>bestell_id</code> sortieren. Die Kopien kommen zuerst, weil jede spätere Zählung dann jede Bestellung nur 1 Mal sieht. Das Datum steht vor dem Zeitraum, denn ein Filter auf Text würde nichts finden. Preis, Rabatt und Land hängen nicht voneinander ab, sie stehen in der Reihe der Befundliste. Die Euro-Beträge unten zeigen, welcher Befund am meisten Umsatz betrifft, die Reihenfolge der Regeln folgt aber den Abhängigkeiten.</p>
+</div>
+<h3>Euro je Befund</h3>
+<p>Eine Zahl wie 37 Zeilen sagt nicht, wie viel an ihr hängt. Die nächste Zelle rechnet je Befund den Umsatz der betroffenen Zeilen. Die Beträge überschneiden sich und werden nicht addiert.</p>
+<div class="notebook-zelle" id="zelle-36"><p class="kklein">Notebook Zelle 36, Ausführung 13: betroffener Umsatz je Befund</p><pre><code># Euro je Befund (betroffener Umsatz = Menge mal Preis der betroffenen Zeilen der Rohdatei), alles an Prüfvariablen
+preis_pruef = roh["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+umsatz_pruef = roh["menge"] * preis_pruef
+
+
+def eur(betrag):
+    """Betrag im deutschen Format: 11520.2 wird zu 11.520,20."""
+    return f"{betrag:,.2f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+masken = {
+    "B1 Kopien (zu viel gezählt)": roh.duplicated(),
+    "B2 deutsches Datum (ein ISO-Filter würde sie verlieren)": roh["datum"].str.match(muster_de),
+    "B3 vor dem April (zu viel im April-Report)": datum_pruef &lt; "2026-04-01",
+    "B4 Preis mit Komma (ohne Regel keine Summe)": roh["preis_eur"].str.contains(",", regex=False),
+    "B5 Rabatt mit Prozentzeichen (Spalte bleibt Text)": roh["rabatt_pct"].str.contains("%", regex=False),
+    "B6 land nicht DE oder AT (falsche Gruppe)": ~roh["land"].isin(["DE", "AT"]),
+    "B7 E-Mail fehlt (für den Umsatz ohne Folgen)": roh["kunde_email"].isna(),
+}
+print("Umsatz der Rohdatei mit allen 80 Zeilen:", eur(round(float(umsatz_pruef.sum()), 2)), "Euro")
+euro_je_befund = {}
+for name, maske in masken.items():
+    euro_je_befund[name[:2]] = round(float(umsatz_pruef[maske].sum()), 2)
+    print(f"{name}: {int(maske.sum())} Zeilen, {eur(euro_je_befund[name[:2]])} Euro")
+print("Reihenfolge nach Euro, größter betroffener Umsatz zuerst:", " &gt; ".join(sorted(euro_je_befund, key=euro_je_befund.get, reverse=True)))
+print("B1 und B3 zusammen (zu viel gezählt):", eur(round(euro_je_befund["B1"] + euro_je_befund["B3"], 2)), "Euro")
+print("Verschiedene Preise je Produkt:", roh.assign(preis=preis_pruef).groupby("produkt")["preis"].nunique().to_dict())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 36">Umsatz der Rohdatei mit allen 80 Zeilen: 11.861,20 Euro
+B1 Kopien (zu viel gezählt): 6 Zeilen, 483,10 Euro
+B2 deutsches Datum (ein ISO-Filter würde sie verlieren): 17 Zeilen, 3.539,45 Euro
+B3 vor dem April (zu viel im April-Report): 3 Zeilen, 775,50 Euro
+B4 Preis mit Komma (ohne Regel keine Summe): 23 Zeilen, 3.596,75 Euro
+B5 Rabatt mit Prozentzeichen (Spalte bleibt Text): 9 Zeilen, 2.342,05 Euro
+B6 land nicht DE oder AT (falsche Gruppe): 37 Zeilen, 4.435,80 Euro
+B7 E-Mail fehlt (für den Umsatz ohne Folgen): 4 Zeilen, 861,50 Euro
+Reihenfolge nach Euro, größter betroffener Umsatz zuerst: B6 &gt; B4 &gt; B2 &gt; B5 &gt; B7 &gt; B3 &gt; B1
+B1 und B3 zusammen (zu viel gezählt): 1.258,60 Euro
+Verschiedene Preise je Produkt: {'Dockingstation': 7, 'Headset': 8, 'Maus': 7, 'Monitor 24 Zoll': 4, 'Tastatur': 4, 'USB-C-Kabel': 6, 'Webcam': 2}</pre></div>
+<p>Ergebnis: Nach betroffenem Umsatz steht B6 (4.435,80 Euro in 37 Zeilen) vor B4 (3.596,75 Euro in 23 Zeilen), B2 (3.539,45 Euro in 17 Zeilen), B5 (2.342,05 Euro in 9 Zeilen), B7 (861,50 Euro in 4 Zeilen), B3 (775,50 Euro in 3 Zeilen) und B1 (483,10 Euro in 6 Zeilen). Zu viel gezählt ist nur der Umsatz von B1 und B3, zusammen 1.258,60 Euro. Bei den anderen Befunden bleibt die Summe gleich, aber ohne die Regel fällt der Umsatz in die falsche Gruppe oder ist nicht rechenbar. Vergleichswert aus der Datei selbst: Die Preise je Produkt sind nicht einheitlich (zum Beispiel hat <code>Headset</code> 8 verschiedene Preise), deshalb gibt es keinen Preis aus der Datei, mit dem sich ein Befund anders bewerten ließe. Bewertet wird mit dem umgewandelten Preis der Zeile selbst.</p>
+<figure><a href="../bilder/w02t04-befunde.png"><img alt="Ausgeführte Notebook-Zellen 34 und 36 mit den Ausführungsnummern 12 und 13: die 7 gezählten Zahlen 6, 17, 3, 23, 9, 5 und 4 mit der Summe 67, Umsatz der Rohdatei 11.861,20 Euro, betroffener Umsatz je Befund von B6 mit 37 Zeilen und 4.435,80 Euro bis B1 mit 6 Zeilen und 483,10 Euro, B1 und B3 zusammen 1.258,60 Euro" height="1427" src="../bilder/w02t04-befunde.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 34 und 36 (im Bild In [12] und In [13]): die Summe 67 und der Umsatz je Befund.</figcaption></figure>
+<h3>Der Plan vor dem Skript</h3>
+<p>Der Plan steht vor dem Code und ist hier in 2 Teilen gesetzt: Zeilen 1 bis 6 und Zeilen 7 bis 11. Die Prio-Nummer ist die Reihenfolge im Skript. Die Spalte „Eingetroffen?“ ist nach dem Lauf ausgefüllt, und die Zelle „Plan gegen Messung“ in Kapitel 10 prüft jede Zahl mit <code>assert</code>.</p>
+<div aria-label="Plan, Zeilen 1 bis 6, mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund (mit Zahl)">7 Befunde an der rohen Tabelle: 6 Zeilen, 17 Zeilen, 3 Zeilen, 23 Zeilen, 9 Zeilen, 5 Schreibweisen, 4 Zeilen (Summe 67)</td>
+<td data-label="Regel">7 Asserts am Anfang von <code>bereinige</code></td>
+<td data-label="Begründung">Die Zahlen gelten nur für die rohe Tabelle, nach der ersten Regel stimmen sie nicht mehr</td>
+<td data-label="Erwarteter Beleg">Summe 67, das Skript läuft ohne <code>AssertionError</code> durch</td>
+<td data-label="Eingetroffen?">ja: Summe 67, kein Abbruch</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund (mit Zahl)">B1: 6 Kopien, 483,10 Euro</td>
+<td data-label="Regel"><code>drop_duplicates()</code>, die erste Zeile bleibt</td>
+<td data-label="Begründung">Jede Bestellung zählt 1 Mal</td>
+<td data-label="Erwarteter Beleg">80 → 74 Zeilen, <code>bestell_id</code> eindeutig</td>
+<td data-label="Eingetroffen?">ja: 74 Zeilen, eindeutig</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund (mit Zahl)">B2: 17 deutsche Datumswerte, 3.539,45 Euro betroffen</td>
+<td data-label="Regel">beide Formate mit festem <code>format</code>, nie raten</td>
+<td data-label="Begründung">Tag und Monat dürfen nicht vertauscht werden</td>
+<td data-label="Erwarteter Beleg">0 unlesbare Werte, Rückwandlung in die Rohschreibweise 74 von 74 Zeilen gleich</td>
+<td data-label="Eingetroffen?">ja: 0 unlesbar, 74 von 74 gleich</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund (mit Zahl)">B3: 3 Zeilen vor dem April, 775,50 Euro</td>
+<td data-label="Regel">fester Zeitraum 2026-04-01 bis 2026-04-30 als Parameter</td>
+<td data-label="Begründung">Der Zeitraum darf nicht vom heutigen Tag abhängen</td>
+<td data-label="Erwarteter Beleg">74 → 71 Zeilen, Zeitraum 2026-04-01 bis 2026-04-30</td>
+<td data-label="Eingetroffen?">ja: 71 Zeilen, Zeitraum stimmt</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund (mit Zahl)">B4: 23 Preise mit Komma, 3.596,75 Euro betroffen</td>
+<td data-label="Regel">Komma durch Punkt ersetzen, dann Kommazahl</td>
+<td data-label="Begründung">Sonst bleibt der Preis Text, und es gibt keine Summe</td>
+<td data-label="Erwarteter Beleg"><code>float64</code>, 0 nicht umwandelbare Werte, Umsatz nachher 10.602,60 Euro</td>
+<td data-label="Eingetroffen?">ja: <code>float64</code>, 0, 10.602,60 Euro</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund (mit Zahl)">B5: 9 Rabatte mit <code>%</code>, 2.342,05 Euro betroffen</td>
+<td data-label="Regel"><code>%</code> am Ende entfernen, dann <code>astype(float)</code></td>
+<td data-label="Begründung">Sonst bleibt die Spalte Text</td>
+<td data-label="Erwarteter Beleg"><code>float64</code>, nur die Werte 0, 5, 10 und 15</td>
+<td data-label="Eingetroffen?">ja: <code>float64</code>, 4 Werte</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="Plan, Zeilen 7 bis 11, mit erwartetem Beleg und Ergebnis" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund (mit Zahl)</th>
+<th scope="col">Regel</th>
+<th scope="col">Begründung</th>
+<th scope="col">Erwarteter Beleg</th>
+<th scope="col">Eingetroffen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund (mit Zahl)">B6: 5 Schreibweisen in <code>land</code>, 37 Zeilen, 4.435,80 Euro betroffen</td>
+<td data-label="Regel">Tabelle mit allen 5 Schreibweisen, Assert auf 0 leere Werte</td>
+<td data-label="Begründung"><code>map</code> macht eine nicht aufgeführte Schreibweise still leer</td>
+<td data-label="Erwarteter Beleg">nur <code>DE</code> und <code>AT</code>, 48 und 23 Zeilen, 0 leere Werte</td>
+<td data-label="Eingetroffen?">ja: 48 und 23 Zeilen, 0 leer</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund (mit Zahl)">B7: 4 fehlende E-Mail-Adressen, 861,50 Euro betroffen</td>
+<td data-label="Regel">stehen lassen, nichts füllen</td>
+<td data-label="Begründung">Für den Umsatz ohne Folgen, ein Füllen würde Werte erfinden</td>
+<td data-label="Erwarteter Beleg">4 Zeilen vorher und 4 Zeilen nachher</td>
+<td data-label="Eingetroffen?">ja: 4 und 4 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund (mit Zahl)">Ausgabe: Reihenfolge und Schreibweise</td>
+<td data-label="Regel">nach <code>bestell_id</code> sortieren, Zeilenende und Zahlenformat festlegen</td>
+<td data-label="Begründung">2 Läufe müssen Byte für Byte gleich sein</td>
+<td data-label="Erwarteter Beleg">71 Zeilen plus Kopfzeile, Bestellnummer aufsteigend</td>
+<td data-label="Eingetroffen?">ja: 72 Textzeilen, aufsteigend</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">10</th>
+<td data-label="Befund (mit Zahl)">Von-Null-Test</td>
+<td data-label="Regel">frischer Ordner, 2 Läufe, Prüfsumme je Lauf</td>
+<td data-label="Begründung">Gleiche Prüfsummen belegen gleiche Bytes</td>
+<td data-label="Erwarteter Beleg">2 gleiche SHA-256, Rohdatei unverändert</td>
+<td data-label="Eingetroffen?">ja: gleich, unverändert</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">11</th>
+<td data-label="Befund (mit Zahl)">Testzeilen mit bekannter Wahrheit: 8 Zeilen</td>
+<td data-label="Regel">Das Skript an selbst gebauten Zeilen prüfen, 3 Fehlerarten absichtlich einbauen</td>
+<td data-label="Begründung">Ein Prüfer muss einen Fehler finden können</td>
+<td data-label="Erwarteter Beleg">5 Zeilen, Umsatz 93,00 Euro, 3 von 3 Fehlerarten gefunden</td>
+<td data-label="Eingetroffen?">ja: 5 Zeilen, 93,00 Euro, 3 von 3</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Das Skript bauen</h2><p class="klede">4 Copilot-Runden, 7 Regeln und das fertige Gerüst.</p></div></div>
+<p>Das Skript <code>clean_bestellungen.py</code> hat die 3 Teile Parameter oben, Funktion <code>bereinige</code> mit Befund, Regel und Beleg, und <code>main</code>. Vorher werden Rohdatei und Prüfsumme in <code>data/raw</code> festgehalten. 4 Copilot-Runden liefern Vorschläge für die Regeln, jede Aussage wird zuerst als These behandelt und an der Datei nachgemessen.</p>
+<h3>Ordner und Prüfsumme der Rohdatei</h3>
+<div class="notebook-zelle" id="zelle-41"><p class="kklein">Notebook Zelle 41, Ausführung 14: data/raw anlegen, Prüfsumme der Rohdatei festhalten</p><pre><code>import hashlib
+import shutil
+from pathlib import Path
+
+Path("data/raw").mkdir(parents=True, exist_ok=True)
+shutil.copy2("bestellungen_april_roh.csv", "data/raw/bestellungen_april_roh.csv")
+
+roh_vorher = hashlib.sha256(Path("data/raw/bestellungen_april_roh.csv").read_bytes()).hexdigest()
+print("In data/raw liegt:", sorted(p.name for p in Path("data/raw").iterdir()))
+print("Prüfsumme der Rohdatei:", roh_vorher)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 41">In data/raw liegt: ['bestellungen_april_roh.csv']
+Prüfsumme der Rohdatei: 9f28d34cd16812d6f5e83eaf175929663413691b2ca1a5665e0fc9db7288b2cb</pre></div>
+<h3>Copilot-Loop</h3>
+<p><strong>So lief der Loop (alle 4 Runden):</strong> Claude war der Copilot (Modell <code>claude-sonnet-5-5</code>). Am 09.12.2026 bekam eine neue Sitzung ohne Dateiwerkzeuge (0 Werkzeuge angeboten, 0 Werkzeugaufrufe, keine Konnektoren) die 4 Prompts nacheinander. Jeder Prompt führte zu genau 1 Antwort. Prompt 1 wurde dabei 2 Mal gesendet: Der 1. Versuch endete ohne Antwort des Modells mit einer Meldung zur abgelaufenen Anmeldung, der 2. Versuch lieferte die Antwort unten. Im Prompt standen nur Spaltennamen und erfundene Beispielwerte, nie eine Zeile der Datei und nie eine E-Mail-Adresse. Die 5 Länderschreibweisen in Prompt 4 sind Ländernamen und keine personenbezogenen Werte. Jeder Prompt enthält die Erwartung und die Bitte, sonst nichts zu verändern. Prompt 3 enthält zusätzlich 4 Zeilen aus einer Zelle des Chaos-Notebooks, aber keine Daten. Prompts und Antworten stehen hier wörtlich. Jede Aussage ist zuerst eine These und wird in der Tabelle „Prüfung der Aussagen“ nachgemessen, mit Umfang je Prüfung. Was übernommen wird, entscheidet der Mensch. Vorschläge, die auf keinen Befund zeigen, werden gestrichen.</p>
+<h3>Runde 1: Datum in 2 Schreibweisen und fester Zeitraum</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 46)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Ich arbeite in einem Python-Skript mit pandas 3.1.1. Das Skript muss bei jedem Lauf dieselbe Ausgabedatei erzeugen, auch in 3 Monaten noch.
+Die Tabelle bestellungen hat die Spalten bestell_id, datum, kunde_email, land, produkt, menge, preis_eur, rabatt_pct. Die Spalte datum ist Text, bestell_id und menge sind ganze Zahlen.
+In der Spalte datum stehen 2 Schreibweisen gemischt. Erfundene Beispielwerte: 2026-04-09, 15.04.2026, 2026-03-31, 02.04.2026
+Aufgabe: Beide Schreibweisen in echte Daten umwandeln und nur die Bestellungen vom 01.04.2026 bis 30.04.2026 behalten. Der Zeitraum soll als feste Angabe oben im Skript stehen.
+Erwartet für die 4 Beispielwerte: 3 Zeilen bleiben (9. April, 15. April, 2. April), der 31.03.2026 fällt heraus. Der 02.04.2026 ist der 2. April, nicht der 4. Februar.
+Gib mir den Code für die Umwandlung und den Filter und eine print-Zeile als Beleg, mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Beide Schreibweisen werden mit festem Format gelesen, nicht geraten. So ist <code>02.04.2026</code> immer der 2. April, und das Ergebnis bleibt auch in 3 Monaten gleich.</p>
+<pre><code class="language-python">import pandas as pd
+
+# Feste Angabe: Zeitraum (beide Grenzen inklusive)
+ZEITRAUM_VON = pd.Timestamp("2026-04-01")
+ZEITRAUM_BIS = pd.Timestamp("2026-04-30")
+
+# Umwandlung: jede Schreibweise mit eigenem, festem Format
+text = bestellungen["datum"]
+datum_iso = pd.to_datetime(text, format="%Y-%m-%d", errors="coerce")  # 2026-04-09
+datum_de = pd.to_datetime(text, format="%d.%m.%Y", errors="coerce")   # 15.04.2026
+bestellungen["datum"] = datum_iso.fillna(datum_de)
+
+# Absicherung: ein Wert, der zu keiner der beiden Schreibweisen passt, stoppt das Skript
+if bestellungen["datum"].isna().any():
+    raise ValueError(f"Unlesbares Datum in {bestellungen['datum'].isna().sum()} Zeile(n)")
+
+# Filter
+bestellungen = bestellungen[bestellungen["datum"].between(ZEITRAUM_VON, ZEITRAUM_BIS)]
+
+print(f"Behalten: {len(bestellungen)} Zeilen, Datum von {bestellungen['datum'].min():%d.%m.%Y} bis {bestellungen['datum'].max():%d.%m.%Y}")
+</code></pre>
+<p>Für deine 4 Beispielwerte sollte die Ausgabe so aussehen: <code>Behalten: 3 Zeilen, Datum von 02.04.2026 bis 15.04.2026</code>. Ich habe den Code nicht ausgeführt.</p>
+<ul>
+<li><strong>Absicherung:</strong> Die <code>ValueError</code>-Prüfung ist ein Zusatz von mir. Sie verhindert, dass ein unerwartetes Datumsformat unbemerkt als leerer Wert aus der Tabelle fällt. Wenn du sie nicht willst, lösche den <code>if</code>-Block.</li>
+<li><strong>Index und Spalten:</strong> Der Filter setzt den Index nicht zurück und ändert keine andere Spalte.</li>
+<li><strong>Spalte <code>datum</code>:</strong> Sie ist danach ein echter Datumstyp (<code>datetime64</code>) und kein Text mehr.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-48"><p class="kklein">Notebook Zelle 48, Ausführung 15: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 1: nur an Prüfvariablen, roh bleibt unverändert
+beispiel = pd.Series(["2026-04-09", "15.04.2026", "2026-03-31", "02.04.2026"])
+b = pd.to_datetime(beispiel, format="%Y-%m-%d", errors="coerce").fillna(pd.to_datetime(beispiel, format="%d.%m.%Y", errors="coerce"))
+behalten = b[b.between(pd.Timestamp("2026-04-01"), pd.Timestamp("2026-04-30"))]
+print("Antwort 1 an den 4 erfundenen Werten: behalten", len(behalten), "Zeilen, von", behalten.min().date(), "bis", behalten.max().date())
+print("02.04.2026 wird gelesen als", b[3].date(), "| Datentyp:", b.dtype)
+echt = datum_pruef
+echt_gefiltert = echt[echt.between(pd.Timestamp("2026-04-01"), pd.Timestamp("2026-04-30"))]
+print("Antwort 1 an allen", len(roh), "Zeilen: unlesbar", int(echt.isna().sum()), "| im Zeitraum", len(echt_gefiltert), "| mit Uhrzeit", int((echt != echt.dt.normalize()).sum()))
+print("Index nach dem Filter ohne Zurücksetzen, Lücken im Index:", int((echt_gefiltert.index.to_series().diff().dropna() &gt; 1).sum()), "| erste Werte:", echt_gefiltert.index[:6].tolist())
+print("Alle Datumswerte lesbar (die Bedingung des ValueError der Antwort, im Skript ein assert):", bool(echt.notna().all()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">Antwort 1 an den 4 erfundenen Werten: behalten 3 Zeilen, von 2026-04-02 bis 2026-04-15
+02.04.2026 wird gelesen als 2026-04-02 | Datentyp: datetime64[us]
+Antwort 1 an allen 80 Zeilen: unlesbar 0 | im Zeitraum 77 | mit Uhrzeit 0
+Index nach dem Filter ohne Zurücksetzen, Lücken im Index: 3 | erste Werte: [0, 1, 2, 3, 4, 5]
+Alle Datumswerte lesbar (die Bedingung des ValueError der Antwort, im Skript ein assert): True</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 1 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Mit festem Format je Schreibweise ist <code>02.04.2026</code> immer der 2. April, und der Zeitraum 2026-04-01 bis 2026-04-30 behält 3 der 4 erfundenen Werte.</th>
+<td data-label="Umfang">an 4 erfundenen Werten</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 3 Zeilen von 2026-04-02 bis 2026-04-15, <code>02.04.2026</code> wird als 2. April gelesen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Dieselbe Umwandlung funktioniert an der Datei, und kein Wert fällt unbemerkt heraus.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 0 unlesbare Werte, 77 Zeilen im Zeitraum, 0 Werte mit Uhrzeit.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der Filter setzt den Index nicht zurück.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, der Index hat Lücken. Im Skript steht am Ende <code>reset_index(drop=True)</code>, weil die Datei sonst von der Position der Zeile abhängen könnte.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der <code>ValueError</code> bei unlesbaren Datumswerten ist ein Zusatz.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Übernommen als Absicherung, aber als <code>assert</code>, so wie die anderen Belege im Skript. Ein Datum, das zu keinem Format passt, bricht damit ab.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Ausgabezeile mit <code>%d.%m.%Y</code> ist der Beleg.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: Sie zeigt 3 Werte des Beispiels, aber nicht die Datei. Der Beleg steht stattdessen in der Zählung (unlesbar, im Zeitraum) und in der Rückwandlung unten.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist die Form der Antwort: 2 feste Formate, <code>fillna</code> zum Zusammenführen, <code>between</code> mit beiden Grenzen als feste Angabe oben. Ergänzt sind <code>reset_index</code> und die Asserts. Gestrichen ist die Ausgabezeile mit dem Beispieldatum.</p>
+<h3>Runde 2: Preis mit Komma und Rabatt mit Prozentzeichen</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 2, wörtlich (Notebook Zelle 51)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 2"><span class="frage">Gleiches Skript, gleiche Tabelle bestellungen. 2 Spalten sind Text, sollen aber Zahlen werden.
+preis_eur: gemischt mit Dezimalkomma und Dezimalpunkt. Erfundene Beispielwerte: 39,90, 9.95, 129,00, 14,90
+rabatt_pct: ganze Zahlen, bei einigen Zeilen mit Prozentzeichen. Erfundene Beispielwerte: 10, 0%, 15%, 5
+Erwartet: preis_eur als Kommazahl (float) mit den Werten 39.9, 9.95, 129.0, 14.9 und rabatt_pct als ganze Zahl (int) mit den Werten 10, 0, 15, 5.
+Gib mir den Code für beide Spalten und je eine print-Zeile als Beleg, mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 2, wörtlich, noch ungeprüft</span>
+<p>Beide Spalten werden streng umgewandelt: Ein Wert, der nicht passt, stoppt das Skript mit einer Fehlermeldung und wird nicht stillschweigend zu einem leeren Wert.</p>
+<pre><code class="language-python"># preis_eur: Dezimalkomma durch Punkt ersetzen, dann in float umwandeln
+bestellungen["preis_eur"] = pd.to_numeric(
+    bestellungen["preis_eur"].str.strip().str.replace(",", ".", regex=False)
+).astype("float64")
+
+print(f"preis_eur: {bestellungen['preis_eur'].dtype}, Beispielwerte: {bestellungen['preis_eur'].head(4).tolist()}")
+
+# rabatt_pct: Prozentzeichen entfernen, dann in int umwandeln
+bestellungen["rabatt_pct"] = (
+    bestellungen["rabatt_pct"].str.strip().str.removesuffix("%").astype("int64")
+)
+
+print(f"rabatt_pct: {bestellungen['rabatt_pct'].dtype}, Beispielwerte: {bestellungen['rabatt_pct'].head(4).tolist()}")
+</code></pre>
+<p>Für deine Beispielwerte sollte die Ausgabe so aussehen (bei dir kommen die ersten 4 Zeilen nach dem Datumsfilter):</p>
+<pre><code>preis_eur: float64, Beispielwerte: [39.9, 9.95, 129.0, 14.9]
+rabatt_pct: int64, Beispielwerte: [10, 0, 15, 5]
+</code></pre>
+<p>Ich habe den Code nicht ausgeführt.</p>
+<ul>
+<li><strong>Tausenderpunkte:</strong> Ein Wert wie <code>1.299,00</code> würde zu <code>1.299.00</code> und damit zu einem Fehler. Das ist gewollt, denn er ließe sich sonst nicht eindeutig lesen. In deinen Beispielen kommt so etwas nicht vor.</li>
+<li><strong>Fehlende Werte:</strong> Eine leere Zelle in <code>rabatt_pct</code> führt ebenfalls zu einem Fehler, weil <code>int64</code> keine Lücken kennt. Falls es die gibt, sag Bescheid, dann nehmen wir den Typ <code>Int64</code> (mit großem I).</li>
+<li><strong>Rest der Tabelle:</strong> Andere Spalten, Zeilen und der Index bleiben unverändert.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 16: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 2: nur an Prüfvariablen, roh bleibt unverändert
+preis_text = pd.Series(["39,90", "9.95", "129,00", "14,90"])
+b_preis = pd.to_numeric(preis_text.str.strip().str.replace(",", ".", regex=False)).astype("float64")
+rabatt_text = pd.Series(["10", "0%", "15%", "5"])
+b_rabatt = rabatt_text.str.strip().str.removesuffix("%").astype("int64")
+print("Antwort 2 an den erfundenen Preisen:", b_preis.tolist(), b_preis.dtype, "| Rabatten:", b_rabatt.tolist(), b_rabatt.dtype)
+p_alle = pd.to_numeric(roh["preis_eur"].str.strip().str.replace(",", ".", regex=False))
+r_alle = roh["rabatt_pct"].str.strip().str.removesuffix("%").astype("int64")
+print("Antwort 2 an allen", len(roh), "Zeilen: Preis", p_alle.dtype, "mit", int(p_alle.isna().sum()), "nicht umwandelbaren Werten | Rabatt", r_alle.dtype, "mit den Werten", sorted(r_alle.unique().tolist()))
+print("Zeilen mit Leerzeichen am Rand in preis_eur:", int((roh["preis_eur"] != roh["preis_eur"].str.strip()).sum()), "| in rabatt_pct:", int((roh["rabatt_pct"] != roh["rabatt_pct"].str.strip()).sum()))
+try:
+    pd.to_numeric(pd.Series(["1.299,00"]).str.replace(",", ".", regex=False))
+except ValueError as fehler:
+    print("Tausenderpunkt 1.299,00 bricht ab:", str(fehler).splitlines()[0])
+try:
+    pd.Series(["10", None, "15%"]).str.strip().str.removesuffix("%").astype("int64")
+except ValueError as fehler:
+    print("Leere Zelle im Rabatt bricht ab:", str(fehler).splitlines()[0])
+print("Der Beleg der Antwort (head(4)) zeigt", len(p_alle.head(4)), "von", len(p_alle), "Zeilen:", p_alle.head(4).tolist())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 53">Antwort 2 an den erfundenen Preisen: [39.9, 9.95, 129.0, 14.9] float64 | Rabatten: [10, 0, 15, 5] int64
+Antwort 2 an allen 80 Zeilen: Preis float64 mit 0 nicht umwandelbaren Werten | Rabatt int64 mit den Werten [0, 5, 10, 15]
+Zeilen mit Leerzeichen am Rand in preis_eur: 0 | in rabatt_pct: 0
+Tausenderpunkt 1.299,00 bricht ab: Unable to parse string '1.299.00' at position 0
+Leere Zelle im Rabatt bricht ab: cannot convert float NaN to integer
+Der Beleg der Antwort (head(4)) zeigt 4 von 80 Zeilen: [9.95, 19.9, 129.0, 39.9]</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 2 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Komma durch Punkt, dann <code>float64</code>, und <code>removesuffix("%")</code> dann <code>int64</code> ergeben 39,9, 9,95, 129,0 und 14,9 sowie 10, 0, 15 und 5.</th>
+<td data-label="Umfang">an 4 erfundenen Werten</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: die Ausgabe oben zeigt genau diese Werte und die Typen <code>float64</code> und <code>int64</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Dieselben Umwandlungen gehen an der Datei durch.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>preis_eur</code> ist <code>float64</code> mit 0 nicht umwandelbaren Werten, <code>rabatt_pct</code> ist <code>int64</code> mit den Werten 0, 5, 10 und 15.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Ein Tausenderpunkt wie <code>1.299,00</code> bricht ab, und das ist gewollt.</th>
+<td data-label="Umfang">an 1 erfundenen Wert</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, die Umwandlung bricht ab. In der Datei kommt so ein Wert nicht vor.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Eine leere Zelle im Rabatt bricht ab, weil <code>int64</code> keine Lücken kennt.</th>
+<td data-label="Umfang">an 1 erfundenen Reihe</td>
+<td data-label="Ergebnis der Prüfung">Stimmt. In der Datei fehlt in <code>rabatt_pct</code> kein Wert.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>str.strip()</code> gehört dazu.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: 0 Zeilen haben Leerzeichen am Rand, es gibt keinen Befund dafür. Ohne Befund keine Änderung.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>pd.to_numeric(...)</code> mit anschließendem <code>astype("float64")</code>.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: Das 2. Umwandeln ist doppelt, <code>astype(float)</code> genügt, und ein Wert, der nicht passt, bricht trotzdem ab.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die print-Zeilen mit <code>head(4)</code> sind der Beleg.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: Sie zeigen 4 von 80 Zeilen. Der Beleg steht in der Zählung an allen Zeilen (Typ, nicht umwandelbare Werte, Menge der Werte).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist <code>removesuffix(&quot;%&quot;)</code> statt <code>replace</code>, weil es nur ein <code>%</code> am Ende entfernt. Gestrichen sind <code>strip()</code>, das doppelte Umwandeln und die <code>head(4)</code>-Beispiele. Nicht übernommen ist der Typ <code>int64</code> des Vorschlags: Das Skript wandelt den Rabatt mit <code>astype(float)</code>, wie es die Aufgabe zeigt, und in der Ausgabedatei steht er deshalb als <code>10.00</code>. Ergänzt sind die Asserts im Skript (keine fehlenden Werte, Preis größer als 0, Rabatt zwischen 0 und 100).</p>
+<h3>Runde 3: die Zelle mit today() aus dem Chaos-Notebook</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 3, wörtlich (Notebook Zelle 56)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 3"><span class="frage">Das ist eine einzelne Zelle aus einem Notebook, das ich übernehmen muss:
+
+    # nur die aktuellen Bestellungen behalten, der April-Report soll ja frisch sein
+    stichtag = pd.Timestamp.today()
+    df = df[df["datum_parsed"] &gt; stichtag - pd.Timedelta(days=90)]
+    len(df)
+
+Die Tabelle df enthält Bestellungen vom 28.03.2026 bis 30.04.2026, datum_parsed ist ein Datum. Ich will den Report später von jedem Rechner und an jedem Tag mit demselben Ergebnis neu erzeugen können.
+Frage: Was passiert, wenn ich diese Zelle in 3 Monaten noch einmal ausführe? Und wie ändere ich sie, damit immer nur die Bestellungen vom 01.04.2026 bis 30.04.2026 bleiben? Verändere sonst nichts.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 3, wörtlich, noch ungeprüft</span>
+<p><strong>Was in 3 Monaten passiert:</strong> Die Zelle rechnet vom Ausführungstag aus 90 Tage zurück. Das Ergebnis hängt also von der Systemuhr des Rechners ab und ändert sich jeden Tag.</p>
+<ul>
+<li><strong>Heute (09.12.2026):</strong> Die Grenze liegt bei etwa dem 10.09.2026. Alle Bestellungen sind älter, <code>len(df)</code> liefert also <strong>0</strong>.</li>
+<li><strong>Kurz nach Monatsende April:</strong> Die Grenze läge im Januar, und die Märzbestellungen ab dem 28.03. blieben in der Tabelle. Das ist nicht der April-Report.</li>
+<li><strong>In 3 Monaten (etwa März 2027):</strong> Es bleibt wieder nichts übrig.</li>
+</ul>
+<p>Es ist also kein Tag und kein Rechner möglich, an dem die Zelle genau die Bestellungen vom 01.04. bis 30.04. liefert. Der Kommentar "der April-Report soll ja frisch sein" beschreibt den Zweck, aber nicht, was der Code tut.</p>
+<p><strong>Änderung:</strong></p>
+<pre><code class="language-python"># nur Bestellungen im festen Berichtszeitraum behalten (beide Grenzen inklusive)
+ZEITRAUM_VON = pd.Timestamp("2026-04-01")
+ZEITRAUM_BIS = pd.Timestamp("2026-04-30")
+df = df[df["datum_parsed"].between(ZEITRAUM_VON, ZEITRAUM_BIS)]
+len(df)
+</code></pre>
+<ul>
+<li><strong>Unabhängig von Rechner und Tag:</strong> <code>pd.Timestamp.today()</code> kommt nicht mehr vor. Das Ergebnis ist überall und immer dasselbe.</li>
+<li><strong>Mehrfaches Ausführen:</strong> Die Zelle überschreibt <code>df</code>, aber das Ergebnis bleibt bei jedem erneuten Lauf gleich.</li>
+<li><strong>Uhrzeiten:</strong> Das setzt voraus, dass <code>datum_parsed</code> reine Daten ohne Uhrzeit enthält. Sonst würde eine Bestellung vom 30.04. um 14:00 Uhr herausfallen, weil <code>ZEITRAUM_BIS</code> Mitternacht bedeutet. Bei deinen bisherigen Daten ist das nicht der Fall.</li>
+</ul>
+<p>Ich habe das nur anhand deiner Angaben durchgerechnet und die Zelle nicht ausgeführt.</p>
+</div>
+<div class="notebook-zelle" id="zelle-58"><p class="kklein">Notebook Zelle 58, Ausführung 17: Aussagen der Antwort prüfen, 336 Tage gerechnet</p><pre><code># Prüfung der Aussagen aus Antwort 3: das Heute wird nicht abgefragt, sondern als fester Stichtag eingesetzt (Uhrzeit 14:00 wie bei today())
+ohne_kopien_datum = datum_pruef[~roh.duplicated()]
+
+
+def chaos_zeilen(tag):
+    """Zeilen, die die Zelle In [7] an diesem Tag behielte, gerechnet mit einer Uhrzeit von 14:00."""
+    stichtag = pd.Timestamp(tag) + pd.Timedelta(hours=14)
+    return int((ohne_kopien_datum &gt; stichtag - pd.Timedelta(days=90)).sum())
+
+
+print("Grenze am 09.12.2026:", (pd.Timestamp("2026-12-09") - pd.Timedelta(days=90)).date(), "| behaltene Zeilen:", chaos_zeilen("2026-12-09"))
+print("Grenze am 01.05.2026:", (pd.Timestamp("2026-05-01") - pd.Timedelta(days=90)).date(), "| behaltene Zeilen:", chaos_zeilen("2026-05-01"), "(inklusive der Zeilen aus dem März)")
+print("Angabe im Kursmaterial (Mai, Juli, August), behaltene Zeilen je Stichtag: 05.05.2026:", chaos_zeilen("2026-05-05"), "| 15.07.2026:", chaos_zeilen("2026-07-15"), "| 15.08.2026:", chaos_zeilen("2026-08-15"))
+print("Alle 31 Tage im August 2026, vorkommende Zeilenzahlen:", sorted({chaos_zeilen(t) for t in pd.date_range("2026-08-01", "2026-08-31")}))
+tage = pd.date_range("2026-04-30", "2027-03-31")
+je_tag = {str(t.date()): chaos_zeilen(t) for t in tage}
+genau_april = [tag for tag, n in je_tag.items() if n == 71]
+print("Geprüfte Tage:", len(tage), "| Tage mit 0 Zeilen:", sum(1 for n in je_tag.values() if n == 0))
+print("Tage, an denen die Zelle genau die 71 April-Zeilen behält:", genau_april, "| alle anderen Tage:", len(je_tag) - len(genau_april))
+print("30.04.2026 um 14:00 Uhr im Zeitraum bis 30.04.2026 (Mitternacht)?", pd.Timestamp("2026-04-30 14:00") &lt;= pd.Timestamp("2026-04-30"), "| Zeilen mit Uhrzeit in der Datei:", int((datum_pruef != datum_pruef.dt.normalize()).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 58">Grenze am 09.12.2026: 2026-09-10 | behaltene Zeilen: 0
+Grenze am 01.05.2026: 2026-01-31 | behaltene Zeilen: 74 (inklusive der Zeilen aus dem März)
+Angabe im Kursmaterial (Mai, Juli, August), behaltene Zeilen je Stichtag: 05.05.2026: 74 | 15.07.2026: 35 | 15.08.2026: 0
+Alle 31 Tage im August 2026, vorkommende Zeilenzahlen: [0]
+Geprüfte Tage: 336 | Tage mit 0 Zeilen: 246
+Tage, an denen die Zelle genau die 71 April-Zeilen behält: ['2026-06-29'] | alle anderen Tage: 335
+30.04.2026 um 14:00 Uhr im Zeitraum bis 30.04.2026 (Mitternacht)? False | Zeilen mit Uhrzeit in der Datei: 0</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 3 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Am 09.12.2026 liegt die Grenze bei etwa dem 10.09.2026, und die Zelle behält 0 Zeilen.</th>
+<td data-label="Umfang">an 1 Tag, an der Datei ohne Kopien</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Grenze 2026-09-10, 0 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Kurz nach dem April liegt die Grenze im Januar, und die März-Bestellungen bleiben in der Tabelle.</th>
+<td data-label="Umfang">an 1 Tag (01.05.2026)</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Grenze 2026-01-31, 74 Zeilen, darin die 3 Zeilen aus dem März.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Es gibt keinen Tag, an dem die Zelle genau die Bestellungen vom 01.04. bis 30.04. liefert.</th>
+<td data-label="Umfang">an 336 Tagen von 2026-04-30 bis 2027-03-31</td>
+<td data-label="Ergebnis der Prüfung">Falsch: Am 29.06.2026 liefert sie genau die 71 April-Zeilen, an den anderen 335 Tagen nicht. Das ist ein Zufall des Kalenders und kein Fix.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">In 3 Monaten bleibt wieder nichts übrig.</th>
+<td data-label="Umfang">an 336 Tagen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt für 246 von 336 Tagen: dort bleiben 0 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>ZEITRAUM_BIS</code> bedeutet Mitternacht, eine Bestellung vom 30.04. um 14:00 Uhr fiele heraus.</th>
+<td data-label="Umfang">an 1 Beispiel und an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt für das Beispiel (<code>False</code>). In der Datei hat 0 Zeilen eine Uhrzeit, deshalb spielt das hier keine Rolle.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Abgleich mit der Aufgabe:</strong> Die Aufgabe nennt für <code>today()</code> 74 Zeilen im Mai, 35 im Juli und 0 im August. Gemessen mit derselben Funktion <code>chaos_zeilen</code>: 74 am 05.05.2026, 35 am 15.07.2026 und 0 am 15.08.2026; an allen 31 Tagen im August bleiben 0 Zeilen.</p>
+<p><strong>Entscheidung:</strong> Übernommen ist die Diagnose und die Änderung auf feste Parameter mit <code>between</code>, so steht es im Skript. Die Aussage „es gibt keinen Tag“ ist falsch und wird nicht übernommen: Sie zeigt, dass ein Ergebnis an genau 1 Tag richtig sein kann, ohne dass der Code richtig ist. Das Skript hängt von keinem Tag ab.</p>
+<h3>Runde 4: Schreibweisen in land</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 4, wörtlich (Notebook Zelle 61)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 4"><span class="frage">Gleiche Tabelle bestellungen. Die Spalte land hat diese Schreibweisen: DE, de, Deutschland, AT, Österreich. Es sollen nur noch DE und AT übrig bleiben.
+Gib mir den Code dafür und sag mir, wie ich belege, dass keine Zeile durch die Umwandlung leer geworden ist und keine Schreibweise unberücksichtigt blieb. Erwartet: keine fehlenden Werte in land nach der Umwandlung. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 4, wörtlich, noch ungeprüft</span>
+<pre><code class="language-python"># Zuordnung: Schlüssel klein geschrieben, Werte sind die Zielcodes
+LAND_ZUORDNUNG = {
+    "de": "DE",
+    "deutschland": "DE",
+    "at": "AT",
+    "österreich": "AT",
+}
+
+original = bestellungen["land"]
+neu = original.str.strip().str.casefold().map(LAND_ZUORDNUNG)
+
+# Absicherung: jede Schreibweise ohne Zuordnung (auch eine leere Zelle) stoppt das Skript
+nicht_zugeordnet = original[neu.isna()].unique()
+if len(nicht_zugeordnet) &gt; 0:
+    raise ValueError(f"Nicht zugeordnete Schreibweisen in land: {list(nicht_zugeordnet)}")
+
+bestellungen["land"] = neu
+
+print(f"land: fehlende Werte = {bestellungen['land'].isna().sum()}, Zeilen = {len(bestellungen)}, Verteilung = {bestellungen['land'].value_counts().to_dict()}")
+</code></pre>
+<p><strong>So belegst du, dass nichts verloren ging:</strong></p>
+<ol>
+<li><strong>Keine Schreibweise übersehen:</strong> Die <code>ValueError</code>-Prüfung läuft vor dem Überschreiben. Kommt eine Schreibweise vor, die nicht im Wörterbuch steht, bricht das Skript ab und nennt sie im Wortlaut. Läuft es durch, wurde jede Zeile zugeordnet.</li>
+<li><strong>Keine leeren Werte:</strong> Die print-Zeile zeigt <code>fehlende Werte = 0</code>. Das ist der Beleg für deine Erwartung.</li>
+<li><strong>Keine Zeile verschwunden:</strong> <code>Zeilen</code> in der print-Zeile muss der Zeilenzahl vor der Umwandlung entsprechen. Die Summe in der Verteilung (<code>DE</code> plus <code>AT</code>) muss ebenfalls diese Zahl ergeben.</li>
+</ol>
+<p>Für <code>DE, de, Deutschland, AT, Österreich</code> ergibt sich dasselbe Muster, nur mit deinen Zahlen: <code>fehlende Werte = 0</code> und eine Verteilung mit genau zwei Schlüsseln, <code>DE</code> und <code>AT</code>.</p>
+<p>Ich habe den Code nicht ausgeführt. Sollte "Österreich" einmal mit zerlegtem Umlaut gespeichert sein (o plus Akzentzeichen), erkennt das Wörterbuch es nicht. Die Prüfung meldet es dann als nicht zugeordnet, und es geht nichts still verloren. Alle anderen Spalten, Zeilen und der Index bleiben unverändert.</p>
+</div>
+<div class="notebook-zelle" id="zelle-63"><p class="kklein">Notebook Zelle 63, Ausführung 18: Aussagen der Antwort prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 4: nur an Prüfvariablen, roh bleibt unverändert
+zuordnung_copilot = {"de": "DE", "deutschland": "DE", "at": "AT", "österreich": "AT"}
+c4 = roh["land"].str.strip().str.casefold().map(zuordnung_copilot)
+zuordnung_eigen = {"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "Österreich": "AT"}
+eigen = roh["land"].map(zuordnung_eigen)
+print("Antwort 4 an allen", len(roh), "Zeilen: fehlende Werte", int(c4.isna().sum()), "| Verteilung", dict(sorted(c4.value_counts().items())), "| Summe", int(c4.value_counts().sum()))
+print("Tabelle mit den 5 Schreibweisen: fehlende Werte", int(eigen.isna().sum()), "| gleich der Antwort in", int((c4 == eigen).sum()), "von", len(roh), "Zeilen")
+print("Zeilen mit Leerzeichen am Rand in land:", int((roh["land"] != roh["land"].str.strip()).sum()))
+unvollstaendig = roh["land"].map({"DE": "DE", "Deutschland": "DE", "AT": "AT", "Österreich": "AT"})
+print("Probe: Tabelle ohne de, fehlende Werte", int(unvollstaendig.isna().sum()), "von", len(roh), "Zeilen, und pandas meldet dabei nichts")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 63">Antwort 4 an allen 80 Zeilen: fehlende Werte 0 | Verteilung {'AT': 26, 'DE': 54} | Summe 80
+Tabelle mit den 5 Schreibweisen: fehlende Werte 0 | gleich der Antwort in 80 von 80 Zeilen
+Zeilen mit Leerzeichen am Rand in land: 0
+Probe: Tabelle ohne de, fehlende Werte 12 von 80 Zeilen, und pandas meldet dabei nichts</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 4 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Nach der Umwandlung fehlt in <code>land</code> kein Wert, und die Verteilung hat genau <code>DE</code> und <code>AT</code>.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 0 fehlende Werte, <code>AT</code> 26 Zeilen und <code>DE</code> 54 Zeilen, zusammen 80 Zeilen.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Prüfung vor dem Überschreiben nennt jede nicht zugeordnete Schreibweise im Wortlaut.</th>
+<td data-label="Umfang">an der Tabelle mit 4 Schlüsseln</td>
+<td data-label="Ergebnis der Prüfung">Stimmt im Prinzip. Die Probe ohne den Eintrag <code>de</code> zeigt 12 leere Werte ohne jede Meldung von pandas, deshalb ist die Prüfung nötig. Im Skript steht sie als <code>assert</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>strip()</code> und <code>casefold()</code> gehören in die Umwandlung.</th>
+<td data-label="Umfang">an allen 80 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: 0 Zeilen haben Leerzeichen am Rand, und die 5 Schreibweisen aus dem Befund stehen einzeln in der Tabelle. Mit <code>casefold()</code> stünden nur 4 Schlüssel da, und die Zahl des Befunds passte nicht mehr zur Tabelle. Das Ergebnis ist trotzdem in 80 von 80 Zeilen gleich.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen ist die Absicherung gegen leere Werte als Assert. Gestrichen sind <code>strip()</code> und <code>casefold()</code>, weil kein Befund darauf zeigt. Die Tabelle des Skripts führt alle 5 Schreibweisen einzeln auf.</p>
+<h3>Das fertige Skript</h3>
+<p>Das fertige Gerüst folgt hier. Es enthält die 7 Regeln aus Schritt 2 in der geplanten Reihenfolge, die Asserts am Anfang von <code>bereinige</code> und die Zwischenbilanz vorher und nachher in <code>main</code>. 2 Funktionen sind dazugekommen, die im Gerüst des Kurses nicht standen: <code>datum_lesen</code> (beide Schreibweisen in 1 Aufruf) und <code>zaehle_befunde</code> (die 7 Zählungen als Funktion), damit die Asserts und die Testzeilen weiter unten dieselbe Zählung benutzen. Die Funktionen tragen Typangaben: Hinter dem Namen einer Eingabe steht ihr Typ (<code>roh: pd.DataFrame</code> heißt: eine Tabelle), hinter dem Pfeil <code>-&gt;</code> der Typ dessen, was zurückkommt. Die Angaben ändern am Ergebnis nichts, sie zeigen nur, was hineingeht und was herauskommt.</p>
+<div class="notebook-zelle" id="zelle-66"><p class="kklein">Notebook Zelle 66, Ausführung 19: Skript schreiben</p><pre><code>%%writefile clean_bestellungen.py
+"""Bereinigung des April-Exports.
+
+Aufruf:   python clean_bestellungen.py
+Liest:    data/raw/bestellungen_april_roh.csv    (nur lesen)
+Schreibt: data/clean/bestellungen_april_clean.csv
+"""
+import hashlib
+from pathlib import Path
+
+import pandas as pd
+
+# 1 · Parameter oben: alles Feste hat einen Namen
+RAW = Path("data/raw/bestellungen_april_roh.csv")
+CLEAN = Path("data/clean/bestellungen_april_clean.csv")
+ZEITRAUM_VON = pd.Timestamp("2026-04-01")
+ZEITRAUM_BIS = pd.Timestamp("2026-04-30")
+DATUM_FORMATE = ["%Y-%m-%d", "%d.%m.%Y"]   # beide Schreibweisen der Rohdatei, nie format="mixed"
+LAENDER = {"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "Österreich": "AT"}
+# Die Befunde der Rohdatei, vorab von Hand gezählt (siehe Notebook, Schritt 2)
+ERWARTET = {
+    "dubletten": 6,
+    "datum_deutsch": 17,
+    "datum_unlesbar": 0,
+    "ausserhalb_zeitraum": 3,
+    "preis_mit_komma": 23,
+    "rabatt_mit_prozent": 9,
+    "land_schreibweisen": 5,
+    "email_fehlt": 4,
+}
+
+
+def pruefsumme(pfad: Path) -&gt; str:
+    """SHA-256 einer Datei, gelesen als Bytes."""
+    return hashlib.sha256(pfad.read_bytes()).hexdigest()
+
+
+def datum_lesen(serie: pd.Series) -&gt; pd.Series:
+    """Liest Text mit beiden Schreibweisen als Datum. Was zu keinem Format passt, bleibt NaT."""
+    ergebnis = pd.to_datetime(serie, format=DATUM_FORMATE[0], errors="coerce")
+    for muster in DATUM_FORMATE[1:]:
+        ergebnis = ergebnis.fillna(pd.to_datetime(serie, format=muster, errors="coerce"))
+    return ergebnis
+
+
+def zaehle_befunde(roh: pd.DataFrame) -&gt; dict[str, int]:
+    """Zählt die Befunde an der rohen Tabelle. Verändert nichts."""
+    datum = datum_lesen(roh["datum"])
+    return {
+        "dubletten": int(roh.duplicated().sum()),
+        "datum_deutsch": int(roh["datum"].str.fullmatch(r"\d{2}\.\d{2}\.\d{4}").sum()),
+        "datum_unlesbar": int(datum.isna().sum()),
+        "ausserhalb_zeitraum": int((datum.notna() &amp; ~datum.between(ZEITRAUM_VON, ZEITRAUM_BIS)).sum()),
+        "preis_mit_komma": int(roh["preis_eur"].astype(str).str.contains(",", regex=False).sum()),
+        "rabatt_mit_prozent": int(roh["rabatt_pct"].astype(str).str.contains("%", regex=False).sum()),
+        "land_schreibweisen": int(roh["land"].nunique()),
+        "email_fehlt": int(roh["kunde_email"].isna().sum()),
+    }
+
+
+# 2 · Eine Funktion mit Belegen (Befund -&gt; Regel -&gt; Beleg)
+def bereinige(roh: pd.DataFrame, erwartet: dict[str, int] = ERWARTET) -&gt; pd.DataFrame:
+    df = roh.copy()
+
+    # Belege zuerst: jeder gezählte Befund steht als assert, geprüft an der rohen Tabelle
+    befunde = zaehle_befunde(df)
+    for name, soll in erwartet.items():
+        assert befunde[name] == soll, f"Befund {name}: erwartet {soll}, gezählt {befunde[name]}"
+
+    # Regel 1: vollständig doppelte Zeilen entfernen, die erste bleibt
+    df = df.drop_duplicates()
+    assert len(df) == len(roh) - erwartet["dubletten"]
+    assert df["bestell_id"].is_unique, "Eine Bestellnummer kommt mit abweichendem Inhalt mehrfach vor"
+
+    # Regel 2: Datum in beiden Schreibweisen lesen
+    df["datum"] = datum_lesen(df["datum"])
+    assert df["datum"].notna().all()
+
+    # Regel 3: nur den festen Zeitraum behalten, ohne Bezug zum heutigen Tag
+    df = df[df["datum"].between(ZEITRAUM_VON, ZEITRAUM_BIS)]
+    assert len(df) == len(roh) - erwartet["dubletten"] - erwartet["ausserhalb_zeitraum"]
+
+    # Regel 4: Preis mit Dezimalkomma in eine Zahl umwandeln
+    df["preis_eur"] = df["preis_eur"].astype(str).str.replace(",", ".", regex=False).astype(float)
+    assert df["preis_eur"].notna().all() and (df["preis_eur"] &gt; 0).all()
+
+    # Regel 5: Prozentzeichen am Ende des Rabatts entfernen, der Rabatt wird eine Kommazahl
+    df["rabatt_pct"] = df["rabatt_pct"].astype(str).str.removesuffix("%").astype(float)
+    assert df["rabatt_pct"].between(0, 100).all()
+
+    # Regel 6: Länder auf DE und AT vereinheitlichen, eine nicht aufgeführte Schreibweise bricht ab
+    df["land"] = df["land"].map(LAENDER)
+    assert df["land"].notna().all(), "Eine Schreibweise in land fehlt in LAENDER"
+
+    # Regel 7: fehlende E-Mail-Adressen bleiben stehen, es kommen keine dazu
+    assert df["kunde_email"].isna().sum() &lt;= erwartet["email_fehlt"]
+
+    # Zum Schluss sortieren: bestell_id ist nach Regel 1 eindeutig
+    return df.sort_values("bestell_id").reset_index(drop=True)
+
+
+# 3 · main(): raw lesen -&gt; clean schreiben -&gt; Beleg und Prüfsumme drucken
+def main() -&gt; None:
+    roh = pd.read_csv(RAW)
+    df = bereinige(roh)
+
+    CLEAN.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(CLEAN, index=False, encoding="utf-8", lineterminator="\n", float_format="%.2f", date_format="%Y-%m-%d")
+
+    print("Zeilen:", len(roh), "-&gt;", len(df))
+    vorher = datum_lesen(roh["datum"])
+    preis_roh = roh["preis_eur"].astype(str).str.replace(",", ".", regex=False).astype(float)
+    print("Zeitraum vorher:", vorher.min().date(), "bis", vorher.max().date(), "| nachher:", df["datum"].min().date(), "bis", df["datum"].max().date())
+    print("Umsatz vorher:", round(float((roh["menge"] * preis_roh).sum()), 2), "Euro | nachher:", round(float((df["menge"] * df["preis_eur"]).sum()), 2), "Euro")
+    print("land vorher:", dict(sorted(roh["land"].value_counts().items())), "| nachher:", dict(sorted(df["land"].value_counts().items())))
+    print("Fehlende E-Mail-Adressen vorher:", int(roh["kunde_email"].isna().sum()), "| nachher:", int(df["kunde_email"].isna().sum()))
+    print("SHA-256:", pruefsumme(CLEAN))
+
+
+if __name__ == "__main__":
+    main()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 66">Overwriting clean_bestellungen.py</pre></div>
+<h3>Die Regeln an einer Kopie ausprobiert</h3>
+<p>Jede Regel wird zuerst in eigenen Zellen an einer Kopie der Rohtabelle gerechnet. Das gespeicherte Skript kommt erst danach zum Einsatz.</p>
+<div class="notebook-zelle" id="zelle-68"><p class="kklein">Notebook Zelle 68, Ausführung 20: Regeln 1 bis 3 an einer Kopie</p><pre><code># Probe der Regeln 1 bis 3 an einer Kopie: Kopien entfernen, Datum lesen, Zeitraum festlegen
+df = roh.copy()
+df = df.drop_duplicates()
+print("Regel 1: Zeilen", len(roh), "-&gt;", len(df), "| bestell_id eindeutig:", df["bestell_id"].is_unique)
+df["datum"] = pd.to_datetime(df["datum"], format="%Y-%m-%d", errors="coerce").fillna(pd.to_datetime(df["datum"], format="%d.%m.%Y", errors="coerce"))
+print("Regel 2: unlesbare Datumswerte:", int(df["datum"].isna().sum()), "| Datentyp:", df["datum"].dtype)
+# Gegenprobe: das gelesene Datum zurück in die ursprüngliche Schreibweise wandeln, es darf nichts vertauscht sein
+roh_de = roh.loc[df.index, "datum"].str.match(muster_de)
+zurueck = df["datum"].dt.strftime("%d.%m.%Y").where(roh_de, df["datum"].dt.strftime("%Y-%m-%d"))
+rueckprobe_gleich = int((zurueck == roh.loc[df.index, "datum"]).sum())
+rueckprobe_zeilen = len(df)
+print("Gegenprobe Datum: zurückgewandelt gleich der Rohschreibweise in", rueckprobe_gleich, "von", rueckprobe_zeilen, "Zeilen (deutsch:", int(roh_de.sum()), ", ISO:", int((~roh_de).sum()), ")")
+df = df[df["datum"].between(pd.Timestamp("2026-04-01"), pd.Timestamp("2026-04-30"))]
+print("Regel 3: Zeilen im Zeitraum:", len(df), "| Zeitraum", df["datum"].min().date(), "bis", df["datum"].max().date())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">Regel 1: Zeilen 80 -&gt; 74 | bestell_id eindeutig: True
+Regel 2: unlesbare Datumswerte: 0 | Datentyp: datetime64[us]
+Gegenprobe Datum: zurückgewandelt gleich der Rohschreibweise in 74 von 74 Zeilen (deutsch: 17 , ISO: 57 )
+Regel 3: Zeilen im Zeitraum: 71 | Zeitraum 2026-04-01 bis 2026-04-30</pre></div>
+<p>Ergebnis: Nach Regel 1 bleiben 74 Zeilen mit eindeutiger <code>bestell_id</code>. Alle 74 Datumswerte sind lesbar. Die Rückwandlung in die ursprüngliche Schreibweise ergibt in 74 von 74 Zeilen die Rohwerte, es wurde also kein Tag mit einem Monat vertauscht. Nach Regel 3 bleiben 71 Zeilen von 2026-04-01 bis 2026-04-30. Eine Grenze dieser Gegenprobe zeigen die Testzeilen weiter unten.</p>
+<div class="notebook-zelle" id="zelle-70"><p class="kklein">Notebook Zelle 70, Ausführung 21: Regeln 4 und 5 an einer Kopie</p><pre><code># Probe der Regeln 4 und 5 an einer Kopie: Preis und Rabatt
+df["preis_eur"] = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+df["rabatt_pct"] = df["rabatt_pct"].str.removesuffix("%").astype(float)
+print("Regel 4: preis_eur", df["preis_eur"].dtype, "| fehlende Werte:", int(df["preis_eur"].isna().sum()), "| kleinster Preis:", df["preis_eur"].min(), "| größter Preis:", df["preis_eur"].max())
+print("Regel 5: rabatt_pct", df["rabatt_pct"].dtype, "| Werte:", sorted(df["rabatt_pct"].unique().tolist()))
+umsatz_kopie = round(float((df["menge"] * df["preis_eur"]).sum()), 2)
+print("Umsatz der", len(df), "Zeilen:", eur(umsatz_kopie), "Euro | Rohdatei insgesamt:", eur(round(float(umsatz_pruef.sum()), 2)), "Euro | Differenz:", eur(round(float(umsatz_pruef.sum()) - umsatz_kopie, 2)), "Euro")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 70">Regel 4: preis_eur float64 | fehlende Werte: 0 | kleinster Preis: 9.95 | größter Preis: 149.0
+Regel 5: rabatt_pct float64 | Werte: [0.0, 5.0, 10.0, 15.0]
+Umsatz der 71 Zeilen: 10.602,60 Euro | Rohdatei insgesamt: 11.861,20 Euro | Differenz: 1.258,60 Euro</pre></div>
+<p>Ergebnis: <code>preis_eur</code> ist eine Kommazahl ohne fehlende Werte, <code>rabatt_pct</code> eine Kommazahl mit den Werten 0, 5, 10 und 15. Regel 5 folgt der Aufgabe und wandelt mit <code>astype(float)</code>, <code>removesuffix(&quot;%&quot;)</code> statt <code>rstrip(&quot;%&quot;)</code> entfernt dabei nur 1 Prozentzeichen am Ende. Der Umsatz der 71 Zeilen beträgt 10.602,60 Euro. Die Differenz zur Rohdatei von 1.258,60 Euro ist genau der Umsatz der 6 Kopien und der 3 Zeilen aus dem März (483,10 Euro und 775,50 Euro).</p>
+<div class="notebook-zelle" id="zelle-72"><p class="kklein">Notebook Zelle 72, Ausführung 22: Regeln 6 und 7 und Sortierung an einer Kopie</p><pre><code># Probe der Regeln 6 und 7 und der Sortierung an einer Kopie
+df["land"] = df["land"].map({"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "Österreich": "AT"})
+print("Regel 6: leere Werte in land:", int(df["land"].isna().sum()), "| Verteilung:", dict(sorted(df["land"].value_counts().items())))
+print("Regel 7: fehlende E-Mail-Adressen in der Kopie:", int(df["kunde_email"].isna().sum()), "(vorher", gezaehlt["E-Mail fehlt"], ")")
+df = df.sort_values("bestell_id").reset_index(drop=True)
+print("Sortiert: bestell_id aufsteigend", df["bestell_id"].is_monotonic_increasing, "| eindeutig", df["bestell_id"].is_unique, "| Zeilen", len(df))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 72">Regel 6: leere Werte in land: 0 | Verteilung: {'AT': 23, 'DE': 48}
+Regel 7: fehlende E-Mail-Adressen in der Kopie: 4 (vorher 4 )
+Sortiert: bestell_id aufsteigend True | eindeutig True | Zeilen 71</pre></div>
+<p>Ergebnis: Nach Regel 6 hat <code>land</code> 0 leere Werte, es bleiben <code>DE</code> mit 48 Zeilen und <code>AT</code> mit 23 Zeilen. Die 4 fehlenden E-Mail-Adressen liegen alle in den behaltenen 71 Zeilen und bleiben fehlend. Die Tabelle ist nach <code>bestell_id</code> sortiert, die Nummer ist eindeutig.</p>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Lauf des Skripts</h2><p class="klede">80 auf 71 Zeilen und 10.602,60 Euro.</p></div></div>
+<p>Mit <code>%run</code> läuft das gespeicherte Skript in einem Zug. Es druckt Zeilen, Zeitraum, Umsatz, <code>land</code> und fehlende Adressen vorher und nachher, dazu die Prüfsumme der Ausgabe. Danach liest eine eigene Zelle die Ergebnisdatei und rechnet gegen die Zahlen aus Kapitel 3.</p>
+<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 23: Skript starten</p><pre><code>%run clean_bestellungen.py</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">Zeilen: 80 -&gt; 71
+Zeitraum vorher: 2026-03-28 bis 2026-04-30 | nachher: 2026-04-01 bis 2026-04-30
+Umsatz vorher: 11861.2 Euro | nachher: 10602.6 Euro
+land vorher: {'AT': 9, 'DE': 34, 'Deutschland': 8, 'de': 12, 'Österreich': 17} | nachher: {'AT': 23, 'DE': 48}
+Fehlende E-Mail-Adressen vorher: 4 | nachher: 4
+SHA-256: c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3</pre></div>
+<div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 24: Ergebnisdatei gegen die Befunde prüfen</p><pre><code>if (Path("data/clean") / "bestellungen_april_clean.csv").is_file():
+    CLEAN_PFAD = Path("data/clean") / "bestellungen_april_clean.csv"
+    clean_df = pd.read_csv(CLEAN_PFAD)
+else:
+    print("Ausgabedatei fehlt: data/clean/bestellungen_april_clean.csv")
+erwartet_zeilen = len(roh) - gezaehlt["Dubletten"] - gezaehlt["Außerhalb April"]
+print("Zeilen nachher:", len(clean_df), "| erwartet:", len(roh), "minus", gezaehlt["Dubletten"], "minus", gezaehlt["Außerhalb April"], "gleich", erwartet_zeilen, "| stimmt:", len(clean_df) == erwartet_zeilen)
+print("Zeitraum:", clean_df["datum"].min(), "bis", clean_df["datum"].max())
+print("land:", dict(sorted(clean_df["land"].value_counts().items())))
+print("Typen: preis_eur", clean_df["preis_eur"].dtype, "| rabatt_pct", clean_df["rabatt_pct"].dtype)
+print("Umsatz nachher:", eur(round(float((clean_df["menge"] * clean_df["preis_eur"]).sum()), 2)), "Euro")
+print("bestell_id aufsteigend:", clean_df["bestell_id"].is_monotonic_increasing, "| eindeutig:", clean_df["bestell_id"].is_unique)
+print("In data/clean liegt:", sorted(p.name for p in Path("data/clean").iterdir()), "| in data/raw liegt:", sorted(p.name for p in Path("data/raw").iterdir()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 77">Zeilen nachher: 71 | erwartet: 80 minus 6 minus 3 gleich 71 | stimmt: True
+Zeitraum: 2026-04-01 bis 2026-04-30
+land: {'AT': 23, 'DE': 48}
+Typen: preis_eur float64 | rabatt_pct float64
+Umsatz nachher: 10.602,60 Euro
+bestell_id aufsteigend: True | eindeutig: True
+In data/clean liegt: ['bestellungen_april_clean.csv'] | in data/raw liegt: ['bestellungen_april_roh.csv']</pre></div>
+<p>Ergebnis: Das Skript läuft ohne Abbruch durch, alle Asserts halten. Es bleiben 71 Zeilen, genau 80 minus 6 minus 3. Der Zeitraum beginnt am 2026-04-01 und endet am 2026-04-30, in <code>land</code> stehen nur <code>DE</code> (48 Zeilen) und <code>AT</code> (23 Zeilen). In <code>data/clean</code> liegt die bereinigte Datei, in <code>data/raw</code> bleibt allein die Rohdatei.</p>
+<figure><a href="../bilder/w02t04-skript.png"><img alt="Ausgeführte Notebook-Zellen 75 und 77 mit den Ausführungsnummern 23 und 24: Zeilen 80 auf 71, Umsatz 11861.2 auf 10602.6 Euro, land nachher AT 23 und DE 48, fehlende E-Mail-Adressen 4 und 4, SHA-256 beginnt mit c07fcc37, Typen float64, bestell_id aufsteigend und eindeutig" height="965" src="../bilder/w02t04-skript.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 75 und 77 (im Bild In [23] und In [24]): 80 auf 71 Zeilen und die Prüfsumme.</figcaption></figure>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Die Umgebung festhalten</h2><p class="klede">requirements.txt mit festen Versionen.</p></div></div>
+<p>Die <code>requirements.txt</code> steckt die Versionen fest. <code>pandas==3.1.1</code> ist die Version dieses Laufs, <code>numpy==2.4.3</code> kommt dazu, weil pandas es braucht und die Ausgabe von der Version abhängen kann.</p>
+<div class="notebook-zelle" id="zelle-80"><p class="kklein">Notebook Zelle 80, Ausführung 25: pandas-Version dieses Laufs</p><pre><code>print("pandas-Version in eurer Umgebung:", pd.__version__)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 80">pandas-Version in eurer Umgebung: 3.1.1</pre></div>
+<div class="notebook-zelle" id="zelle-81"><p class="kklein">Notebook Zelle 81, Ausführung 26: requirements.txt schreiben</p><pre><code>%%writefile requirements.txt
+pandas==3.1.1
+numpy==2.4.3</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 81">Overwriting requirements.txt</pre></div>
+<div class="notebook-zelle" id="zelle-83"><p class="kklein">Notebook Zelle 83, Ausführung 27: Datei gegen die Versionen des Laufs prüfen</p><pre><code>import sys
+import numpy as np
+
+inhalt = Path("requirements.txt").read_text(encoding="utf-8")
+print(inhalt)
+print("pandas in der Datei gleich der Version dieses Laufs:", f"pandas=={pd.__version__}" in inhalt.splitlines(), "| numpy:", f"numpy=={np.__version__}" in inhalt.splitlines())
+print("Python dieses Laufs:", sys.version.split()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 83">pandas==3.1.1
+numpy==2.4.3
+
+pandas in der Datei gleich der Version dieses Laufs: True | numpy: True
+Python dieses Laufs: 3.13.12</pre></div>
+<p>Ergebnis: In <code>requirements.txt</code> stehen <code>pandas==3.1.1</code> und <code>numpy==2.4.3</code>, beide gleich den Versionen dieses Laufs. numpy ist als 2. Zeile dazugekommen, weil pandas es braucht und Zahlen davon abhängen können, wie sie in eine Datei geschrieben werden. Die Datei wurde mit Python 3.13.12 gemessen.</p>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Der Von-Null-Test</h2><p class="klede">2 Läufe, 1 Prüfsumme, auch in getrennten Ordnern.</p></div></div>
+<p>Der Test fragt, ob das Projekt ohne seinen Autor läuft: Skript, <code>requirements.txt</code> und Rohdatei liegen in einem leeren Ordner, das Skript läuft 2 Mal, und von jeder Ausgabe wird die SHA-256 berechnet. Stimmen die Werte überein, sind die Dateien byte-gleich. Das beweist Gleichheit und keine Richtigkeit, die belegen die Asserts und die Testzeilen in Kapitel 8. Zusätzlich lief derselbe Test einmal in einer frischen virtuellen Umgebung mit <code>pip install -r requirements.txt</code>, mit derselben Prüfsumme.</p>
+<div class="notebook-zelle" id="zelle-86"><p class="kklein">Notebook Zelle 86, Ausführung 28: 2 Läufe im frischen Ordner, beide Prüfsummen</p><pre><code>import os
+import subprocess
+import sys
+
+FRISCH = Path("von_null")
+TEILE = ["clean_bestellungen.py", "requirements.txt", "data/raw/bestellungen_april_roh.csv"]
+
+shutil.rmtree(FRISCH, ignore_errors=True)
+(FRISCH / "data" / "raw").mkdir(parents=True)
+for teil in TEILE:
+    if Path(teil).exists():
+        shutil.copy2(teil, FRISCH / teil)
+    else:
+        print("Fehlt noch und wurde nicht kopiert:", teil)
+
+print("Von-Null-Test im frischen Ordner:", FRISCH)
+ergebnis = FRISCH / "data" / "clean" / "bestellungen_april_clean.csv"
+summen = []
+for lauf in (1, 2):
+    shutil.rmtree(FRISCH / "data" / "clean", ignore_errors=True)
+    prozess = subprocess.run(
+        [sys.executable, "clean_bestellungen.py"], cwd=FRISCH,
+        capture_output=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1", "PYTHON_COLORS": "0"},
+    )
+    if prozess.returncode != 0 or not ergebnis.exists():
+        meldung = (prozess.stderr or "").strip().splitlines()
+        print(f"Lauf {lauf} ist abgebrochen. Letzte Zeile der Meldung:", meldung[-1] if meldung else "keine")
+        print("Die ganze Meldung seht ihr, wenn ihr oben die Zelle mit %run ausführt.")
+        break
+    summen.append(hashlib.sha256(ergebnis.read_bytes()).hexdigest())
+    print(f"Lauf {lauf} · SHA-256:", summen[-1])
+
+print("Beide Prüfsummen gleich?", len(summen) == 2 and summen[0] == summen[1])
+roh_nachher = hashlib.sha256(Path("data/raw/bestellungen_april_roh.csv").read_bytes()).hexdigest()
+print("Rohdatei unverändert?", roh_nachher == roh_vorher)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 86">Von-Null-Test im frischen Ordner: von_null
+Lauf 1 · SHA-256: c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3
+Lauf 2 · SHA-256: c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3
+Beide Prüfsummen gleich? True
+Rohdatei unverändert? True</pre></div>
+<div class="notebook-zelle" id="zelle-88"><p class="kklein">Notebook Zelle 88, Ausführung 29: README mit Befehl und beiden Prüfsummen schreiben</p><pre><code>%%writefile README.md
+Woche 2, Tag 4: Bereinigung der April-Bestellungen
+
+Start: python clean_bestellungen.py
+Zuerst: pip install -r requirements.txt (gemessen mit Python 3.13.12)
+
+Liest data/raw/bestellungen_april_roh.csv (nur lesen) und schreibt data/clean/bestellungen_april_clean.csv mit 71 Zeilen.
+SHA-256 der Rohdatei: 9f28d34cd16812d6f5e83eaf175929663413691b2ca1a5665e0fc9db7288b2cb
+Die Rohdatei bestellungen_april_roh.csv liegt nicht in diesem öffentlichen Repo, weil sie die Spalte kunde_email enthält.
+Sie liegt der Moodle-Abgabe bei: herunterladen, nach data/raw/bestellungen_april_roh.csv legen und mit der SHA-256 oben (auch in PRUEFSUMMEN.sha256) vergleichen.
+
+Lauf 1: c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3
+Lauf 2: c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3
+
+Beide Läufe sind gleich (Von-Null-Test in einem neuen leeren Ordner, dazu 2 weitere Läufe in getrennten Ordnern).
+Zusätzlich in einer frischen virtuellen Umgebung mit pip install -r requirements.txt gemessen: dieselbe Prüfsumme wie oben.
+Alle Adressen in den Kursdaten sind erfunden (example.com, example.org, example.net).</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 88">Overwriting README.md</pre></div>
+<div class="notebook-zelle" id="zelle-90"><p class="kklein">Notebook Zelle 90, Ausführung 30: README gegen die Ausgabe des Tests prüfen</p><pre><code>readme = Path("README.md").read_text(encoding="utf-8").splitlines()
+print("Befehl in der README:", "Start: python clean_bestellungen.py" in readme)
+print("Lauf 1 in der README gleich der Ausgabe des Tests:", f"Lauf 1: {summen[0]}" in readme)
+print("Lauf 2 in der README gleich der Ausgabe des Tests:", f"Lauf 2: {summen[1]}" in readme)
+print("Beide Prüfsummen in der README gleich:", summen[0] == summen[1])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 90">Befehl in der README: True
+Lauf 1 in der README gleich der Ausgabe des Tests: True
+Lauf 2 in der README gleich der Ausgabe des Tests: True
+Beide Prüfsummen in der README gleich: True</pre></div>
+<p><strong>Zusatzprobe: jeder Lauf in einem eigenen frischen Ordner.</strong> Der Test oben benutzt 1 Ordner für beide Läufe. Die nächste Zelle legt für jeden Lauf einen neuen, leeren Ordner an, kopiert nur Skript und Rohdatei hinein, startet das Skript als eigenes Programm und löscht den Ordner danach wieder. Damit hängt das Ergebnis nicht an einem bestimmten Ordner oder Pfad.</p>
+<div class="notebook-zelle" id="zelle-92"><p class="kklein">Notebook Zelle 92, Ausführung 31: jeder Lauf in einem eigenen frischen Ordner</p><pre><code>import tempfile
+
+
+def lauf_in_frischem_ordner(skript, rohdatei):
+    """Startet das Skript in einem neuen, leeren Ordner und gibt Prüfsumme und Zeilenzahl der Ausgabe zurück."""
+    with tempfile.TemporaryDirectory(prefix="von_null_") as ordner:
+        ziel = Path(ordner)
+        (ziel / "data" / "raw").mkdir(parents=True)
+        shutil.copy2(skript, ziel / skript.name)
+        shutil.copy2(rohdatei, ziel / "data" / "raw" / rohdatei.name)
+        prozess = subprocess.run(
+            [sys.executable, skript.name], cwd=ziel, capture_output=True, encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1", "PYTHON_COLORS": "0"},
+        )
+        assert prozess.returncode == 0, prozess.stderr.strip().splitlines()[-1]
+        ausgabe = ziel / "data" / "clean" / "bestellungen_april_clean.csv"
+        return hashlib.sha256(ausgabe.read_bytes()).hexdigest(), len(ausgabe.read_text(encoding="utf-8").splitlines()) - 1
+
+
+lauf_a = lauf_in_frischem_ordner(Path("clean_bestellungen.py"), Path("data/raw/bestellungen_april_roh.csv"))
+lauf_b = lauf_in_frischem_ordner(Path("clean_bestellungen.py"), Path("data/raw/bestellungen_april_roh.csv"))
+print("Lauf in Ordner 1:", lauf_a[1], "Zeilen, SHA-256", lauf_a[0])
+print("Lauf in Ordner 2:", lauf_b[1], "Zeilen, SHA-256", lauf_b[0])
+print("Beide Prüfsummen gleich?", lauf_a[0] == lauf_b[0])
+print("Gleich den beiden Prüfsummen des Tests oben?", lauf_a[0] == summen[0] == summen[1])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 92">Lauf in Ordner 1: 71 Zeilen, SHA-256 c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3
+Lauf in Ordner 2: 71 Zeilen, SHA-256 c07fcc37e185a64282aa9462191ca4bfd176df5ca06c82b951fe19d91ec98ce3
+Beide Prüfsummen gleich? True
+Gleich den beiden Prüfsummen des Tests oben? True</pre></div>
+<p>Ergebnis: Auch in 2 getrennten, neuen Ordnern entstehen 71 Zeilen mit derselben Prüfsumme, und sie ist gleich den beiden Prüfsummen des Tests. Die Bytes der Ausgabedatei hängen damit weder vom Ordner noch vom Zeitpunkt ab.</p>
+<figure><a href="../bilder/w02t04-vonnull.png"><img alt="Ausgeführte Notebook-Zellen 86 und 92 mit den Ausführungsnummern 28 und 31: Lauf 1 und Lauf 2 mit derselben Prüfsumme c07fcc37, beide Prüfsummen gleich True, Rohdatei unverändert True, danach 2 Läufe in je 1 neuen Ordner mit je 71 Zeilen und derselben Prüfsumme" height="2053" src="../bilder/w02t04-vonnull.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 86 und 92 (im Bild In [28] und In [31]): 4 Läufe, 1 Prüfsumme.</figcaption></figure>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Testzeilen mit bekannter Wahrheit</h2><p class="klede">8 Zeilen, 3 Fehlerarten, 3 Meldungen.</p></div></div>
+<p>2 gleiche Prüfsummen zeigen nur, dass das Skript zweimal dasselbe schreibt. Ob es das Richtige schreibt, zeigt ein Vergleich mit einer Wahrheit, die vorher von Hand feststeht. Dafür gehen 8 selbst gebaute Zeilen mit erfundenen Werten durch dieselbe Funktion <code>bereinige</code>. Sie enthalten eine Kopie, die Tage unmittelbar vor und nach dem Zeitraum, alle 5 Schreibweisen von <code>land</code> und eine fehlende Adresse. Danach werden 3 Fehlerarten absichtlich eingebaut, und die Prüfung muss jede melden.</p>
+<div class="notebook-zelle" id="zelle-95"><p class="kklein">Notebook Zelle 95, Ausführung 32: Testzeilen mit bekannter Wahrheit</p><pre><code>import importlib
+import clean_bestellungen as skript
+
+importlib.reload(skript)
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur", "rabatt_pct"]
+test_zeilen = [
+    (9001, "2026-04-01", "mail-1", "DE", "Testprodukt A", 1, "10,00", "0"),
+    (9002, "02.04.2026", "mail-2", "de", "Testprodukt B", 2, "5.50", "10%"),
+    (9003, "2026-04-30", None, "Deutschland", "Testprodukt A", 3, "10,00", "5"),
+    (9004, "15.04.2026", "mail-3", "AT", "Testprodukt C", 1, "20.00", "0%"),
+    (9005, "2026-04-15", "mail-4", "Österreich", "Testprodukt B", 4, "5,50", "15"),
+    (9005, "2026-04-15", "mail-4", "Österreich", "Testprodukt B", 4, "5,50", "15"),   # Kopie der Zeile davor
+    (9006, "2026-03-31", "mail-5", "DE", "Testprodukt A", 1, "10,00", "0"),            # 1 Tag vor dem Zeitraum
+    (9007, "01.05.2026", "mail-6", "AT", "Testprodukt C", 2, "20,00", "10"),           # 1 Tag nach dem Zeitraum
+]
+test = pd.DataFrame(test_zeilen, columns=spalten)
+# Die Wahrheit, von Hand gezählt und gerechnet (nicht aus dem Skript):
+erwartet_test = {"dubletten": 1, "datum_deutsch": 3, "datum_unlesbar": 0, "ausserhalb_zeitraum": 2, "preis_mit_komma": 6,
+                 "rabatt_mit_prozent": 2, "land_schreibweisen": 5, "email_fehlt": 1}
+wahrheit = {
+    "bestell_id": [9001, 9002, 9003, 9004, 9005],
+    "datum": ["2026-04-01", "2026-04-02", "2026-04-30", "2026-04-15", "2026-04-15"],
+    "land": ["DE", "DE", "DE", "AT", "AT"],
+    "menge": [1, 2, 3, 1, 4],
+    "preis_eur": [10.0, 5.5, 10.0, 20.0, 5.5],
+    "rabatt_pct": [0.0, 10.0, 5.0, 0.0, 15.0],
+}
+umsatz_wahrheit = 93.0
+
+test_vorher = test.copy()
+ergebnis_test = skript.bereinige(test, erwartet=erwartet_test)
+vergleich = ergebnis_test[list(wahrheit)].assign(datum=lambda t: t["datum"].dt.strftime("%Y-%m-%d")).to_dict("list")
+print("Befunde der Testzeilen gezählt:", skript.zaehle_befunde(test), "| gleich der Wahrheit:", skript.zaehle_befunde(test) == erwartet_test)
+print("Zeilen nachher:", len(ergebnis_test), "| erwartet", len(wahrheit["bestell_id"]))
+print("Alle Spalten gleich der Wahrheit:", vergleich == wahrheit)
+umsatz_test = round(float((ergebnis_test["menge"] * ergebnis_test["preis_eur"]).sum()), 2)
+print("Umsatz der Testzeilen:", eur(umsatz_test), "Euro | erwartet", eur(umsatz_wahrheit), "Euro")
+print("Fehlende E-Mail bleibt fehlend:", int(ergebnis_test["kunde_email"].isna().sum()), "Zeile | Eingabe unverändert:", test.equals(test_vorher))
+gemischt = skript.bereinige(test.sample(frac=1, random_state=3), erwartet=erwartet_test)
+print("Eingabe in gemischter Reihenfolge ergibt dieselbe Tabelle:", gemischt.equals(ergebnis_test))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">Befunde der Testzeilen gezählt: {'dubletten': 1, 'datum_deutsch': 3, 'datum_unlesbar': 0, 'ausserhalb_zeitraum': 2, 'preis_mit_komma': 6, 'rabatt_mit_prozent': 2, 'land_schreibweisen': 5, 'email_fehlt': 1} | gleich der Wahrheit: True
+Zeilen nachher: 5 | erwartet 5
+Alle Spalten gleich der Wahrheit: True
+Umsatz der Testzeilen: 93,00 Euro | erwartet 93,00 Euro
+Fehlende E-Mail bleibt fehlend: 1 Zeile | Eingabe unverändert: True
+Eingabe in gemischter Reihenfolge ergibt dieselbe Tabelle: True</pre></div>
+<p>Ergebnis: Die 8 Testzeilen ergeben 5 Zeilen, die in allen Spalten der von Hand gerechneten Wahrheit gleichen, und einen Umsatz von 93,00 Euro. <code>02.04.2026</code> wird zum 2. April, die Zeile vom 31.03.2026 und die vom 01.05.2026 fallen heraus, die Kopie verschwindet, und die fehlende E-Mail-Adresse bleibt fehlend. Die Eingabe bleibt unverändert, und eine gemischte Reihenfolge der Eingabe ergibt dieselbe Tabelle.</p>
+<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 33: 3 Fehlerarten absichtlich einbauen</p><pre><code># Prüfer-Probe: 3 Fehlerarten absichtlich einbauen. Die Prüfung muss jede melden (ein AssertionError im Skript).
+def mit_fehler(name, wert, daten, erwartet):
+    alt = getattr(skript, name)
+    setattr(skript, name, wert)
+    try:
+        skript.bereinige(daten, erwartet=erwartet)
+        return "keine Meldung"
+    except AssertionError as fehler:
+        return "Meldung: " + str(fehler)
+    finally:
+        setattr(skript, name, alt)
+
+
+print("Ohne Änderung, Kontrolle:", mit_fehler("ZEITRAUM_VON", skript.ZEITRAUM_VON, test, erwartet_test))
+ohne_de = {k: v for k, v in skript.LAENDER.items() if k != "de"}
+print("Fehler 1, Schreibweise `de` fehlt in der Länder-Tabelle:", mit_fehler("LAENDER", ohne_de, test, erwartet_test))
+print("Fehler 2a, Tag und Monat vertauscht (mit dem Tag 15 ist das Datum ungültig):", mit_fehler("DATUM_FORMATE", ["%Y-%m-%d", "%m.%d.%Y"], test, erwartet_test))
+mehrdeutig = test[test["bestell_id"] != 9004]   # ohne den 15.04.: nur Tage bis 12, das vertauschte Format liest alles ohne Fehlermeldung
+erwartet_mehrdeutig = {"dubletten": 1, "datum_deutsch": 2, "datum_unlesbar": 0, "ausserhalb_zeitraum": 2, "preis_mit_komma": 6,
+                       "rabatt_mit_prozent": 1, "land_schreibweisen": 5, "email_fehlt": 1}
+print("Kontrolle ohne Änderung an den 7 Zeilen:", mit_fehler("ZEITRAUM_VON", skript.ZEITRAUM_VON, mehrdeutig, erwartet_mehrdeutig))
+print("Fehler 2b, Tag und Monat vertauscht, ohne dass ein Datum ungültig wird:", mit_fehler("DATUM_FORMATE", ["%Y-%m-%d", "%m.%d.%Y"], mehrdeutig, erwartet_mehrdeutig))
+print("Fehler 3, Zeitraum endet 1 Tag zu früh (29.04. statt 30.04.):", mit_fehler("ZEITRAUM_BIS", pd.Timestamp("2026-04-29"), test, erwartet_test))
+# Grenze der Rückwandlung als Gegenprobe: mit dem vertauschten Format sieht sie keinen Fehler
+format_falsch = "%m.%d.%Y"
+deutsch = mehrdeutig.loc[mehrdeutig["datum"].str.match(muster_de), "datum"]
+falsch_gelesen = pd.to_datetime(deutsch, format=format_falsch, errors="coerce")
+print("Rückwandlung mit dem vertauschten Format gleich den Rohwerten:", int((falsch_gelesen.dt.strftime(format_falsch) == deutsch).sum()), "von", len(deutsch), "Zeilen, obwohl", int((falsch_gelesen.dt.month != deutsch.str[3:5].astype(int)).sum()), "Monate falsch sind")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 97">Ohne Änderung, Kontrolle: keine Meldung
+Fehler 1, Schreibweise `de` fehlt in der Länder-Tabelle: Meldung: Eine Schreibweise in land fehlt in LAENDER
+Fehler 2a, Tag und Monat vertauscht (mit dem Tag 15 ist das Datum ungültig): Meldung: Befund datum_unlesbar: erwartet 0, gezählt 1
+Kontrolle ohne Änderung an den 7 Zeilen: keine Meldung
+Fehler 2b, Tag und Monat vertauscht, ohne dass ein Datum ungültig wird: Meldung: Befund ausserhalb_zeitraum: erwartet 2, gezählt 3
+Fehler 3, Zeitraum endet 1 Tag zu früh (29.04. statt 30.04.): Meldung: Befund ausserhalb_zeitraum: erwartet 2, gezählt 3
+Rückwandlung mit dem vertauschten Format gleich den Rohwerten: 2 von 2 Zeilen, obwohl 2 Monate falsch sind</pre></div>
+<p>Ergebnis: Ohne Änderung läuft die Prüfung durch (beide Kontrollen). Alle 3 Fehlerarten werden gemeldet: die fehlende Schreibweise <code>de</code> (Fehler 1), das vertauschte Datumsformat (Fehler 2, in 2 Proben) und die zu früh endende Zeitraumgrenze (Fehler 3). Die Probe 2b zeigt die schwierige Form: Mit Tagen bis 12 ist kein Datum ungültig, und nur der Befund „außerhalb des Zeitraums“ fällt aus der Reihe (3 statt 2 Zeilen). Die Rückwandlung in die Rohschreibweise aus Schritt 3 hätte diesen Fehler nicht gesehen: Sie ergibt mit dem vertauschten Format in 2 von 2 Zeilen die Rohwerte, obwohl 2 Monate falsch sind. Sie belegt nur, dass das Format in beide Richtungen dasselbe ist. Die Prüfung, die den Fehler findet, ist der Zeitraum. Bricht ein Assert in <code>bereinige</code> ab, wird <code>to_csv</code> nie erreicht: Es entsteht keine neue Ergebnisdatei, und eine ältere von einem früheren Lauf bleibt liegen. Darum den Ordner <code>data/clean</code> vor einem Lauf leeren oder die Meldung lesen.</p>
+<figure><a href="../bilder/w02t04-testzeilen.png"><img alt="Ausgeführte Notebook-Zellen 95 und 97 mit den Ausführungsnummern 32 und 33: 8 Testzeilen ergeben 5 Zeilen gleich der Wahrheit und 93,00 Euro, Eingabe unverändert, gemischte Reihenfolge gleiche Tabelle, Kontrolle ohne Änderung keine Meldung, Fehler 1, 2a, 2b und 3 werden gemeldet, die Rückwandlung mit dem vertauschten Format sieht in 2 von 2 Zeilen keinen Fehler" height="2842" src="../bilder/w02t04-testzeilen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 95 und 97 (im Bild In [32] und In [33]): Wahrheit und Prüfer-Probe.</figcaption></figure>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Gegenrechnung</h2><p class="klede">Was das Chaos-Notebook an anderen Tagen liefert.</p></div></div>
+<p>Was wäre herausgekommen, wenn die Rohdatei nur so verarbeitet worden wäre wie im Chaos-Notebook? Die Zellen des Kollegen laufen hier nicht, sie werden mit eigenem Code in der Reihenfolge der <code>In [ ]</code>-Nummern nachgespielt, mit festem Stichtag (Uhrzeit 14:00) statt <code>today()</code>. Es wird nichts in eine Datei geschrieben.</p>
+<div class="notebook-zelle" id="zelle-100"><p class="kklein">Notebook Zelle 100, Ausführung 34: Chaos-Notebook nachgespielt, Abstand zum Kontrollwert</p><pre><code>def chaos_nachgespielt(tag):
+    """Spielt die Zellen des Kollegen in der Reihenfolge der In-Nummern nach, mit festem Stichtag statt today()."""
+    d = roh.copy()                                                                            # In [1]
+    d = d.drop_duplicates()                                                                   # In [3]
+    d["preis_eur"] = d["preis_eur"].str.replace(",", ".").astype(float)                       # In [4]
+    iso = pd.to_datetime(d["datum"], format="%Y-%m-%d", errors="coerce")                      # In [5]
+    de = pd.to_datetime(d["datum"], format="%d.%m.%Y", errors="coerce")
+    d["datum_parsed"] = iso.fillna(de)
+    d["land"] = d["land"].map({"DE": "DE", "de": "DE", "Deutschland": "DE", "AT": "AT", "Österreich": "AT"})   # In [6]
+    stichtag = pd.Timestamp(tag) + pd.Timedelta(hours=14)                                     # In [7] mit festem Stichtag
+    d = d[d["datum_parsed"] &gt; stichtag - pd.Timedelta(days=90)]
+    d_clean = d.copy()                                                                        # In [8]
+    d_clean["bereinigt_am"] = stichtag
+    return d_clean
+
+
+skript_umsatz = round(float((clean_df["menge"] * clean_df["preis_eur"]).sum()), 2)
+roh_umsatz = round(float(umsatz_pruef.sum()), 2)
+print(f"{'Weg':&lt;48}{'Zeilen':&gt;8}{'Umsatz in Euro':&gt;18}{'Abstand in Euro':&gt;18}{'Abstand in %':&gt;14}")
+
+
+def zeile(name, n, umsatz):
+    abstand = round(umsatz - skript_umsatz, 2)
+    prozent = f"{abstand / skript_umsatz * 100:,.2f}".replace(".", ",")
+    print(f"{name:&lt;48}{n:&gt;8}{eur(umsatz):&gt;18}{eur(abstand):&gt;18}{prozent:&gt;14}")
+
+
+zeile("Skript (Kontrollwert, alle Regeln)", len(clean_df), skript_umsatz)
+zeile("Rohdatei ohne jede Regel (alle Fehler bleiben)", len(roh), roh_umsatz)
+chaos_ergebnisse = {}
+for tag, name in [("2026-05-05", "Kollege am 05.05.2026"), ("2026-06-29", "Kollege am 29.06.2026"), ("2026-07-15", "Kollege am 15.07.2026"), ("2026-12-10", "Kollege am 10.12.2026")]:
+    c = chaos_nachgespielt(tag)
+    chaos_ergebnisse[tag] = c
+    zeile(name, len(c), round(float((c["menge"] * c["preis_eur"]).sum()), 2))
+c0 = chaos_ergebnisse["2026-05-05"]
+print()
+print("Beim Kollegen am 05.05.2026: Spalten", c0.shape[1], "statt", roh.shape[1], "(datum_parsed und bereinigt_am sind dazugekommen) | Rabatte mit % bleiben Text:", int(c0["rabatt_pct"].str.contains("%", regex=False).sum()), "Zeilen | Zeilen aus dem März:", int((c0["datum_parsed"] &lt; "2026-04-01").sum()))
+a = c0.assign(bereinigt_am=pd.Timestamp("2026-05-05 09:00:00")).to_csv(index=False).encode("utf-8")
+b2 = c0.assign(bereinigt_am=pd.Timestamp("2026-05-05 09:00:01")).to_csv(index=False).encode("utf-8")
+print("Dieselben Zeilen, 1 Sekunde später gelaufen: Prüfsummen gleich?", hashlib.sha256(a).hexdigest() == hashlib.sha256(b2).hexdigest())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 100">Weg                                               Zeilen    Umsatz in Euro   Abstand in Euro  Abstand in %
+Skript (Kontrollwert, alle Regeln)                    71         10.602,60              0,00          0,00
+Rohdatei ohne jede Regel (alle Fehler bleiben)        80         11.861,20          1.258,60         11,87
+Kollege am 05.05.2026                                 74         11.378,10            775,50          7,31
+Kollege am 29.06.2026                                 71         10.602,60              0,00          0,00
+Kollege am 15.07.2026                                 35          5.035,70         -5.566,90        -52,51
+Kollege am 10.12.2026                                  0              0,00        -10.602,60       -100,00
+
+Beim Kollegen am 05.05.2026: Spalten 10 statt 8 (datum_parsed und bereinigt_am sind dazugekommen) | Rabatte mit % bleiben Text: 9 Zeilen | Zeilen aus dem März: 3
+Dieselben Zeilen, 1 Sekunde später gelaufen: Prüfsummen gleich? False</pre></div>
+<p>Ergebnis: Das Skript liefert 71 Zeilen und 10.602,60 Euro. Bleiben alle Fehler drin (Rohdatei ohne Regel), sind es 80 Zeilen und 11.861,20 Euro, das sind 1.258,60 Euro oder 11,87 % zu viel, und das ist genau der Umsatz der 6 Kopien und der 3 März-Zeilen. Am besten Tag des Kollegen (05.05.2026, kurz nach dem April) bleiben 74 Zeilen und 11.378,10 Euro, also 775,50 Euro oder 7,31 % zu viel, weil die 3 März-Zeilen noch drin sind. An genau 1 Tag (29.06.2026) trifft seine Zelle zufällig die 71 Zeilen und 10.602,60 Euro, am 15.07.2026 sind es nur noch 35 Zeilen und 5.035,70 Euro (52,51 % zu wenig), am 10.12.2026 sind es 0 Zeilen und 0,00 Euro. Die Datei des Kollegen hat außerdem 10 statt 8 Spalten, 9 Rabatte bleiben Text, und mit <code>bereinigt_am</code> ist jede Datei anders: 1 Sekunde später ergibt eine andere Prüfsumme. Ein Wert, der nah am Kontrollwert liegt, wie 11.378,10 Euro, ist deshalb kein Beleg: Er kann nur an einem Tag nah dran sein und trotzdem 3 Zeilen zu viel enthalten.</p>
+<figure><a href="../bilder/w02t04-gegenrechnung.png"><img alt="Ausgeführte Notebook-Zelle 100 mit der Ausführungsnummer 34: Skript 71 Zeilen und 10.602,60 Euro, Rohdatei ohne Regel 80 Zeilen und 11.861,20 Euro, Kollege am 05.05.2026 74 Zeilen, am 29.06.2026 71 Zeilen und 10.602,60 Euro, am 15.07.2026 35 Zeilen, am 10.12.2026 0 Zeilen, dazu 10 statt 8 Spalten und verschiedene Prüfsummen bei 1 Sekunde Abstand" height="1638" src="../bilder/w02t04-gegenrechnung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 100 (im Bild In [34]): jeder Weg gegen den Kontrollwert 10.602,60 Euro.</figcaption></figure>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Plan gegen Messung</h2><p class="klede">24 von 24 Belegen eingetroffen und das Protokoll.</p></div></div>
+<p>Die Zelle „Plan gegen Messung“ legt alle 24 erwarteten Zahlen des Plans neben die frisch gemessenen und bricht mit <code>assert</code> ab, wenn 1 Zahl nicht stimmt. Das Protokoll fasst je Planzeile Befund, Regel und Beleg zusammen.</p>
+<div class="notebook-zelle" id="zelle-103"><p class="kklein">Notebook Zelle 103, Ausführung 35: Plan gegen Messung</p><pre><code>clean_df = pd.read_csv(CLEAN_PFAD)
+ohne_kopien = roh.drop_duplicates()
+plan_pruefung = [
+    ("1", "Summe der 7 Zählungen", 67, sum(gezaehlt.values())),
+    ("2", "Zeilen nach dem Entfernen der Kopien", 74, len(ohne_kopien)),
+    ("2", "bestell_id eindeutig", True, bool(ohne_kopien["bestell_id"].is_unique)),
+    ("3", "unlesbare Datumswerte", 0, int(datum_pruef.isna().sum())),
+    ("3", "Zeilen, die zurückgewandelt der Rohschreibweise gleichen", 74, rueckprobe_gleich),
+    ("3", "Zeilen in der Rückwandlung insgesamt", 74, rueckprobe_zeilen),
+    ("4", "Zeilen im Zeitraum", 71, len(clean_df)),
+    ("4", "frühestes Datum", "2026-04-01", str(clean_df["datum"].min())),
+    ("4", "spätestes Datum", "2026-04-30", str(clean_df["datum"].max())),
+    ("5", "Datentyp preis_eur", "float64", str(clean_df["preis_eur"].dtype)),
+    ("5", "Umsatz nachher in Euro", 10602.60, round(float((clean_df["menge"] * clean_df["preis_eur"]).sum()), 2)),
+    ("6", "Datentyp rabatt_pct", "float64", str(clean_df["rabatt_pct"].dtype)),
+    ("6", "Werte von rabatt_pct", [0.0, 5.0, 10.0, 15.0], sorted(clean_df["rabatt_pct"].unique().tolist())),
+    ("7", "Zeilen mit land DE", 48, int((clean_df["land"] == "DE").sum())),
+    ("7", "Zeilen mit land AT", 23, int((clean_df["land"] == "AT").sum())),
+    ("7", "leere Werte in land", 0, int(clean_df["land"].isna().sum())),
+    ("8", "fehlende E-Mail-Adressen vorher", 4, gezaehlt["E-Mail fehlt"]),
+    ("8", "fehlende E-Mail-Adressen nachher", 4, int(clean_df["kunde_email"].isna().sum())),
+    ("9", "Textzeilen der Ausgabedatei (Kopfzeile plus Zeilen)", 72, len(CLEAN.read_text(encoding="utf-8").splitlines())),
+    ("9", "bestell_id aufsteigend", True, bool(clean_df["bestell_id"].is_monotonic_increasing)),
+    ("10", "beide Prüfsummen gleich", True, summen[0] == summen[1]),
+    ("10", "Rohdatei unverändert", True, roh_nachher == roh_vorher),
+    ("11", "Zeilen der Testzeilen nach der Bereinigung", 5, len(ergebnis_test)),
+    ("11", "Umsatz der Testzeilen in Euro", 93.0, umsatz_test),
+]
+eingetroffen = 0
+for nummer, was, soll, ist in plan_pruefung:
+    gleich = abs(soll - ist) &lt; 0.005 if isinstance(soll, float) else soll == ist
+    eingetroffen += bool(gleich)
+    print(f"Planzeile {nummer}, {was}: erwartet {soll}, gemessen {ist}, eingetroffen: {'ja' if gleich else 'nein'}")
+print("Eingetroffen:", eingetroffen, "von", len(plan_pruefung), "Belegen")
+assert eingetroffen == len(plan_pruefung)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 103">Planzeile 1, Summe der 7 Zählungen: erwartet 67, gemessen 67, eingetroffen: ja
+Planzeile 2, Zeilen nach dem Entfernen der Kopien: erwartet 74, gemessen 74, eingetroffen: ja
+Planzeile 2, bestell_id eindeutig: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 3, unlesbare Datumswerte: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 3, Zeilen, die zurückgewandelt der Rohschreibweise gleichen: erwartet 74, gemessen 74, eingetroffen: ja
+Planzeile 3, Zeilen in der Rückwandlung insgesamt: erwartet 74, gemessen 74, eingetroffen: ja
+Planzeile 4, Zeilen im Zeitraum: erwartet 71, gemessen 71, eingetroffen: ja
+Planzeile 4, frühestes Datum: erwartet 2026-04-01, gemessen 2026-04-01, eingetroffen: ja
+Planzeile 4, spätestes Datum: erwartet 2026-04-30, gemessen 2026-04-30, eingetroffen: ja
+Planzeile 5, Datentyp preis_eur: erwartet float64, gemessen float64, eingetroffen: ja
+Planzeile 5, Umsatz nachher in Euro: erwartet 10602.6, gemessen 10602.6, eingetroffen: ja
+Planzeile 6, Datentyp rabatt_pct: erwartet float64, gemessen float64, eingetroffen: ja
+Planzeile 6, Werte von rabatt_pct: erwartet [0.0, 5.0, 10.0, 15.0], gemessen [0.0, 5.0, 10.0, 15.0], eingetroffen: ja
+Planzeile 7, Zeilen mit land DE: erwartet 48, gemessen 48, eingetroffen: ja
+Planzeile 7, Zeilen mit land AT: erwartet 23, gemessen 23, eingetroffen: ja
+Planzeile 7, leere Werte in land: erwartet 0, gemessen 0, eingetroffen: ja
+Planzeile 8, fehlende E-Mail-Adressen vorher: erwartet 4, gemessen 4, eingetroffen: ja
+Planzeile 8, fehlende E-Mail-Adressen nachher: erwartet 4, gemessen 4, eingetroffen: ja
+Planzeile 9, Textzeilen der Ausgabedatei (Kopfzeile plus Zeilen): erwartet 72, gemessen 72, eingetroffen: ja
+Planzeile 9, bestell_id aufsteigend: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 10, beide Prüfsummen gleich: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 10, Rohdatei unverändert: erwartet True, gemessen True, eingetroffen: ja
+Planzeile 11, Zeilen der Testzeilen nach der Bereinigung: erwartet 5, gemessen 5, eingetroffen: ja
+Planzeile 11, Umsatz der Testzeilen in Euro: erwartet 93.0, gemessen 93.0, eingetroffen: ja
+Eingetroffen: 24 von 24 Belegen</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 104</span>
+<p>Alle 24 Belege der Planzeilen 1 bis 11 sind eingetroffen, es gab keine Abweichung. Mit den Angaben der Aufgabe stimmt die eigene Messung überein: 80 Zeilen bei 8 Spalten, 6 Kopien, die Summe 67 der 7 Befunde, 71 Zeilen nach dem Skript (80 minus 6 minus 3) und 2 gleiche Prüfsummen.</p>
+</div>
+<figure><a href="../bilder/w02t04-eingetroffen.png"><img alt="Ausgeführte Notebook-Zelle 103 mit der Ausführungsnummer 35: 24 Belege der Planzeilen 1 bis 11, erwartet und gemessen, alle 24 eingetroffen" height="1829" src="../bilder/w02t04-eingetroffen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 103 (im Bild In [35]): 24 von 24 Belegen eingetroffen.</figcaption></figure>
+<div aria-label="Protokoll der Bereinigung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Planzeile</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Planzeile" scope="row">1 Befunde zählen</th>
+<td data-label="Befund">7 Befunde, Summe 67</td>
+<td data-label="Regel">7 Asserts am Anfang von <code>bereinige</code></td>
+<td data-label="Beleg">Summe 67, Skript ohne <code>AssertionError</code></td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">2 Kopien</th>
+<td data-label="Befund">6 Zeilen, 483,10 Euro</td>
+<td data-label="Regel"><code>drop_duplicates()</code></td>
+<td data-label="Beleg">80 → 74 Zeilen, <code>bestell_id</code> eindeutig</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">3 Datum</th>
+<td data-label="Befund">17 Zeilen deutsch, 63 Zeilen ISO</td>
+<td data-label="Regel">beide Formate mit festem <code>format</code></td>
+<td data-label="Beleg">0 unlesbar, Rückwandlung 74 von 74 Zeilen gleich</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">4 Zeitraum</th>
+<td data-label="Befund">3 Zeilen vor dem April, 775,50 Euro</td>
+<td data-label="Regel">fester Zeitraum als Parameter</td>
+<td data-label="Beleg">74 → 71 Zeilen, 2026-04-01 bis 2026-04-30</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">5 Preis</th>
+<td data-label="Befund">23 Zeilen mit Komma</td>
+<td data-label="Regel">Komma durch Punkt, <code>astype(float)</code></td>
+<td data-label="Beleg"><code>float64</code>, 10.602,60 Euro Umsatz</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">6 Rabatt</th>
+<td data-label="Befund">9 Zeilen mit <code>%</code></td>
+<td data-label="Regel"><code>removesuffix("%")</code>, <code>astype(float)</code></td>
+<td data-label="Beleg"><code>float64</code>, Werte 0, 5, 10 und 15</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">7 Land</th>
+<td data-label="Befund">5 Schreibweisen, 37 Zeilen</td>
+<td data-label="Regel">Tabelle mit allen 5, Assert auf 0 leere Werte</td>
+<td data-label="Beleg"><code>DE</code> 48 Zeilen, <code>AT</code> 23 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">8 E-Mail</th>
+<td data-label="Befund">4 Zeilen ohne Adresse</td>
+<td data-label="Regel">stehen lassen</td>
+<td data-label="Beleg">4 vorher, 4 nachher</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">9 Ausgabe</th>
+<td data-label="Befund">Reihenfolge, Zeilenende, Zahlenformat</td>
+<td data-label="Regel">sortieren, <code>\n</code>, 2 Nachkommastellen</td>
+<td data-label="Beleg">72 Textzeilen, aufsteigend</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">10 Von-Null-Test</th>
+<td data-label="Befund">2 Läufe</td>
+<td data-label="Regel">frischer Ordner</td>
+<td data-label="Beleg">2 gleiche Prüfsummen, auch in 2 getrennten Ordnern</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">11 Testzeilen</th>
+<td data-label="Befund">8 Zeilen mit bekannter Wahrheit</td>
+<td data-label="Regel">3 Fehlerarten eingebaut</td>
+<td data-label="Beleg">5 Zeilen, 93,00 Euro, 3 von 3 Fehlerarten gemeldet</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E-Mail-Spalte:</strong> <code>kunde_email</code> bleibt in der bereinigten Datei, weil die Aufgabe nur gemessene Befunde bereinigt und keine Spalte löscht; die 4 fehlenden Adressen bleiben stehen (Planzeile 8). Personenbezogene Daten, die niemand braucht, löscht man, und wer sie behält, braucht dafür einen Grund. Deshalb liegt die Rohdatei nicht im öffentlichen Repository, sondern nur ihre Prüfsumme; alle Adressen dieser Kursdaten sind erfunden.</p>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Werkzeuge, Prinzipien und Gegenproben</h2><p class="klede">Warum jedes Werkzeug da ist und wo die 4 Prinzipien stecken.</p></div></div>
+<p>Dieses Kapitel hält fest, warum jedes Werkzeug da ist, wo die 4 Prinzipien (Rohdaten unantastbar, Transformation ist Code, deterministisch, Umgebung dokumentiert) im Skript und im Notebook stecken, und welche gängigen Schreibweisen an dieser Datei zusätzlich geprüft wurden.</p>
+<h3>Warum dieses Werkzeug?</h3>
+<div aria-label="Werkzeuge mit Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Werkzeug</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Werkzeug" scope="row">Skript statt Notebook</th>
+<td data-label="Grund">Ein Skript läuft in einem Zug von oben nach unten, und keine Zelle kann in vertauschter Reihenfolge laufen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>data/raw</code> und <code>data/clean</code></th>
+<td data-label="Grund">Die Rohdatei bleibt lesend im Zugriff, und das Ergebnis geht in einen eigenen Ordner, den der nächste Lauf jederzeit neu baut.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Zeitraum als Parameter oben</th>
+<td data-label="Grund">Der Zeitraum steht als feste Angabe da und ändert sich nicht mit dem Tag, an dem das Skript läuft.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>sort_values("bestell_id")</code> mit <code>reset_index</code></th>
+<td data-label="Grund">Die Reihenfolge der Ausgabe hängt nicht mehr von der Reihenfolge der Eingabe ab.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>assert</code> je Befund</th>
+<td data-label="Grund">Die gezählte Zahl steht als Code da und bricht das Skript ab, wenn die Rohdatei eine andere Zahl liefert.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>requirements.txt</code> mit <code>==</code></th>
+<td data-label="Grund">Die Version ist festgesteckt, und der Von-Null-Test benutzt dieselbe Umgebung.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">SHA-256 der Ausgabedatei</th>
+<td data-label="Grund">Gleiche Prüfsummen bedeuten gleiche Bytes und belegen, dass 2 Läufe dieselbe Datei schreiben.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Testzeilen mit bekannter Wahrheit</th>
+<td data-label="Grund">Sie prüfen, ob das Skript das Richtige schreibt, was gleiche Prüfsummen allein nicht zeigen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>lineterminator="\n"</code> und <code>float_format="%.2f"</code></th>
+<td data-label="Grund">Zeilenende und Nachkommastellen stehen fest, damit die Datei unter Windows und Linux gleich entsteht.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Die 4 Prinzipien und wo sie im Paket stecken</h3>
+<div aria-label="Die 4 Prinzipien mit Stelle im Skript und im Notebook" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prinzip</th>
+<th scope="col">Was es heißt</th>
+<th scope="col">Stelle im Skript <code>clean_bestellungen.py</code></th>
+<th scope="col">Stelle im Notebook (Beleg)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prinzip" scope="row">Rohdaten unantastbar</th>
+<td data-label="Was es heißt">Die Rohdatei wird nur gelesen, das Ergebnis geht in eine eigene Datei.</td>
+<td data-label="Stelle im Skript clean_bestellungen.py"><code>pd.read_csv(RAW)</code> liest nur, <code>df.to_csv(CLEAN, ...)</code> schreibt nach <code>data/clean</code>, <code>bereinige</code> arbeitet auf <code>roh.copy()</code>.</td>
+<td data-label="Stelle im Notebook (Beleg)">Schritt 3 Teil A (Prüfsumme der Rohdatei), Schritt 5 („Rohdatei unverändert?“ mit <code>True</code>), Abschnitt „Daten unverändert“.</td>
+</tr>
+<tr>
+<th data-label="Prinzip" scope="row">Transformation ist Code</th>
+<td data-label="Was es heißt">Jede Änderung an den Daten steht als Regel im Skript, keine geschieht von Hand.</td>
+<td data-label="Stelle im Skript clean_bestellungen.py">Regel 1 bis 7 in <code>bereinige</code>, der Excel-Handgriff des Kollegen ist Regel 5 (<code>removesuffix("%")</code>).</td>
+<td data-label="Stelle im Notebook (Beleg)">Schritt 2 (Liste Befund → Regel, Summe 67), Abschnitt „Das Skript an Testzeilen mit bekannter Wahrheit geprüft“, Protokoll der Bereinigung.</td>
+</tr>
+<tr>
+<th data-label="Prinzip" scope="row">Deterministisch</th>
+<td data-label="Was es heißt">Dieselbe Rohdatei und derselbe Code ergeben immer dieselbe Datei.</td>
+<td data-label="Stelle im Skript clean_bestellungen.py"><code>ZEITRAUM_VON</code> und <code>ZEITRAUM_BIS</code> fest oben, kein <code>today()</code> und kein <code>now()</code>, <code>sort_values("bestell_id")</code> mit <code>reset_index</code>, <code>lineterminator="\n"</code> und <code>float_format="%.2f"</code> in <code>to_csv</code>.</td>
+<td data-label="Stelle im Notebook (Beleg)">Schritt 5 (2 gleiche Prüfsummen, auch in 2 getrennten frischen Ordnern), Gegenrechnung mit dem Chaos-Notebook (1 Sekunde später, andere Prüfsumme).</td>
+</tr>
+<tr>
+<th data-label="Prinzip" scope="row">Umgebung dokumentiert</th>
+<td data-label="Was es heißt">Wer das Skript übernimmt, bekommt dieselben Bibliotheken.</td>
+<td data-label="Stelle im Skript clean_bestellungen.py">Im Skript stehen nur die <code>import</code>-Zeilen, die Versionen stehen in <code>requirements.txt</code>.</td>
+<td data-label="Stelle im Notebook (Beleg)">Schritt 4 (<code>pandas==3.1.1</code>, <code>numpy==2.4.3</code>, Python 3.13.12), <code>README.md</code> mit <code>pip install -r requirements.txt</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Gängige Schreibweisen, geprüft und angepasst</h3>
+<div class="notebook-zelle" id="zelle-109"><p class="kklein">Notebook Zelle 109, Ausführung 36: Vergleichsprüfungen an dieser Datei</p><pre><code># Vergleichsprüfungen gängiger Schreibweisen an dieser Datei, in eigenen Variablen
+beispiel1 = roh.drop_duplicates()
+print("Beispiel 1, drop_duplicates(): 80 -&gt;", len(beispiel1), "Zeilen, gleich meiner Auswahl:", beispiel1.equals(ohne_kopien), "| bestell_id danach eindeutig:", beispiel1["bestell_id"].is_unique)
+beispiel2 = roh["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+print("Beispiel 2, Preis in eine Zahl wandeln: nicht umwandelbar:", int(beispiel2.isna().sum()), "| kleinster Preis:", beispiel2.min(), "(0 oder negativ:", int((beispiel2 &lt;= 0).sum()), "Zeilen)")
+nur_iso = pd.to_datetime(roh["datum"], format="%Y-%m-%d", errors="coerce")
+print("Beispiel 3, Datum mit nur 1 Format (ISO): unlesbar", int(nur_iso.isna().sum()), "von", len(roh), "Zeilen | mit beiden Formaten:", int(datum_pruef.isna().sum()))
+gemischt1 = clean_df.sample(frac=1, random_state=1).to_csv(index=False, lineterminator="\n").encode("utf-8")
+gemischt2 = clean_df.sample(frac=1, random_state=2).to_csv(index=False, lineterminator="\n").encode("utf-8")
+sortiert1 = clean_df.sample(frac=1, random_state=1).sort_values("bestell_id").to_csv(index=False, lineterminator="\n").encode("utf-8")
+sortiert2 = clean_df.sample(frac=1, random_state=2).sort_values("bestell_id").to_csv(index=False, lineterminator="\n").encode("utf-8")
+print("Beispiel 4, vor dem Schreiben sortieren: gemischte Reihenfolgen gleich?", hashlib.sha256(gemischt1).hexdigest() == hashlib.sha256(gemischt2).hexdigest(), "| sortierte gleich?", hashlib.sha256(sortiert1).hexdigest() == hashlib.sha256(sortiert2).hexdigest())
+nur_untere_grenze = datum_pruef[~roh.duplicated()]
+print("Beispiel 5, Filter nur mit der unteren Grenze: Zeilen", int((nur_untere_grenze &gt;= "2026-04-01").sum()), "| mit beiden Grenzen:", int(nur_untere_grenze.between("2026-04-01", "2026-04-30").sum()), "| Zeilen nach dem 30.04.2026 in der Datei:", int((nur_untere_grenze &gt; "2026-04-30").sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 109">Beispiel 1, drop_duplicates(): 80 -&gt; 74 Zeilen, gleich meiner Auswahl: True | bestell_id danach eindeutig: True
+Beispiel 2, Preis in eine Zahl wandeln: nicht umwandelbar: 0 | kleinster Preis: 9.95 (0 oder negativ: 0 Zeilen)
+Beispiel 3, Datum mit nur 1 Format (ISO): unlesbar 17 von 80 Zeilen | mit beiden Formaten: 0
+Beispiel 4, vor dem Schreiben sortieren: gemischte Reihenfolgen gleich? False | sortierte gleich? True
+Beispiel 5, Filter nur mit der unteren Grenze: Zeilen 71 | mit beiden Grenzen: 71 | Zeilen nach dem 30.04.2026 in der Datei: 0</pre></div>
+<div aria-label="Geprüfte und angepasste Schreibweisen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Schreibweise</th>
+<th scope="col">Geprüft</th>
+<th scope="col">Angepasst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 1: <code>df.drop_duplicates()</code></th>
+<td data-label="Geprüft">Ausgeführt: 80 → 74 Zeilen, gleich meiner Auswahl.</td>
+<td data-label="Angepasst">Übernommen und um den Assert auf eine eindeutige <code>bestell_id</code> ergänzt.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 2: <code>str.replace(",", ".", regex=False).astype(float)</code></th>
+<td data-label="Geprüft">Ausgeführt: 0 nicht umwandelbare Werte, kein Preis kleiner oder gleich 0.</td>
+<td data-label="Angepasst">Übernommen und um die Asserts „keine fehlenden Werte, Preis größer als 0“ ergänzt.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 3: <code>pd.to_datetime(..., format="%Y-%m-%d")</code> mit nur 1 Format</th>
+<td data-label="Geprüft">Ausgeführt: 17 von 80 Zeilen würden unlesbar.</td>
+<td data-label="Angepasst">Angepasst: ein 2. Lauf mit dem deutschen Format wird per <code>fillna</code> zusammengeführt, je Format ein festes <code>format</code>.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 4: die Ausgabe vor dem Schreiben nach <code>bestell_id</code> ordnen</th>
+<td data-label="Geprüft">Ausgeführt: gemischte Reihenfolgen ergeben abweichende Prüfsummen, sortierte gleiche.</td>
+<td data-label="Angepasst">Übernommen und mit <code>reset_index(drop=True)</code> ergänzt.</td>
+</tr>
+<tr>
+<th data-label="Schreibweise" scope="row">Beispiel 5: Filter ab dem Zeitraum-Anfang als Parameter</th>
+<td data-label="Geprüft">Ausgeführt: In dieser Datei gibt es keine Zeile nach dem 30.04.2026, deshalb ergäbe auch der Filter nur mit der unteren Grenze 71 Zeilen.</td>
+<td data-label="Angepasst">Angepasst: auch die obere Grenze steht als Parameter, damit eine spätere Datei mit Mai-Zeilen nicht durchrutscht (an der Testzeile vom 01.05.2026 geprüft).</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Daten unverändert</h3>
+<p>Am Ende wird belegt, dass weder die Rohdateien noch der Rohstand im Speicher verändert wurden: Der Rohstand wird mit der frisch geladenen Datei verglichen, und die Prüfsummen (SHA-256) der Dateien werden mit den Sollwerten verglichen: bei der Rohdatei (in beiden Ablagen) mit dem Wert aus <code>PRUEFSUMMEN.sha256</code>, beim Text des Chaos-Notebooks mit dem Wert, der bei der Übernahme der Aufgabe gemessen wurde.</p>
+<div class="notebook-zelle" id="zelle-112"><p class="kklein">Notebook Zelle 112, Ausführung 37: Rohstand gegen frisch geladene Datei, Prüfsummen gegen die Sollwerte</p><pre><code>print("roh gleich der frisch geladenen Datei:", roh.equals(pd.read_csv(ROH_PFAD)))
+soll = {}
+for zeile_s in Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").splitlines():
+    if zeile_s.strip():
+        wert, name = zeile_s.split(maxsplit=1)
+        soll[name.lstrip("*").strip()] = wert.lower()
+soll["chaos_notebook.txt"] = "e92cc651276c7d9b2998ae5c0431bf3e3721efcf845d82cc7d3d613a9aa3c136"   # bei der Übernahme des Kursmaterials gemessen, keine Datendatei
+for datei in [Path("bestellungen_april_roh.csv"), Path("data/raw/bestellungen_april_roh.csv"), Path("chaos_notebook.txt")]:
+    ist = hashlib.sha256(datei.read_bytes()).hexdigest()
+    sollwert = soll.get(datei.as_posix(), soll.get(datei.name))
+    print(datei.as_posix(), "| SHA256", ist, "| gleich dem Sollwert:", ist == sollwert)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 112">roh gleich der frisch geladenen Datei: True
+bestellungen_april_roh.csv | SHA256 9f28d34cd16812d6f5e83eaf175929663413691b2ca1a5665e0fc9db7288b2cb | gleich dem Sollwert: True
+data/raw/bestellungen_april_roh.csv | SHA256 9f28d34cd16812d6f5e83eaf175929663413691b2ca1a5665e0fc9db7288b2cb | gleich dem Sollwert: True
+chaos_notebook.txt | SHA256 e92cc651276c7d9b2998ae5c0431bf3e3721efcf845d82cc7d3d613a9aa3c136 | gleich dem Sollwert: True</pre></div>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Reflexion und Grenzen</h2><p class="klede">Wo der Copilot irrte und was offen bleibt.</p></div></div>
+<blockquote>Der Copilot hat bei der Zelle mit <code>today()</code> richtig gesehen, dass sie am 09.12.2026 0 Zeilen liefert, und sich dann geirrt: Es gebe keinen Tag, an dem sie genau den April behält. Ich habe 336 Tage durchgerechnet, und am 29.06.2026 kommen genau die 71 April-Zeilen heraus, an jedem anderen Tag nicht. Ehrlich gesagt hat mich das mehr überzeugt als jede Erklärung für den festen Zeitraum, denn an diesem einen Tag hätte ich dem Notebook geglaubt.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 114, 3 Sätze.</p>
+<h3>Grenzen</h3>
+<ul>
+<li>Die Rohdatei mit den erfundenen E-Mail-Adressen liegt nicht im öffentlichen Repository. Ohne sie läuft das Notebook nicht durch, die gespeicherten Ausgaben zeigen den vollständigen Lauf.</li>
+<li>Gleiche Prüfsummen belegen gleiche Bytes und nicht, dass der Inhalt stimmt. Den Inhalt belegen die Asserts, die Testzeilen mit bekannter Wahrheit und die Gegenrechnung.</li>
+<li>Die Prüfsumme <code>c07fcc37</code> ist mit Python 3.13.12, pandas 3.1.1 und numpy 2.4.3 gemessen, auch in einer frischen virtuellen Umgebung mit <code>pip install -r requirements.txt</code>. Auf einem 2. Rechner oder mit anderen Versionen ist sie nicht gemessen, mit anderen Versionen kann die Datei Byte für Byte anders ausfallen.</li>
+<li>Der Rabatt wird mit <code>astype(float)</code> gewandelt und steht in der Ausgabedatei als <code>10.00</code>. Die Antwort des Copilot in Runde 2 schlug <code>int64</code> vor und steht im Wortlaut da, übernommen wurde der Vorschlag nicht.</li>
+<li>Der Copilot antwortete in einer neuen Sitzung ohne Dateizugriff und kannte nur Spaltennamen und erfundene Beispielwerte aus den Prompts. Eine Zeile aus der Datei bekam er nie. Prompt 1 wurde 2 Mal gesendet, der 1. Versuch blieb ohne Antwort.</li>
+<li>Das Chaos-Notebook und die Kursetiketten enthalten Gedankenstriche. In Code, Ausgaben und im Wortlaut stehen sie unverändert als Zeichenreferenz in der HTML-Quelle, eigene Texte dieser Seite tragen keine.</li>
+<li>Alle Adressen in den Kursdaten sind erfunden. Mit echten Personen gehörte die Rohdatei nicht in ein öffentliches Repository.</li>
+<li>Der Ordner heißt im eigenen Repository <code>Aufgaben/Woche_2/Tag_04/</code> und ist der 9. Tag des Moduls. Der Ordnername der Aufgabenstellung (<code>tag-09</code>) wird nicht verwendet.</li>
+</ul>
+</section>
+<figure id="plan"><a href="../plan/plan-w02t04-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W02T04: Rohdatei mit 80 Zeilen und 8 Spalten, Chaos-Notebook mit 5 Killern, 7 Befunde mit Summe 67, Euro je Befund, Plan mit 11 Zeilen, Copilot-Loop mit 4 Runden, Skript mit 7 Regeln, Lauf 80 auf 71 Zeilen, requirements.txt, Von-Null-Test mit 2 gleichen Prüfsummen, Testzeilen mit 3 von 3 Fehlerarten, Gegenrechnung, Plan gegen Messung 24 von 24 und Nachweis der unveränderten Rohdatei" height="1377" src="../plan/plan-w02t04-v01.png" width="2480"/></a><figcaption>Datenfluss W02T04, Endstand. <a href="../plan/plan-w02t04-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 2 Tag 4, 10.12.2026: Aufgabenstellung „Vom Chaos zum Beweis“ mit dem April-Export (80 Zeilen, 8 Spalten) und dem Chaos-Notebook als Textdatei.</li>
+<li>Skript <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_04/clean_bestellungen.py">clean_bestellungen.py</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_04/requirements.txt">requirements.txt</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_04/README.md">README.md</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_04/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a>.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t04/Aufgaben/Woche_2/Tag_04/Woche2_Tag4.ipynb">Notebook W02T04</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop.</li>
+<li>pandas-Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html">drop_duplicates</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html">to_datetime</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.between.html">between</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_csv.html">to_csv</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html">sort_values</a>.</li>
+<li><a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a> und <a href="https://pip.pypa.io/en/stable/reference/requirements-file-format/">pip, Format der requirements.txt</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 2" class="blaettern">
+<a class="knopf zweit" href="w02t03.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 3</a>
+<span class="knopf aus">Weiter: Tag 5 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 2 Tag 4</span><a href="index.html">Woche 2</a><span>Stand 10.12.2026</span></footer>
+</div>
+</body>
+</html>
