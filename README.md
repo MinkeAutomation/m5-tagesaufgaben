@@ -92,7 +92,7 @@ Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen 
 - Rohdateien mit erfundenen personenbezogenen Werten (Woche 2 Tag 3 und Tag 4) liegen nicht im Repository, dort steht nur ihre Prüfsumme. Zum Ausführen des Tag-4-Notebooks liegt sie neben dem Notebook in `Aufgaben/Woche_2/Tag_04/`, das Notebook kopiert sie nach `data/raw/`, und von dort liest das Skript.
 - Rohdaten bleiben unverändert. Die SHA256-Werte je Tagesordner dokumentieren CSV, JSON und Ergebnisdateien. Parquet-Dateien erzeugt das Notebook; `beispiel.csv` stammt aus der Einrichtung.
 - CSV nie in Excel bearbeiten und speichern, da sich dabei Format und Kodierung ändern können.
-- Der Copilot erhält kleine Ausschnitte. Jeder Vorschlag wird anschließend an der ganzen Datei geprüft. Prompt, Antwort, Code, Ausgaben und Reflexion stehen im Notebook.
+- Der Copilot erhält kleine Ausschnitte. Die Vorschläge werden mit ihrem jeweiligen Prüfumfang und Ergebnis im Notebook eingeordnet. Prompt, Antwort, Code, Ausgaben und Reflexion stehen im Notebook.
 
 ## Lizenz
 
