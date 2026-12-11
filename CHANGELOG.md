@@ -27,6 +27,15 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w02 (2026-12-11)
+
+Wochenstand: Woche 2, Kurstage 07.12. bis 11.12.2026, Git-Tag `w02` auf dem Stand von `w02t05`.
+
+### Neu
+- Die Wochenseite `docs/woche2/index.html` verlinkt die 5 Abgabe-PDFs (`Woche2_Tag1_Abgabe.pdf` bis `Woche2_Tag5_Abgabe.pdf`) als Anhänge des Releases `w02` und nennt den Git-Tag `w02`.
+
+Belege: [Wochenseite](docs/woche2/index.html).
+
 ## w02t05 (2026-12-11)
 
 Status: ✅ Live, abgegeben am Fr 11.12.2026.
