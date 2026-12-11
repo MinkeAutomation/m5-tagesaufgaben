@@ -44,7 +44,7 @@
 <ul>
 <li>180 Bestellungen, 40 Kunden und 12 Produkte ziehen in die Datenbank <code>shop.db</code> um. Der Bauplan ist selbst bestellt: 3 mal <code>CREATE TABLE</code>, 3 Primärschlüssel, 2 Fremdschlüssel, <code>PRAGMA foreign_keys = ON</code>.</li>
 <li>Die Bestellung 5001 ein 2. Mal und eine Bestellung mit <code>kunde_id</code> 999 werden abgewiesen, danach hat die Tabelle 180 Zeilen. Ohne Bauplan wären es 360 Zeilen bei 180 verschiedenen Nummern.</li>
-<li>COUNT ergibt 40, 12 und 180 Zeilen, <code>WHERE</code> ab dem 15.04.2026 ergibt 100 Bestellungen, die Summe der Mengen ist 441, jeweils in SQL und in pandas. Der freiwillige Zusatz mit <code>JOIN</code> ergibt 40.325,10 € in 4 Kategorien.</li>
+<li>COUNT ergibt 40, 12 und 180 Zeilen, <code>WHERE</code> ab dem 15.04.2026 ergibt 100 Bestellungen, die Summe der Mengen ist 441, jeweils in SQL und in pandas. An den ersten 3 Bestellungen ergibt die Handrechnung 2 + 3 + 1 = 6 Stück, in SQL und in pandas ebenfalls 6 Stück. Der freiwillige Zusatz mit <code>JOIN</code> ergibt 40.325,10 € in 4 Kategorien.</li>
 <li>Die Prüfsumme je Tabelle (sortierter Export) ist in 4 Läufen gleich, auch in frischen Ordnern, und gleich den SHA256 der Quelldateien.</li>
 <li>7 Testzeilen mit vorher notierter Wahrheit: 4 werden abgewiesen, 3 angenommen, auch der Text <code>viel</code> in einer <code>INTEGER</code>-Spalte. Das ist die Grenze des Bauplans.</li>
 <li><code>kunden_clean.csv</code> und <code>shop.db</code> enthalten Namen und liegen deshalb in der Moodle-Abgabe, nicht im Repository.</li>
@@ -741,7 +741,7 @@ Zeilen in bestellungen danach: 180</pre></div>
 <figure><a href="../bilder/w02t05-proben.png"><img alt="Ausgeführte Notebook-Zellen 47, 48 und 55 mit den Ausführungsnummern 21, 22 und 25: PK-Probe mit IntegrityError UNIQUE constraint failed bestellungen.bestell_id und danach 180 Zeilen, Fremdschlüssel-Probe mit IntegrityError FOREIGN KEY constraint failed und danach 180 Zeilen, Neulauf mit allen 180 Zeilen als pandas DatabaseError mit der Ursache UNIQUE constraint failed und danach 180 Zeilen" height="1354" src="../bilder/w02t05-proben.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 47, 48 und 55 (im Bild In [21], In [22] und In [25]): beide Proben und der Neulauf werden abgewiesen.</figcaption></figure>
 </section>
 <section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Schritt 4: Kontrollen 1 bis 3</h2><p class="klede">COUNT, WHERE und Summe der Mengen, SQL gegen pandas.</p></div></div>
-<p>Ob etwas angekommen ist, zeigt der Vergleich: Dieselbe Frage muss in SQL und in pandas dieselbe Zahl ergeben. Kontrolle 1 zählt Zeilen, Kontrolle 2 filtert mit <code>WHERE</code>, Kontrolle 3 summiert die Mengen.</p>
+<p>Ob etwas angekommen ist, zeigt der Vergleich: Dieselbe Frage muss in SQL und in pandas dieselbe Zahl ergeben. Kontrolle 1 zählt Zeilen, Kontrolle 2 filtert mit <code>WHERE</code>, Kontrolle 3 summiert die Mengen und rechnet die Summe an 3 Bestellungen zusätzlich von Hand nach.</p>
 <h3>Kontrolle 1: COUNT je Tabelle</h3>
 <div class="notebook-zelle" id="zelle-59"><p class="kklein">Notebook Zelle 59, Ausführung 26: Zeilen in kunden</p><pre><code>pd.read_sql("SELECT COUNT(*) AS zeilen FROM kunden", con)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">   zeilen
 0      40</pre></div>
@@ -835,8 +835,8 @@ je_kategorie = t.execute("""
     GROUP BY p.kategorie ORDER BY umsatz DESC, p.kategorie""").fetchall()
 gesamt_erfunden = t.execute("SELECT ROUND(SUM(b.menge * p.preis_eur), 2) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0]
 t.close()
-print("3 erfundene Zeilen: ab 15.04.:", ab, "| je Kategorie:", je_kategorie, "| gesamt:", gesamt_erfunden)
-print("Erwartung des Copilot (2 | Zubehör 59.7 und Audio 59.0 | 118.7) eingetroffen:", ab == 2 and dict(je_kategorie) == {"Zubehör": 59.7, "Audio": 59.0} and gesamt_erfunden == 118.7)
+print("3 erfundene Zeilen: ab 15.04.:", ab, "| Umsatz je Kategorie in Euro:", je_kategorie, "| Gesamt in Euro:", gesamt_erfunden)
+print("Erwartung des Copilot (2 Bestellungen | Umsatz in Euro: Zubehör 59.7 und Audio 59.0 | Gesamt in Euro: 118.7) eingetroffen:", ab == 2 and dict(je_kategorie) == {"Zubehör": 59.7, "Audio": 59.0} and gesamt_erfunden == 118.7)
 
 # an den echten Tabellen
 join_zeilen = con.execute("SELECT COUNT(*) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0]
@@ -845,11 +845,11 @@ ohne_format = pd.to_datetime(bestellungen["datum"])
 mit_format = pd.to_datetime(bestellungen["datum"], format="%Y-%m-%d")
 print("to_datetime ohne und mit festem format gleich:", ohne_format.equals(mit_format), "| Datentyp:", mit_format.dtype)
 summe_roh = float((verbunden["menge"] * verbunden["preis_eur"]).sum())
-print("Gesamtumsatz in pandas ohne Runden:", summe_roh, "| gerundet:", round(summe_roh, 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">3 erfundene Zeilen: ab 15.04.: 2 | je Kategorie: [('Zubehör', 59.7), ('Audio', 59.0)] | gesamt: 118.7
-Erwartung des Copilot (2 | Zubehör 59.7 und Audio 59.0 | 118.7) eingetroffen: True
+print("Gesamtumsatz in Euro in pandas ohne Runden:", summe_roh, "| gerundet:", round(summe_roh, 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">3 erfundene Zeilen: ab 15.04.: 2 | Umsatz je Kategorie in Euro: [('Zubehör', 59.7), ('Audio', 59.0)] | Gesamt in Euro: 118.7
+Erwartung des Copilot (2 Bestellungen | Umsatz in Euro: Zubehör 59.7 und Audio 59.0 | Gesamt in Euro: 118.7) eingetroffen: True
 Zeilen des JOIN an den echten Tabellen: 180 von 180 Bestellungen
 to_datetime ohne und mit festem format gleich: True | Datentyp: datetime64[us]
-Gesamtumsatz in pandas ohne Runden: 40325.100000000006 | gerundet: 40325.1</pre></div>
+Gesamtumsatz in Euro in pandas ohne Runden: 40325.100000000006 | gerundet: 40325.1</pre></div>
 <div aria-label="Aussagen des Copilot in Runde 3 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -860,7 +860,7 @@ Gesamtumsatz in pandas ohne Runden: 40325.100000000006 | gerundet: 40325.1</pre>
 </thead>
 <tbody>
 <tr>
-<th data-label="These des Copilot" scope="row">Bei den 3 erfundenen Zeilen ergeben sich 2 Bestellungen ab dem 15. April, Zubehör <code>59.7</code>, Audio <code>59.0</code> und insgesamt <code>118.7</code>.</th>
+<th data-label="These des Copilot" scope="row">Bei den 3 erfundenen Zeilen ergeben sich 2 Bestellungen ab dem 15. April, Zubehör <code>59.7</code> Euro, Audio <code>59.0</code> Euro und insgesamt <code>118.7</code> Euro.</th>
 <td data-label="Umfang">an 3 erfundenen Zeilen</td>
 <td data-label="Ergebnis der Prüfung">Stimmt, in einer Wegwerf-Datenbank mit denselben 3 Tabellen nachgerechnet (der Copilot hatte angegeben, es nur nachgerechnet und nicht ausgeführt zu haben).</td>
 </tr>
@@ -882,7 +882,7 @@ Gesamtumsatz in pandas ohne Runden: 40325.100000000006 | gerundet: 40325.1</pre>
 <tr>
 <th data-label="These des Copilot" scope="row"><code>sql_total == pd_total</code> vergleicht die Gesamtsummen.</th>
 <td data-label="Umfang">an 1 Zahl</td>
-<td data-label="Ergebnis der Prüfung">Gleich nach dem Runden auf 2 Nachkommastellen (<code>40325.1</code> in beiden). Ohne Runden ergibt pandas <code>40325.100000000006</code>: Kommazahlen vergleicht man nur gerundet oder mit Toleranz. Übernommen.</td>
+<td data-label="Ergebnis der Prüfung">Gleich nach dem Runden auf 2 Nachkommastellen (<code>40325.1</code> Euro in beiden). Ohne Runden ergibt pandas <code>40325.100000000006</code> Euro: Kommazahlen vergleicht man nur gerundet oder mit Toleranz. Übernommen.</td>
 </tr>
 </tbody>
 </table></div>
@@ -909,13 +909,27 @@ Bestellungen vom 10. bis 20.04.2026: SQL 53 | pandas 53 | gleich: True</pre></di
 <div class="notebook-zelle" id="zelle-74"><p class="kklein">Notebook Zelle 74, Ausführung 33: SUM(menge) in SQL</p><pre><code># Kontrolle 3, SQL: die Summe der Spalte menge (eigener Code, kein Vorschlag des Copilot)
 summe_sql = con.execute("SELECT SUM(menge) FROM bestellungen").fetchone()[0]
 print("Summe der Mengen in SQL:", summe_sql)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 74">Summe der Mengen in SQL: 441</pre></div>
-<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 34: dieselbe Summe in pandas</p><pre><code># Kontrolle 3, pandas: dieselbe Summe aus dem DataFrame (eigener Code)
+<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 34: dieselbe Summe in pandas, danach die Handrechnung an 3 Bestellungen</p><pre><code># Kontrolle 3, pandas: dieselbe Summe aus dem DataFrame, danach die Handrechnung an 3 Bestellungen (eigener Code)
 summe_pandas = int(bestellungen["menge"].sum())
 print("Summe der Mengen in pandas:", summe_pandas)
-print("SQL gleich pandas:", summe_sql == summe_pandas, "| gleich der Zahl aus Schritt 1:", summe_sql == menge_summe_vorher)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">Summe der Mengen in pandas: 441
-SQL gleich pandas: True | gleich der Zahl aus Schritt 1: True</pre></div>
+print("SQL gleich pandas:", summe_sql == summe_pandas, "| gleich der Zahl aus Schritt 1:", summe_sql == menge_summe_vorher)
+
+# Handrechnung an einer kleinen Teilmenge: die ersten 3 Bestellungen 5001, 5002 und 5003
+# Die Mengen 2, 3 und 1 habe ich von Hand in der Datei bestellungen_clean.csv abgelesen
+von_hand = 2 + 3 + 1
+teil_ids = (5001, 5002, 5003)
+teil_sql = con.execute("SELECT SUM(menge) FROM bestellungen WHERE bestell_id IN (5001, 5002, 5003)").fetchone()[0]
+teil_pandas = int(bestellungen.loc[bestellungen["bestell_id"].isin(teil_ids), "menge"].sum())
+print("Bestellungen 5001 bis 5003, von Hand: 2 + 3 + 1 =", von_hand, "Stück")
+print("5001 bis 5003, SQL:", teil_sql, "Stück | pandas:", teil_pandas, "Stück")
+print("von Hand, SQL und pandas gleich:", von_hand == teil_sql == teil_pandas)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">Summe der Mengen in pandas: 441
+SQL gleich pandas: True | gleich der Zahl aus Schritt 1: True
+Bestellungen 5001 bis 5003, von Hand: 2 + 3 + 1 = 6 Stück
+5001 bis 5003, SQL: 6 Stück | pandas: 6 Stück
+von Hand, SQL und pandas gleich: True</pre></div>
 <p>Ergebnis: Die Summe der Mengen ist 441, in SQL und in pandas dieselbe Zahl und gleich der Zahl aus Schritt 1.</p>
-<figure><a href="../bilder/w02t05-kontrollen.png"><img alt="Ausgeführte Notebook-Zellen 70, 74 und 75 mit den Ausführungsnummern 31, 33 und 34: Bestellungen ab 2026-04-15 in SQL 100 und in pandas 100, Summe der Mengen in SQL 441 und in pandas 441, SQL gleich pandas True und gleich der Zahl aus Schritt 1 True" height="810" src="../bilder/w02t05-kontrollen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 70, 74 und 75 (im Bild In [31], In [33] und In [34]): 100 gleich 100 und 441 gleich 441.</figcaption></figure>
+<p>Handrechnung an einer kleinen Teilmenge: Die ersten 3 Bestellungen (5001, 5002 und 5003) haben in der Datei die Mengen 2, 3 und 1. Von Hand ergibt das 2 + 3 + 1 = 6 Stück. Dieselbe Teilmenge mit <code>SUM(menge) ... WHERE bestell_id IN (5001, 5002, 5003)</code> in SQL und mit <code>isin</code> und <code>.sum()</code> in pandas ergibt ebenfalls 6 Stück, alle 3 Zahlen sind gleich.</p>
+<figure><a href="../bilder/w02t05-kontrollen.png"><img alt="Ausgeführte Notebook-Zellen 70, 74 und 75 mit den Ausführungsnummern 31, 33 und 34: Bestellungen ab 2026-04-15 in SQL 100 und in pandas 100, Summe der Mengen in SQL 441 und in pandas 441, SQL gleich pandas True und gleich der Zahl aus Schritt 1 True, dazu die Handrechnung an den Bestellungen 5001 bis 5003 mit von Hand 2 + 3 + 1 = 6 Stück, SQL 6 Stück und pandas 6 Stück, von Hand, SQL und pandas gleich True" height="1163" src="../bilder/w02t05-kontrollen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 70, 74 und 75 (im Bild In [31], In [33] und In [34]): 100 gleich 100, 441 gleich 441 und die Handrechnung an 3 Bestellungen, 6 Stück von Hand, in SQL und in pandas.</figcaption></figure>
 </section>
 <section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Kontrolle 4: Prüfsumme je Tabelle</h2><p class="klede">4 Läufe, 3 gleiche Prüfsummen.</p></div></div>
 <p>Die Datei <code>shop.db</code> taugt kaum als Beweisstück, weil SQLite neben dem Inhalt auch Verwaltungsdaten und die Belegung der Seiten speichert. Darum wird je Tabelle ein sortierter Export gebildet (<code>ORDER BY</code> Primärschlüssel, Zeilenende <code>\n</code>, UTF-8, <code>preis_eur</code> mit 2 Nachkommastellen) und von ihm die SHA-256. Das geschieht in 2 Läufen, und jeder baut die Datenbank ab <code>sqlite3.connect</code> neu. Gleiche Prüfsummen belegen gleiche Bytes, aber nicht, dass der Inhalt stimmt: Das belegen die Kontrollen 1 bis 3 und der Vergleich mit den Quelldateien.</p>
@@ -1311,25 +1325,25 @@ pd_df = (m.groupby("kategorie", as_index=False)["umsatz"].sum()
            .reset_index(drop=True))
 pd_total = round(float(m["umsatz"].sum()), 2)
 
-print("SQL:\n", sql_df.to_string(index=False), "\nGesamt:", sql_total)
-print("pandas:\n", pd_df.to_string(index=False), "\nGesamt:", pd_total)
+print("SQL, Umsatz in Euro:\n", sql_df.to_string(index=False), "\nGesamt in Euro:", sql_total)
+print("pandas, Umsatz in Euro:\n", pd_df.to_string(index=False), "\nGesamt in Euro:", pd_total)
 
 gleich = (list(zip(sql_df["kategorie"], sql_df["umsatz"].round(2)))
           == list(zip(pd_df["kategorie"], pd_df["umsatz"])))
-print("Kategorien gleich:", gleich, "| Gesamt gleich:", sql_total == pd_total)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 88">SQL:
+print("Kategorien gleich:", gleich, "| Gesamt gleich:", sql_total == pd_total)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 88">SQL, Umsatz in Euro:
      kategorie  umsatz
      Monitore 23292.0
         Audio  9080.2
       Zubehör  4550.2
 Eingabegeräte  3402.7 
-Gesamt: 40325.1
-pandas:
+Gesamt in Euro: 40325.1
+pandas, Umsatz in Euro:
      kategorie  umsatz
      Monitore 23292.0
         Audio  9080.2
       Zubehör  4550.2
 Eingabegeräte  3402.7 
-Gesamt: 40325.1
+Gesamt in Euro: 40325.1
 Kategorien gleich: True | Gesamt gleich: True</pre></div>
 <p>Ergebnis: Die umsatzstärkste Kategorie ist Monitore mit 23.292,00 Euro, danach Audio (9.080,20 Euro), Zubehör (4.550,20 Euro) und Eingabegeräte (3.402,70 Euro). Zusammen sind das 40.325,10 Euro, in SQL und in pandas dieselbe Zahl, und die 4 Kategorien stimmen in beiden Wegen überein.</p>
 <h3>Kontrolle 5: der leise Fehler des JOIN</h3>
@@ -1340,7 +1354,7 @@ print("pandas: Kunden mit Bestellung", kunden["kunde_id"].isin(bestellungen["kun
 print("gleich:", mit_join == int(kunden["kunde_id"].isin(bestellungen["kunde_id"]).sum()) and ohne_bestellung == int((~kunden["kunde_id"].isin(bestellungen["kunde_id"])).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 91">Kunden im JOIN: 34 von 40 | Kunden ohne Bestellung (LEFT JOIN): 6
 pandas: Kunden mit Bestellung 34 | ohne Bestellung 6
 gleich: True</pre></div>
-<figure><a href="../bilder/w02t05-zusatz.png"><img alt="Ausgeführte Notebook-Zellen 88 und 91 mit den Ausführungsnummern 39 und 40: Umsatz je Kategorie in SQL und pandas gleich mit Monitore 23292.0, Audio 9080.2, Zubehör 4550.2 und Eingabegeräte 3402.7, Gesamt 40325.1, Kategorien gleich True und Gesamt gleich True, Kunden im JOIN 34 von 40, 6 Kunden ohne Bestellung im LEFT JOIN, pandas gleich" height="1781" src="../bilder/w02t05-zusatz.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 88 und 91 (im Bild In [39] und In [40]): Umsatz je Kategorie und der leise Fehler des JOIN.</figcaption></figure>
+<figure><a href="../bilder/w02t05-zusatz.png"><img alt="Ausgeführte Notebook-Zellen 88 und 91 mit den Ausführungsnummern 39 und 40: Umsatz in Euro je Kategorie in SQL und pandas gleich mit Monitore 23292.0, Audio 9080.2, Zubehör 4550.2 und Eingabegeräte 3402.7, Gesamt in Euro 40325.1, Kategorien gleich True und Gesamt gleich True, Kunden im JOIN 34 von 40, 6 Kunden ohne Bestellung im LEFT JOIN, pandas gleich" height="1781" src="../bilder/w02t05-zusatz.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 88 und 91 (im Bild In [39] und In [40]): Umsatz in Euro je Kategorie und der leise Fehler des JOIN.</figcaption></figure>
 </section>
 <section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Plan gegen Messung</h2><p class="klede">25 von 25 Belegen eingetroffen und das Protokoll.</p></div></div>
 <p>Der Plan steht vor dem Bau, und die Spalte „Erwarteter Beleg“ stand vor dem Lauf fest. Zeile 7 (Summe der Mengen) und Zeile 11 (Zusatz mit <code>JOIN</code>) wurden nach einer Änderung der Aufgabe angepasst, ebenfalls vor dem erneuten Lauf. Die Zelle „Plan gegen Messung“ misst jede Zahl noch einmal an der Datenbank und bricht mit <code>assert</code> ab, wenn 1 Zahl nicht stimmt. Gezählt werden die 25 Belege der Planzeilen 1 bis 11, nicht jede Zahl, die sonst auf dieser Seite steht.</p>
@@ -1479,8 +1493,8 @@ pruefe(8, "Rückweg mit read_sql gleich den DataFrames", all(rueckweg.values()),
 pruefe(9, "Lauf 3 und Lauf 4 gleich Lauf 1", lauf3 == lauf4 == lauf1, True)
 pruefe(10, "7 Proben wie notiert", all(probe_ergebnis), True)
 sql_gesamt = con.execute("SELECT ROUND(SUM(b.menge * p.preis_eur), 2) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0]
-pruefe(11, "Gesamtumsatz SQL gleich pandas", sql_gesamt, umsatz_vorher)
-pruefe(11, "Gesamtumsatz des Plans", sql_gesamt, 40325.1)
+pruefe(11, "Gesamtumsatz in Euro SQL gleich pandas", sql_gesamt, umsatz_vorher)
+pruefe(11, "Gesamtumsatz in Euro des Plans", sql_gesamt, 40325.1)
 pruefe(11, "Kategorien im JOIN", con.execute("SELECT COUNT(DISTINCT p.kategorie) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0], 4)
 print(len(ergebnisse), "von", len(ergebnisse), "Belegen des Plans eingetroffen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 100">Planzeile 1: Zeilen der 3 Dateien | gemessen [180, 40, 12] | Plan [180, 40, 12] | True
 Planzeile 1: 3 Schlüssel eindeutig | gemessen [True, True, True] | Plan [True, True, True] | True
@@ -1504,8 +1518,8 @@ Planzeile 8: Export gleich Quelldatei | gemessen True | Plan True | True
 Planzeile 8: Rückweg mit read_sql gleich den DataFrames | gemessen True | Plan True | True
 Planzeile 9: Lauf 3 und Lauf 4 gleich Lauf 1 | gemessen True | Plan True | True
 Planzeile 10: 7 Proben wie notiert | gemessen True | Plan True | True
-Planzeile 11: Gesamtumsatz SQL gleich pandas | gemessen 40325.1 | Plan 40325.1 | True
-Planzeile 11: Gesamtumsatz des Plans | gemessen 40325.1 | Plan 40325.1 | True
+Planzeile 11: Gesamtumsatz in Euro SQL gleich pandas | gemessen 40325.1 | Plan 40325.1 | True
+Planzeile 11: Gesamtumsatz in Euro des Plans | gemessen 40325.1 | Plan 40325.1 | True
 Planzeile 11: Kategorien im JOIN | gemessen 4 | Plan 4 | True
 25 von 25 Belegen des Plans eingetroffen</pre></div>
 <div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 101</span>
