@@ -27,6 +27,29 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Noch nichts.
 
+## w02t05 (2026-12-11)
+
+Status: ✅ Live, abgegeben am Fr 11.12.2026.
+
+### Neu
+- Der Umzug: 3 saubere CSV-Dateien (180 Bestellungen, 40 Kunden, 12 Produkte) ziehen in die SQLite-Datenbank `shop.db` mit 3 Tabellen, 3 Primärschlüsseln und 2 Fremdschlüsseln. Vorher-Belege (Zeilen, Schlüssel, Referenzen), PK-Probe mit der Bestellung 5001 und Fremdschlüssel-Probe mit `kunde_id` 999: beide werden abgewiesen, danach hat die Tabelle weiter 180 Zeilen.
+- Kontrollen in SQL und pandas, jeweils gleich: Zeilen je Tabelle (40, 12, 180), 100 Bestellungen ab dem 15.04.2026, Summe der Mengen 441. Zusatz mit `JOIN`: Umsatz 40.325,10 € in 4 Kategorien; der leise Fehler des `JOIN` ist an 34 von 40 Kunden mit Bestellung gezeigt.
+- Prüfsumme je Tabelle über den sortierten Export: 3 gleiche Werte in 4 Läufen und im ganzen Notebook in 2 frischen Ordnern, jede gleich der SHA-256 der Quelldatei. Die Datei `shop.db` ist zusätzlich gemessen und nicht als Beweis benutzt.
+- 7 Testzeilen mit vorher notierter Wahrheit (4 abgewiesen, 3 angenommen; das Schema erzwingt keinen Wertebereich), Plan mit 11 Zeilen und 25 von 25 Belegen, 4 Copilot-Runden mit Prompt und Antwort im Wortlaut.
+- `Aufgaben/Woche_2/Tag_05/` mit Notebook, `bestellungen_clean.csv`, `produkte_clean.csv`, `PRUEFSUMMEN.sha256` (3 Dateien) und README. `kunden_clean.csv` enthält Namen und `shop.db` enthält dieselben Namen: Beide liegen nicht im Repository, im Repository stehen ihre Prüfsummen und die Anleitung, wie man sie an ihren Platz legt. Die Kundentabelle wird im Notebook ohne die Spalte `name` gezeigt. `.gitignore` schließt beide sowie `von_null/` aus.
+- Tagesseite mit Notebook-Abbildungen, Datenfluss-Plan und Reflexion.
+
+### Geändert
+- 2026-12-11, Anpassung an die geänderte Aufgabenstellung: Kontrolle 3 ist jetzt die Summe der Mengen (`SELECT SUM(menge) FROM bestellungen`, Gegenprobe `.sum()` in pandas, 441). Vorher war sie eine Summe mit `JOIN` und lautete „Gesamtumsatz in Euro, 40.325,10“. Der `JOIN` mit Umsatz je Kategorie bleibt als freiwilliger Zusatz. Protokollzeile vorher „Gesamtumsatz in Euro“, jetzt „Summe der Mengen“. Zeitangabe vorher 60 bis 90 Minuten, jetzt 45 bis 75 Minuten. Das ist der Stand des Tags `w02t05`.
+- 2026-12-11, Plan: Zeile 7 prüft jetzt die Summe der Mengen, neu ist Zeile 11 für den Zusatz mit `JOIN`. Vorher 23 von 23 Belegen in den Zeilen 1 bis 10, jetzt 25 von 25 in den Zeilen 1 bis 11. Grund: Folge der Änderung an Kontrolle 3.
+- 2026-12-11, Notebook: Der Verweis in der Notiz zu Schritt 2 („in Kontrolle 3 auf 2 Nachkommastellen gerundet“) zeigt jetzt auf den Zusatz mit `JOIN`, weil dort gerundet wird. Der Hinweis „Entwurf, der noch auf Freigabe wartet“ in der Checkliste ist entfernt, weil beide Reflexionen fertig sind.
+- 2026-12-11, Notebook: Die leere Zelle „Eure Notiz“ über der ausgefüllten Reflexion ist entfernt, weil sie nur ein Platzhalter war. Alle Zellnummern ab der Reflexion verschieben sich dadurch um 1 (vorher 114 und 116, jetzt 113 und 115), der Verweis in der Checkliste ist angepasst.
+- Die Tagesseiten von Tag 1 bis Tag 4, die Wochenseite und die Modulseite verlinken Tag 5. Die Wochenseite zeigt den Plan von Tag 5.
+
+Änderungen nach dem Push bekommen einen Überarbeitungs-Tag `w02t05.1`, `w02t05.2` und so weiter, dazu hier unter „Geändert“ eine datierte Zeile mit Was, Warum, altem Wert und Commit. Ein gepushter Tag wird nie verschoben, es gibt kein `amend` und kein `reset`.
+
+Belege: [Notebook](Aufgaben/Woche_2/Tag_05/Woche2_Tag5.ipynb), [Tagesseite](docs/woche2/w02t05.html).
+
 ## w02t04 (2026-12-10)
 
 Status: ✅ Live, abgegeben am Do 10.12.2026.

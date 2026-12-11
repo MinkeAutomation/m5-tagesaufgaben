@@ -18,3 +18,7 @@ Aufgaben/Woche_2/Tag_04/bestellungen_april_roh.csv
 Aufgaben/Woche_2/Tag_04/data/raw/bestellungen_april_roh.csv
 Aufgaben/Woche_2/Tag_04/data/clean/
 Aufgaben/Woche_2/Tag_04/von_null/
+# Tag 5: kunden_clean.csv (Spalte name) und shop.db (enthaelt dieselben Namen) nur in der Moodle-Abgabe, nie im oeffentlichen Repo; Laufartefakte
+Aufgaben/Woche_2/Tag_05/kunden_clean.csv
+Aufgaben/Woche_2/Tag_05/shop.db
+Aufgaben/Woche_2/Tag_05/von_null/

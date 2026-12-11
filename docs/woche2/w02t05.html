@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W02T05 Datenbank: Der Umzug</title>
+<meta content="Tagesseite W02T05: 3 CSV-Dateien ziehen in die SQLite-Datenbank shop.db um. Bauplan mit Primär- und Fremdschlüsseln, 2 Proben, Kontrollen mit SQL gegen pandas, 3 gleiche Prüfsummen in 4 Läufen und 7 Testzeilen." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 2</span>
+<nav aria-label="Seiten der Woche 2">
+<a href="index.html">Woche 2</a>
+<a href="w02t01.html">Tag 1</a>
+<a href="w02t02.html">Tag 2</a>
+<a href="w02t03.html">Tag 3</a>
+<a href="w02t04.html">Tag 4</a>
+<a aria-current="page" href="w02t05.html">Tag 5</a>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W02T05, Fr 11.12.2026, Tag 10 des Moduls, abgegeben</p>
+<h1>Der Umzug</h1>
+<p class="untertitel">3 saubere CSV-Dateien ziehen in die Datenbank <code>shop.db</code> um. Der Bauplan ist selbst bestellt, 2 Proben werden laut abgewiesen, und Zahlen aus SQL und pandas belegen, dass alles angekommen ist. 4 Läufe ergeben dieselben 3 Prüfsummen. Dateien mit Namen liegen nicht im Repository, nur ihre Prüfsummen.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W02T05" class="messleiste">
+<div><dt>Zeilen</dt><dd>40, 12 und 180<small>kunden, produkte, bestellungen: SQL gleich pandas</small></dd></div>
+<div><dt>Summe der Mengen</dt><dd>441<small>in SQL und in pandas</small></dd></div>
+<div><dt>Prüfsummen</dt><dd>3 von 3 gleich<small>je Tabelle, in 4 Läufen</small></dd></div>
+<div><dt>Belege</dt><dd>25 von 25<small>Planzeilen 1 bis 11 eingetroffen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>180 Bestellungen, 40 Kunden und 12 Produkte ziehen in die Datenbank <code>shop.db</code> um. Der Bauplan ist selbst bestellt: 3 mal <code>CREATE TABLE</code>, 3 Primärschlüssel, 2 Fremdschlüssel, <code>PRAGMA foreign_keys = ON</code>.</li>
+<li>Die Bestellung 5001 ein 2. Mal und eine Bestellung mit <code>kunde_id</code> 999 werden abgewiesen, danach hat die Tabelle 180 Zeilen. Ohne Bauplan wären es 360 Zeilen bei 180 verschiedenen Nummern.</li>
+<li>COUNT ergibt 40, 12 und 180 Zeilen, <code>WHERE</code> ab dem 15.04.2026 ergibt 100 Bestellungen, die Summe der Mengen ist 441, jeweils in SQL und in pandas. Der freiwillige Zusatz mit <code>JOIN</code> ergibt 40.325,10 € in 4 Kategorien.</li>
+<li>Die Prüfsumme je Tabelle (sortierter Export) ist in 4 Läufen gleich, auch in frischen Ordnern, und gleich den SHA256 der Quelldateien.</li>
+<li>7 Testzeilen mit vorher notierter Wahrheit: 4 werden abgewiesen, 3 angenommen, auch der Text <code>viel</code> in einer <code>INTEGER</code>-Spalte. Das ist die Grenze des Bauplans.</li>
+<li><code>kunden_clean.csv</code> und <code>shop.db</code> enthalten Namen und liegen deshalb in der Moodle-Abgabe, nicht im Repository.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W02T05</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t05/Aufgaben/Woche_2/Tag_05/Woche2_Tag5.ipynb">Notebook des Tages, fester Stand w02t05</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche2/w02t05.html">Tagesseite W02T05</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe und Lage</a></li>
+<li><a href="#k2"><span class="nr">02</span>Schritt 1: Vorher-Belege</a></li>
+<li><a href="#k3"><span class="nr">03</span>Schritt 2: Der Bauplan</a></li>
+<li><a href="#k4"><span class="nr">04</span>Schritt 3: Befüllen und 2 Proben</a></li>
+<li><a href="#k5"><span class="nr">05</span>Schritt 4: Kontrollen 1 bis 3</a></li>
+<li><a href="#k6"><span class="nr">06</span>Kontrolle 4: Prüfsumme je Tabelle</a></li>
+<li><a href="#k7"><span class="nr">07</span>Testzeilen mit bekannter Wahrheit</a></li>
+<li><a href="#k8"><span class="nr">08</span>Zusatz: JOIN</a></li>
+<li><a href="#k9"><span class="nr">09</span>Plan gegen Messung</a></li>
+<li><a href="#k10"><span class="nr">10</span>Werkzeuge, Prinzipien und Herkunft</a></li>
+<li><a href="#k11"><span class="nr">11</span>Reflexion und Grenzen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k12"><span class="nr">12</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe und Lage</h2><p class="klede">3 CSV-Dateien ziehen in eine Datenbank um, 2 davon mit Namen nur in der Abgabe.</p></div></div>
+<p>Nach 4 Tagen Bereinigung liegen Bestellungen, Kunden und Produkte eines erfundenen Onlineshops als 3 CSV-Dateien vor. Kopien dieser Dateien taugen nicht mehr, sobald täglich neue Bestellungen eintreffen und mehrere Personen gleichzeitig lesen. Darum zieht alles in die Datenbank <code>shop.db</code> um, eine SQLite-Datei ohne Server, die in Python schon steckt. Den Bauplan legt das Notebook selbst fest, und Zahlen auf 2 Wegen zeigen, ob Zeilen fehlen oder doppelt sind.</p>
+<p>Jeder Schritt wird als Befund, Regel und Beleg aufgeschrieben, und die 3 CSV-Dateien werden nur gelesen. Zu den Einheiten: Eine Zahl vor „Zeilen“ zählt Zeilen einer Tabelle, vor „Spalten“ sind es Spalten, und vor „Euro“ ist es der Umsatz als Menge mal Preis.</p>
+<p><code>kunden_clean.csv</code> enthält in der Spalte <code>name</code> Namen, und <code>shop.db</code> enthält dieselben Namen. Beide Dateien liegen deshalb nicht im öffentlichen Repository, sondern zusätzlich zum PDF in der Moodle-Abgabe. Im Repository stehen ihre Prüfsummen und in der <code>README.md</code> der Weg, sie aus der Abgabe an ihren Platz zu legen. Die Aufgabe sieht <code>shop.db</code> im Repository vor, hier weicht die Abgabe aus diesem Grund ab. <code>shop.db</code> muss nicht eingespielt werden, das Notebook baut sie bei jedem Lauf neu.</p>
+<div aria-label="Dateien des Tages mit Prüfsummen" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Datei</th>
+<th scope="col">Zeilen und Spalten</th>
+<th scope="col">SHA256</th>
+<th scope="col">Ablage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Datei" scope="row"><code>bestellungen_clean.csv</code></th>
+<td data-label="Zeilen und Spalten">180 mal 5</td>
+<td data-label="SHA256"><code>b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8</code></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>produkte_clean.csv</code></th>
+<td data-label="Zeilen und Spalten">12 mal 4</td>
+<td data-label="SHA256"><code>790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944</code></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>kunden_clean.csv</code> (Spalte <code>name</code>)</th>
+<td data-label="Zeilen und Spalten">40 mal 4</td>
+<td data-label="SHA256"><code>8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50</code></td>
+<td data-label="Ablage">Moodle-Abgabe</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>shop.db</code> (entsteht bei jedem Lauf)</th>
+<td data-label="Zeilen und Spalten">3 Tabellen</td>
+<td data-label="SHA256"><code>960718d30a2cba062c8a71f48b277b7f11c0d544547bc85a2875f37db214af02</code> (nur gemessen)</td>
+<td data-label="Ablage">Moodle-Abgabe</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1: Vorbereitung: liegen die Dateien neben dem Notebook?</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+from pathlib import Path
+
+DATEIEN = ['bestellungen_clean.csv', 'kunden_clean.csv', 'produkte_clean.csv']
+fehlt = [d for d in DATEIEN if not Path(d).is_file()]
+if fehlt:
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print("Bitte hochladen:", ", ".join(fehlt))
+        files.upload()
+    except ImportError:
+        print("Fehlt im Ordner des Notebooks:", ", ".join(fehlt))
+        if "kunden_clean.csv" in fehlt:
+            print("kunden_clean.csv enthält Namen und liegt nicht im Repository, sondern in der Moodle-Abgabe: herunterladen und neben dieses Notebook legen.")
+else:
+    print("Alle Dateien der Aufgabe sind da:", ", ".join(DATEIEN))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 4">Alle Dateien der Aufgabe sind da: bestellungen_clean.csv, kunden_clean.csv, produkte_clean.csv</pre></div>
+<div class="notebook-zelle" id="zelle-9"><p class="kklein">Notebook Zelle 9, Ausführung 2: 3 Dateien laden, Zeilen und Spalten</p><pre><code>import pandas as pd
+
+if all(Path(d).is_file() for d in DATEIEN):
+    CSV_BESTELLUNGEN = Path("bestellungen_clean.csv")
+    CSV_KUNDEN = Path("kunden_clean.csv")
+    CSV_PRODUKTE = Path("produkte_clean.csv")
+    PFAD = {p.name: p for p in (CSV_BESTELLUNGEN, CSV_KUNDEN, CSV_PRODUKTE)}
+
+    bestellungen = pd.read_csv(CSV_BESTELLUNGEN)
+    kunden = pd.read_csv(CSV_KUNDEN)
+    produkte = pd.read_csv(CSV_PRODUKTE)
+
+    print("bestellungen, Zeilen und Spalten:", bestellungen.shape)
+    print("kunden, Zeilen und Spalten:", kunden.shape)
+    print("produkte, Zeilen und Spalten:", produkte.shape)
+else:
+    print("Datei fehlt neben dem Notebook:", ", ".join(d for d in DATEIEN if not Path(d).is_file()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 9">bestellungen, Zeilen und Spalten: (180, 5)
+kunden, Zeilen und Spalten: (40, 4)
+produkte, Zeilen und Spalten: (12, 4)</pre></div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Schritt 1: Vorher-Belege</h2><p class="klede">180, 40 und 12 Zeilen, 3 Schlüssel, 2 Referenzen.</p></div></div>
+<p>Vor dem Umzug steht fest, wie die Daten aussehen: wie viele Zeilen jede Datei hat, ob die Schlüssel eindeutig sind, ob die Verweise stimmen und welche SHA256 jede Datei trägt. Spätere Zahlen aus der Datenbank werden an diesen Werten gemessen, und die Zeilenzahlen stehen zusätzlich mit dem csv-Modul gezählt da.</p>
+<div class="notebook-zelle" id="zelle-12"><p class="kklein">Notebook Zelle 12, Ausführung 3: erste Zeilen und Datentypen, Kundentabelle ohne die Spalte name</p><pre><code># Die ersten Zeilen und die Datentypen je Tabelle. Die Kundentabelle wird ohne die Spalte name gezeigt.
+print("bestellungen, erste Zeilen:")
+print(bestellungen.head(3).to_string(index=False))
+print("Datentypen:", bestellungen.dtypes.astype(str).to_dict())
+print()
+print("kunden ohne die Spalte name, erste Zeilen:")
+print(kunden.drop(columns="name").head(3).to_string(index=False))
+print("Datentypen (alle 4 Spalten):", kunden.dtypes.astype(str).to_dict())
+print()
+print("produkte, erste Zeilen:")
+print(produkte.head(3).to_string(index=False))
+print("Datentypen:", produkte.dtypes.astype(str).to_dict())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 12">bestellungen, erste Zeilen:
+ bestell_id      datum  kunde_id  produkt_id  menge
+       5001 2026-04-01       101         510      2
+       5002 2026-04-01       123         502      3
+       5003 2026-04-01       132         510      1
+Datentypen: {'bestell_id': 'int64', 'datum': 'str', 'kunde_id': 'int64', 'produkt_id': 'int64', 'menge': 'int64'}
+
+kunden ohne die Spalte name, erste Zeilen:
+ kunde_id     ort land
+      101  Berlin   DE
+      102 Leipzig   DE
+      103    Köln   DE
+Datentypen (alle 4 Spalten): {'kunde_id': 'int64', 'name': 'str', 'ort': 'str', 'land': 'str'}
+
+produkte, erste Zeilen:
+ produkt_id produktname     kategorie  preis_eur
+        501 Tastatur MX Eingabegeräte       39.9
+        502    Maus Pro Eingabegeräte       19.9
+        503   Ergo-Maus Eingabegeräte       34.5
+Datentypen: {'produkt_id': 'int64', 'produktname': 'str', 'kategorie': 'str', 'preis_eur': 'float64'}</pre></div>
+<p>Die Kundentabelle wird im Notebook ohne die Spalte <code>name</code> gezeigt (<code>kunden.drop(columns="name").head()</code>). So steht in keiner gespeicherten Ausgabe ein Name, und das Notebook darf ohne Personenbezug ins öffentliche Repository. Die Datentypen aller 4 Spalten stehen trotzdem in der Ausgabe.</p>
+<div class="notebook-zelle" id="zelle-14"><p class="kklein">Notebook Zelle 14, Ausführung 4: Schlüssel eindeutig?</p><pre><code># Schlüssel: kommt jede Nummer nur einmal vor?
+print("bestell_id eindeutig:", bestellungen["bestell_id"].is_unique)
+print("kunde_id eindeutig:", kunden["kunde_id"].is_unique)
+print("produkt_id eindeutig:", produkte["produkt_id"].is_unique)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 14">bestell_id eindeutig: True
+kunde_id eindeutig: True
+produkt_id eindeutig: True</pre></div>
+<div class="notebook-zelle" id="zelle-15"><p class="kklein">Notebook Zelle 15, Ausführung 5: Verweise auf Kunden und Produkte</p><pre><code># Referenzen: gibt es zu jeder Nummer in den Bestellungen den passenden Eintrag?
+print("Jede kunde_id der Bestellungen gibt es bei den Kunden:", bestellungen["kunde_id"].isin(kunden["kunde_id"]).all())
+print("Jede produkt_id der Bestellungen gibt es bei den Produkten:", bestellungen["produkt_id"].isin(produkte["produkt_id"]).all())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 15">Jede kunde_id der Bestellungen gibt es bei den Kunden: True
+Jede produkt_id der Bestellungen gibt es bei den Produkten: True</pre></div>
+<div class="notebook-zelle" id="zelle-16"><p class="kklein">Notebook Zelle 16, Ausführung 6: zweiter Weg mit dem csv-Modul</p><pre><code># Zweiter Weg: dieselben Zahlen mit dem csv-Modul gezählt, ohne pandas
+import csv
+
+for name, df, schluessel in [("bestellungen_clean.csv", bestellungen, "bestell_id"),
+                             ("kunden_clean.csv", kunden, "kunde_id"),
+                             ("produkte_clean.csv", produkte, "produkt_id")]:
+    with PFAD[name].open(encoding="utf-8", newline="") as f:
+        zeilen_csv = list(csv.DictReader(f))
+    ids = {z[schluessel] for z in zeilen_csv}
+    print(f"{name}: pandas {len(df)} Zeilen | csv-Modul {len(zeilen_csv)} Zeilen | gleich: {len(df) == len(zeilen_csv)} | verschiedene {schluessel}: {len(ids)}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 16">bestellungen_clean.csv: pandas 180 Zeilen | csv-Modul 180 Zeilen | gleich: True | verschiedene bestell_id: 180
+kunden_clean.csv: pandas 40 Zeilen | csv-Modul 40 Zeilen | gleich: True | verschiedene kunde_id: 40
+produkte_clean.csv: pandas 12 Zeilen | csv-Modul 12 Zeilen | gleich: True | verschiedene produkt_id: 12</pre></div>
+<div class="notebook-zelle" id="zelle-17"><p class="kklein">Notebook Zelle 17, Ausführung 7: Werte für spätere Vergleiche</p><pre><code># Zahlen, die in Schritt 4 wiederkehren (alles an den DataFrames, nichts wird verändert)
+kunden_mit_bestellung = bestellungen["kunde_id"].nunique()
+ab_15_04 = int((bestellungen["datum"] &gt;= "2026-04-15").sum())
+verbunden = bestellungen.merge(produkte, on="produkt_id")
+umsatz_vorher = round(float((verbunden["menge"] * verbunden["preis_eur"]).sum()), 2)
+menge_summe_vorher = int(bestellungen["menge"].sum())
+print("Kunden mit mindestens 1 Bestellung:", kunden_mit_bestellung, "von", len(kunden))
+print("Bestellungen ab dem 15.04.2026:", ab_15_04)
+print("Zeilen nach dem merge mit produkte:", len(verbunden), "| gleich den Bestellungen:", len(verbunden) == len(bestellungen))
+print("Gesamtumsatz in Euro:", umsatz_vorher, "| Produktkategorien:", produkte["kategorie"].nunique())
+print("Summe der Mengen:", menge_summe_vorher)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 17">Kunden mit mindestens 1 Bestellung: 34 von 40
+Bestellungen ab dem 15.04.2026: 100
+Zeilen nach dem merge mit produkte: 180 | gleich den Bestellungen: True
+Gesamtumsatz in Euro: 40325.1 | Produktkategorien: 4
+Summe der Mengen: 441</pre></div>
+<div class="notebook-zelle" id="zelle-18"><p class="kklein">Notebook Zelle 18, Ausführung 8: Gelten die künftigen Regeln schon für die Daten?</p><pre><code># Die Regeln, die die Datenbank gleich durchsetzt: stimmen die Daten schon heute damit überein?
+fehlende = {n: int(df.isna().sum().sum()) for n, df in [("bestellungen", bestellungen), ("kunden", kunden), ("produkte", produkte)]}
+print("Fehlende Werte je Tabelle (NOT NULL verlangt 0):", fehlende)
+iso = bestellungen["datum"].str.fullmatch(r"\d{4}-\d{2}-\d{2}")
+print("datum im Format JJJJ-MM-TT:", int(iso.sum()), "von", len(bestellungen), "Zeilen | frühestes", bestellungen["datum"].min(), "| spätestes", bestellungen["datum"].max())
+print("menge von", bestellungen["menge"].min(), "bis", bestellungen["menge"].max(), "| preis_eur kleiner oder gleich 0:", int((produkte["preis_eur"] &lt;= 0).sum()), "Zeilen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 18">Fehlende Werte je Tabelle (NOT NULL verlangt 0): {'bestellungen': 0, 'kunden': 0, 'produkte': 0}
+datum im Format JJJJ-MM-TT: 180 von 180 Zeilen | frühestes 2026-04-01 | spätestes 2026-04-30
+menge von 1 bis 4 | preis_eur kleiner oder gleich 0: 0 Zeilen</pre></div>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 9: SHA256 der 3 Quelldateien festhalten</p><pre><code># Die 3 Quelldateien: SHA-256 vor jeder weiteren Arbeit festhalten (Vergleich am Ende des Notebooks)
+import hashlib
+
+quelle_vorher = {name: hashlib.sha256(p.read_bytes()).hexdigest() for name, p in PFAD.items()}
+for name, wert in quelle_vorher.items():
+    print(name, "| SHA-256", wert)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 19">bestellungen_clean.csv | SHA-256 b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8
+kunden_clean.csv | SHA-256 8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50
+produkte_clean.csv | SHA-256 790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944</pre></div>
+<p>Ergebnis: Alle 3 Dateien haben die Zeilen und Spalten der Übergabe (180 Zeilen mit 5 Spalten, 40 Zeilen mit 4 Spalten, 12 Zeilen mit 4 Spalten), und das csv-Modul zählt dieselben Zeilen wie pandas. Alle 3 Schlüssel sind eindeutig, und jede <code>kunde_id</code> und jede <code>produkt_id</code> der Bestellungen gibt es in den Stammtabellen. Es fehlt kein Wert, jedes Datum hat die Form <code>JJJJ-MM-TT</code>, und <code>menge</code> liegt zwischen 1 und 4, und die Summe der Mengen beträgt 441. Von den 40 Kunden haben 34 mindestens 1 Bestellung. Der Join der Bestellungen mit den Produkten verliert keine Zeile (180 von 180), der Gesamtumsatz beträgt 40.325,10 Euro in 4 Kategorien.</p>
+<div aria-label="Vorher-Belege" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prüfung vorher</th>
+<th scope="col">Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prüfung vorher" scope="row">Zeilen in <code>bestellungen</code>, <code>kunden</code>, <code>produkte</code></th>
+<td data-label="Ergebnis">180, 40 und 12 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prüfung vorher" scope="row"><code>bestell_id</code> eindeutig?</th>
+<td data-label="Ergebnis">True</td>
+</tr>
+<tr>
+<th data-label="Prüfung vorher" scope="row"><code>kunde_id</code> eindeutig?</th>
+<td data-label="Ergebnis">True</td>
+</tr>
+<tr>
+<th data-label="Prüfung vorher" scope="row"><code>produkt_id</code> eindeutig?</th>
+<td data-label="Ergebnis">True</td>
+</tr>
+<tr>
+<th data-label="Prüfung vorher" scope="row">Jede <code>kunde_id</code> der Bestellungen gibt es bei den Kunden?</th>
+<td data-label="Ergebnis">True</td>
+</tr>
+<tr>
+<th data-label="Prüfung vorher" scope="row">Jede <code>produkt_id</code> der Bestellungen gibt es bei den Produkten?</th>
+<td data-label="Ergebnis">True</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="../bilder/w02t05-vorher.png"><img alt="Ausgeführte Notebook-Zellen 14, 15 und 17 mit den Ausführungsnummern 4, 5 und 7: bestell_id, kunde_id und produkt_id eindeutig True, beide Referenzen True, 34 von 40 Kunden mit Bestellung, 100 Bestellungen ab dem 15.04.2026, 180 Zeilen nach dem merge, Gesamtumsatz 40325.1 in 4 Kategorien, Summe der Mengen 441" height="1054" src="../bilder/w02t05-vorher.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 14, 15 und 17 (im Bild In [4], In [5] und In [7]): Schlüssel, Referenzen und die Zahlen, die in Schritt 4 wiederkehren.</figcaption></figure>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Schritt 2: Der Bauplan</h2><p class="klede">3 Tabellen, 3 Primärschlüssel, 2 Fremdschlüssel.</p></div></div>
+<p>Was die Datenbank annimmt, legt das Notebook selbst fest. 3 mal <code>CREATE TABLE</code> geben jeder Spalte einen Typ, jeder Tabelle einen Primärschlüssel und <code>bestellungen</code> 2 Fremdschlüssel, die auf <code>kunden</code> und <code>produkte</code> zeigen. SQLite wertet Fremdschlüssel nur aus, wenn für die Verbindung <code>PRAGMA foreign_keys = ON</code> gesetzt ist.</p>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 10: Verbindung öffnen, immer mit leerer Datenbank beginnen</p><pre><code>import os
+import sqlite3
+
+# Von vorn anfangen: eine alte Verbindung schließen, eine alte Datenbank-Datei löschen.
+if "con" in globals():
+    con.close()
+if os.path.exists("shop.db"):
+    os.remove("shop.db")
+
+con = sqlite3.connect("shop.db")
+tabellen = pd.read_sql("SELECT name FROM sqlite_master WHERE type = 'table'", con)
+print("Die Datei shop.db gibt es jetzt:", os.path.exists("shop.db"))
+print("Tabellen darin:", len(tabellen))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Die Datei shop.db gibt es jetzt: True
+Tabellen darin: 0</pre></div>
+<div class="notebook-zelle" id="zelle-25"><p class="kklein">Notebook Zelle 25, Ausführung 11: Fremdschlüssel für diese Verbindung scharf stellen</p><pre><code># Die Prüfung der Fremdschlüssel einschalten: in SQLite gilt das je Verbindung und ist von Haus aus aus.
+con.execute("PRAGMA foreign_keys = ON")
+print("PRAGMA foreign_keys:", con.execute("PRAGMA foreign_keys").fetchone()[0], "(1 heißt eingeschaltet)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 25">PRAGMA foreign_keys: 1 (1 heißt eingeschaltet)</pre></div>
+<h3>Copilot, Runde 1: Schema bestellen</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 27)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Ich arbeite in Python 3.13 mit pandas 3.1.1 und sqlite3 aus der Standardbibliothek. Ich will das Schema einer SQLite-Datenbank selbst bestellen, statt es to_sql raten zu lassen.
+3 Tabellen, Spalten in dieser Reihenfolge, dazu erfundene Beispielzeilen:
+kunden: kunde_id (ganze Zahl, eindeutig), name (Text), ort (Text), land (Text, DE oder AT). Beispiele: 901, Testperson A, Teststadt, DE | 902, Testperson B, Musterdorf, AT
+produkte: produkt_id (ganze Zahl, eindeutig), produktname (Text), kategorie (Text), preis_eur (Kommazahl). Beispiele: 801, Testprodukt A, Zubehör, 19.9 | 802, Testprodukt B, Audio, 59.0
+bestellungen: bestell_id (ganze Zahl, eindeutig), datum (Text im Format 2026-04-03), kunde_id (zeigt auf kunden), produkt_id (zeigt auf produkte), menge (ganze Zahl). Beispiele: 7001, 2026-04-03, 901, 801, 2 | 7002, 2026-04-04, 902, 802, 1
+Aufgabe: 3 CREATE TABLE, eine Zelle je Tabelle, zuerst kunden und produkte, dann bestellungen. Je Tabelle ein Primärschlüssel, in bestellungen 2 Fremdschlüssel, alle übrigen Spalten NOT NULL. Die Prüfung der Fremdschlüssel soll eingeschaltet sein.
+Erwartet: PRAGMA table_info zeigt 4, 4 und 5 Spalten mit den Primärschlüsseln kunde_id, produkt_id und bestell_id, PRAGMA foreign_key_list(bestellungen) nennt die Tabellen kunden und produkte.
+Gib mir den Code, mit einem kurzen Text davor. Verändere sonst nichts.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Hier das Schema in drei Zellen: Die Fremdschlüsselprüfung wird per <code>PRAGMA foreign_keys = ON</code> in der ersten Zelle eingeschaltet (in SQLite gilt das pro Verbindung, nicht pro Datenbank). <code>kunden</code> und <code>produkte</code> kommen vor <code>bestellungen</code>, weil dort die Fremdschlüssel hinzeigen.</p>
+<p><strong>Zelle 1: kunden (mit Verbindung)</strong></p>
+<pre><code class="language-python">import sqlite3
+
+con = sqlite3.connect("shop.db")
+con.execute("PRAGMA foreign_keys = ON")
+
+con.execute("""
+CREATE TABLE kunden (
+    kunde_id INTEGER PRIMARY KEY,
+    name     TEXT NOT NULL,
+    ort      TEXT NOT NULL,
+    land     TEXT NOT NULL
+)
+""")
+</code></pre>
+<p><strong>Zelle 2: produkte</strong></p>
+<pre><code class="language-python">con.execute("""
+CREATE TABLE produkte (
+    produkt_id  INTEGER PRIMARY KEY,
+    produktname TEXT NOT NULL,
+    kategorie   TEXT NOT NULL,
+    preis_eur   REAL NOT NULL
+)
+""")
+</code></pre>
+<p><strong>Zelle 3: bestellungen</strong></p>
+<pre><code class="language-python">con.execute("""
+CREATE TABLE bestellungen (
+    bestell_id INTEGER PRIMARY KEY,
+    datum      TEXT NOT NULL,
+    kunde_id   INTEGER NOT NULL,
+    produkt_id INTEGER NOT NULL,
+    menge      INTEGER NOT NULL,
+    FOREIGN KEY (kunde_id)   REFERENCES kunden (kunde_id),
+    FOREIGN KEY (produkt_id) REFERENCES produkte (produkt_id)
+)
+""")
+</code></pre>
+<p>Zur Kontrolle:</p>
+<pre><code class="language-python">for t in ("kunden", "produkte", "bestellungen"):
+    print(t, con.execute(f"PRAGMA table_info({t})").fetchall())
+print(con.execute("PRAGMA foreign_key_list(bestellungen)").fetchall())
+</code></pre>
+<p>Hinweise:</p>
+<ul>
+<li>Die Dateinamen <code>shop.db</code> habe ich frei gewählt, bitte anpassen.</li>
+<li>Ich habe kein <code>CHECK (land IN ('DE','AT'))</code> ergänzt, weil du es nicht verlangt hast. Es wäre eine einfache Erweiterung.</li>
+<li>Läuft die Zelle 1 zweimal, schlägt <code>CREATE TABLE</code> fehl, weil die Tabelle schon existiert. Bei Bedarf <code>IF NOT EXISTS</code> ergänzen.</li>
+<li>Ich habe nichts ausgeführt und keine Dateien verändert.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-29"><p class="kklein">Notebook Zelle 29, Ausführung 12: Aussagen der Antwort in einer Wegwerf-Datenbank prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 1: in einer Wegwerf-Datenbank im Arbeitsspeicher, shop.db bleibt unberührt
+SQL_ANTWORT1 = [
+    """
+CREATE TABLE kunden (
+    kunde_id INTEGER PRIMARY KEY,
+    name     TEXT NOT NULL,
+    ort      TEXT NOT NULL,
+    land     TEXT NOT NULL
+)
+    """,
+    """
+CREATE TABLE produkte (
+    produkt_id  INTEGER PRIMARY KEY,
+    produktname TEXT NOT NULL,
+    kategorie   TEXT NOT NULL,
+    preis_eur   REAL NOT NULL
+)
+    """,
+    """
+CREATE TABLE bestellungen (
+    bestell_id INTEGER PRIMARY KEY,
+    datum      TEXT NOT NULL,
+    kunde_id   INTEGER NOT NULL,
+    produkt_id INTEGER NOT NULL,
+    menge      INTEGER NOT NULL,
+    FOREIGN KEY (kunde_id)   REFERENCES kunden (kunde_id),
+    FOREIGN KEY (produkt_id) REFERENCES produkte (produkt_id)
+)
+    """,
+]   # die 3 CREATE TABLE wörtlich aus Antwort 1
+
+mem = sqlite3.connect(":memory:")
+print("Fremdschlüsselprüfung in einer neuen Verbindung ohne PRAGMA:", mem.execute("PRAGMA foreign_keys").fetchone()[0])
+mem.execute("PRAGMA foreign_keys = ON")
+print("nach PRAGMA foreign_keys = ON:", mem.execute("PRAGMA foreign_keys").fetchone()[0])
+for sql in SQL_ANTWORT1:
+    mem.execute(sql)
+for t in ("kunden", "produkte", "bestellungen"):
+    info = mem.execute(f"PRAGMA table_info({t})").fetchall()
+    print(t, "| Spalten:", len(info), "| Primärschlüssel:", [r[1] for r in info if r[5] &gt; 0], "| Spalten mit NOT NULL:", sum(r[3] for r in info))
+print("bestellungen zeigt auf:", sorted(r[2] for r in mem.execute("PRAGMA foreign_key_list(bestellungen)")))
+try:
+    mem.execute(SQL_ANTWORT1[0])
+except sqlite3.OperationalError as e:
+    print("Die Zelle 1 ein 2. Mal ausgeführt:", type(e).__name__ + ":", e)
+# Gegenprobe zu IF NOT EXISTS: eine 2. Bestellung mit anderem Bauplan wird still ignoriert
+mem.execute("CREATE TABLE t (a INTEGER PRIMARY KEY)")
+mem.execute("CREATE TABLE IF NOT EXISTS t (a INTEGER PRIMARY KEY, b TEXT NOT NULL)")
+print("Mit IF NOT EXISTS hat t danach die Spalten:", [r[1] for r in mem.execute("PRAGMA table_info(t)")], "(die Spalte b aus der 2. Bestellung fehlt, ohne Meldung)")
+mem.close()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 29">Fremdschlüsselprüfung in einer neuen Verbindung ohne PRAGMA: 0
+nach PRAGMA foreign_keys = ON: 1
+kunden | Spalten: 4 | Primärschlüssel: ['kunde_id'] | Spalten mit NOT NULL: 3
+produkte | Spalten: 4 | Primärschlüssel: ['produkt_id'] | Spalten mit NOT NULL: 3
+bestellungen | Spalten: 5 | Primärschlüssel: ['bestell_id'] | Spalten mit NOT NULL: 4
+bestellungen zeigt auf: ['kunden', 'produkte']
+Die Zelle 1 ein 2. Mal ausgeführt: OperationalError: table kunden already exists
+Mit IF NOT EXISTS hat t danach die Spalten: ['a'] (die Spalte b aus der 2. Bestellung fehlt, ohne Meldung)</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 1 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Prüfung der Fremdschlüssel gilt je Verbindung und muss eingeschaltet werden.</th>
+<td data-label="Umfang">an 1 neuen Verbindung</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: ohne <code>PRAGMA</code> steht der Schalter auf 0, danach auf 1.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die 3 Tabellen haben 4, 4 und 5 Spalten, die Primärschlüssel <code>kunde_id</code>, <code>produkt_id</code> und <code>bestell_id</code>, und <code>bestellungen</code> zeigt auf <code>kunden</code> und <code>produkte</code>.</th>
+<td data-label="Umfang">an allen 3 Tabellen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, wie erwartet. Dazu 3, 3 und 4 Spalten mit <code>NOT NULL</code> (alle außer dem Primärschlüssel).</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Läuft Zelle 1 zweimal, schlägt <code>CREATE TABLE</code> fehl, weil die Tabelle schon existiert.</th>
+<td data-label="Umfang">an einer Wegwerf-Datenbank</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: <code>OperationalError: table kunden already exists</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei Bedarf <code>IF NOT EXISTS</code> ergänzen.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Nicht übernommen: Mit <code>IF NOT EXISTS</code> wird eine 2. Bestellung mit anderem Bauplan ohne Meldung ignoriert, die Tabelle behält ihren alten Bauplan. Dass der 2. Lauf laut scheitert, ist hier gewollt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Zelle 1 öffnet die Verbindung mit <code>sqlite3.connect("shop.db")</code>.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Gestrichen: Die Verbindung und der Neubeginn mit leerer Datenbank stehen schon in Zelle 23. Ein 2. <code>connect</code> würde eine 2. Verbindung auf dieselbe Datei öffnen. Mit der Zeile für die Fremdschlüssel steht sie in einer eigenen Zelle.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Ein <code>CHECK (land IN ('DE','AT'))</code> wäre eine einfache Erweiterung.</th>
+<td data-label="Umfang">Hinweis</td>
+<td data-label="Ergebnis der Prüfung">Nicht bestellt, deshalb nicht im Schema. Was ein solcher Wertebereich bewirken würde, zeigt die Probe mit Testzeilen weiter unten.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen sind die 3 <code>CREATE TABLE</code> und die Form der Fremdschlüssel (<code>FOREIGN KEY ... REFERENCES</code> am Ende der Tabelle, inhaltlich gleich dem <code>REFERENCES</code> in der Spaltenzeile aus der Aufgabe). Gestrichen sind <code>import</code> und <code>connect</code> in Zelle 1. Jede Tabelle steht als Text in einer eigenen Konstante, damit der 2. Lauf in Schritt 4 sie wiederverwenden kann, ohne sie abzutippen.</p>
+<h3>Die 3 Tabellen</h3>
+<div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 13: kunden</p><pre><code># kunden: die Tabelle bestellen
+SQL_KUNDEN = """
+CREATE TABLE kunden (
+    kunde_id INTEGER PRIMARY KEY,
+    name     TEXT NOT NULL,
+    ort      TEXT NOT NULL,
+    land     TEXT NOT NULL
+)
+"""
+con.execute(SQL_KUNDEN)
+print("Tabelle kunden angelegt")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 31">Tabelle kunden angelegt</pre></div>
+<div class="notebook-zelle" id="zelle-32"><p class="kklein">Notebook Zelle 32, Ausführung 14: produkte</p><pre><code># produkte: die Tabelle bestellen
+SQL_PRODUKTE = """
+CREATE TABLE produkte (
+    produkt_id  INTEGER PRIMARY KEY,
+    produktname TEXT NOT NULL,
+    kategorie   TEXT NOT NULL,
+    preis_eur   REAL NOT NULL
+)
+"""
+con.execute(SQL_PRODUKTE)
+print("Tabelle produkte angelegt")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 32">Tabelle produkte angelegt</pre></div>
+<div class="notebook-zelle" id="zelle-33"><p class="kklein">Notebook Zelle 33, Ausführung 15: bestellungen</p><pre><code># bestellungen: zeigt auf kunden und produkte, deshalb erst nach den beiden
+SQL_BESTELLUNGEN = """
+CREATE TABLE bestellungen (
+    bestell_id INTEGER PRIMARY KEY,
+    datum      TEXT NOT NULL,
+    kunde_id   INTEGER NOT NULL,
+    produkt_id INTEGER NOT NULL,
+    menge      INTEGER NOT NULL,
+    FOREIGN KEY (kunde_id)   REFERENCES kunden (kunde_id),
+    FOREIGN KEY (produkt_id) REFERENCES produkte (produkt_id)
+)
+"""
+con.execute(SQL_BESTELLUNGEN)
+print("Tabelle bestellungen angelegt")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 33">Tabelle bestellungen angelegt</pre></div>
+<div class="notebook-zelle" id="zelle-35"><p class="kklein">Notebook Zelle 35, Ausführung 16: Bauplan aus der Datenbank abfragen</p><pre><code># Beleg: Was steht im Bauplan der Datenbank?
+schalter = con.execute("PRAGMA foreign_keys").fetchone()[0]
+print("Prüfung der Fremdschlüssel eingeschaltet:", schalter == 1)
+for tabelle in ["kunden", "produkte", "bestellungen"]:
+    bauplan = pd.read_sql(f"PRAGMA table_info({tabelle})", con)
+    schluessel = list(bauplan[bauplan["pk"] &gt; 0]["name"])
+    print(tabelle, "| Spalten:", len(bauplan), "| Primärschlüssel:", schluessel)
+verweise = pd.read_sql("PRAGMA foreign_key_list(bestellungen)", con)
+print("bestellungen zeigt auf:", sorted(verweise["table"]))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 35">Prüfung der Fremdschlüssel eingeschaltet: True
+kunden | Spalten: 4 | Primärschlüssel: ['kunde_id']
+produkte | Spalten: 4 | Primärschlüssel: ['produkt_id']
+bestellungen | Spalten: 5 | Primärschlüssel: ['bestell_id']
+bestellungen zeigt auf: ['kunden', 'produkte']</pre></div>
+<div class="notebook-zelle" id="zelle-36"><p class="kklein">Notebook Zelle 36, Ausführung 17: Spalten, Typen, Pflichtfelder und Schlüssel je Tabelle</p><pre><code># Der Bauplan im Einzelnen: Spalte, Typ, Pflichtfeld, Primärschlüssel (so, wie die Datenbank ihn führt)
+schema_vorher = {}
+for tabelle in ["kunden", "produkte", "bestellungen"]:
+    bauplan = pd.read_sql(f"PRAGMA table_info({tabelle})", con)
+    schema_vorher[tabelle] = con.execute("SELECT sql FROM sqlite_master WHERE name = ?", (tabelle,)).fetchone()[0]
+    print(tabelle)
+    print(bauplan[["name", "type", "notnull", "pk"]].to_string(index=False))
+print("Fremdschlüssel von bestellungen (von, auf Tabelle, auf Spalte):")
+print(pd.read_sql("PRAGMA foreign_key_list(bestellungen)", con)[["from", "table", "to"]].to_string(index=False))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 36">kunden
+    name    type  notnull  pk
+kunde_id INTEGER        0   1
+    name    TEXT        1   0
+     ort    TEXT        1   0
+    land    TEXT        1   0
+produkte
+       name    type  notnull  pk
+ produkt_id INTEGER        0   1
+produktname    TEXT        1   0
+  kategorie    TEXT        1   0
+  preis_eur    REAL        1   0
+bestellungen
+      name    type  notnull  pk
+bestell_id INTEGER        0   1
+     datum    TEXT        1   0
+  kunde_id INTEGER        1   0
+produkt_id INTEGER        1   0
+     menge INTEGER        1   0
+Fremdschlüssel von bestellungen (von, auf Tabelle, auf Spalte):
+      from    table         to
+produkt_id produkte produkt_id
+  kunde_id   kunden   kunde_id</pre></div>
+<figure><a href="../bilder/w02t05-schema.png"><img alt="Ausgeführte Notebook-Zellen 35 und 36 mit den Ausführungsnummern 16 und 17: Prüfung der Fremdschlüssel eingeschaltet True, kunden mit 4 Spalten und Primärschlüssel kunde_id, produkte mit 4 Spalten und produkt_id, bestellungen mit 5 Spalten und bestell_id, bestellungen zeigt auf kunden und produkte, dazu Spalte, Typ, notnull und pk je Tabelle" height="1400" src="../bilder/w02t05-schema.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 35 und 36 (im Bild In [16] und In [17]): der Bauplan, so wie die Datenbank ihn führt.</figcaption></figure>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 38</span>
+<p><code>datum</code> ist <code>TEXT</code>, denn SQLite hat keinen eigenen Datumstyp, und ein Datum der Form <code>2026-04-15</code> lässt sich als Text richtig vergleichen und sortieren (der Beleg steht in Kontrolle 2). <code>preis_eur</code> ist <code>REAL</code>, weil Preise Dezimalzahlen mit 1 oder 2 Nachkommastellen sind. Die Grenze dieser Wahl zeigt schon die Summe aus Schritt 1: Dieselben Preise ergeben in pandas ohne Runden <code>40325.100000000006</code>, deshalb wird im Zusatz mit <code>JOIN</code> auf 2 Nachkommastellen gerundet. Alle anderen Spalten sind <code>INTEGER</code> (Nummern, Menge) oder <code>TEXT</code> (Namen, Ort, Land, Kategorie), und alle außer den Primärschlüsseln sind <code>NOT NULL</code>, weil Schritt 1 gezeigt hat, dass kein Wert fehlt.</p>
+</div>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Schritt 3: Befüllen und 2 Proben</h2><p class="klede">40, 12 und 180 Zeilen, 2 Proben abgewiesen.</p></div></div>
+<p>Ob der Bauplan taugt, zeigen erst Proben. Zuerst werden die 3 Tabellen mit <code>to_sql</code>, <code>append</code> und <code>index=False</code> gefüllt, erst <code>kunden</code> und <code>produkte</code>, zuletzt <code>bestellungen</code>. Dann wird die Bestellung 5001 ein 2. Mal eingefügt, und eine Bestellung mit <code>kunde_id</code> 999 kommt dazu, einem Kunden ohne Eintrag. Beide Versuche sollen mit einer Fehlermeldung scheitern, und <code>bestellungen</code> soll bei 180 Zeilen bleiben.</p>
+<h3>Copilot, Runde 2: befüllen und die 2 Proben</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 2, wörtlich (Notebook Zelle 41)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 2"><span class="frage">Gleiche Datenbank. Die 3 Tabellen sind mit diesem Schema angelegt und leer, die Verbindung heißt con, die Prüfung der Fremdschlüssel ist eingeschaltet. In pandas liegen 3 DataFrames mit denselben Spaltennamen: kunden (40 Zeilen), produkte (12 Zeilen), bestellungen (180 Zeilen). Typen: ganze Zahlen als int64, Texte als str, preis_eur als float64.
+Aufgabe:
+1. Die 3 Tabellen aus den DataFrames befüllen, so dass das angelegte Schema gilt und keine Spalte dazukommt. Eine Zelle je Tabelle, in der Reihenfolge, die die Fremdschlüssel verlangen.
+2. PK-Probe: die Bestellung mit bestell_id 5001 ein zweites Mal als einzelne Zeile einfügen, den Fehler abfangen, die letzte Zeile der Meldung ausgeben und danach die Zeilen von bestellungen zählen.
+3. Fremdschlüssel-Probe: eine Bestellung mit kunde_id 999 einfügen, den Fehler abfangen, die letzte Zeile der Meldung ausgeben und danach die Zeilen zählen.
+Erwartet: Beim Befüllen 40, 12 und 180 geschriebene Zeilen. Bei beiden Proben ein Fehler mit abgefangener Meldung, danach 180 Zeilen.
+Gib mir den Code, je Schritt eine print-Zeile als Beleg, mit einem kurzen Text davor. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 2, wörtlich, noch ungeprüft</span>
+<p>Mit <code>if_exists="append"</code> schreibt <code>to_sql</code> in die vorhandenen Tabellen und legt weder Tabelle noch Spalte neu an. <code>index=False</code> verhindert die Zusatzspalte <code>index</code>. Die Reihenfolge ist <code>kunden</code>, <code>produkte</code>, <code>bestellungen</code>. Die Proben laufen mit reinem <code>sqlite3</code>, damit der Fehler unverändert als <code>sqlite3.IntegrityError</code> ankommt.</p>
+<p><strong>Zelle 1: kunden</strong></p>
+<pre><code class="language-python">n = kunden.to_sql("kunden", con, if_exists="append", index=False)
+con.commit()
+print("kunden geschrieben:", n, "| in DB:", con.execute("SELECT COUNT(*) FROM kunden").fetchone()[0])
+</code></pre>
+<p><strong>Zelle 2: produkte</strong></p>
+<pre><code class="language-python">n = produkte.to_sql("produkte", con, if_exists="append", index=False)
+con.commit()
+print("produkte geschrieben:", n, "| in DB:", con.execute("SELECT COUNT(*) FROM produkte").fetchone()[0])
+</code></pre>
+<p><strong>Zelle 3: bestellungen</strong></p>
+<pre><code class="language-python">n = bestellungen.to_sql("bestellungen", con, if_exists="append", index=False)
+con.commit()
+print("bestellungen geschrieben:", n, "| in DB:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])
+</code></pre>
+<p><strong>Zelle 4: PK-Probe (bestell_id 5001 doppelt)</strong></p>
+<pre><code class="language-python">zeile = bestellungen.loc[bestellungen["bestell_id"] == 5001].iloc[0]
+werte = (int(zeile["bestell_id"]), str(zeile["datum"]),
+         int(zeile["kunde_id"]), int(zeile["produkt_id"]), int(zeile["menge"]))
+try:
+    con.execute("INSERT INTO bestellungen (bestell_id, datum, kunde_id, produkt_id, menge) "
+                "VALUES (?, ?, ?, ?, ?)", werte)
+    con.commit()
+    print("PK-Probe: KEIN Fehler, Zeile wurde eingefügt")
+except sqlite3.IntegrityError as e:
+    con.rollback()
+    print("PK-Probe Fehler:", str(e).splitlines()[-1])
+print("PK-Probe Zeilen danach:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])
+</code></pre>
+<p><strong>Zelle 5: Fremdschlüssel-Probe (kunde_id 999)</strong></p>
+<pre><code class="language-python">neue_id = int(bestellungen["bestell_id"].max()) + 1   # frei, damit nur der FK greift
+vorhandenes_produkt = int(produkte["produkt_id"].iloc[0])
+try:
+    con.execute("INSERT INTO bestellungen (bestell_id, datum, kunde_id, produkt_id, menge) "
+                "VALUES (?, ?, ?, ?, ?)", (neue_id, "2026-04-05", 999, vorhandenes_produkt, 1))
+    con.commit()
+    print("FK-Probe: KEIN Fehler, Zeile wurde eingefügt")
+except sqlite3.IntegrityError as e:
+    con.rollback()
+    print("FK-Probe Fehler:", str(e).splitlines()[-1])
+print("FK-Probe Zeilen danach:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])
+</code></pre>
+<p>Hinweise:</p>
+<ul>
+<li>Erwartet sind <code>UNIQUE constraint failed: bestellungen.bestell_id</code> und <code>FOREIGN KEY constraint failed</code>, jeweils mit 180 Zeilen danach.</li>
+<li><code>sqlite3</code> muss importiert sein (aus der ersten Aufgabe vorhanden).</li>
+<li>Die <code>neue_id</code> in Zelle 5 ist der höchste vorhandene Wert plus 1. So scheitert die Probe garantiert nur am Fremdschlüssel und nicht zusätzlich am Primärschlüssel.</li>
+<li>Der Rückgabewert von <code>to_sql</code> ist bei <code>sqlite3</code>-Verbindungen die Zahl der geschriebenen Zeilen. Zur Absicherung steht daneben der <code>COUNT(*)</code> aus der Datenbank.</li>
+<li>Ich habe nichts ausgeführt und keine Daten verändert.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-43"><p class="kklein">Notebook Zelle 43, Ausführung 18: kunden befüllen</p><pre><code># kunden befüllen (Code wörtlich aus Antwort 2)
+n = kunden.to_sql("kunden", con, if_exists="append", index=False)
+con.commit()
+print("kunden geschrieben:", n, "| in DB:", con.execute("SELECT COUNT(*) FROM kunden").fetchone()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 43">kunden geschrieben: 40 | in DB: 40</pre></div>
+<div class="notebook-zelle" id="zelle-44"><p class="kklein">Notebook Zelle 44, Ausführung 19: produkte befüllen</p><pre><code># produkte befüllen (Code wörtlich aus Antwort 2)
+n = produkte.to_sql("produkte", con, if_exists="append", index=False)
+con.commit()
+print("produkte geschrieben:", n, "| in DB:", con.execute("SELECT COUNT(*) FROM produkte").fetchone()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 44">produkte geschrieben: 12 | in DB: 12</pre></div>
+<div class="notebook-zelle" id="zelle-45"><p class="kklein">Notebook Zelle 45, Ausführung 20: bestellungen befüllen</p><pre><code># bestellungen befüllen (Code wörtlich aus Antwort 2)
+n = bestellungen.to_sql("bestellungen", con, if_exists="append", index=False)
+con.commit()
+print("bestellungen geschrieben:", n, "| in DB:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 45">bestellungen geschrieben: 180 | in DB: 180</pre></div>
+<div class="notebook-zelle" id="zelle-47"><p class="kklein">Notebook Zelle 47, Ausführung 21: PK-Probe: Bestellung 5001 ein 2. Mal</p><pre><code># PK-Probe: die Bestellung 5001 ein 2. Mal einfügen (Code aus Antwort 2, die Fehlerzeile nennt zusätzlich die Fehlerart)
+zeile = bestellungen.loc[bestellungen["bestell_id"] == 5001].iloc[0]
+werte = (int(zeile["bestell_id"]), str(zeile["datum"]),
+         int(zeile["kunde_id"]), int(zeile["produkt_id"]), int(zeile["menge"]))
+try:
+    con.execute("INSERT INTO bestellungen (bestell_id, datum, kunde_id, produkt_id, menge) "
+                "VALUES (?, ?, ?, ?, ?)", werte)
+    con.commit()
+    print("PK-Probe: KEIN Fehler, Zeile wurde eingefügt")
+except sqlite3.IntegrityError as e:
+    con.rollback()
+    print("PK-Probe Fehler:", type(e).__name__ + ":", str(e).splitlines()[-1])
+print("PK-Probe Zeilen danach:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 47">PK-Probe Fehler: IntegrityError: UNIQUE constraint failed: bestellungen.bestell_id
+PK-Probe Zeilen danach: 180</pre></div>
+<div class="notebook-zelle" id="zelle-48"><p class="kklein">Notebook Zelle 48, Ausführung 22: Fremdschlüssel-Probe: kunde_id 999</p><pre><code># Fremdschlüssel-Probe: eine Bestellung mit kunde_id 999 (Code aus Antwort 2, die Fehlerzeile nennt zusätzlich die Fehlerart)
+neue_id = int(bestellungen["bestell_id"].max()) + 1   # frei, damit nur der FK greift
+vorhandenes_produkt = int(produkte["produkt_id"].iloc[0])
+try:
+    con.execute("INSERT INTO bestellungen (bestell_id, datum, kunde_id, produkt_id, menge) "
+                "VALUES (?, ?, ?, ?, ?)", (neue_id, "2026-04-05", 999, vorhandenes_produkt, 1))
+    con.commit()
+    print("FK-Probe: KEIN Fehler, Zeile wurde eingefügt")
+except sqlite3.IntegrityError as e:
+    con.rollback()
+    print("FK-Probe Fehler:", type(e).__name__ + ":", str(e).splitlines()[-1])
+print("FK-Probe Zeilen danach:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">FK-Probe Fehler: IntegrityError: FOREIGN KEY constraint failed
+FK-Probe Zeilen danach: 180</pre></div>
+<div class="notebook-zelle" id="zelle-49"><p class="kklein">Notebook Zelle 49, Ausführung 23: Aussagen der Antwort prüfen, dazu Gegenproben in Wegwerf-Datenbanken</p><pre><code># Prüfung der Aussagen aus Antwort 2
+schema_nachher = {t: con.execute("SELECT sql FROM sqlite_master WHERE name = ?", (t,)).fetchone()[0] for t in ["kunden", "produkte", "bestellungen"]}
+print("Bauplan nach dem Befüllen und den Proben unverändert:", schema_nachher == schema_vorher)
+zeilen_db = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ["kunden", "produkte", "bestellungen"]}
+print("Zeilen in der Datenbank:", zeilen_db, "| gleich den DataFrames:", zeilen_db == {"kunden": len(kunden), "produkte": len(produkte), "bestellungen": len(bestellungen)})
+print("Spalte index in einer der 3 Tabellen:", any("index" in [r[1] for r in con.execute(f"PRAGMA table_info({t})")] for t in zeilen_db))
+print("neue_id der FK-Probe war frei:", int(bestellungen["bestell_id"].max()) + 1 not in set(bestellungen["bestell_id"]), "| kunde_id 999 gibt es bei den Kunden nicht:", 999 not in set(kunden["kunde_id"]))
+
+# Gegenproben in Wegwerf-Datenbanken: was passiert ohne index=False, mit "replace", und ist con.commit() nötig?
+mem = sqlite3.connect(":memory:")
+bestellungen.head(2).to_sql("ohne_index_false", mem)
+print("Ohne index=False hat die Tabelle die Spalten:", [r[1] for r in mem.execute("PRAGMA table_info(ohne_index_false)")])
+mem.execute(SQL_BESTELLUNGEN)
+bestellungen.to_sql("bestellungen", mem, if_exists="replace", index=False)
+info = mem.execute("PRAGMA table_info(bestellungen)").fetchall()
+print('Nach if_exists="replace": Primärschlüssel', [r[1] for r in info if r[5] &gt; 0], "| Spalten mit NOT NULL:", sum(r[3] for r in info), "| Fremdschlüssel:", mem.execute("PRAGMA foreign_key_list(bestellungen)").fetchall())
+mem.execute("CREATE TABLE kunden_test (kunde_id INTEGER PRIMARY KEY, name TEXT NOT NULL, ort TEXT NOT NULL, land TEXT NOT NULL)")
+kunden.to_sql("kunden_test", mem, if_exists="append", index=False)
+print("Offene Transaktion direkt nach to_sql (ohne commit):", mem.in_transaction)
+mem.close()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 49">Bauplan nach dem Befüllen und den Proben unverändert: True
+Zeilen in der Datenbank: {'kunden': 40, 'produkte': 12, 'bestellungen': 180} | gleich den DataFrames: True
+Spalte index in einer der 3 Tabellen: False
+neue_id der FK-Probe war frei: True | kunde_id 999 gibt es bei den Kunden nicht: True
+Ohne index=False hat die Tabelle die Spalten: ['index', 'bestell_id', 'datum', 'kunde_id', 'produkt_id', 'menge']
+Nach if_exists="replace": Primärschlüssel [] | Spalten mit NOT NULL: 0 | Fremdschlüssel: []
+Offene Transaktion direkt nach to_sql (ohne commit): False</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 2 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Mit <code>if_exists="append"</code> legt <code>to_sql</code> weder Tabelle noch Spalte neu an.</th>
+<td data-label="Umfang">an allen 3 Tabellen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Der Bauplan aus <code>sqlite_master</code> ist nach dem Befüllen und den Proben Zeichen für Zeichen gleich. Die Gegenprobe zeigt, was <code>"replace"</code> täte: Der Primärschlüssel und die Fremdschlüssel sind danach weg.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>index=False</code> verhindert die Zusatzspalte <code>index</code>.</th>
+<td data-label="Umfang">an allen 3 Tabellen und an 1 Wegwerf-Tabelle</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Ohne <code>index=False</code> kommt die Spalte <code>index</code> dazu, in den 3 Tabellen von <code>shop.db</code> gibt es sie nicht.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Reihenfolge <code>kunden</code>, <code>produkte</code>, <code>bestellungen</code> ist nötig.</th>
+<td data-label="Umfang">Reihenfolge</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Die Fremdschlüssel verlangen vorhandene Kunden und Produkte. Die Zeilen in der Datenbank sind 40, 12 und 180, gleich den DataFrames.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>to_sql</code> gibt die Zahl der geschriebenen Zeilen zurück.</th>
+<td data-label="Umfang">an allen 3 Tabellen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 40, 12 und 180, gleich dem <code>COUNT(*)</code> aus der Datenbank.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Mit reinem <code>sqlite3</code> kommt der Fehler unverändert als <code>sqlite3.IntegrityError</code> an.</th>
+<td data-label="Umfang">an 2 Proben</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Die letzte Zeile nennt <code>IntegrityError</code> mit <code>UNIQUE constraint failed: bestellungen.bestell_id</code> und mit <code>FOREIGN KEY constraint failed</code>. Mit <code>to_sql</code> kommt der Fehler verpackt an (siehe den Neulauf unten).</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die <code>neue_id</code> der Fremdschlüssel-Probe ist frei, deshalb scheitert nur der Fremdschlüssel.</th>
+<td data-label="Umfang">an 1 Nummer</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Die Nummer 5181 gibt es nicht, die <code>kunde_id</code> 999 auch nicht.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>con.commit()</code> nach <code>to_sql</code> steht zur Absicherung.</th>
+<td data-label="Umfang">Befehl</td>
+<td data-label="Ergebnis der Prüfung">Harmlos, aber unnötig: Direkt nach <code>to_sql</code> ist keine Transaktion mehr offen, <code>to_sql</code> schreibt selbst fest. Übernommen, weil der Code sonst derselbe bliebe.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen sind alle 5 Zellen. Angepasst sind nur die beiden Fehlerzeilen der Proben: Sie nennen zusätzlich die Fehlerart (<code>IntegrityError</code>), weil die Aufgabe die ganze Zeile <code>IntegrityError: UNIQUE constraint failed: bestellungen.bestell_id</code> als Beleg zeigt. Nichts ist gestrichen worden, denn kein Vorschlag war falsch. Der Copilot hat weder <code>&quot;replace&quot;</code> noch ein fehlendes <code>index=False</code> geliefert.</p>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 52</span>
+<p>Die letzte Zeile des roten Kastens, hier als abgefangene Meldung, lautet <code>IntegrityError: UNIQUE constraint failed: bestellungen.bestell_id</code>. Die Datenbank hat die 2. Bestellung 5001 abgewiesen, weil <code>bestell_id</code> der Primärschlüssel ist und jeden Wert nur 1 Mal zulässt. Die Tabelle hat danach 180 Zeilen, nicht 181. Die Probe mit der <code>kunde_id</code> 999 wird ebenfalls abgewiesen (<code>FOREIGN KEY constraint failed</code>), und die Tabelle bleibt bei 180 Zeilen.</p>
+</div>
+<h3>Gegenprobe: dieselbe Tabelle ohne Bauplan</h3>
+<div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 24: ohne Primärschlüssel nimmt die Tabelle die 180 Zeilen ein 2. Mal an</p><pre><code># Gegenprobe: dieselbe Tabelle ohne Primärschlüssel nimmt die 180 Zeilen ein 2. Mal still an (Wegwerf-Datenbank)
+naiv = sqlite3.connect(":memory:")
+bestellungen.to_sql("bestellungen", naiv, index=False)                          # to_sql rät die Typen und legt keinen Primärschlüssel an
+bestellungen.to_sql("bestellungen", naiv, if_exists="append", index=False)     # kein Fehler
+info = naiv.execute("PRAGMA table_info(bestellungen)").fetchall()
+print("Typen, die to_sql geraten hat:", {r[1]: r[2] for r in info}, "| Primärschlüssel:", [r[1] for r in info if r[5] &gt; 0])
+print("Zeilen nach dem 2. Befüllen ohne Primärschlüssel:", naiv.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0], "| verschiedene bestell_id:", naiv.execute("SELECT COUNT(DISTINCT bestell_id) FROM bestellungen").fetchone()[0])
+naiv.close()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 53">Typen, die to_sql geraten hat: {'bestell_id': 'INTEGER', 'datum': 'TEXT', 'kunde_id': 'INTEGER', 'produkt_id': 'INTEGER', 'menge': 'INTEGER'} | Primärschlüssel: []
+Zeilen nach dem 2. Befüllen ohne Primärschlüssel: 360 | verschiedene bestell_id: 180</pre></div>
+<p>Ergebnis: Ohne Bauplan raten die Typen mit (<code>datum</code> wird <code>TEXT</code>, die Nummern und <code>menge</code> werden <code>INTEGER</code>), es gibt keinen Primärschlüssel, und das 2. Befüllen nimmt dieselben 180 Bestellungen leise an: 360 Zeilen, aber nur 180 verschiedene Nummern. Mit dem Bauplan aus Schritt 2 wird derselbe Fehler laut abgewiesen. Das ist der Unterschied zwischen Datei und Datenbank, den die Probe zeigen soll.</p>
+<div class="notebook-zelle" id="zelle-55"><p class="kklein">Notebook Zelle 55, Ausführung 25: Neulauf mit allen 180 Zeilen</p><pre><code># Zusätzlich, wie in der Vorlesung: das Befüllen mit allen 180 Zeilen ein 2. Mal ausführen
+try:
+    bestellungen.to_sql("bestellungen", con, if_exists="append", index=False)
+    print("Neulauf: KEIN Fehler")
+except Exception as e:
+    print("Neulauf Fehler:", type(e).__module__ + "." + type(e).__name__ + ":", str(e).splitlines()[-1])
+    print("Ursache:", type(e.__cause__).__name__ + ":", e.__cause__)
+print("Zeilen in bestellungen danach:", con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 55">Neulauf Fehler: pandas.errors.DatabaseError: Execution failed
+Ursache: IntegrityError: UNIQUE constraint failed: bestellungen.bestell_id
+Zeilen in bestellungen danach: 180</pre></div>
+<p>Ergebnis: Auch der Neulauf mit allen 180 Zeilen wird abgewiesen, und die Tabelle behält 180 Zeilen. Mit <code>to_sql</code> kommt der Fehler verpackt an: Die letzte Zeile sagt nur, dass die Ausführung fehlgeschlagen ist (<code>DatabaseError</code>), und den Grund <code>UNIQUE constraint failed</code> nennt erst die Ursache in der Zeile darunter. Das passt zur Aufgabe.</p>
+<figure><a href="../bilder/w02t05-proben.png"><img alt="Ausgeführte Notebook-Zellen 47, 48 und 55 mit den Ausführungsnummern 21, 22 und 25: PK-Probe mit IntegrityError UNIQUE constraint failed bestellungen.bestell_id und danach 180 Zeilen, Fremdschlüssel-Probe mit IntegrityError FOREIGN KEY constraint failed und danach 180 Zeilen, Neulauf mit allen 180 Zeilen als pandas DatabaseError mit der Ursache UNIQUE constraint failed und danach 180 Zeilen" height="1354" src="../bilder/w02t05-proben.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 47, 48 und 55 (im Bild In [21], In [22] und In [25]): beide Proben und der Neulauf werden abgewiesen.</figcaption></figure>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Schritt 4: Kontrollen 1 bis 3</h2><p class="klede">COUNT, WHERE und Summe der Mengen, SQL gegen pandas.</p></div></div>
+<p>Ob etwas angekommen ist, zeigt der Vergleich: Dieselbe Frage muss in SQL und in pandas dieselbe Zahl ergeben. Kontrolle 1 zählt Zeilen, Kontrolle 2 filtert mit <code>WHERE</code>, Kontrolle 3 summiert die Mengen.</p>
+<h3>Kontrolle 1: COUNT je Tabelle</h3>
+<div class="notebook-zelle" id="zelle-59"><p class="kklein">Notebook Zelle 59, Ausführung 26: Zeilen in kunden</p><pre><code>pd.read_sql("SELECT COUNT(*) AS zeilen FROM kunden", con)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">   zeilen
+0      40</pre></div>
+<div class="notebook-zelle" id="zelle-60"><p class="kklein">Notebook Zelle 60, Ausführung 27: Zeilen in produkte</p><pre><code>pd.read_sql("SELECT COUNT(*) AS zeilen FROM produkte", con)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 60">   zeilen
+0      12</pre></div>
+<div class="notebook-zelle" id="zelle-61"><p class="kklein">Notebook Zelle 61, Ausführung 28: Zeilen in bestellungen</p><pre><code>pd.read_sql("SELECT COUNT(*) AS zeilen FROM bestellungen", con)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 61">   zeilen
+0     180</pre></div>
+<div class="notebook-zelle" id="zelle-63"><p class="kklein">Notebook Zelle 63, Ausführung 29: Datenbank gegen len(df)</p><pre><code># Das Kontroll-Query-Ritual: die Zahl aus der Datenbank gegen len(df)
+for tabelle, df in [("kunden", kunden), ("produkte", produkte), ("bestellungen", bestellungen)]:
+    n_sql = con.execute(f"SELECT COUNT(*) FROM {tabelle}").fetchone()[0]
+    print(f"{tabelle}: SQL {n_sql} | pandas {len(df)} | gleich: {n_sql == len(df)}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 63">kunden: SQL 40 | pandas 40 | gleich: True
+produkte: SQL 12 | pandas 12 | gleich: True
+bestellungen: SQL 180 | pandas 180 | gleich: True</pre></div>
+<h3>Kontrolle 2: WHERE ab dem 15. April</h3>
+<h3>Copilot, Runde 3: WHERE und JOIN</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 3, wörtlich (Notebook Zelle 66)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 3"><span class="frage">Gleiche Datenbank, jetzt mit Daten befüllt. Ich will mit SQL Kontrollen machen und jede mit pandas gegenrechnen.
+Erfundene Beispielwerte zur Orientierung:
+produkte: 801, Testprodukt A, Zubehör, 19.9 | 802, Testprodukt B, Audio, 59.0
+bestellungen: 7001, 2026-04-03, 901, 801, 2 | 7002, 2026-04-20, 902, 802, 1 | 7003, 2026-04-21, 901, 801, 1
+Aufgabe:
+1. Wie viele Bestellungen gibt es ab dem 15. April 2026? SQL mit WHERE, dazu dieselbe Frage in pandas.
+2. Wie viel Umsatz macht jede Produktkategorie (Menge mal preis_eur), die umsatzstärkste zuerst, und wie hoch ist der Umsatz insgesamt? SQL mit JOIN, dazu die Gegenprobe in pandas mit merge und auf 2 Nachkommastellen gerundet.
+Erwartet für meine 3 erfundenen Zeilen: ab dem 15. April 2 Bestellungen, Umsatz Zubehör 59.7 und Audio 59.0, insgesamt 118.7.
+Die Daten stehen in der Datenbank über die Verbindung con, in pandas in den DataFrames bestellungen und produkte.
+Gib mir den Code, je Abfrage eine eigene Zelle, mit einem kurzen Text davor. Verändere sonst nichts.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 3, wörtlich, noch ungeprüft</span>
+<p>Beide Kontrollen laufen als eigene Zelle, jeweils mit SQL und pandas-Gegenprobe. <code>datum</code> liegt als ISO-Text vor, deshalb funktioniert der Vergleich <code>&gt;= '2026-04-15'</code> in SQL auch als Textvergleich. In pandas wandle ich die Spalte in ein Datum um, ohne das DataFrame zu verändern.</p>
+<p><strong>Zelle 1: Bestellungen ab 15. April 2026</strong></p>
+<pre><code class="language-python">import pandas as pd
+
+sql_n = con.execute(
+    "SELECT COUNT(*) FROM bestellungen WHERE datum &gt;= '2026-04-15'"
+).fetchone()[0]
+
+pd_n = int((pd.to_datetime(bestellungen["datum"]) &gt;= "2026-04-15").sum())
+
+print("Bestellungen ab 2026-04-15 | SQL:", sql_n, "| pandas:", pd_n, "| gleich:", sql_n == pd_n)
+</code></pre>
+<p><strong>Zelle 2: Umsatz je Kategorie und gesamt</strong></p>
+<pre><code class="language-python"># SQL
+sql_df = pd.read_sql_query("""
+    SELECT p.kategorie,
+           ROUND(SUM(b.menge * p.preis_eur), 2) AS umsatz
+    FROM bestellungen AS b
+    JOIN produkte AS p ON p.produkt_id = b.produkt_id
+    GROUP BY p.kategorie
+    ORDER BY umsatz DESC, p.kategorie
+""", con)
+sql_total = con.execute("""
+    SELECT ROUND(SUM(b.menge * p.preis_eur), 2)
+    FROM bestellungen AS b
+    JOIN produkte AS p ON p.produkt_id = b.produkt_id
+""").fetchone()[0]
+
+# pandas
+m = bestellungen.merge(produkte, on="produkt_id")
+m["umsatz"] = m["menge"] * m["preis_eur"]
+pd_df = (m.groupby("kategorie", as_index=False)["umsatz"].sum()
+           .sort_values(["umsatz", "kategorie"], ascending=[False, True])
+           .round(2)
+           .reset_index(drop=True))
+pd_total = round(float(m["umsatz"].sum()), 2)
+
+print("SQL:\n", sql_df.to_string(index=False), "\nGesamt:", sql_total)
+print("pandas:\n", pd_df.to_string(index=False), "\nGesamt:", pd_total)
+
+gleich = (list(zip(sql_df["kategorie"], sql_df["umsatz"].round(2)))
+          == list(zip(pd_df["kategorie"], pd_df["umsatz"])))
+print("Kategorien gleich:", gleich, "| Gesamt gleich:", sql_total == pd_total)
+</code></pre>
+<p>Hinweise:</p>
+<ul>
+<li>Bei deinen 3 Beispielzeilen ergeben sich 2 Bestellungen ab dem 15. April, Zubehör 59.7, Audio 59.0 und insgesamt 118.7. Das habe ich nachgerechnet, aber nicht ausgeführt.</li>
+<li>Der <code>JOIN</code> ist ein <code>INNER JOIN</code>, ebenso das <code>merge</code> in pandas. Dank der Fremdschlüssel fällt keine Bestellung heraus.</li>
+<li>Bei gleichem Umsatz sortiere ich in beiden Varianten zusätzlich nach Kategorie, damit die Reihenfolge übereinstimmt.</li>
+<li>Es wurden keine Daten verändert, die Zellen lesen nur.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-68"><p class="kklein">Notebook Zelle 68, Ausführung 30: Aussagen an 3 erfundenen Zeilen und an den echten Tabellen prüfen</p><pre><code># Prüfung der Aussagen aus Antwort 3: erst an den 3 erfundenen Zeilen aus dem Prompt (Wegwerf-Datenbank), dann an den echten Tabellen
+t = sqlite3.connect(":memory:")
+t.execute("PRAGMA foreign_keys = ON")
+for sql in (SQL_KUNDEN, SQL_PRODUKTE, SQL_BESTELLUNGEN):
+    t.execute(sql)
+t.executemany("INSERT INTO kunden VALUES (?, ?, ?, ?)", [(901, "Testperson A", "Teststadt", "DE"), (902, "Testperson B", "Musterdorf", "AT")])
+t.executemany("INSERT INTO produkte VALUES (?, ?, ?, ?)", [(801, "Testprodukt A", "Zubehör", 19.9), (802, "Testprodukt B", "Audio", 59.0)])
+t.executemany("INSERT INTO bestellungen VALUES (?, ?, ?, ?, ?)", [(7001, "2026-04-03", 901, 801, 2), (7002, "2026-04-20", 902, 802, 1), (7003, "2026-04-21", 901, 801, 1)])
+ab = t.execute("SELECT COUNT(*) FROM bestellungen WHERE datum &gt;= '2026-04-15'").fetchone()[0]
+je_kategorie = t.execute("""
+    SELECT p.kategorie, ROUND(SUM(b.menge * p.preis_eur), 2) AS umsatz
+    FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id
+    GROUP BY p.kategorie ORDER BY umsatz DESC, p.kategorie""").fetchall()
+gesamt_erfunden = t.execute("SELECT ROUND(SUM(b.menge * p.preis_eur), 2) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0]
+t.close()
+print("3 erfundene Zeilen: ab 15.04.:", ab, "| je Kategorie:", je_kategorie, "| gesamt:", gesamt_erfunden)
+print("Erwartung des Copilot (2 | Zubehör 59.7 und Audio 59.0 | 118.7) eingetroffen:", ab == 2 and dict(je_kategorie) == {"Zubehör": 59.7, "Audio": 59.0} and gesamt_erfunden == 118.7)
+
+# an den echten Tabellen
+join_zeilen = con.execute("SELECT COUNT(*) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0]
+print("Zeilen des JOIN an den echten Tabellen:", join_zeilen, "von", len(bestellungen), "Bestellungen")
+ohne_format = pd.to_datetime(bestellungen["datum"])
+mit_format = pd.to_datetime(bestellungen["datum"], format="%Y-%m-%d")
+print("to_datetime ohne und mit festem format gleich:", ohne_format.equals(mit_format), "| Datentyp:", mit_format.dtype)
+summe_roh = float((verbunden["menge"] * verbunden["preis_eur"]).sum())
+print("Gesamtumsatz in pandas ohne Runden:", summe_roh, "| gerundet:", round(summe_roh, 2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">3 erfundene Zeilen: ab 15.04.: 2 | je Kategorie: [('Zubehör', 59.7), ('Audio', 59.0)] | gesamt: 118.7
+Erwartung des Copilot (2 | Zubehör 59.7 und Audio 59.0 | 118.7) eingetroffen: True
+Zeilen des JOIN an den echten Tabellen: 180 von 180 Bestellungen
+to_datetime ohne und mit festem format gleich: True | Datentyp: datetime64[us]
+Gesamtumsatz in pandas ohne Runden: 40325.100000000006 | gerundet: 40325.1</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 3 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei den 3 erfundenen Zeilen ergeben sich 2 Bestellungen ab dem 15. April, Zubehör <code>59.7</code>, Audio <code>59.0</code> und insgesamt <code>118.7</code>.</th>
+<td data-label="Umfang">an 3 erfundenen Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, in einer Wegwerf-Datenbank mit denselben 3 Tabellen nachgerechnet (der Copilot hatte angegeben, es nur nachgerechnet und nicht ausgeführt zu haben).</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Der <code>JOIN</code> ist ein <code>INNER JOIN</code>, und dank der Fremdschlüssel fällt keine Bestellung heraus.</th>
+<td data-label="Umfang">an allen 180 Bestellungen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt für diese Datenbank: 180 Zeilen im JOIN bei 180 Bestellungen. Es gilt, weil <code>produkt_id</code> ein Pflichtfeld mit Fremdschlüssel ist und die Prüfung beim Einfügen eingeschaltet war.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>pd.to_datetime(bestellungen["datum"])</code> wandelt das Datum um, ohne das DataFrame zu verändern.</th>
+<td data-label="Umfang">an allen 180 Zeilen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, ergibt hier dasselbe wie mit festem Format. Aber der Aufruf rät das Format. Die Spalte ist ISO-Text, deshalb ist es hier ungefährlich, die Hausregel bleibt: ein festes <code>format</code> nennen. Angepasst.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Bei gleichem Umsatz wird in beiden Varianten nach der Kategorie sortiert.</th>
+<td data-label="Umfang">an 4 Kategorien</td>
+<td data-label="Ergebnis der Prüfung">Stimmt, ist aber hier ohne Wirkung: Die 4 Umsätze sind verschieden. Übernommen, weil es bei einer neuen Lieferung nötig werden kann.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row"><code>sql_total == pd_total</code> vergleicht die Gesamtsummen.</th>
+<td data-label="Umfang">an 1 Zahl</td>
+<td data-label="Ergebnis der Prüfung">Gleich nach dem Runden auf 2 Nachkommastellen (<code>40325.1</code> in beiden). Ohne Runden ergibt pandas <code>40325.100000000006</code>: Kommazahlen vergleicht man nur gerundet oder mit Toleranz. Übernommen.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entscheidung:</strong> Übernommen sind beide Zellen mit dem <code>JOIN</code>, dem <code>WHERE</code> und der Gegenprobe. Angepasst ist <code>pd.to_datetime</code> (mit festem <code>format</code>). Gestrichen wurde nichts. Die Vorschläge des Copilot sind hier alle richtig gewesen; geprüft wurde jede Aussage trotzdem an den Zahlen.</p>
+<div class="notebook-zelle" id="zelle-70"><p class="kklein">Notebook Zelle 70, Ausführung 31: Bestellungen ab dem 15.04.2026, SQL und pandas</p><pre><code># Kontrolle 2: Bestellungen ab dem 15. April, SQL und pandas (Code aus Antwort 3, pd.to_datetime mit festem Format)
+import pandas as pd
+
+sql_n = con.execute(
+    "SELECT COUNT(*) FROM bestellungen WHERE datum &gt;= '2026-04-15'"
+).fetchone()[0]
+
+pd_n = int((pd.to_datetime(bestellungen["datum"], format="%Y-%m-%d") &gt;= "2026-04-15").sum())
+
+print("Bestellungen ab 2026-04-15 | SQL:", sql_n, "| pandas:", pd_n, "| gleich:", sql_n == pd_n)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 70">Bestellungen ab 2026-04-15 | SQL: 100 | pandas: 100 | gleich: True</pre></div>
+<div class="notebook-zelle" id="zelle-72"><p class="kklein">Notebook Zelle 72, Ausführung 32: Beleg zur Typwahl: ein Datum als TEXT sortiert richtig</p><pre><code># Beleg zur Typwahl in Schritt 2: ein Datum als TEXT sortiert und vergleicht richtig
+texte = [r[0] for r in con.execute("SELECT datum FROM bestellungen ORDER BY datum")]
+daten = pd.to_datetime(pd.Series(texte), format="%Y-%m-%d")
+print("Die Textreihenfolge ist auch die zeitliche Reihenfolge:", daten.is_monotonic_increasing, "| früheste", texte[0], "| späteste", texte[-1])
+vergleich_sql = con.execute("SELECT COUNT(*) FROM bestellungen WHERE datum BETWEEN '2026-04-10' AND '2026-04-20'").fetchone()[0]
+vergleich_pd = int(bestellungen["datum"].pipe(pd.to_datetime, format="%Y-%m-%d").between("2026-04-10", "2026-04-20").sum())
+print("Bestellungen vom 10. bis 20.04.2026: SQL", vergleich_sql, "| pandas", vergleich_pd, "| gleich:", vergleich_sql == vergleich_pd)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 72">Die Textreihenfolge ist auch die zeitliche Reihenfolge: True | früheste 2026-04-01 | späteste 2026-04-30
+Bestellungen vom 10. bis 20.04.2026: SQL 53 | pandas 53 | gleich: True</pre></div>
+<h3>Kontrolle 3: Summe der Mengen</h3>
+<div class="notebook-zelle" id="zelle-74"><p class="kklein">Notebook Zelle 74, Ausführung 33: SUM(menge) in SQL</p><pre><code># Kontrolle 3, SQL: die Summe der Spalte menge (eigener Code, kein Vorschlag des Copilot)
+summe_sql = con.execute("SELECT SUM(menge) FROM bestellungen").fetchone()[0]
+print("Summe der Mengen in SQL:", summe_sql)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 74">Summe der Mengen in SQL: 441</pre></div>
+<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 34: dieselbe Summe in pandas</p><pre><code># Kontrolle 3, pandas: dieselbe Summe aus dem DataFrame (eigener Code)
+summe_pandas = int(bestellungen["menge"].sum())
+print("Summe der Mengen in pandas:", summe_pandas)
+print("SQL gleich pandas:", summe_sql == summe_pandas, "| gleich der Zahl aus Schritt 1:", summe_sql == menge_summe_vorher)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">Summe der Mengen in pandas: 441
+SQL gleich pandas: True | gleich der Zahl aus Schritt 1: True</pre></div>
+<p>Ergebnis: Die Summe der Mengen ist 441, in SQL und in pandas dieselbe Zahl und gleich der Zahl aus Schritt 1.</p>
+<figure><a href="../bilder/w02t05-kontrollen.png"><img alt="Ausgeführte Notebook-Zellen 70, 74 und 75 mit den Ausführungsnummern 31, 33 und 34: Bestellungen ab 2026-04-15 in SQL 100 und in pandas 100, Summe der Mengen in SQL 441 und in pandas 441, SQL gleich pandas True und gleich der Zahl aus Schritt 1 True" height="810" src="../bilder/w02t05-kontrollen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 70, 74 und 75 (im Bild In [31], In [33] und In [34]): 100 gleich 100 und 441 gleich 441.</figcaption></figure>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Kontrolle 4: Prüfsumme je Tabelle</h2><p class="klede">4 Läufe, 3 gleiche Prüfsummen.</p></div></div>
+<p>Die Datei <code>shop.db</code> taugt kaum als Beweisstück, weil SQLite neben dem Inhalt auch Verwaltungsdaten und die Belegung der Seiten speichert. Darum wird je Tabelle ein sortierter Export gebildet (<code>ORDER BY</code> Primärschlüssel, Zeilenende <code>\n</code>, UTF-8, <code>preis_eur</code> mit 2 Nachkommastellen) und von ihm die SHA-256. Das geschieht in 2 Läufen, und jeder baut die Datenbank ab <code>sqlite3.connect</code> neu. Gleiche Prüfsummen belegen gleiche Bytes, aber nicht, dass der Inhalt stimmt: Das belegen die Kontrollen 1 bis 3 und der Vergleich mit den Quelldateien.</p>
+<h3>Copilot, Runde 4: Prüfsumme je Tabelle</h3>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 4, wörtlich (Notebook Zelle 79)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 4"><span class="frage">Gleiche Datenbank mit 3 Tabellen. Ich will belegen, dass ein zweiter Lauf, der die Datenbank von Null neu baut, dieselben Daten ergibt wie der erste. Eine Prüfsumme über die Datei shop.db halte ich für schwach, weil eine SQLite-Datei interne Seitenbelegung enthält.
+Aufgabe: Je Tabelle (kunden, produkte, bestellungen) den ganzen Inhalt exportieren und eine SHA-256-Prüfsumme bilden, die bei jedem Lauf gleich ist. Die Zeilen sollen nach dem Primärschlüssel sortiert sein (kunde_id, produkt_id, bestell_id). Das Zeilenende soll überall \n sein, die Kodierung UTF-8, preis_eur mit 2 Nachkommastellen.
+Gib mir eine Funktion, die zu einer Verbindung con je Tabelle die Prüfsumme zurückgibt, und die print-Zeilen, die 2 Läufe vergleichen. Dazu eine Zeile, die die Prüfsumme der Datei shop.db zusätzlich ausgibt.
+Erwartet: Bei 2 Läufen auf frisch gebauten Datenbanken sind die 3 Prüfsummen je Lauf gleich.
+Gib mir den Code, mit einem kurzen Text davor. Verändere sonst nichts.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 4, wörtlich, noch ungeprüft</span>
+<p>Die Funktion liest jede Tabelle mit <code>ORDER BY</code> auf den Primärschlüssel und schreibt sie als CSV mit Kopfzeile in einen Textpuffer. Das Zeilenende ist fest <code>\n</code>, die Kodierung ist UTF-8, und <code>preis_eur</code> wird als <code>f"{v:.2f}"</code> formatiert. Der SHA-256 läuft über genau diese Bytes, nicht über die Datei. Damit hängt er nur vom Inhalt ab, nicht von der Seitenbelegung.</p>
+<p><strong>Zelle 1: Funktion</strong></p>
+<pre><code class="language-python">import csv
+import hashlib
+import io
+
+PK = {"kunden": "kunde_id", "produkte": "produkt_id", "bestellungen": "bestell_id"}
+
+def tabellen_pruefsummen(con):
+    """Gibt {tabelle: sha256-hex} zurück, berechnet über den sortierten Inhalt."""
+    ergebnis = {}
+    for tabelle, pk in PK.items():
+        cur = con.execute(f"SELECT * FROM {tabelle} ORDER BY {pk}")
+        spalten = [d[0] for d in cur.description]
+        puffer = io.StringIO(newline="")
+        w = csv.writer(puffer, lineterminator="\n")
+        w.writerow(spalten)
+        for zeile in cur:
+            w.writerow([f"{v:.2f}" if s == "preis_eur" else v
+                        for s, v in zip(spalten, zeile)])
+        ergebnis[tabelle] = hashlib.sha256(puffer.getvalue().encode("utf-8")).hexdigest()
+    return ergebnis
+</code></pre>
+<p><strong>Zelle 2: Vergleich zweier Läufe plus Dateisumme</strong></p>
+<pre><code class="language-python"># con_lauf1 = Verbindung nach dem ersten Aufbau, con_lauf2 = nach dem zweiten Aufbau von Null
+p1 = tabellen_pruefsummen(con_lauf1)
+p2 = tabellen_pruefsummen(con_lauf2)
+
+for t in PK:
+    print(f"{t:13} Lauf 1: {p1[t]}\n{'':13} Lauf 2: {p2[t]}\n{'':13} gleich: {p1[t] == p2[t]}")
+print("Alle 3 gleich:", p1 == p2)
+
+with open("shop.db", "rb") as f:
+    print("shop.db (Dateisumme, nur zur Info):", hashlib.file_digest(f, "sha256").hexdigest())
+</code></pre>
+<p>Hinweise:</p>
+<ul>
+<li>Die Namen <code>con_lauf1</code> und <code>con_lauf2</code> habe ich frei gewählt, bitte durch deine Verbindungen ersetzen. Baust du beide Läufe nacheinander in dieselbe Datei <code>shop.db</code>, kopiere die Summen von Lauf 1 vorher in eine Variable, bevor du neu baust. Eine geschlossene oder gelöschte Datenbank lässt sich nicht mehr abfragen.</li>
+<li>Die Dateisumme der Zeile am Ende gehört zum Stand der Datei beim Aufruf. Um sie zwischen den Läufen zu vergleichen, gib sie nach jedem Lauf aus. Sie kann trotz gleichem Inhalt abweichen und taugt deshalb nicht als Beleg.</li>
+<li>Die Zeilen sind durch den eindeutigen Primärschlüssel eindeutig sortiert. Die Summe ist daher unabhängig von der Einfügereihenfolge.</li>
+<li>Ein Wert mit Komma, Anführungszeichen oder Zeilenumbruch wird vom <code>csv</code>-Modul immer gleich maskiert, die Summe bleibt also stabil.</li>
+<li>Ich habe nichts ausgeführt und nichts verändert.</li>
+</ul>
+</div>
+<div class="notebook-zelle" id="zelle-81"><p class="kklein">Notebook Zelle 81, Ausführung 35: Funktion aus Antwort 4</p><pre><code># Die Funktion aus Antwort 4, wörtlich
+import csv
+import hashlib
+import io
+
+PK = {"kunden": "kunde_id", "produkte": "produkt_id", "bestellungen": "bestell_id"}
+
+def tabellen_pruefsummen(con):
+    """Gibt {tabelle: sha256-hex} zurück, berechnet über den sortierten Inhalt."""
+    ergebnis = {}
+    for tabelle, pk in PK.items():
+        cur = con.execute(f"SELECT * FROM {tabelle} ORDER BY {pk}")
+        spalten = [d[0] for d in cur.description]
+        puffer = io.StringIO(newline="")
+        w = csv.writer(puffer, lineterminator="\n")
+        w.writerow(spalten)
+        for zeile in cur:
+            w.writerow([f"{v:.2f}" if s == "preis_eur" else v
+                        for s, v in zip(spalten, zeile)])
+        ergebnis[tabelle] = hashlib.sha256(puffer.getvalue().encode("utf-8")).hexdigest()
+    return ergebnis</code></pre></div>
+<div class="notebook-zelle" id="zelle-82"><p class="kklein">Notebook Zelle 82, Ausführung 36: Lauf 2 im frischen Ordner, beide Läufe vergleichen</p><pre><code># Lauf 2: die Datenbank in einem frischen, leeren Ordner von Null neu bauen, ohne die Proben
+import shutil
+import tempfile
+
+
+def lauf_in_frischem_ordner(csv_pfade: list[Path]) -&gt; tuple[dict[str, str], str, list[int]]:
+    """Baut die Datenbank in einem neuen, leeren Ordner ab sqlite3.connect und gibt (Prüfsummen je Tabelle, Dateisumme, geschriebene Zeilen) zurück."""
+    with tempfile.TemporaryDirectory(prefix="von_null_") as ordner:
+        ziel = Path(ordner)
+        for p in csv_pfade:
+            shutil.copy2(p, ziel / p.name)
+        if not all((ziel / d).is_file() for d in DATEIEN):
+            raise FileNotFoundError("Im frischen Ordner fehlt eine der 3 CSV-Dateien")
+        k_pfad = ziel / "kunden_clean.csv" if (ziel / "kunden_clean.csv").is_file() else None
+        pr_pfad = ziel / "produkte_clean.csv" if (ziel / "produkte_clean.csv").is_file() else None
+        b_pfad = ziel / "bestellungen_clean.csv" if (ziel / "bestellungen_clean.csv").is_file() else None
+        k = pd.read_csv(k_pfad)
+        pr = pd.read_csv(pr_pfad)
+        b = pd.read_csv(b_pfad)
+        db = ziel / "shop.db"
+        c = sqlite3.connect(db)
+        c.execute("PRAGMA foreign_keys = ON")
+        for sql in (SQL_KUNDEN, SQL_PRODUKTE, SQL_BESTELLUNGEN):
+            c.execute(sql)
+        zeilen = [k.to_sql("kunden", c, if_exists="append", index=False),
+                  pr.to_sql("produkte", c, if_exists="append", index=False),
+                  b.to_sql("bestellungen", c, if_exists="append", index=False)]
+        c.commit()
+        summen = tabellen_pruefsummen(c)
+        c.close()
+        datei = hashlib.sha256(db.read_bytes()).hexdigest()
+    return summen, datei, zeilen
+
+
+con.commit()
+lauf1 = tabellen_pruefsummen(con)
+datei1 = hashlib.sha256(Path("shop.db").read_bytes()).hexdigest()
+lauf2, datei2, zeilen2 = lauf_in_frischem_ordner(list(PFAD.values()))
+print("Lauf 2 hat geschrieben:", zeilen2, "Zeilen")
+for t in PK:
+    print(f"{t:13} Lauf 1: {lauf1[t]}\n{'':13} Lauf 2: {lauf2[t]}\n{'':13} gleich: {lauf1[t] == lauf2[t]}")
+print("Alle 3 Prüfsummen gleich:", lauf1 == lauf2)
+print("shop.db als Datei, nur zusätzlich gemessen: Lauf 1", datei1, "| Lauf 2", datei2, "| gleich:", datei1 == datei2)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 82">Lauf 2 hat geschrieben: [40, 12, 180] Zeilen
+kunden        Lauf 1: 8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50
+              Lauf 2: 8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50
+              gleich: True
+produkte      Lauf 1: 790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944
+              Lauf 2: 790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944
+              gleich: True
+bestellungen  Lauf 1: b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8
+              Lauf 2: b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8
+              gleich: True
+Alle 3 Prüfsummen gleich: True
+shop.db als Datei, nur zusätzlich gemessen: Lauf 1 960718d30a2cba062c8a71f48b277b7f11c0d544547bc85a2875f37db214af02 | Lauf 2 960718d30a2cba062c8a71f48b277b7f11c0d544547bc85a2875f37db214af02 | gleich: True</pre></div>
+<div class="notebook-zelle" id="zelle-83"><p class="kklein">Notebook Zelle 83, Ausführung 37: Export gegen die Quelldateien, Rückweg mit read_sql</p><pre><code># Zusatzbefund: die Prüfsumme je Tabelle gegen die SHA-256 der Quelldateien aus Schritt 1
+quelle_je_tabelle = {"kunden": "kunden_clean.csv", "produkte": "produkte_clean.csv", "bestellungen": "bestellungen_clean.csv"}
+for t, datei in quelle_je_tabelle.items():
+    print(f"{t:13} Export gleich der Quelldatei {datei}: {lauf1[t] == quelle_vorher[datei]}")
+
+# Der Rückweg: die Tabellen mit read_sql zurücklesen und mit den DataFrames vom Anfang vergleichen
+rueckweg = {}
+for t, df, pk_spalte in [("kunden", kunden, "kunde_id"), ("produkte", produkte, "produkt_id"), ("bestellungen", bestellungen, "bestell_id")]:
+    zurueck = pd.read_sql(f"SELECT * FROM {t} ORDER BY {pk_spalte}", con)
+    rueckweg[t] = bool(zurueck.equals(df) and (zurueck.dtypes.astype(str) == df.dtypes.astype(str)).all())
+    print(f"{t:13} zurückgelesen {zurueck.shape} | Inhalt und Datentypen gleich dem DataFrame vom Anfang: {rueckweg[t]}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 83">kunden        Export gleich der Quelldatei kunden_clean.csv: True
+produkte      Export gleich der Quelldatei produkte_clean.csv: True
+bestellungen  Export gleich der Quelldatei bestellungen_clean.csv: True
+kunden        zurückgelesen (40, 4) | Inhalt und Datentypen gleich dem DataFrame vom Anfang: True
+produkte      zurückgelesen (12, 4) | Inhalt und Datentypen gleich dem DataFrame vom Anfang: True
+bestellungen  zurückgelesen (180, 5) | Inhalt und Datentypen gleich dem DataFrame vom Anfang: True</pre></div>
+<div class="notebook-zelle" id="zelle-84"><p class="kklein">Notebook Zelle 84, Ausführung 38: Prüfer-Probe: findet die Prüfsumme einen Fehler?</p><pre><code># Prüfung der Aussagen aus Antwort 4 und Prüfer-Probe: die Prüfsumme muss Fehler finden können (Wegwerf-Datenbanken im Arbeitsspeicher)
+def hashes_aus(k: pd.DataFrame, pr: pd.DataFrame, b: pd.DataFrame) -&gt; dict[str, str]:
+    c = sqlite3.connect(":memory:")
+    c.execute("PRAGMA foreign_keys = ON")
+    for sql in (SQL_KUNDEN, SQL_PRODUKTE, SQL_BESTELLUNGEN):
+        c.execute(sql)
+    k.to_sql("kunden", c, if_exists="append", index=False)
+    pr.to_sql("produkte", c, if_exists="append", index=False)
+    b.to_sql("bestellungen", c, if_exists="append", index=False)
+    summen = tabellen_pruefsummen(c)
+    c.close()
+    return summen
+
+
+def verschieden(a: dict[str, str], b: dict[str, str]) -&gt; list[str]:
+    return [t for t in PK if a[t] != b[t]]
+
+
+normal = hashes_aus(kunden, produkte, bestellungen)
+print("Die Funktion auf den echten Daten gleich Lauf 1:", normal == lauf1)
+print("Gemischte Einfügereihenfolge, Tabellen mit anderer Prüfsumme:", verschieden(normal, hashes_aus(kunden.sample(frac=1, random_state=1), produkte.sample(frac=1, random_state=1), bestellungen.sample(frac=1, random_state=1))))
+b_fehler = bestellungen.copy()
+b_fehler.loc[0, "menge"] += 1
+print("1 Menge um 1 erhöht, Tabellen mit anderer Prüfsumme:", verschieden(normal, hashes_aus(kunden, produkte, b_fehler)))
+p_fehler = produkte.copy()
+p_fehler.loc[0, "preis_eur"] += 0.01
+print("1 Preis um 0,01 Euro erhöht, Tabellen mit anderer Prüfsumme:", verschieden(normal, hashes_aus(kunden, p_fehler, bestellungen)))
+print("1 Bestellung weniger, Tabellen mit anderer Prüfsumme:", verschieden(normal, hashes_aus(kunden, produkte, bestellungen.iloc[1:])))
+k_fehler = kunden.copy()
+k_fehler.loc[0, "ort"] = "Teststadt"
+print("1 Ort geändert, Tabellen mit anderer Prüfsumme:", verschieden(normal, hashes_aus(k_fehler, produkte, bestellungen)))
+k_komma = kunden.copy()
+k_komma.loc[0, "ort"] = 'Test, "Stadt"'
+print("Ort mit Komma und Anführungszeichen, 2 Läufe gleich:", hashes_aus(k_komma, produkte, bestellungen) == hashes_aus(k_komma, produkte, bestellungen), "| anders als ohne:", verschieden(normal, hashes_aus(k_komma, produkte, bestellungen)))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 84">Die Funktion auf den echten Daten gleich Lauf 1: True
+Gemischte Einfügereihenfolge, Tabellen mit anderer Prüfsumme: []
+1 Menge um 1 erhöht, Tabellen mit anderer Prüfsumme: ['bestellungen']
+1 Preis um 0,01 Euro erhöht, Tabellen mit anderer Prüfsumme: ['produkte']
+1 Bestellung weniger, Tabellen mit anderer Prüfsumme: ['bestellungen']
+1 Ort geändert, Tabellen mit anderer Prüfsumme: ['kunden']
+Ort mit Komma und Anführungszeichen, 2 Läufe gleich: True | anders als ohne: ['kunden']</pre></div>
+<div aria-label="Aussagen des Copilot in Runde 4 und Prüfung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">These des Copilot</th>
+<th scope="col">Umfang</th>
+<th scope="col">Ergebnis der Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Prüfsumme hängt nur vom Inhalt ab, nicht von der Seitenbelegung.</th>
+<td data-label="Umfang">an 3 Tabellen, 2 Läufe</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Lauf 1 und Lauf 2 haben je Tabelle dieselbe Prüfsumme, auch mit gemischter Einfügereihenfolge.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Zeilen sind durch den Primärschlüssel eindeutig sortiert, die Summe ist unabhängig von der Einfügereihenfolge.</th>
+<td data-label="Umfang">an 3 Tabellen</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: Mit gemischter Reihenfolge ergibt sich keine andere Prüfsumme (leere Liste).</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Ein Wert mit Komma oder Anführungszeichen wird vom <code>csv</code>-Modul immer gleich maskiert, die Summe bleibt stabil.</th>
+<td data-label="Umfang">an 1 Wert</td>
+<td data-label="Ergebnis der Prüfung">Stimmt: 2 Läufe mit einem Ort mit Komma und Anführungszeichen sind gleich, und der Wert verändert die Prüfsumme von <code>kunden</code>.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Dateisumme von <code>shop.db</code> kann trotz gleichem Inhalt abweichen und taugt deshalb nicht als Beleg.</th>
+<td data-label="Umfang">an 2 Läufen</td>
+<td data-label="Ergebnis der Prüfung">Nicht widerlegt, aber hier nicht eingetreten: Lauf 1 und Lauf 2 haben dieselbe Dateisumme (gemessen auf diesem Rechner mit SQLite 3.50.4, nicht als Beweis benutzt). Als Beleg dient der Export, wie in der Aufgabe festgelegt.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Die Namen <code>con_lauf1</code> und <code>con_lauf2</code> sind frei gewählt.</th>
+<td data-label="Umfang">Hinweis</td>
+<td data-label="Ergebnis der Prüfung">Übernommen als Idee: Die Summen von Lauf 1 stehen vor dem Neubau in einer Variablen (<code>lauf1</code>), Lauf 2 läuft in einem frischen Ordner und braucht keine 2. Verbindung auf dieselbe Datei.</td>
+</tr>
+<tr>
+<th data-label="These des Copilot" scope="row">Keine Aussage des Copilot, sondern die eigene Prüfer-Probe: Findet die Prüfsumme einen Fehler?</th>
+<td data-label="Umfang">an 4 absichtlichen Fehlern</td>
+<td data-label="Ergebnis der Prüfung">Ja: Jede absichtliche Änderung (1 Menge, 1 Preis, 1 Ort, 1 Zeile weniger) ändert genau die Prüfsumme der betroffenen Tabelle und keine andere. Die Probe belegt, dass die Prüfsumme richtig und falsch unterscheiden kann.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Zusatzbefund (nicht vom Copilot):</strong> Der Export jeder Tabelle ist Byte für Byte gleich der Quelldatei, die Prüfsumme je Tabelle ist also die SHA-256 der Quelldatei. Auch der Rückweg mit <code>read_sql</code> ergibt Inhalt und Datentypen der DataFrames vom Anfang. Der Weg CSV, Datenbank, Export und zurück hat nichts verändert.</p>
+<p><strong>Entscheidung:</strong> Übernommen ist die Funktion unverändert, sie ist Lauf 1. Lauf 2 baut die Datenbank im frischen Ordner, deshalb ist die Funktion <code>lauf_in_frischem_ordner</code> eigener Code. Gestrichen wurde nichts.</p>
+<h3>Läufe 3 und 4 in 2 weiteren frischen Ordnern</h3>
+<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 43: 2 weitere Läufe, je 1 neuer leerer Ordner</p><pre><code>lauf3, datei3, zeilen3 = lauf_in_frischem_ordner(list(PFAD.values()))
+lauf4, datei4, zeilen4 = lauf_in_frischem_ordner(list(PFAD.values()))
+print("Lauf 3 und Lauf 4 haben geschrieben:", zeilen3, zeilen4, "Zeilen")
+for t in PK:
+    print(f"{t:13} Lauf 3: {lauf3[t]}\n{'':13} Lauf 4: {lauf4[t]}")
+print("Lauf 3 und Lauf 4 gleich:", lauf3 == lauf4, "| gleich Lauf 1 und Lauf 2:", lauf3 == lauf1 == lauf2)
+print("Dateisummen von shop.db gleich:", datei1 == datei2 == datei3 == datei4, "(nur gemessen, nicht als Beleg)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 97">Lauf 3 und Lauf 4 haben geschrieben: [40, 12, 180] [40, 12, 180] Zeilen
+kunden        Lauf 3: 8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50
+              Lauf 4: 8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50
+produkte      Lauf 3: 790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944
+              Lauf 4: 790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944
+bestellungen  Lauf 3: b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8
+              Lauf 4: b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8
+Lauf 3 und Lauf 4 gleich: True | gleich Lauf 1 und Lauf 2: True
+Dateisummen von shop.db gleich: True (nur gemessen, nicht als Beleg)</pre></div>
+<p>Ergebnis: Auch in 2 getrennten, neuen Ordnern entstehen dieselben 3 Prüfsummen wie in Lauf 1 und Lauf 2, und sie sind gleich den SHA-256 der Quelldateien. Die Daten der Datenbank hängen damit weder vom Ordner noch vom Zeitpunkt noch davon ab, ob die abgewiesene PK-Probe vorher lief.</p>
+<figure><a href="../bilder/w02t05-pruefsumme.png"><img alt="Ausgeführte Notebook-Zellen 82 und 97 mit den Ausführungsnummern 36 und 43: je Tabelle Lauf 1 gleich Lauf 2 mit den Prüfsummen 8d7a18d5 für kunden, 790a5b1e für produkte und b8868cdb für bestellungen, alle 3 gleich True, shop.db als Datei in beiden Läufen gleich, Lauf 3 und Lauf 4 gleich und gleich Lauf 1 und Lauf 2" height="2162" src="../bilder/w02t05-pruefsumme.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 82 und 97 (im Bild In [36] und In [43]): 4 Läufe, dieselben 3 Prüfsummen.</figcaption></figure>
+<h3>Protokoll des Umzugs</h3>
+<div aria-label="Protokoll der Kontrollen, SQL gegen pandas" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Kontrolle</th>
+<th scope="col">Datenbank (SQL), bei Prüfsummen Lauf 1</th>
+<th scope="col">pandas, bei Prüfsummen Lauf 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Kontrolle" scope="row">Zeilen in <code>kunden</code></th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1">40</td>
+<td data-label="pandas, bei Prüfsummen Lauf 2">40</td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Zeilen in <code>produkte</code></th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1">12</td>
+<td data-label="pandas, bei Prüfsummen Lauf 2">12</td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Zeilen in <code>bestellungen</code></th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1">180</td>
+<td data-label="pandas, bei Prüfsummen Lauf 2">180</td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Bestellungen ab dem 15. April</th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1">100</td>
+<td data-label="pandas, bei Prüfsummen Lauf 2">100</td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Summe der Mengen</th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1">441</td>
+<td data-label="pandas, bei Prüfsummen Lauf 2">441</td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Prüfsumme Export <code>kunden</code>, Lauf 1 und Lauf 2</th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1"><code>8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50</code></td>
+<td data-label="pandas, bei Prüfsummen Lauf 2"><code>8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50</code></td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Prüfsumme Export <code>produkte</code>, Lauf 1 und Lauf 2</th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1"><code>790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944</code></td>
+<td data-label="pandas, bei Prüfsummen Lauf 2"><code>790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944</code></td>
+</tr>
+<tr>
+<th data-label="Kontrolle" scope="row">Prüfsumme Export <code>bestellungen</code>, Lauf 1 und Lauf 2</th>
+<td data-label="Datenbank (SQL), bei Prüfsummen Lauf 1"><code>b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8</code></td>
+<td data-label="pandas, bei Prüfsummen Lauf 2"><code>b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In den 3 letzten Zeilen (Kontrolle 4) steht in der Spalte „aus der Datenbank (SQL)“ der Lauf 1 und in der Spalte „aus pandas“ der Lauf 2 (Neubau im frischen Ordner).</p>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Testzeilen mit bekannter Wahrheit</h2><p class="klede">7 Zeilen, 4 abgewiesen, 3 angenommen.</p></div></div>
+<p>Eine Probe, die nie etwas findet, beweist nichts. Deshalb gehen 7 Testzeilen an eine Wegwerf-Datenbank mit demselben Bauplan, und vorher steht von Hand fest, was passieren soll: 4 Zeilen sollen abgewiesen werden (doppelte Nummer, Kunde ohne Eintrag, Produkt ohne Eintrag, leere Menge), 3 sollen angenommen werden (Menge als Text, Menge -5, Datum als Text). Der Bauplan erzwingt Schlüssel, Verweise und Pflichtfelder, aber keinen Wertebereich.</p>
+<div class="notebook-zelle" id="zelle-93"><p class="kklein">Notebook Zelle 93, Ausführung 41: 7 Testzeilen mit vorher notierter Wahrheit</p><pre><code>def probiere(conn: sqlite3.Connection, sql: str) -&gt; tuple[str, str]:
+    """Führt 1 INSERT aus und gibt 'abgewiesen' oder 'angenommen' zurück (die Meldung der Abweisung steht in meldung)."""
+    try:
+        conn.execute(sql)
+        return "angenommen", ""
+    except sqlite3.IntegrityError as e:
+        conn.rollback()
+        return "abgewiesen", str(e)
+
+
+def wegwerf(bestellungen_sql: str = SQL_BESTELLUNGEN) -&gt; sqlite3.Connection:
+    w = sqlite3.connect(":memory:")
+    w.execute("PRAGMA foreign_keys = ON")
+    for sql in (SQL_KUNDEN, SQL_PRODUKTE, bestellungen_sql):
+        w.execute(sql)
+    w.execute("INSERT INTO kunden VALUES (901, 'Testperson A', 'Teststadt', 'DE')")
+    w.execute("INSERT INTO produkte VALUES (801, 'Testprodukt A', 'Zubehör', 19.9)")
+    w.execute("INSERT INTO bestellungen VALUES (7001, '2026-04-03', 901, 801, 2)")
+    w.commit()   # sonst nimmt das rollback() nach der 1. abgewiesenen Probe auch diese 3 Zeilen zurück
+    return w
+
+
+PROBEN = [
+    ("1 doppelte bestell_id", "INSERT INTO bestellungen VALUES (7001, '2026-04-04', 901, 801, 1)", "abgewiesen"),
+    ("2 kunde_id ohne Kunden", "INSERT INTO bestellungen VALUES (7002, '2026-04-04', 999, 801, 1)", "abgewiesen"),
+    ("3 produkt_id ohne Produkt", "INSERT INTO bestellungen VALUES (7003, '2026-04-04', 901, 999, 1)", "abgewiesen"),
+    ("4 menge leer", "INSERT INTO bestellungen VALUES (7004, '2026-04-04', 901, 801, NULL)", "abgewiesen"),
+    ("5 menge als Text", "INSERT INTO bestellungen VALUES (7005, '2026-04-04', 901, 801, 'viel')", "angenommen"),
+    ("6 menge negativ", "INSERT INTO bestellungen VALUES (7006, '2026-04-04', 901, 801, -5)", "angenommen"),
+    ("7 datum als Text", "INSERT INTO bestellungen VALUES (7007, 'morgen', 901, 801, 1)", "angenommen"),
+]
+w = wegwerf()
+probe_ergebnis = []
+for name, sql, erwartet in PROBEN:
+    ist, meldung = probiere(w, sql)
+    probe_ergebnis.append(ist == erwartet)
+    print(f"{name:28} erwartet {erwartet:11} | ist {ist:11} | {meldung}")
+print("Alle 7 Proben wie vorher notiert:", all(probe_ergebnis))
+print("Typ der gespeicherten menge bei Probe 5:", w.execute("SELECT typeof(menge) FROM bestellungen WHERE bestell_id = 7005").fetchone()[0], "(der Text viel steht in einer INTEGER-Spalte)")
+w.close()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 93">1 doppelte bestell_id        erwartet abgewiesen  | ist abgewiesen  | UNIQUE constraint failed: bestellungen.bestell_id
+2 kunde_id ohne Kunden       erwartet abgewiesen  | ist abgewiesen  | FOREIGN KEY constraint failed
+3 produkt_id ohne Produkt    erwartet abgewiesen  | ist abgewiesen  | FOREIGN KEY constraint failed
+4 menge leer                 erwartet abgewiesen  | ist abgewiesen  | NOT NULL constraint failed: bestellungen.menge
+5 menge als Text             erwartet angenommen  | ist angenommen  | 
+6 menge negativ              erwartet angenommen  | ist angenommen  | 
+7 datum als Text             erwartet angenommen  | ist angenommen  | 
+Alle 7 Proben wie vorher notiert: True
+Typ der gespeicherten menge bei Probe 5: text (der Text viel steht in einer INTEGER-Spalte)</pre></div>
+<div class="notebook-zelle" id="zelle-94"><p class="kklein">Notebook Zelle 94, Ausführung 42: was ein Wertebereich ändern würde (nur als Zusatz, nicht in shop.db)</p><pre><code># Was ein Wertebereich ändern würde (nur als Zusatz, nicht im Schema von shop.db): CHECK und STRICT in einer Wegwerf-Datenbank
+SQL_STRIKT = SQL_BESTELLUNGEN.replace("menge      INTEGER NOT NULL,", "menge      INTEGER NOT NULL CHECK (menge &gt; 0),").rstrip() + " STRICT"
+assert "CHECK" in SQL_STRIKT and SQL_STRIKT.endswith("STRICT")
+w2 = wegwerf(SQL_STRIKT)
+erwartet_strikt = {"5 menge als Text": "abgewiesen", "6 menge negativ": "abgewiesen", "7 datum als Text": "angenommen"}
+strikt_ok = []
+for name, sql, _ in PROBEN[4:]:
+    ist, meldung = probiere(w2, sql)
+    strikt_ok.append(ist == erwartet_strikt[name])
+    print(f"{name:28} erwartet {erwartet_strikt[name]:11} | ist {ist:11} | {meldung}")
+print("Alle 3 Proben wie vorher notiert:", all(strikt_ok), "| SQLite-Version:", sqlite3.sqlite_version)
+w2.close()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 94">5 menge als Text             erwartet abgewiesen  | ist abgewiesen  | cannot store TEXT value in INTEGER column bestellungen.menge
+6 menge negativ              erwartet abgewiesen  | ist abgewiesen  | CHECK constraint failed: menge &gt; 0
+7 datum als Text             erwartet angenommen  | ist angenommen  | 
+Alle 3 Proben wie vorher notiert: True | SQLite-Version: 3.50.4</pre></div>
+<p>Ergebnis: Alle 7 Proben liefern, was vorher von Hand notiert war: Die 4 Fehler gegen Schlüssel, Verweise und Pflichtfeld werden abgewiesen. Die 3 anderen nimmt die Datenbank an, auch den Text <code>viel</code> in der <code>INTEGER</code>-Spalte, der dort als <code>text</code> gespeichert wird. Mit <code>CHECK (menge &gt; 0)</code> und <code>STRICT</code> würden die Proben 5 und 6 abgewiesen, Probe 7 bliebe angenommen, weil <code>datum</code> ein <code>TEXT</code> ist. Das Schema von <code>shop.db</code> bleibt trotzdem so, wie es bestellt wurde: Die Aufgabe verlangt Schlüssel, Verweise und Pflichtfelder, und ob eine Umgebung <code>STRICT</code> kennt, hängt von ihrer SQLite-Version ab (hier 3.50.4 gemessen). Ein Wertebereich wäre die nächste Stufe.</p>
+<figure><a href="../bilder/w02t05-testzeilen.png"><img alt="Ausgeführte Notebook-Zelle 93 mit der Ausführungsnummer 41: 7 Testzeilen, 4 abgewiesen (doppelte bestell_id, kunde_id ohne Kunden, produkt_id ohne Produkt, menge leer) und 3 angenommen (menge als Text, menge negativ, datum als Text), alle 7 Proben wie vorher notiert True, der Text viel steht in einer INTEGER-Spalte als text" height="1557" src="../bilder/w02t05-testzeilen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 93 (im Bild In [41]): 4 abgewiesen, 3 angenommen, alle wie notiert.</figcaption></figure>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Zusatz: JOIN</h2><p class="klede">Umsatz je Kategorie und der leise Fehler des JOIN.</p></div></div>
+<p>Der Zusatz ist freiwillig. Ein <code>JOIN</code> verknüpft 2 Tabellen anhand eines gemeinsamen Schlüssels, in SQL dasselbe wie <code>merge</code> in pandas. Die Zelle rechnet den Umsatz je Kategorie und insgesamt in beiden Wegen, auf 2 Nachkommastellen gerundet. Der Code stammt aus der Antwort der Copilot-Runde 3 oben, dort geprüft.</p>
+<div class="notebook-zelle" id="zelle-88"><p class="kklein">Notebook Zelle 88, Ausführung 39: Umsatz je Kategorie und gesamt, SQL und pandas</p><pre><code># Zusatz: Umsatz je Kategorie und gesamt, SQL und pandas (Code aus Antwort 3 der Copilot-Runde 3 oben, dort geprüft)
+# SQL
+sql_df = pd.read_sql_query("""
+    SELECT p.kategorie,
+           ROUND(SUM(b.menge * p.preis_eur), 2) AS umsatz
+    FROM bestellungen AS b
+    JOIN produkte AS p ON p.produkt_id = b.produkt_id
+    GROUP BY p.kategorie
+    ORDER BY umsatz DESC, p.kategorie
+""", con)
+sql_total = con.execute("""
+    SELECT ROUND(SUM(b.menge * p.preis_eur), 2)
+    FROM bestellungen AS b
+    JOIN produkte AS p ON p.produkt_id = b.produkt_id
+""").fetchone()[0]
+
+# pandas
+m = bestellungen.merge(produkte, on="produkt_id")
+m["umsatz"] = m["menge"] * m["preis_eur"]
+pd_df = (m.groupby("kategorie", as_index=False)["umsatz"].sum()
+           .sort_values(["umsatz", "kategorie"], ascending=[False, True])
+           .round(2)
+           .reset_index(drop=True))
+pd_total = round(float(m["umsatz"].sum()), 2)
+
+print("SQL:\n", sql_df.to_string(index=False), "\nGesamt:", sql_total)
+print("pandas:\n", pd_df.to_string(index=False), "\nGesamt:", pd_total)
+
+gleich = (list(zip(sql_df["kategorie"], sql_df["umsatz"].round(2)))
+          == list(zip(pd_df["kategorie"], pd_df["umsatz"])))
+print("Kategorien gleich:", gleich, "| Gesamt gleich:", sql_total == pd_total)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 88">SQL:
+     kategorie  umsatz
+     Monitore 23292.0
+        Audio  9080.2
+      Zubehör  4550.2
+Eingabegeräte  3402.7 
+Gesamt: 40325.1
+pandas:
+     kategorie  umsatz
+     Monitore 23292.0
+        Audio  9080.2
+      Zubehör  4550.2
+Eingabegeräte  3402.7 
+Gesamt: 40325.1
+Kategorien gleich: True | Gesamt gleich: True</pre></div>
+<p>Ergebnis: Die umsatzstärkste Kategorie ist Monitore mit 23.292,00 Euro, danach Audio (9.080,20 Euro), Zubehör (4.550,20 Euro) und Eingabegeräte (3.402,70 Euro). Zusammen sind das 40.325,10 Euro, in SQL und in pandas dieselbe Zahl, und die 4 Kategorien stimmen in beiden Wegen überein.</p>
+<h3>Kontrolle 5: der leise Fehler des JOIN</h3>
+<div class="notebook-zelle" id="zelle-91"><p class="kklein">Notebook Zelle 91, Ausführung 40: Kunden im JOIN und Kunden ohne Bestellung, nur Zahlen</p><pre><code>mit_join = con.execute("SELECT COUNT(DISTINCT k.kunde_id) FROM kunden AS k JOIN bestellungen AS b ON b.kunde_id = k.kunde_id").fetchone()[0]
+ohne_bestellung = con.execute("SELECT COUNT(*) FROM kunden AS k LEFT JOIN bestellungen AS b ON b.kunde_id = k.kunde_id WHERE b.bestell_id IS NULL").fetchone()[0]
+print("Kunden im JOIN:", mit_join, "von", con.execute("SELECT COUNT(*) FROM kunden").fetchone()[0], "| Kunden ohne Bestellung (LEFT JOIN):", ohne_bestellung)
+print("pandas: Kunden mit Bestellung", kunden["kunde_id"].isin(bestellungen["kunde_id"]).sum(), "| ohne Bestellung", int((~kunden["kunde_id"].isin(bestellungen["kunde_id"])).sum()))
+print("gleich:", mit_join == int(kunden["kunde_id"].isin(bestellungen["kunde_id"]).sum()) and ohne_bestellung == int((~kunden["kunde_id"].isin(bestellungen["kunde_id"])).sum()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 91">Kunden im JOIN: 34 von 40 | Kunden ohne Bestellung (LEFT JOIN): 6
+pandas: Kunden mit Bestellung 34 | ohne Bestellung 6
+gleich: True</pre></div>
+<figure><a href="../bilder/w02t05-zusatz.png"><img alt="Ausgeführte Notebook-Zellen 88 und 91 mit den Ausführungsnummern 39 und 40: Umsatz je Kategorie in SQL und pandas gleich mit Monitore 23292.0, Audio 9080.2, Zubehör 4550.2 und Eingabegeräte 3402.7, Gesamt 40325.1, Kategorien gleich True und Gesamt gleich True, Kunden im JOIN 34 von 40, 6 Kunden ohne Bestellung im LEFT JOIN, pandas gleich" height="1781" src="../bilder/w02t05-zusatz.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 88 und 91 (im Bild In [39] und In [40]): Umsatz je Kategorie und der leise Fehler des JOIN.</figcaption></figure>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Plan gegen Messung</h2><p class="klede">25 von 25 Belegen eingetroffen und das Protokoll.</p></div></div>
+<p>Der Plan steht vor dem Bau, und die Spalte „Erwarteter Beleg“ stand vor dem Lauf fest. Zeile 7 (Summe der Mengen) und Zeile 11 (Zusatz mit <code>JOIN</code>) wurden nach einer Änderung der Aufgabe angepasst, ebenfalls vor dem erneuten Lauf. Die Zelle „Plan gegen Messung“ misst jede Zahl noch einmal an der Datenbank und bricht mit <code>assert</code> ab, wenn 1 Zahl nicht stimmt. Gezählt werden die 25 Belege der Planzeilen 1 bis 11, nicht jede Zahl, die sonst auf dieser Seite steht.</p>
+<div aria-label="Plan, Zeilen 1 bis 6, mit erwartetem Beleg" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Erwarteter Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">1</th>
+<td data-label="Befund">3 CSV-Dateien liegen als Dateien vor, ohne Regeln</td>
+<td data-label="Regel">Zeilen, Schlüssel und Referenzen vorher festhalten</td>
+<td data-label="Erwarteter Beleg">180, 40 und 12 Zeilen, 3 eindeutige Schlüssel, 2 vollständige Referenzen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">2</th>
+<td data-label="Befund">Ohne Bauplan rät <code>to_sql</code> die Typen und legt keinen Primärschlüssel an</td>
+<td data-label="Regel">3 <code>CREATE TABLE</code> mit Typ je Spalte, Primärschlüssel und 2 Fremdschlüsseln, <code>PRAGMA foreign_keys = ON</code></td>
+<td data-label="Erwarteter Beleg">Spalten 4, 4 und 5, Primärschlüssel <code>kunde_id</code>, <code>produkt_id</code>, <code>bestell_id</code>, Verweise auf <code>kunden</code> und <code>produkte</code>, Schalter 1</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">3</th>
+<td data-label="Befund">Eine Tabelle ohne Primärschlüssel nimmt Kopien leise an</td>
+<td data-label="Regel">Befüllen mit <code>append</code> und <code>index=False</code>, nie <code>replace</code></td>
+<td data-label="Erwarteter Beleg">40, 12 und 180 Zeilen, keine Spalte <code>index</code></td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">4</th>
+<td data-label="Befund">Eine Bestellung doppelt wäre eine Kopie</td>
+<td data-label="Regel">PK-Probe mit der Bestellung 5001</td>
+<td data-label="Erwarteter Beleg">abgewiesen, danach 180 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">5</th>
+<td data-label="Befund">Eine Bestellung ohne Kunden wäre eine Waise</td>
+<td data-label="Regel">Fremdschlüssel-Probe mit <code>kunde_id</code> 999</td>
+<td data-label="Erwarteter Beleg">abgewiesen, danach 180 Zeilen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">6</th>
+<td data-label="Befund">„Gespeichert“ ist nicht „angekommen“</td>
+<td data-label="Regel"><code>WHERE</code> ab dem 15.04.2026, SQL gegen pandas</td>
+<td data-label="Erwarteter Beleg">100 gleich 100</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="Plan, Zeilen 7 bis 11, mit erwartetem Beleg" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prio</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Erwarteter Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prio" scope="row">7</th>
+<td data-label="Befund">Die Werte müssen stimmen, nicht nur die Zeilen</td>
+<td data-label="Regel"><code>SUM(menge)</code>, SQL gegen pandas</td>
+<td data-label="Erwarteter Beleg">441 gleich 441</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">8</th>
+<td data-label="Befund">Eine Datei beweist wenig</td>
+<td data-label="Regel">Prüfsumme je Tabelle über den sortierten Export, 2 Läufe, dazu der Rückweg mit <code>read_sql</code></td>
+<td data-label="Erwarteter Beleg">3 gleiche Prüfsummen, gleich den Quelldateien, Rückweg gleich den DataFrames</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">9</th>
+<td data-label="Befund">Ein Lauf kann Zufall sein</td>
+<td data-label="Regel">2 weitere Läufe in getrennten frischen Ordnern</td>
+<td data-label="Erwarteter Beleg">dieselben Prüfsummen</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">10</th>
+<td data-label="Befund">Eine Probe muss anschlagen können</td>
+<td data-label="Regel">7 Testzeilen mit vorher notierter Wahrheit</td>
+<td data-label="Erwarteter Beleg">4 abgewiesen, 3 angenommen, alle wie notiert</td>
+</tr>
+<tr>
+<th data-label="Prio" scope="row">11</th>
+<td data-label="Befund">Zusatz: Eine Summe über 2 Tabellen kann an der Verbindung scheitern</td>
+<td data-label="Regel"><code>JOIN</code> mit Umsatz je Kategorie, SQL gegen pandas</td>
+<td data-label="Erwarteter Beleg">40.325,10 Euro gleich 40.325,10 Euro, 4 Kategorien</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-100"><p class="kklein">Notebook Zelle 100, Ausführung 44: Plan gegen Messung</p><pre><code># Plan gegen Messung: jede Zahl des Plans wird an der Datenbank neu gemessen
+ergebnisse = []
+
+
+def pruefe(nr: int, text: str, ist, soll) -&gt; None:
+    gleich = ist == soll
+    ergebnisse.append(gleich)
+    print(f"Planzeile {nr}: {text} | gemessen {ist} | Plan {soll} | {gleich}")
+    assert gleich, (nr, text, ist, soll)
+
+
+def spalten_und_pk(t: str) -&gt; tuple[int, list[str]]:
+    info = con.execute(f"PRAGMA table_info({t})").fetchall()
+    return len(info), [r[1] for r in info if r[5] &gt; 0]
+
+
+def anzahl(t: str) -&gt; int:
+    return con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+
+
+pruefe(1, "Zeilen der 3 Dateien", [len(bestellungen), len(kunden), len(produkte)], [180, 40, 12])
+pruefe(1, "3 Schlüssel eindeutig", [bestellungen["bestell_id"].is_unique, kunden["kunde_id"].is_unique, produkte["produkt_id"].is_unique], [True, True, True])
+pruefe(1, "2 Referenzen vollständig", [bool(bestellungen["kunde_id"].isin(kunden["kunde_id"]).all()), bool(bestellungen["produkt_id"].isin(produkte["produkt_id"]).all())], [True, True])
+pruefe(2, "Spalten je Tabelle", [spalten_und_pk(t)[0] for t in ("kunden", "produkte", "bestellungen")], [4, 4, 5])
+pruefe(2, "Primärschlüssel", [spalten_und_pk(t)[1] for t in ("kunden", "produkte", "bestellungen")], [["kunde_id"], ["produkt_id"], ["bestell_id"]])
+pruefe(2, "bestellungen zeigt auf", sorted(r[2] for r in con.execute("PRAGMA foreign_key_list(bestellungen)")), ["kunden", "produkte"])
+pruefe(2, "Schalter foreign_keys", con.execute("PRAGMA foreign_keys").fetchone()[0], 1)
+pruefe(3, "Zeilen je Tabelle in der Datenbank", [anzahl(t) for t in ("kunden", "produkte", "bestellungen")], [40, 12, 180])
+pruefe(3, "keine Spalte index", any("index" in [r[1] for r in con.execute(f"PRAGMA table_info({t})")] for t in ("kunden", "produkte", "bestellungen")), False)
+pk_wieder = probiere(con, "INSERT INTO bestellungen VALUES (5001, '2026-04-01', 101, 510, 2)")[0]
+pruefe(4, "PK-Probe", pk_wieder, "abgewiesen")
+pruefe(4, "Zeilen danach", anzahl("bestellungen"), 180)
+fk_wieder = probiere(con, "INSERT INTO bestellungen VALUES (9999, '2026-04-05', 999, 510, 1)")[0]
+pruefe(5, "Fremdschlüssel-Probe", fk_wieder, "abgewiesen")
+pruefe(5, "Zeilen danach", anzahl("bestellungen"), 180)
+pruefe(6, "WHERE ab 15.04.2026, SQL gleich pandas", con.execute("SELECT COUNT(*) FROM bestellungen WHERE datum &gt;= '2026-04-15'").fetchone()[0], ab_15_04)
+pruefe(6, "WHERE-Zahl des Plans", ab_15_04, 100)
+pruefe(7, "Summe der Mengen SQL gleich pandas", con.execute("SELECT SUM(menge) FROM bestellungen").fetchone()[0], menge_summe_vorher)
+pruefe(7, "Summe der Mengen des Plans", menge_summe_vorher, 441)
+pruefe(8, "Lauf 1 gleich Lauf 2", lauf1 == lauf2, True)
+pruefe(8, "Export gleich Quelldatei", all(lauf1[t] == quelle_vorher[quelle_je_tabelle[t]] for t in PK), True)
+pruefe(8, "Rückweg mit read_sql gleich den DataFrames", all(rueckweg.values()), True)
+pruefe(9, "Lauf 3 und Lauf 4 gleich Lauf 1", lauf3 == lauf4 == lauf1, True)
+pruefe(10, "7 Proben wie notiert", all(probe_ergebnis), True)
+sql_gesamt = con.execute("SELECT ROUND(SUM(b.menge * p.preis_eur), 2) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0]
+pruefe(11, "Gesamtumsatz SQL gleich pandas", sql_gesamt, umsatz_vorher)
+pruefe(11, "Gesamtumsatz des Plans", sql_gesamt, 40325.1)
+pruefe(11, "Kategorien im JOIN", con.execute("SELECT COUNT(DISTINCT p.kategorie) FROM bestellungen AS b JOIN produkte AS p ON p.produkt_id = b.produkt_id").fetchone()[0], 4)
+print(len(ergebnisse), "von", len(ergebnisse), "Belegen des Plans eingetroffen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 100">Planzeile 1: Zeilen der 3 Dateien | gemessen [180, 40, 12] | Plan [180, 40, 12] | True
+Planzeile 1: 3 Schlüssel eindeutig | gemessen [True, True, True] | Plan [True, True, True] | True
+Planzeile 1: 2 Referenzen vollständig | gemessen [True, True] | Plan [True, True] | True
+Planzeile 2: Spalten je Tabelle | gemessen [4, 4, 5] | Plan [4, 4, 5] | True
+Planzeile 2: Primärschlüssel | gemessen [['kunde_id'], ['produkt_id'], ['bestell_id']] | Plan [['kunde_id'], ['produkt_id'], ['bestell_id']] | True
+Planzeile 2: bestellungen zeigt auf | gemessen ['kunden', 'produkte'] | Plan ['kunden', 'produkte'] | True
+Planzeile 2: Schalter foreign_keys | gemessen 1 | Plan 1 | True
+Planzeile 3: Zeilen je Tabelle in der Datenbank | gemessen [40, 12, 180] | Plan [40, 12, 180] | True
+Planzeile 3: keine Spalte index | gemessen False | Plan False | True
+Planzeile 4: PK-Probe | gemessen abgewiesen | Plan abgewiesen | True
+Planzeile 4: Zeilen danach | gemessen 180 | Plan 180 | True
+Planzeile 5: Fremdschlüssel-Probe | gemessen abgewiesen | Plan abgewiesen | True
+Planzeile 5: Zeilen danach | gemessen 180 | Plan 180 | True
+Planzeile 6: WHERE ab 15.04.2026, SQL gleich pandas | gemessen 100 | Plan 100 | True
+Planzeile 6: WHERE-Zahl des Plans | gemessen 100 | Plan 100 | True
+Planzeile 7: Summe der Mengen SQL gleich pandas | gemessen 441 | Plan 441 | True
+Planzeile 7: Summe der Mengen des Plans | gemessen 441 | Plan 441 | True
+Planzeile 8: Lauf 1 gleich Lauf 2 | gemessen True | Plan True | True
+Planzeile 8: Export gleich Quelldatei | gemessen True | Plan True | True
+Planzeile 8: Rückweg mit read_sql gleich den DataFrames | gemessen True | Plan True | True
+Planzeile 9: Lauf 3 und Lauf 4 gleich Lauf 1 | gemessen True | Plan True | True
+Planzeile 10: 7 Proben wie notiert | gemessen True | Plan True | True
+Planzeile 11: Gesamtumsatz SQL gleich pandas | gemessen 40325.1 | Plan 40325.1 | True
+Planzeile 11: Gesamtumsatz des Plans | gemessen 40325.1 | Plan 40325.1 | True
+Planzeile 11: Kategorien im JOIN | gemessen 4 | Plan 4 | True
+25 von 25 Belegen des Plans eingetroffen</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 101</span>
+<p>Alle 25 Belege der Planzeilen 1 bis 11 sind eingetroffen, es gab keine Abweichung. Mit den Angaben der Aufgabe stimmt die eigene Messung überein: 180, 40 und 12 Zeilen, 34 von 40 Kunden mit Bestellung, 100 Bestellungen ab dem 15.04.2026, 441 als Summe der Mengen, 40.325,10 Euro Gesamtumsatz in 4 Kategorien (im Zusatz) und 3 gleiche Prüfsummen in 4 Läufen.</p>
+</div>
+<figure><a href="../bilder/w02t05-eingetroffen.png"><img alt="Ausgeführte Notebook-Zelle 100 mit der Ausführungsnummer 44: 25 Belege der Planzeilen 1 bis 11, gemessen und Plan je Beleg gleich True, 25 von 25 Belegen des Plans eingetroffen" height="2427" src="../bilder/w02t05-eingetroffen.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 100 (im Bild In [44]): 25 von 25 Belegen eingetroffen.</figcaption></figure>
+<div aria-label="Protokoll des Umzugs" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Planzeile</th>
+<th scope="col">Befund</th>
+<th scope="col">Regel</th>
+<th scope="col">Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Planzeile" scope="row">1 Vorher</th>
+<td data-label="Befund">3 Dateien ohne Regeln</td>
+<td data-label="Regel">Zeilen, Schlüssel, Referenzen festhalten</td>
+<td data-label="Beleg">180, 40 und 12 Zeilen, 3 Schlüssel eindeutig, 2 Referenzen vollständig</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">2 Schema</th>
+<td data-label="Befund"><code>to_sql</code> würde Typen raten und keinen Primärschlüssel anlegen</td>
+<td data-label="Regel">3 <code>CREATE TABLE</code>, 3 Primärschlüssel, 2 Fremdschlüssel, <code>NOT NULL</code>, <code>PRAGMA foreign_keys = ON</code></td>
+<td data-label="Beleg">Spalten 4, 4 und 5, Schalter 1, Bauplan nach dem Befüllen unverändert</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">3 Befüllen</th>
+<td data-label="Befund">Ohne Primärschlüssel 360 statt 180 Zeilen</td>
+<td data-label="Regel"><code>append</code> und <code>index=False</code></td>
+<td data-label="Beleg">40, 12 und 180 Zeilen, keine Spalte <code>index</code></td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">4 und 5 Proben</th>
+<td data-label="Befund">Doppelte und verwaiste Bestellungen</td>
+<td data-label="Regel">PK-Probe mit 5001, Fremdschlüssel-Probe mit 999</td>
+<td data-label="Beleg">beide abgewiesen, 180 Zeilen danach</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">6 und 7 Kontrollen</th>
+<td data-label="Befund">„Gespeichert“ ist nicht „angekommen“</td>
+<td data-label="Regel"><code>COUNT</code>, <code>WHERE</code>, <code>SUM</code> mit pandas-Gegenprobe</td>
+<td data-label="Beleg">100 gleich 100, 441 gleich 441</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">8 und 9 Prüfsummen</th>
+<td data-label="Befund">Eine Datei beweist wenig</td>
+<td data-label="Regel">sortierter Export je Tabelle, SHA-256, 4 Läufe in frischen Datenbanken</td>
+<td data-label="Beleg">3 gleiche Prüfsummen, gleich den Quelldateien</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">10 Testzeilen</th>
+<td data-label="Befund">Eine Probe muss anschlagen können</td>
+<td data-label="Regel">7 Testzeilen mit vorher notierter Wahrheit</td>
+<td data-label="Beleg">4 abgewiesen, 3 angenommen, alle wie notiert</td>
+</tr>
+<tr>
+<th data-label="Planzeile" scope="row">11 Zusatz</th>
+<td data-label="Befund">Werte aus 2 Tabellen können an der Verbindung scheitern</td>
+<td data-label="Regel"><code>JOIN</code> mit pandas-Gegenprobe</td>
+<td data-label="Beleg">40.325,10 Euro gleich 40.325,10 Euro, 4 Kategorien</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Namen:</strong> Die Spalte <code>name</code> bleibt in <code>kunden_clean.csv</code> und in <code>shop.db</code>, weil die Aufgabe die Tabellen so umzieht, wie sie übergeben wurden. Personenbezogene Daten, die niemand braucht, löscht man, und wer sie behält, braucht dafür einen Grund. Deshalb liegen die Kundendatei und <code>shop.db</code> nicht im öffentlichen Repository, sondern in der Moodle-Abgabe, und keine Ausgabe dieses Notebooks zeigt einen Namen. Alle Kundendaten dieser Aufgabe sind erfunden.</p>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Werkzeuge, Prinzipien und Herkunft</h2><p class="klede">Warum jedes Werkzeug da ist und woher jede Zahl kommt.</p></div></div>
+<p>Dieses Kapitel hält fest, warum jedes Werkzeug da ist, wo die 4 Prinzipien (Rohdaten unantastbar, Transformation ist Code, deterministisch, Umgebung dokumentiert) im Notebook stecken und woher jede Zahl kommt.</p>
+<h3>Warum dieses Werkzeug?</h3>
+<div aria-label="Werkzeuge mit Begründung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Werkzeug</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Werkzeug" scope="row">SQLite mit <code>sqlite3</code></th>
+<td data-label="Grund">Die Datenbank ist 1 Datei ohne Server und steckt in Python, für 1 Schreiber und eine Lernaufgabe reicht das; für ein Team braucht es später einen Server.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>CREATE TABLE</code> mit Typ, Primärschlüssel, <code>REFERENCES</code>, <code>NOT NULL</code></th>
+<td data-label="Grund">Der Bauplan legt fest, was die Datenbank annimmt, statt es <code>to_sql</code> raten zu lassen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>PRAGMA foreign_keys = ON</code></th>
+<td data-label="Grund">SQLite prüft Fremdschlüssel nur, wenn es je Verbindung eingeschaltet ist.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>to_sql(if_exists="append", index=False)</code></th>
+<td data-label="Grund">Die Zeilen kommen in die bestellte Tabelle, ohne dass der Bauplan oder eine Spalte <code>index</code> entsteht.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">PK-Probe und Fremdschlüssel-Probe mit <code>try/except</code></th>
+<td data-label="Grund">Die Probe zeigt, dass die Datenbank laut abweist, und der Lauf bleibt nicht stehen.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row"><code>COUNT</code>, <code>WHERE</code>, <code>SUM</code> mit pandas-Gegenprobe, dazu <code>JOIN</code> als Zusatz</th>
+<td data-label="Grund">Erst wenn die Zahlen aus der Datenbank und aus pandas gleich sind, ist etwas angekommen und nicht nur abgelegt.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">sortierter Export je Tabelle mit SHA-256</th>
+<td data-label="Grund">Die Prüfsumme hängt nur vom Inhalt ab und belegt, dass 2 Läufe dieselben Daten ergeben.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">frischer, leerer Ordner für Lauf 2 bis 4</th>
+<td data-label="Grund">Das Ergebnis hängt dann nicht an einem Ordner oder an dem, was im Notebook schon im Speicher steht.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Testzeilen mit vorher notierter Wahrheit</th>
+<td data-label="Grund">Sie zeigen, dass die Proben anschlagen können und wo das Schema seine Grenze hat.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Wegwerf-Datenbank im Arbeitsspeicher (<code>:memory:</code>)</th>
+<td data-label="Grund">Proben und Gegenproben können nichts in <code>shop.db</code> zerstören.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">csv-Modul als 2. Weg</th>
+<td data-label="Grund">Eine Zahl, die auf 2 Wegen gleich ist, ist keine Vermutung mehr.</td>
+</tr>
+<tr>
+<th data-label="Werkzeug" scope="row">Typangaben an den eigenen Funktionen</th>
+<td data-label="Grund">Wer eine Funktion aufruft, sieht ohne den Rumpf zu lesen, was hineingehört und was herauskommt.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Die 4 Prinzipien und wo sie im Notebook stecken</h3>
+<div aria-label="Die 4 Prinzipien mit Stelle im Notebook" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prinzip</th>
+<th scope="col">Was es heißt</th>
+<th scope="col">Stelle im Notebook (Beleg)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Prinzip" scope="row">Rohdaten unantastbar</th>
+<td data-label="Was es heißt">Die 3 CSV-Dateien werden nur gelesen, was entsteht, hat eigene Namen.</td>
+<td data-label="Stelle im Notebook (Beleg)">Schritt 1 (SHA-256 vorher), Abschnitt „Daten unverändert“ (Vergleich mit dem Sollwert aus <code>PRUEFSUMMEN.sha256</code>)</td>
+</tr>
+<tr>
+<th data-label="Prinzip" scope="row">Transformation ist Code</th>
+<td data-label="Was es heißt">Jede Änderung steht als Befehl da: Schema, Befüllen, Export. Nichts geschieht von Hand.</td>
+<td data-label="Stelle im Notebook (Beleg)">Schritt 2 (3 <code>CREATE TABLE</code> als Konstanten), Schritt 3, Kontrolle 4 (Lauf 2 baut alles aus denselben Konstanten)</td>
+</tr>
+<tr>
+<th data-label="Prinzip" scope="row">Deterministisch</th>
+<td data-label="Was es heißt">Dieselben Quelldateien und derselbe Code ergeben dieselben Daten, jedes Mal.</td>
+<td data-label="Stelle im Notebook (Beleg)">Kontrolle 4 (4 Läufe, 3 gleiche Prüfsummen je Lauf, sortierter Export)</td>
+</tr>
+<tr>
+<th data-label="Prinzip" scope="row">Umgebung dokumentiert</th>
+<td data-label="Was es heißt">Wer das Notebook übernimmt, kennt die Versionen.</td>
+<td data-label="Stelle im Notebook (Beleg)">Zelle mit den Versionen weiter unten, <code>README.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Herkunft und Rechte</h3>
+<p><strong>Herkunft jeder Zahl:</strong> Jede Zahl dieses Notebooks lässt sich zurückverfolgen: Quelldatei (SHA-256 aus Schritt 1), <code>to_sql</code> in die Tabelle (Zeilen in Schritt 3), Abfrage (Kontrollen 1 bis 3), Export (Prüfsumme in Kontrolle 4). Die Prüfsumme des Exports ist gleich der Prüfsumme der Quelldatei, die Kette ist also geschlossen.</p>
+<p><strong>Rechte:</strong> SQLite kennt keine Rechte je Nutzer und Tabelle. Die Namen in <code>kunden</code> sind personenbezogen. Wer sie schützen will, braucht einen Server wie Postgres oder Supabase, der Rechte je Nutzer und Tabelle vergibt; das bleibt für heute ein Ausblick. Bis dahin schützt nur, wo die Datei liegt.</p>
+<div class="notebook-zelle" id="zelle-106"><p class="kklein">Notebook Zelle 106, Ausführung 45: Umgebung dieses Laufs</p><pre><code># Die Umgebung, in der dieses Notebook gelaufen ist
+import platform
+import sys
+
+print("Python:", sys.version.split()[0], "| pandas:", pd.__version__, "| SQLite:", sqlite3.sqlite_version, "| System:", platform.system())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 106">Python: 3.13.12 | pandas: 3.1.1 | SQLite: 3.50.4 | System: Windows</pre></div>
+<h3>Daten unverändert</h3>
+<p>Am Ende wird belegt, dass die 3 Quelldateien nicht verändert wurden: Die DataFrames werden mit den frisch geladenen Dateien verglichen, und die SHA-256 der Dateien werden mit den Sollwerten aus <code>PRUEFSUMMEN.sha256</code> und mit den Werten vom Anfang des Notebooks verglichen.</p>
+<div class="notebook-zelle" id="zelle-108"><p class="kklein">Notebook Zelle 108, Ausführung 46: 3 Quelldateien gegen die Sollwerte</p><pre><code>print("bestellungen_clean.csv | DataFrame gleich der frisch geladenen Datei:", bestellungen.equals(pd.read_csv(CSV_BESTELLUNGEN)))
+print("kunden_clean.csv | DataFrame gleich der frisch geladenen Datei:", kunden.equals(pd.read_csv(CSV_KUNDEN)))
+print("produkte_clean.csv | DataFrame gleich der frisch geladenen Datei:", produkte.equals(pd.read_csv(CSV_PRODUKTE)))
+soll = {}
+sollwerte = Path("PRUEFSUMMEN.sha256")
+if sollwerte.is_file():
+    for zeile_s in sollwerte.read_text(encoding="utf-8").splitlines():
+        if zeile_s.strip():
+            wert, name = zeile_s.split(maxsplit=1)
+            soll[name.lstrip("*").strip()] = wert.lower()
+else:
+    print("PRUEFSUMMEN.sha256 liegt nicht neben dem Notebook: Der Vergleich mit dem Sollwert entfällt, es gilt der Vergleich mit dem Wert vom Anfang.")
+for name, p in PFAD.items():
+    ist = hashlib.sha256(p.read_bytes()).hexdigest()
+    sollwert_text = str(ist == soll[name]) if name in soll else "kein Sollwert da"
+    print(name, "| SHA256", ist, "| gleich dem Sollwert:", sollwert_text, "| gleich dem Wert vom Anfang:", ist == quelle_vorher[name])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 108">bestellungen_clean.csv | DataFrame gleich der frisch geladenen Datei: True
+kunden_clean.csv | DataFrame gleich der frisch geladenen Datei: True
+produkte_clean.csv | DataFrame gleich der frisch geladenen Datei: True
+bestellungen_clean.csv | SHA256 b8868cdbbbb1c5ff396909836e0ec636e2e42d672d9af3c85985f21fdfeed9a8 | gleich dem Sollwert: True | gleich dem Wert vom Anfang: True
+kunden_clean.csv | SHA256 8d7a18d50188d65d2cd07f0ad8c481d94125a063f9b30c68bcf67fbebb42da50 | gleich dem Sollwert: True | gleich dem Wert vom Anfang: True
+produkte_clean.csv | SHA256 790a5b1ef8fb6428d2a42978095f1aa190ce0dd913e77051c3d7c5e2ba9ca944 | gleich dem Sollwert: True | gleich dem Wert vom Anfang: True</pre></div>
+<h3>README.md aus den Läufen</h3>
+<p>Die <code>README.md</code> im Repository nennt die Prüfsummen der Tabellen-Exporte und erklärt, wie <code>kunden_clean.csv</code> und <code>shop.db</code> aus Moodle an ihren Platz kommen. Die Zelle schreibt sie aus den Läufen oben, ohne Werte abzutippen, und nur, wenn die Läufe gleich sind.</p>
+<div class="notebook-zelle" id="zelle-110"><p class="kklein">Notebook Zelle 110, Ausführung 47: README.md schreiben, nur wenn alle 4 Läufe gleich sind</p><pre><code>assert lauf1 == lauf2 == lauf3 == lauf4, "Die Läufe sind nicht gleich, die README wird nicht geschrieben"
+zeilen_export = []
+for t in PK:
+    zeilen_export.append(f"{t} Lauf 1: {lauf1[t]}")
+    zeilen_export.append(f"{t} Lauf 2: {lauf2[t]}")
+readme = "\n".join([
+    "Woche 2, Tag 5: Der Umzug (3 Tabellen in shop.db)",
+    "",
+    "Start: Woche2_Tag5.ipynb mit Kernel-Neustart von oben nach unten ausführen.",
+    f"Gemessen mit Python {sys.version.split()[0]}, pandas {pd.__version__} und SQLite {sqlite3.sqlite_version}. Zu installieren gibt es nichts, sqlite3 steckt in Python.",
+    "",
+    "Liest bestellungen_clean.csv, kunden_clean.csv und produkte_clean.csv (nur lesen) und baut shop.db mit 3 Tabellen neu: kunden (40 Zeilen), produkte (12 Zeilen), bestellungen (180 Zeilen).",
+    "SHA-256 der 3 Quelldateien: siehe PRUEFSUMMEN.sha256.",
+    "",
+    "Nicht in diesem öffentlichen Repository: kunden_clean.csv (die Spalte name enthält Namen) und shop.db (sie enthält dieselben Namen).",
+    "Beide liegen der Moodle-Abgabe bei. Herunterladen, neben das Notebook legen und kunden_clean.csv mit der SHA-256 in PRUEFSUMMEN.sha256 vergleichen.",
+    "shop.db muss nicht eingespielt werden: Das Notebook baut sie bei jedem Lauf neu, ihr Inhalt ist durch die Prüfsummen der Tabellen-Exporte unten belegt.",
+    "",
+    "Prüfsummen der Tabellen-Exporte (SELECT * ORDER BY Primärschlüssel, Zeilenende \\n, UTF-8, preis_eur mit 2 Nachkommastellen):",
+    *zeilen_export,
+    "",
+    "Alle Läufe sind gleich (Lauf 2 im frischen Ordner ohne PK-Probe, dazu 2 weitere Läufe in getrennten frischen Ordnern).",
+    "Jede Prüfsumme eines Exports ist zugleich die SHA-256 der Quelldatei derselben Tabelle: Der Weg über die Datenbank hat nichts verändert.",
+    "Alle Kundendaten dieser Aufgabe sind erfunden.",
+    "",
+])
+Path("README.md").write_text(readme, encoding="utf-8", newline="\n")
+print("README.md geschrieben:", len(readme.splitlines()), "Zeilen,", len(readme.encode("utf-8")), "Byte")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 110">README.md geschrieben: 23 Zeilen, 1862 Byte</pre></div>
+<div class="notebook-zelle" id="zelle-111"><p class="kklein">Notebook Zelle 111, Ausführung 48: README gegen die Ausgabe der Läufe prüfen</p><pre><code>zeilen_readme = Path("README.md").read_text(encoding="utf-8").splitlines()
+for t in PK:
+    print(t, "| Lauf 1 in der README gleich der Ausgabe:", f"{t} Lauf 1: {lauf1[t]}" in zeilen_readme, "| Lauf 2:", f"{t} Lauf 2: {lauf2[t]}" in zeilen_readme)
+print("Hinweis auf Moodle in der README:", any("Moodle" in z for z in zeilen_readme))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 111">kunden | Lauf 1 in der README gleich der Ausgabe: True | Lauf 2: True
+produkte | Lauf 1 in der README gleich der Ausgabe: True | Lauf 2: True
+bestellungen | Lauf 1 in der README gleich der Ausgabe: True | Lauf 2: True
+Hinweis auf Moodle in der README: True</pre></div>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Reflexion und Grenzen</h2><p class="klede">Datei oder Datenbank, der Copilot und was offen bleibt.</p></div></div>
+<h3>Datei oder Datenbank</h3>
+<blockquote>Durch den Umzug gibt es nur noch eine Wahrheit: Ich muss nicht mehr raten, welche Datei stimmt, und die Datenbank weist doppelte Bestellungen laut ab, das habe ich mit der Bestellung 5001 selbst gesehen. Fürs Team heißt das, alle lesen denselben Stand, und Dashboard, ML und Agent docken an derselben Stelle an statt an meinem Ordner. Bei einer einmaligen Auswertung für die Buchhaltung oder einem Zwischenstand, den ein Skript morgen weiterverarbeitet, würde ich bei einer Datei bleiben. Ehrlich gesagt hat mich überrascht, dass die Datenbank nicht alles abweist: Eine Menge mit dem Text viel hat sie bei meiner Probe einfach angenommen.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 113, 4 Sätze.</p>
+<h3>Der Copilot</h3>
+<blockquote>Der Copilot hat mir bei SQL die Tipparbeit abgenommen, die 3 CREATE TABLE, die Proben und den JOIN, und sein Code lief jedes Mal. Ändern musste ich nur Kleinigkeiten: In seiner ersten Zelle stand ein zweites connect, das eine 2. Verbindung auf shop.db geöffnet hätte, und sein to_datetime hätte das Format geraten. Seinen Tipp mit IF NOT EXISTS habe ich nicht übernommen, weil damit ein geänderter Bauplan still ignoriert wird, das habe ich ausprobiert.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 115, 3 Sätze.</p>
+<h3>Grenzen</h3>
+<ul>
+<li><code>kunden_clean.csv</code> und <code>shop.db</code> liegen nicht im öffentlichen Repository, sondern in der Moodle-Abgabe, weil sie Namen enthalten. Ohne <code>kunden_clean.csv</code> läuft das Notebook nicht durch, die gespeicherten Ausgaben zeigen den vollständigen Lauf. Alle Kundendaten dieser Aufgabe sind erfunden.</li>
+<li>Die Kundentabelle wird im Notebook ohne die Spalte <code>name</code> gezeigt, damit keine gespeicherte Ausgabe einen Namen zeigt. Die Spalte selbst bleibt in der Datei und in <code>shop.db</code>, weil die Aufgabe die Tabellen so umzieht, wie sie übergeben wurden.</li>
+<li>Gleiche Prüfsummen belegen gleiche Bytes und nicht, dass der Inhalt stimmt. Den Inhalt belegen die Kontrollen 1 bis 3, der Vergleich der Exporte mit den Quelldateien, der Rückweg mit <code>read_sql</code> und die 7 Testzeilen.</li>
+<li>Die Prüfsumme der Datei <code>shop.db</code> (<code>960718d3</code>) ist nur auf diesem Rechner gemessen (Windows, Python 3.13.12, pandas 3.1.1, SQLite 3.50.4) und nicht als Beweis benutzt. Mit einer anderen SQLite-Version kann die Datei anders ausfallen, die Prüfsummen der Tabellen-Exporte hängen nur vom Inhalt ab.</li>
+<li>Der Bauplan erzwingt keinen Wertebereich: Von den 7 Testzeilen nimmt die Datenbank 3 an, auch den Text <code>viel</code> in einer <code>INTEGER</code>-Spalte. <code>CHECK</code> und <code>STRICT</code> wurden nur in einer Wegwerf-Datenbank gezeigt, nicht in <code>shop.db</code>.</li>
+<li>SQLite kennt keine Rechte je Nutzer und Tabelle. Wer die Namen in <code>kunden</code> schützen will, braucht einen Server mit Rechteverwaltung. Bis dahin schützt nur, wo die Datei liegt.</li>
+<li>An den Copilot gingen nur Spaltennamen, erfundene Beispielwerte und Angaben zur Aufgabe, nie eine Zeile der Dateien. Die Prüfung seiner Aussagen steht in den Tabellen der Kapitel 3 bis 6, jeweils mit ihrem Umfang.</li>
+<li>Zeile 7 und Zeile 11 des Plans wurden nach einer Änderung der Aufgabe angepasst (Summe der Mengen als Pflichtkontrolle, <code>JOIN</code> als Zusatz), vor dem erneuten Lauf. Der Zusatz mit <code>JOIN</code> und Kontrolle 5 sind freiwillig.</li>
+<li>Der Ordner heißt im eigenen Repository <code>Aufgaben/Woche_2/Tag_05/</code> und gehört zum 10. Tag des Moduls. Der Ordnername der Aufgabenstellung (<code>tag-10</code>) wird nicht verwendet.</li>
+</ul>
+</section>
+<figure id="plan"><a href="../plan/plan-w02t05-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W02T05: 3 CSV-Dateien mit 180, 40 und 12 Zeilen, Vorher-Belege, Bauplan mit 3 Tabellen, Befüllen mit 40, 12 und 180 Zeilen, PK-Probe und Fremdschlüssel-Probe abgewiesen, Kontrollen mit COUNT, WHERE und Summe der Mengen 441, Copilot-Runden 1 bis 4, Prüfsumme je Tabelle in 4 Läufen, 7 Testzeilen, Zusatz mit JOIN und 40.325,10 Euro, Plan gegen Messung 25 von 25, Daten unverändert, Inhalt von Repository und Abgabe" height="1377" src="../plan/plan-w02t05-v01.png" width="2480"/></a><figcaption>Datenfluss W02T05, Endstand. <a href="../plan/plan-w02t05-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 2 Tag 5, 11.12.2026: Aufgabenstellung „Der Umzug“ mit den 3 CSV-Dateien (180, 40 und 12 Zeilen).</li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_05/README.md">README.md</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_2/Tag_05/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a> des Tages.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w02t05/Aufgaben/Woche_2/Tag_05/Woche2_Tag5.ipynb">Notebook W02T05</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop.</li>
+<li>Dokumentation: <a href="https://docs.python.org/3/library/sqlite3.html">Python, sqlite3</a>, <a href="https://www.sqlite.org/foreignkeys.html">SQLite, Fremdschlüssel</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_sql.html">pandas, to_sql</a> und <a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 2" class="blaettern">
+<a class="knopf zweit" href="w02t04.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 4</a>
+<span class="knopf aus">Weiter: Woche 3 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 2 Tag 5</span><a href="index.html">Woche 2</a><span>Stand 11.12.2026</span></footer>
+</div>
+</body>
+</html>
