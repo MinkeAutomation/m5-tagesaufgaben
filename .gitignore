@@ -22,3 +22,10 @@ Aufgaben/Woche_2/Tag_04/von_null/
 Aufgaben/Woche_2/Tag_05/kunden_clean.csv
 Aufgaben/Woche_2/Tag_05/shop.db
 Aufgaben/Woche_2/Tag_05/von_null/
+# Woche 3 Tag 1: bestellungen_april_roh.csv enthaelt E-Mail-Adressen (Spalte kunde_email) und liegt nur in der Moodle-Abgabe, nie im oeffentlichen Repo (W03T01-E01); artefakte/ entsteht bei jedem Lauf neu und enthaelt im Ingest-Artefakt die Adressen
+Aufgaben/Woche_3/Tag_01/bestellungen_april_roh.csv
+Aufgaben/Woche_3/Tag_01/artefakte/
+Aufgaben/Woche_3/Tag_01/von_null/
+# Woche 3 Tag 1, freiwilliger Zusatz: Erkundungs-Notebook (seine gespeicherten Ausgaben zeigen Adressen), Export, Copilot-Skript und Ergebnisdatei nur auf dem eigenen Rechner (W03T01-E15)
+Aufgaben/Woche_3/Tag_01/erkundung_*
+Aufgaben/Woche_3/Tag_01/ergebnis/

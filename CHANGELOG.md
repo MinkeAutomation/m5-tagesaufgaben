@@ -1,6 +1,6 @@
 # Changelog: m5-tagesaufgaben
 
-> Alle abgegebenen Stände dieses Repositorys, der jüngste zuerst. Je Kurstag ein Eintrag mit Datum und Kennung, darunter nur die Abschnitte, die es an diesem Tag gibt. Welche Dateien zu welchem Stand gehören, steht in der [Versionsmatrix](docs/versionsmatrix.md).
+> Alle Stände dieses Repositorys ab W03T01, einschließlich Entwurf, Test und verworfenen Fassungen, der jüngste zuerst. Je Fassung 1 Eintrag mit Datum und Kennung, darunter die zugehörigen Änderungen. Die [Versionsmatrix](docs/versionsmatrix.md) beschreibt die veröffentlichten Abgaben; die Dateifassungen ab W03T01 stehen in der [Versionstabelle des Tages](Aufgaben/Woche_3/Tag_01/versionen/VERSIONEN.md).
 
 ## Namensschema
 
@@ -16,6 +16,7 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 | Status | Bedeutung |
 |---|---|
+| 📝 Entwurf | vorbereitet, noch nicht abgegeben |
 | ✅ Live | der geltende Stand |
 | 🧪 In Test | in Arbeit, noch nicht abgegeben |
 | 🗄️ Archiviert | abgelöst durch eine spätere Überarbeitung |
@@ -25,7 +26,47 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 ## Unveröffentlicht
 
-Noch nichts.
+Die Einträge vor W03T01 führen nur Live-Stände.
+
+## w03t01 (2026-12-14)
+
+Status: ✅ Live, abgegeben am Mo 14.12.2026. Dieser Eintrag führt alle Stände v01 bis v08, der jüngste zuerst.
+
+### Neu
+- Eure erste Pipeline: `pipeline.py` mit 3 Schritten. `ingest` liest die Rohdatei (80 Zeilen), `clean` wendet 7 Regeln an (74 Zeilen, 6 doppelte entfernt, 11 `assert`), `store` schreibt die Tabelle `bestellungen` in `shop.db` (74 Zeilen). Jeder Schritt hinterlässt ein Artefakt und prüft vor dem Start, ob sein Eingangs-Artefakt da ist. Die Probe „ein Artefakt fehlt“ lässt `store` laut abbrechen, danach laufen nur `clean` und `store` neu. Derselbe Lauf im Terminal endet mit Exitcode 0.
+- 8 Testzeilen mit vorher von Hand berechnetem Ergebnis (6 Zeilen mit 7 Spalten, 42 von 42 Werten und 7 von 7 Typen gleich) und 11 Proben mit absichtlichem Fehler, die alle mit der erwarteten Meldung abbrechen. Gemessene Grenze: Ein Text, der als Kategorie vorliegt, besteht die Textprüfung der Aufgabe.
+- 2 Läufe ab leerem Ordner ergeben dieselbe Export-Prüfsumme für die bereinigten Daten und für die Tabelle, gleich den Werten vom 11.12.2026. Sie belegt einen gleichen Export, nicht gleiche Daten: Preise, die auf denselben 2-stelligen Wert runden, ergeben dieselbe Export-Prüfsumme (zum Beispiel 9,95 und 9,951), Preise, die auf verschiedene 2-stellige Werte runden (9,954 und 9,956), ergeben verschiedene. Ein Gegenbeleg zeigt das, ein Vergleich der vollen Tabellen ohne Rundung nennt die 2 Läufe in jedem Wert gleich.
+- 3 Copilot-Runden mit Prompt und Antwort im Wortlaut. Aufgezählt sind 57 Aussagen der 3 Antworten, 54 davon gemessen (49 stimmen, 2 stimmen teilweise, 1 stimmt nicht, 2 hat der Copilot selbst als unsicher bezeichnet), 3 mit Grund nicht gemessen.
+- Zusatz: Notebook als Skript exportiert, vom Copilot aufgeräumt, Ausgabe gleich dem Notebook (74 Zeilen, 9 gemessene Aussagen). Zusatz: Seite `pipeline-durchklicken.html` zu `pipeline.py` (25 Schritte): In der Fassung des Copilot waren 22 von 25 Sprechblasen genau, 3 und die Typanzeigen der Beispieltabellen sind von Hand berichtigt.
+- Plan mit 12 Zeilen, 12 von 12 Belegen eingetroffen. `Aufgaben/Woche_3/Tag_01/` mit Notebook, `pipeline.py`, Durchklick-Seite, `README.md`, `PRUEFSUMMEN.sha256` und `versionen/`. `bestellungen_april_roh.csv` enthält E-Mail-Adressen und liegt nicht im Repository, im Repository stehen ihre Prüfsumme und der Weg, sie neben `pipeline.py` zu legen. `.gitignore` schließt sie sowie `artefakte/`, `ergebnis/` und `erkundung_*` aus.
+- Tagesseite `docs/woche3/w03t01.html`, Wochenseite `docs/woche3/index.html`, Plan, 8 Notebook-Abbildungen und die Zeile in der Versionsmatrix.
+
+### Geändert
+- 2026-12-12: Die abgelösten Zwischenstände vom 11.12.2026 (v03 bis v05) nachträglich archiviert. Grund: Die bisherige Tabelle enthielt nur den Vorlauf und den aktuellen Entwurf, die früheren Zwischenstände fehlten.
+- 2026-12-14: Pipeline, Notebook und Tages-README an die geänderte Aufgabenstellung angepasst (Stand v07): Name `pruefe_artefakt_vorhanden_fuer_schritt`, Startbefehl in `main()`, Regel 7 (Typen aller Spalten), 11 statt 6 `assert` in `clean`, Protokollzeile von `clean` mit Grund der Differenz („6 doppelte Zeilen entfernt“), jeder Schritt zuerst von Hand, Typentabelle vorher und nachher, Probe „ein Artefakt fehlt“ mit Wiederaufsetzen, 11 statt 8 Fehlerproben, Tabelle der 5 typischen Fehler und 3 Sätze „Wenn ein Schritt abbricht“ in der Tages-README. Alter Wert: Stand v02 mit 6 `assert` und 8 Fehlerproben. Grund: Die Aufgabenstellung wurde am 14.12.2026 geändert.
+- 2026-12-14: Der eigene zusätzliche `assert` auf den Datumstyp aus v02 entfällt, weil die Aufgabe diese Prüfung jetzt selbst enthält. Probe 8 zeigt die Meldung der Aufgabe.
+- 2026-12-14: Wurzel-README (Stand, Wochenübersicht, Aufbau, Zeile Woche 3 Tag 1 auf abgegeben, Hinweis zur Rohdatei) und Versionsmatrix für w03t01 nachgezogen. Grund: Sie nannten Woche 3 Tag 1 noch als in Arbeit.
+- 2026-12-14, Nachbesserung nach der Gegenprüfung Runde 1 (2 mittlere, 3 niedrige Funde, Stand v08): Die Aussage zur Prüfsumme nennt ihre Reichweite (gleicher Export, nicht gleiche Daten), dazu ein Gegenbeleg und ein Vergleich der vollen Tabellen ohne Rundung. Die Bilanz der Copilot-Aussagen zählt zuerst alle Aussagen auf und danach die gemessenen, mit neuen Nachmessungen und nicht gemessenen Aussagen samt Grund. Die Abweichungstabelle ist vollständig (27 Zeilen), die Seite zum Durchklicken ist berichtigt (Typanzeigen, Datenbankansicht, Zeilenzahlen, 3 Sprechblasen), die Fassung des Copilot liegt archiviert vor. Das Notebook hat 164 statt 151 Zellen, `pipeline.py` blieb unverändert. Alter Wert: Stand v07 mit 38 gemessenen Aussagen (35 stimmen) und der Aussage „gleich“ ohne Rundungsgrenze. Grund: Die Prüfsumme des Exports rundet und belegt deshalb nur einen gleichen Export, und die Bilanz nannte „jede“ Aussage, obwohl einige nicht gemessen waren.
+- 2026-12-14, Nachbesserung nach der Gegenprüfung Runde 2 (1 mittlerer, 1 niedriger Fund): 1 bedingte Vermutung fehlte in der Aufzählung der Copilot-Aussagen, der Rundungssatz war zu allgemein. Beides behoben in v08. Alter Wert: Aufzählung mit weniger Aussagen, Rundungssatz ohne Einschränkung auf Preise, die auf denselben 2-stelligen Wert runden.
+- 2026-12-14, Nachbesserung nach der Gegenprüfung Runde 3 (1 niedriger Fund): Der Kommentar „bitgenau“ im Vergleich ohne Rundung war zu eng gefasst und heißt jetzt „exakt gleich, numerisch, nicht bitweise“. Behoben in v08, Ausgaben unverändert; Ergebnis der Runde: tragfähig.
+
+### Stände
+Jede Fassung hat 1 Zeile. Die Dateien der Fassungen v01 bis v07 liegen in `versionen/`, die Prüfsummen stehen in der [Versionstabelle](Aufgaben/Woche_3/Tag_01/versionen/VERSIONEN.md). Die Nummer der Dateifassung ist unabhängig vom Git-Tag `w03t01`.
+
+| Kennung | Datum | Status | Was | Warum |
+|---|---|---|---|---|
+| v08 | 2026-12-14 | ✅ Live | Notebook mit 164 Zellen, Tages-README und Seite zum Durchklicken berichtigt, `pipeline.py` unverändert, siehe „Geändert“ vom 14.12.2026 (Nachbesserung) | Die Prüfsumme des Exports belegt nur einen gleichen Export, die Bilanz der Copilot-Aussagen war nicht vollständig, die Abweichungstabelle und die Seite zum Durchklicken hatten Lücken. Aktueller Stand, vollständig neu ausgeführt. |
+| v07 | 2026-12-14 | 🗄️ Archiviert | Pipeline, Notebook mit 151 Zellen, Tages-README und neu `pipeline-durchklicken.html`, siehe „Geändert“ vom 14.12.2026 | Die Aufgabenstellung wurde am 14.12.2026 geändert und verlangt Typprüfungen, Handschritte und Wiederaufsetzen. Aktueller Stand, vollständig neu ausgeführt. Durch v08 abgelöst, die Dateien liegen als v07 in `versionen/`. |
+| v06 | 2026-12-14 | 🗄️ Archiviert | Bytegleiche Archivkopie des Stands v02: Pipeline mit `brauche`, 6 Regeln, 6 `assert`, Notebook mit 104 Zellen und 8 Fehlerproben | Abgelöst durch v07. |
+| v05 | 2026-12-11 | 📝 Entwurf | Frühere README an der Repo-Wurzel mit flacher Tagesliste, ohne Tages-Startanleitung | Durch die Wochenübersicht mit Aufklappbereichen ersetzt. |
+| v04 | 2026-12-11 | 🚫 Verworfen | Korrigierter Notebook-Textstand des Zwischenpakets, frühere Ausgaben und Zellmetadaten erhalten, LF | Der vollständige Neulauf brach ab, danach durch v02 ersetzt. Kein neuer Laufnachweis. |
+| v03 | 2026-12-11 | 🚫 Verworfen | Zwischenpaket mit Datumstyp-`assert`, ungenauen Erläuterungen in 2 Zellen und unvollständiger Bilanz | Durch die Textkorrektur ersetzt, kein freigegebener Endstand. |
+| v02 | 2026-12-11 | 📝 Entwurf | In `clean` 1 zusätzlicher `assert` auf `datetime64` direkt nach `notna().all()`: 6 statt 5 `assert`, 8 statt 7 Fehlerproben. Abgelöste Fassungen liegen ab hier in `versionen/`, die README zeigt die Wochen aufklappbar | Reine Textwerte bestehen die Prüfung auf fehlende Werte, nicht aber die auf den Datumstyp. Durch v07 abgelöst. |
+| v01 | 2026-12-11 | 📝 Entwurf | Erster Vorlauf mit `ingest`, `bereinige`, `clean` und `store`, ausgeführtem Notebook, 5 `assert` in `clean` und 7 Fehlerproben. Die Regeln stehen als `bereinige(df)` aus `clean()` herausgelöst | Die Regeln lassen sich an 8 erfundenen Testzeilen direkt prüfen. Durch v02 abgelöst. |
+
+Änderungen nach dem Push bekommen einen Überarbeitungs-Tag `w03t01.1`, `w03t01.2` und so weiter, dazu hier unter „Geändert“ eine datierte Zeile mit Was, Warum, altem Wert und Commit. Ein gepushter Tag wird nie verschoben, es gibt kein `amend` und kein `reset`.
+
+Belege: [Versionen mit SHA256](Aufgaben/Woche_3/Tag_01/versionen/VERSIONEN.md), [Notebook](Aufgaben/Woche_3/Tag_01/Woche3_Tag1.ipynb), [Pipeline](Aufgaben/Woche_3/Tag_01/pipeline.py), [Tagesseite](docs/woche3/w03t01.html).
 
 ## w02 (2026-12-11)
 
