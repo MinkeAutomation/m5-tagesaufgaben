@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W03T02 Der April-Abzug</title>
+<meta content="Tagesseite W03T02: Die Bestellungen vom April werden von einer Übungs-API abgeholt. 5 Seiten, 6 Anfragen mit 1 mal 429, 112 Datensätze, 1 Dublette, 111 Zeilen, 8 Proben mit absichtlichem Fehler und 2 Abzüge mit gleicher Prüfsumme." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 3</span>
+<nav aria-label="Seiten der Woche 3">
+<a href="index.html">Woche 3</a>
+<a href="w03t01.html">Tag 1</a>
+<a aria-current="page" href="w03t02.html">Tag 2</a>
+<span class="aus">Tag 3</span>
+<span class="aus">Tag 4</span>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W03T02, Di 15.12.2026, Tag 12 des Moduls, abgegeben</p>
+<h1>Der April-Abzug</h1>
+<p class="untertitel">Die Bestellungen vom April werden von einer API abgeholt, die in Seiten liefert und bei zu schnellen Anfragen mit dem Status 429 bremst. Eine Funktion sammelt alle Seiten ein, und Zahlen belegen, dass nichts fehlt und nichts doppelt ist: 112 Datensätze, 1 Kopie, 111 Zeilen. Abgeliefert werden ein Roh-Artefakt und ein Protokoll. 8 Proben mit absichtlichem Fehler und 2 Abzüge mit gleicher Prüfsumme stützen, dass der Abzug stimmt. Das Roh-Artefakt mit E-Mail-Adressen liegt nicht im Repository.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W03T02" class="messleiste">
+<div><dt>Datensätze</dt><dd>112, 111<small>eingesammelt, nach dem Entfernen der Kopie (Bestellung 4050)</small></dd></div>
+<div><dt>Anfragen</dt><dd>6<small>5 Seiten, 1 mal 429 bei Seite 4, 1 Sekunde gewartet</small></dd></div>
+<div><dt>Proben</dt><dd>8 von 8<small>erwartet gleich eingetroffen, jede Erwartung vorher notiert</small></dd></div>
+<div><dt>Abzüge</dt><dd>2 von 2 gleich<small>Prüfsumme des Exports und voller Vergleich ohne Rundung</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>Die Funktion <code>hole_alle_seiten</code> holt Seite für Seite, bis <code>naechste_seite</code> <code>None</code> ist, wartet bei 429 die Zeit aus <code>Retry-After</code> und holt dieselbe Seite noch einmal, höchstens 5 Versuche je Seite. Der echte Abzug braucht 6 Anfragen, davon 1 mit 429, und sammelt 112 Datensätze.</li>
+<li>112 gegen 111 laut <code>meta</code>: Die Bestellung 4050 steht in den Zeilen 49 und 50, am Ende von Seite 2 und am Anfang von Seite 3. Entfernt wird nur diese exakte Kopie, danach stimmen die Zeilenzahl und die eindeutigen Nummern, und der Vertrag des Abzugs erzwingt es im Code.</li>
+<li>An einer Attrappe ohne Server steht das richtige Ergebnis vor dem Lauf fest: 4 Anfragen, 1 mal 429, 6 Datensätze, <code>warte(1)</code> genau 1 Mal. Bei Dauer-429 bricht die Funktion nach 5 Versuchen mit <code>RuntimeError</code> ab.</li>
+<li>8 Proben mit vorab notierter Erwartung: 6 absichtliche Fehler, Dauer-429 und ein unveränderter Abzug, der angenommen werden muss. Alle 8 treffen ein.</li>
+<li>Der Copilot lieferte die Funktion im 2. Versuch. Von 17 aufgezählten Aussagen sind 16 gemessen, alle 16 stimmen. Seinen Code übernimmt der Abzug nicht.</li>
+<li><code>01_ingest.parquet</code> enthält E-Mail-Adressen und liegt deshalb in der Moodle-Abgabe, nicht im Repository.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W03T02</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t02/Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb">Notebook des Tages, fester Stand w03t02</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html">Tagesseite W03T02</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe und Lage</a></li>
+<li><a href="#k2"><span class="nr">02</span>Alle Seiten einsammeln</a></li>
+<li><a href="#k3"><span class="nr">03</span>Copilot, Runde 1</a></li>
+<li><a href="#k4"><span class="nr">04</span>Die Funktion an der Attrappe</a></li>
+<li><a href="#k5"><span class="nr">05</span>Das Stoppsignal ist None</a></li>
+<li><a href="#k6"><span class="nr">06</span>Vollständigkeit und die Dublette</a></li>
+<li><a href="#k7"><span class="nr">07</span>Roh-Artefakt und Protokoll</a></li>
+<li><a href="#k8"><span class="nr">08</span>Testzeilen und absichtliche Fehler</a></li>
+<li><a href="#k9"><span class="nr">09</span>Prüfsumme und 2 Abzüge</a></li>
+<li><a href="#k10"><span class="nr">10</span>Datenschutz und Schlüssel</a></li>
+<li><a href="#k11"><span class="nr">11</span>Zusatz: Euer Code zum Durchklicken</a></li>
+<li><a href="#k12"><span class="nr">12</span>Reflexion, Grenzen und Abweichungen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k13"><span class="nr">13</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe und Lage</h2><p class="klede">Die API, der Abzug und was nicht im Repository liegt.</p></div></div>
+<p>Die Bestellungen vom April kommen nicht mehr als fertige Datei, sondern werden von einer API abgeholt. Die API liefert in Seiten zu höchstens 25 Bestellungen, bremst mit dem Status 429 und dem Header <code>Retry-After</code>, wenn zu schnell gefragt wird, und nennt in <code>meta</code> selbst, wie viele Bestellungen es gibt. Der Abzug sammelt alle Seiten ein, belegt mit Zahlen, dass nichts fehlt und nichts doppelt ist, und liefert, was ein Ingest-Schritt liefert: ein Roh-Artefakt (<code>01_ingest.parquet</code>) und ein Protokoll (<code>01_ingest_protokoll.json</code>).</p>
+<p>Die Übungs-API startet das Notebook selbst auf diesem Rechner (<code>127.0.0.1</code>), ohne Internet und ohne Schlüssel. Ihre Daten liest sie aus <code>api_bestand_april.csv</code>. Zu den Einheiten: Eine Zahl vor „Zeilen“ zählt Zeilen einer Tabelle, vor „Datensätzen“ Einträge der Antworten der API vor dem Entfernen der Kopie, vor „Anfragen“ Anfragen an die API.</p>
+<p><code>artefakte/01_ingest.parquet</code> enthält in der Spalte <code>kunde_email</code> E-Mail-Adressen (107 von 111 Zeilen sind gefüllt). Die Datei liegt deshalb nicht im öffentlichen Repository, sondern zusätzlich zum PDF in der Moodle-Abgabe. Im Repository stehen das Notebook, das Protokoll <code>01_ingest_protokoll.json</code> (ohne Adresse), die Zeilenzahl und die Prüfsumme des Exports und in der <code>README.md</code> der Weg, die Dateien an ihren Platz zu legen. Keine gespeicherte Ausgabe dieser Seite zeigt eine Adresse: Wo Datensätze erscheinen, ist die Spalte <code>kunde_email</code> ausgeblendet oder durch <code>(nicht angezeigt)</code> ersetzt.</p>
+<div aria-label="Dateien des Tages" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Datei</th>
+<th scope="col">Inhalt</th>
+<th scope="col">SHA256</th>
+<th scope="col">Ablage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Datei" scope="row"><code>api_bestand_april.csv</code></th>
+<td data-label="Inhalt">Datenbestand der Übungs-API, 111 Bestellungen, 107 Zeilen mit Adresse</td>
+<td data-label="SHA256"><code>2de7d61c77b440dccac07c9dc552bacfda99b367a62b07419cbe9bcfc65b80b7</code></td>
+<td data-label="Ablage">nicht im Repository, nicht Teil der Abgabe</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>artefakte/01_ingest.parquet</code></th>
+<td data-label="Inhalt">Roh-Artefakt, 111 Zeilen, 7 Spalten (entsteht bei jedem Abzug)</td>
+<td data-label="SHA256">Dateisumme nur gemessen, nicht für den Vergleich benutzt</td>
+<td data-label="Ablage">Moodle-Abgabe, nicht im Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>artefakte/01_ingest_protokoll.json</code></th>
+<td data-label="Inhalt">Protokoll des Abzugs mit 16 Feldern, ohne Adresse</td>
+<td data-label="SHA256">gehört zum Lauf</td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>Woche3_Tag2.ipynb</code></th>
+<td data-label="Inhalt">ausgeführtes Notebook mit allen Belegen</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1: Vorbereitung: liegt die Datendatei neben dem Notebook?</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+import os
+
+DATEIEN = ['api_bestand_april.csv']
+fehlt = [d for d in DATEIEN if not os.path.exists(d)]
+if fehlt:
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print("Bitte hochladen:", ", ".join(fehlt))
+        files.upload()
+    except ImportError:
+        print("Fehlt im Ordner des Notebooks:", ", ".join(fehlt))
+else:
+    print("Alle Dateien der Aufgabe sind da:", ", ".join(DATEIEN))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 4">Alle Dateien der Aufgabe sind da: api_bestand_april.csv</pre></div>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: Versionen der Werkzeuge</p><pre><code>import sys
+
+import pandas, pyarrow, requests
+
+print("Python", sys.version.split()[0], "| pandas", pandas.__version__, "| pyarrow", pyarrow.__version__, "| requests", requests.__version__)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">Python 3.13.12 | pandas 3.1.1 | pyarrow 26.0.1 | requests 2.32.5</pre></div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Alle Seiten einsammeln</h2><p class="klede">Die Schleife als Funktion, 6 Anfragen, 112 Datensätze.</p></div></div>
+<p>Die Schleife holt Seite für Seite, bis <code>naechste_seite</code> den Wert <code>None</code> hat, und sammelt die Datensätze in einer Liste. Bei 429 wartet sie <code>Retry-After</code> Sekunden und holt dieselbe Seite noch einmal. Sie steht hier als Funktion <code>hole_alle_seiten(hole_seite, warte)</code>: Die Anfrage und das Warten werden übergeben, damit sie sich ohne Server an einer Attrappe prüfen lässt. Im echten Abzug bekommt sie <code>hole_seite_api</code> und <code>time.sleep</code>.</p>
+<div class="notebook-zelle" id="zelle-12"><p class="kklein">Notebook Zelle 12, Ausführung 4: Seite 1 anfragen: der erste Datensatz ohne Adresse</p><pre><code>import requests
+
+antwort = requests.get(API_URL, params={"seite": 1}, timeout=10)
+print("Statuscode:", antwort.status_code)
+body = antwort.json()
+print("meta:", body["meta"])
+print("Datensätze auf Seite 1:", len(body["daten"]))
+erster = {**body["daten"][0], "kunde": {**body["daten"][0]["kunde"], "email": "(nicht angezeigt)"}}   # die Adresse bleibt aus der Ausgabe
+print("Der erste Datensatz:", erster)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 12">Statuscode: 200
+meta: {'seite': 1, 'pro_seite': 25, 'gesamt_bestellungen': 111, 'naechste_seite': 2}
+Datensätze auf Seite 1: 25
+Der erste Datensatz: {'bestell_id': 4001, 'datum': '2026-04-01', 'kunde': {'email': '(nicht angezeigt)', 'land': 'DE'}, 'produkt': 'Webcam', 'menge': 1, 'preis_eur': 69.0}</pre></div>
+<p><strong>Das Stoppsignal ist <code>None</code>, nicht 0.</strong> Auf der letzten Seite steht in <code>naechste_seite</code> der Wert <code>null</code>, in Python <code>None</code>. Das ist kein Zahlenwert und kein leerer Text: <code>None != 0</code> und <code>None != &quot;&quot;</code> sind wahr, und <code>None &gt; 0</code> ist ein Fehler. Das Ende der Seiten ist also weder 0 noch leer, sondern <code>None</code>. Eine Schleife mit <code>while seite != 0</code> endet deshalb nie von selbst, eine mit <code>while seite &gt; 0</code> bricht mit einem Fehler ab. Die Folge ist unten an der Attrappe gemessen, mit einer Notbremse, damit der Lauf endet (Zelle 37).</p>
+<p>Die Schleife steht hier als Funktion <code>hole_alle_seiten(hole_seite, warte)</code>. Die Anfrage (<code>hole_seite</code>) und das Warten (<code>warte</code>) bekommt sie übergeben. So lässt sie sich ohne Server an einer Attrappe prüfen, deren Ergebnis vorher von Hand berechnet ist. Im echten Abzug bekommt sie <code>hole_seite_api</code> (die Anfrage an die Übungs-API) und <code>time.sleep</code>.</p>
+<p>3 Dinge unterscheiden sie vom Aufgabe:</p>
+<ol>
+<li><strong>Obergrenze bei 429:</strong> höchstens 5 Versuche je Seite. Der Zähler beginnt bei jeder neuen Seite neu. Beim 5. Versuch mit 429 bricht die Funktion mit <code>RuntimeError</code> ab (Seite und Zahl der Versuche) und wartet vorher nicht mehr. Eine API, die dauerhaft 429 liefert, hielte sonst eine Schleife ohne Obergrenze auf unbestimmte Zeit an (an der Attrappe gemessen, Zelle 37). Längere Wartepausen (Backoff) kommen laut Kursplan in Woche 4 und sind heute nicht nötig.</li>
+<li><strong>Spur für das Protokoll:</strong> Die Funktion gibt neben den Datensätzen den Ablauf zurück (Seite und Status je Anfrage), die Sekunden des Wartens und die Zahl der Zeilen je Seite.</li>
+<li><strong>Höflichkeitspause:</strong> Die kleine Pause <code>time.sleep(0.2)</code> steht in <code>hole_seite_api</code> statt in der Schleife. So zählt <code>warte</code> nur die Wartezeit aus <code>Retry-After</code>.</li>
+</ol>
+<p>Zuerst kommt der Copilot-Loop zu dieser Funktion, danach die eigene Fassung und ihre Prüfung.</p>
+<div class="notebook-zelle" id="zelle-27"><p class="kklein">Notebook Zelle 27, Ausführung 9: Anfrage an die Übungs-API und die Funktion hole_alle_seiten</p><pre><code>import time
+
+import requests
+
+
+def hole_seite_api(seite):
+    """Eine Anfrage an die Übungs-API, mit timeout=10 und einer kleinen Höflichkeitspause danach."""
+    antwort = requests.get(API_URL, params={"seite": seite}, timeout=10)
+    time.sleep(0.2)
+    return antwort
+
+
+def hole_alle_seiten(hole_seite, warte, max_versuche=5, melde=None):
+    """Sammelt alle Seiten der API ein.
+
+    hole_seite(seite) schickt die Anfrage und liefert die Antwort, warte(sekunden) wartet.
+    Beide werden übergeben, damit die Funktion auch ohne Netz geprüft werden kann.
+    Rückgabe: alle Datensätze und eine Spur des Ablaufs (für das Protokoll).
+    """
+    alle, seite, versuche = [], 1, 0
+    ablauf, zeilen_je_seite, gewartet, gesamt = [], [], 0, None
+    while seite is not None:
+        antwort = hole_seite(seite)
+        versuche += 1
+        ablauf.append([seite, antwort.status_code])
+        if melde:
+            melde(f"Seite {seite}, Versuch {versuche}: Status {antwort.status_code}")
+        if antwort.status_code == 429:
+            if versuche &gt;= max_versuche:
+                raise RuntimeError(f"Seite {seite}: {versuche} Versuche mit Status 429, Abbruch")
+            sekunden = int(antwort.headers["Retry-After"])
+            warte(sekunden)
+            gewartet += sekunden
+            continue
+        if antwort.status_code != 200:
+            raise RuntimeError(f"Seite {seite}: Status {antwort.status_code}")
+        body = antwort.json()
+        alle.extend(body["daten"])
+        zeilen_je_seite.append([seite, len(body["daten"])])
+        gesamt = body["meta"]["gesamt_bestellungen"]
+        seite = body["meta"]["naechste_seite"]
+        versuche = 0
+    spur = {
+        "ablauf": ablauf,
+        "anfragen": len(ablauf),
+        "antworten_429": sum(1 for _, status in ablauf if status == 429),
+        "seiten_200": sum(1 for _, status in ablauf if status == 200),
+        "gewartet_sekunden": gewartet,
+        "gesamt_laut_meta": gesamt,
+        "zeilen_je_seite": zeilen_je_seite,
+    }
+    return alle, spur</code></pre></div>
+<div class="notebook-zelle" id="zelle-28"><p class="kklein">Notebook Zelle 28, Ausführung 10: Der echte Abzug: 5 Seiten, bei Seite 4 einmal 429</p><pre><code>alle, spur = hole_alle_seiten(hole_seite_api, time.sleep, melde=print)
+print("Eingesammelt:", len(alle), "Datensätze in", spur["anfragen"], "Anfragen, davon", spur["antworten_429"], "mit 429")
+print("Ablauf (Seite, Status):", spur["ablauf"])
+print("Gewartet:", spur["gewartet_sekunden"], "Sekunden")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 28">Seite 1, Versuch 1: Status 200
+Seite 2, Versuch 1: Status 200
+Seite 3, Versuch 1: Status 200
+Seite 4, Versuch 1: Status 429
+Seite 4, Versuch 2: Status 200
+Seite 5, Versuch 1: Status 200
+Eingesammelt: 112 Datensätze in 6 Anfragen, davon 1 mit 429
+Ablauf (Seite, Status): [[1, 200], [2, 200], [3, 200], [4, 429], [4, 200], [5, 200]]
+Gewartet: 1 Sekunden</pre></div>
+<div class="notebook-zelle" id="zelle-30"><p class="kklein">Notebook Zelle 30, Ausführung 11: Die Belegtabelle gegen die Messung</p><pre><code># Die Tabelle oben gegen die Messung: gleich?
+tabelle = {"Seiten mit Status 200": 5, "Anfragen insgesamt": 6, "davon mit 429, bei welcher Seite": "1, bei Seite 4", "eingesammelte Datensätze": 112}
+seiten_429 = [s for s, status in spur["ablauf"] if status == 429]
+gemessen = {"Seiten mit Status 200": spur["seiten_200"], "Anfragen insgesamt": spur["anfragen"],
+            "davon mit 429, bei welcher Seite": f"{spur['antworten_429']}, bei Seite {seiten_429[0]}", "eingesammelte Datensätze": len(alle)}
+for name in tabelle:
+    print(f"{name}: Tabelle {tabelle[name]}, gemessen {gemessen[name]}, gleich: {tabelle[name] == gemessen[name]}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 30">Seiten mit Status 200: Tabelle 5, gemessen 5, gleich: True
+Anfragen insgesamt: Tabelle 6, gemessen 6, gleich: True
+davon mit 429, bei welcher Seite: Tabelle 1, bei Seite 4, gemessen 1, bei Seite 4, gleich: True
+eingesammelte Datensätze: Tabelle 112, gemessen 112, gleich: True</pre></div>
+<figure><a href="../bilder/w03t02-einsammeln.png"><img alt="Ausgeführte Notebook-Zellen 28 und 30 mit den Ausführungsnummern 10 und 11: Seite 1, 2 und 3 mit Status 200, Seite 4 mit Status 429 und danach mit Status 200, Seite 5 mit Status 200, eingesammelt 112 Datensätze in 6 Anfragen davon 1 mit 429, gewartet 1 Sekunden, die Belegtabelle ist in 4 von 4 Zeilen gleich der Messung" height="883" src="../bilder/w03t02-einsammeln.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 28 und 30 (im Bild In [10] und In [11]): 6 Anfragen, 1 mal 429, 112 Datensätze.</figcaption></figure>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Copilot, Runde 1</h2><p class="klede">Die Funktion im Loop: Prompt, Antwort im Wortlaut und 17 aufgezählte Aussagen, davon 16 gemessen.</p></div></div>
+<p><strong>Copilot-Loop, Runde 1 (die Funktion <code>hole_alle_seiten</code>)</strong></p>
+<p>Der Copilot ist Claude, ein frischer Aufruf ohne Dateizugriff und ohne Werkzeuge. Im Prompt stand nur der Aufbau der Antwort mit erfundenen Werten, nie Daten. Der Prompt wurde 2 Mal gesendet. Beim 1. Versuch (Standardmodell) kam keine brauchbare Antwort: Sie bestand nur aus Werkzeugaufrufen als Text, ohne die verlangten Thesen und Prüfbefehle. Der Aufruf hatte keine Werkzeuge, ob das die Ursache war, ist nicht gemessen. Die Rohantwort des 1. Versuchs ist gesichert. Beim 2. Versuch stand 1 Zusatzsatz vor dem Prompt („Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.“), und es lief das Modell <code>sonnet</code> statt des Standardmodells. Welcher der beiden Unterschiede den Unterschied machte, ist nicht gemessen. Die Antwort des 2. Versuchs steht unten, so wie sie kam.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 19)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.
+Ich arbeite in Python 3.13 mit requests 2.32 an einer kleinen Pipeline für die Bestell-API eines erfundenen Onlineshops. Ich brauche eine Funktion hole_alle_seiten(hole_seite, warte), die alle Seiten der API einsammelt. Die Funktion bekommt 2 Funktionen übergeben, damit ich sie ohne Netz testen kann.
+Vertrag:
+- hole_seite(seite) liefert eine requests-Antwort (Attribute status_code und headers, Methode json()).
+- warte(sekunden) wartet die übergebene Zahl von Sekunden.
+- Rückgabe: die Liste aller Datensätze aus den Feldern "daten", in der Reihenfolge der Seiten.
+Aufbau der Antwort bei Status 200 (erfundene Werte, so sieht nur der Aufbau aus):
+{"meta": {"seite": 1, "pro_seite": 25, "gesamt_bestellungen": 999, "naechste_seite": 2}, "daten": [{"bestell_id": 111, "datum": "2026-01-01", "kunde": {"email": "maskiert", "land": "XX"}, "produkt": "xxx", "menge": 1, "preis_eur": 9.99}]}
+Auf der letzten Seite ist naechste_seite null (in Python None).
+Bei Status 429 kommt kein Feld "daten". Im Header Retry-After steht die Zahl der Sekunden, die zu warten sind.
+Die Regeln:
+1. while-Schleife, solange es eine nächste Seite gibt, Start bei Seite 1
+2. erst den Statuscode prüfen, dann json() lesen
+3. bei 429: Retry-After lesen, warte(sekunden) aufrufen, dieselbe Seite noch einmal holen, nie weiterzählen
+4. höchstens 5 Versuche je Seite (der Zähler beginnt bei jeder neuen Seite neu), beim 5. Fehlversuch RuntimeError mit Seite und Zahl der Versuche
+5. jeder andere Status außer 200: sofort RuntimeError mit Seite und Status
+Erwartet: Bei 3 Seiten mit je 2 Datensätzen und einmal 429 bei Seite 2 gibt es 4 Anfragen und 6 Datensätze, und warte wird einmal aufgerufen.
+Kennzeichne Aussagen über deinen Code als Thesen und gib mir Prüfbefehle mit Erwartungswert.
+Gib mir den Code, mit einem kurzen Text davor (höchstens 8 Sätze). Verändere nichts, was ich nicht verlangt habe.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Der Code unten setzt Ihre fünf Regeln direkt um: Eine äußere <code>while</code>-Schleife läuft über die Seiten, und eine innere zählt die Versuche je Seite, deren Zähler bei jeder neuen Seite auf 0 geht. Die Seitennummer wird erst nach einer 200-Antwort aus <code>meta.naechste_seite</code> übernommen, bei 429 bleibt sie also gleich. Beim 5. Fehlversuch wird sofort der Fehler ausgelöst und nicht mehr gewartet. Ich habe nichts ausgeführt, die Aussagen unten sind daher Thesen, die Sie mit den Prüfbefehlen belegen können.</p>
+<p><strong>pipeline.py</strong></p>
+<pre><code class="language-python">MAX_VERSUCHE = 5
+
+
+def hole_alle_seiten(hole_seite, warte):
+    datensaetze = []
+    seite = 1
+    while seite is not None:
+        versuche = 0
+        while True:
+            versuche += 1
+            antwort = hole_seite(seite)
+            if antwort.status_code == 200:
+                break
+            if antwort.status_code != 429:
+                raise RuntimeError(
+                    f"Seite {seite}: unerwarteter Status {antwort.status_code}"
+                )
+            if versuche &gt;= MAX_VERSUCHE:
+                raise RuntimeError(
+                    f"Seite {seite}: {versuche} Versuche fehlgeschlagen (Status 429)"
+                )
+            warte(int(antwort.headers["Retry-After"]))
+        inhalt = antwort.json()
+        datensaetze.extend(inhalt["daten"])
+        seite = inhalt["meta"]["naechste_seite"]
+    return datensaetze
+</code></pre>
+<p><strong>test_pipeline.py</strong> (liegt neben <code>pipeline.py</code>)</p>
+<pre><code class="language-python">from pipeline import hole_alle_seiten
+
+
+class Antwort:
+    def __init__(self, status, seite=None, naechste=None, retry=None):
+        self.status_code = status
+        self.headers = {"Retry-After": str(retry)} if retry is not None else {}
+        self._seite, self._naechste = seite, naechste
+
+    def json(self):
+        if self.status_code != 200:
+            raise AssertionError("json() vor Statusprüfung bzw. bei Nicht-200")
+        s = self._seite
+        return {"meta": {"seite": s, "naechste_seite": self._naechste},
+                "daten": [{"bestell_id": s * 10 + 1}, {"bestell_id": s * 10 + 2}]}
+
+
+def lauf(antworten):
+    it = iter(antworten)
+    angefragt, gewartet = [], []
+
+    def hole(seite):
+        angefragt.append(seite)
+        return next(it)
+
+    try:
+        return hole_alle_seiten(hole, gewartet.append), angefragt, gewartet, None
+    except RuntimeError as e:
+        return None, angefragt, gewartet, str(e)
+
+
+# 1) Erwartung aus der Aufgabe
+daten, ang, gew, fehler = lauf([
+    Antwort(200, 1, 2), Antwort(429, retry=3), Antwort(200, 2, 3), Antwort(200, 3, None)])
+assert ang == [1, 2, 2, 3] and gew == [3] and len(daten) == 6 and fehler is None
+assert [d["bestell_id"] for d in daten] == [11, 12, 21, 22, 31, 32]
+
+# 2) 5x 429 auf Seite 1 -&gt; Fehler mit Seite und Versuchen
+_, ang, gew, fehler = lauf([Antwort(429, retry=1)] * 5)
+assert len(ang) == 5 and len(gew) == 4 and "Seite 1" in fehler and "5" in fehler
+
+# 3) anderer Status -&gt; sofort Fehler
+_, ang, gew, fehler = lauf([Antwort(200, 1, 2), Antwort(500)])
+assert ang == [1, 2] and gew == [] and "Seite 2" in fehler and "500" in fehler
+
+# 4) Zähler beginnt je Seite neu: 4x429 + 200 auf zwei Seiten -&gt; kein Fehler
+daten, ang, gew, fehler = lauf(
+    [Antwort(429, retry=1)] * 4 + [Antwort(200, 1, 2)]
+    + [Antwort(429, retry=1)] * 4 + [Antwort(200, 2, None)])
+assert fehler is None and len(ang) == 10 and len(daten) == 4
+
+print("OK")
+</code></pre>
+<p><strong>Prüfbefehl</strong> (PowerShell, im Ordner mit beiden Dateien):</p>
+<pre><code class="language-powershell">python test_pipeline.py
+</code></pre>
+<p>Erwartung: Ausgabe <code>OK</code>, keine Fehlermeldung.</p>
+<p><strong>Thesen zum Code</strong></p>
+<ul>
+<li><strong>These 1:</strong> Bei 3 Seiten mit je 2 Datensätzen und einmal 429 auf Seite 2 gibt es 4 Anfragen (<code>[1, 2, 2, 3]</code>), 6 Datensätze, und <code>warte</code> wird einmal mit 3 aufgerufen. Das prüft Test 1.</li>
+<li><strong>These 2:</strong> <code>json()</code> wird nur bei Status 200 aufgerufen. Die Fake-Antwort wirft sonst einen <code>AssertionError</code>, also würde jeder Verstoß in den Tests auffallen.</li>
+<li><strong>These 3:</strong> Bei dauerhaftem 429 gibt es genau 5 Anfragen und nur 4 <code>warte</code>-Aufrufe, weil nach dem 5. Fehlversuch nicht mehr gewartet wird. Die Meldung lautet <code>Seite 1: 5 Versuche fehlgeschlagen (Status 429)</code>. Das prüft Test 2.</li>
+<li><strong>These 4:</strong> Jeder andere Status als 200 und 429 führt sofort zu <code>RuntimeError</code> mit Seite und Status, ohne <code>warte</code>-Aufruf. Das prüft Test 3.</li>
+<li><strong>These 5:</strong> Der Versuchszähler wird je Seite zurückgesetzt, Test 4 mit 10 Anfragen belegt das.</li>
+</ul>
+<p><strong>Offene Punkte</strong>, die ich nicht verändert habe, weil sie nicht im Vertrag stehen:</p>
+<ul>
+<li>Fehlt bei 429 der Header <code>Retry-After</code>, gibt es einen <code>KeyError</code> statt eines <code>RuntimeError</code>.</li>
+<li>Ein Dezimalwert wie <code>"1.5"</code> im Header würde bei <code>int()</code> einen <code>ValueError</code> auslösen.</li>
+</ul>
+</div>
+<p>Die Antwort steht oben, wie sie kam. Der Code des Copilot läuft wörtlich in einem eigenen Namensraum, danach zählt die nächste Zelle die 17 Aussagen der Antwort auf und misst 16 davon an einer Attrappe ohne Server (Kapitel 4). Die 17. beschreibt das eigene Vorgehen des Copilot und ist nicht gemessen.</p>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 6: Code des Copilot wörtlich lesen und seinen Test laufen lassen</p><pre><code>import contextlib
+import io
+import json
+import re
+import sys
+import types
+from pathlib import Path
+
+# Der Code des Copilot wird aus seiner Antwort gelesen (Zelle "Vorschlag des Copilot ... Antwort wörtlich", gespeicherter Stand der Datei)
+datei_inhalt = json.loads(Path("Woche3_Tag2.ipynb").read_text(encoding="utf-8"))
+antwort_text = next("".join(c["source"]) for c in datei_inhalt["cells"] if c["cell_type"] == "markdown" and "".join(c["source"]).startswith("**Vorschlag des Copilot"))
+copilot_funktion = re.search(r"\*\*pipeline\.py\*\*\n```python\n(.*?)\n```", antwort_text, re.S).group(1)
+copilot_test = re.search(r"\*\*test_pipeline\.py\*\*.*?\n```python\n(.*?)\n```", antwort_text, re.S).group(1)
+print("Code des Copilot gelesen: Funktion", len(copilot_funktion.splitlines()), "Zeilen, Test", len(copilot_test.splitlines()), "Zeilen")
+
+modul = types.ModuleType("pipeline")            # sein Test schreibt: from pipeline import hole_alle_seiten
+exec(copilot_funktion, modul.__dict__)
+sys.modules["pipeline"] = modul
+ausgabe = io.StringIO()
+try:
+    with contextlib.redirect_stdout(ausgabe):
+        exec(copilot_test, {})
+    test_ergebnis = "ohne Fehler durchgelaufen"
+except Exception as fehler:
+    test_ergebnis = f"{type(fehler).__name__}: {fehler}"
+finally:
+    del sys.modules["pipeline"]
+copilot_hole_alle_seiten = modul.hole_alle_seiten
+print("Sein eigener Test ist", test_ergebnis, "| Ausgabe des Tests:", ausgabe.getvalue().strip())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Code des Copilot gelesen: Funktion 26 Zeilen, Test 52 Zeilen
+Sein eigener Test ist ohne Fehler durchgelaufen | Ausgabe des Tests: OK</pre></div>
+<div class="notebook-zelle" id="zelle-24"><p class="kklein">Notebook Zelle 24, Ausführung 7: Jede Aussage der Antwort messen</p><pre><code># Jede Aussage der Antwort wird gemessen, soweit sie messbar ist. Jede Zeile nennt die Fundstelle in der Antwort.
+cf = copilot_hole_alle_seiten
+
+
+def laeuft(**attrappe):
+    """Lässt die Funktion des Copilot an einer Attrappe laufen: (Ergebnis, Fehler, Zustand, warte-Aufrufe)."""
+    hole, z = baue_attrappe(**attrappe)
+    gewartet = []
+    try:
+        return cf(hole, gewartet.append), None, z, gewartet
+    except Exception as fehler:
+        return None, fehler, z, gewartet
+
+
+def ids(daten):
+    return [d["bestell_id"] for d in daten]
+
+
+messungen = []   # (Kennung, Fundstelle, Aussage, Ergebnis, Text)
+
+
+def messe(kennung, stelle, aussage, ergebnis, beleg):
+    messungen.append((kennung, stelle, aussage, ergebnis, beleg))
+
+
+d, f, z, g = laeuft()
+messe("A01", "Regel 1, Vortext Satz 1", "Die Schleife läuft ab Seite 1, solange es eine nächste Seite gibt", f is None and ids(d) == [1, 2, 3, 4, 5, 6], f"6 Datensätze {ids(d)}")
+d2, f2, z2, g2 = laeuft(nur_200_json=True)
+messe("A02", "Regel 2, Vortext Satz 1", "Der Statuscode wird vor json() geprüft", f2 is None and ids(d2) == [1, 2, 3, 4, 5, 6], "Attrappe wirft bei json() ohne Daten einen AssertionError, es kam keiner")
+messe("A03", "Regel 3, Vortext Satz 1", "Bei 429 wird Retry-After gewartet und dieselbe Seite noch einmal geholt", z["angefragt"] == [1, 2, 2, 3] and g == [1], f"Seiten angefragt {z['angefragt']}, warte {g}")
+d4, f4, z4, g4 = laeuft(immer_429=True)
+messe("A04", "Regel 4, Vortext Satz 1", "Höchstens 5 Versuche je Seite, dann RuntimeError mit Seite und Zahl der Versuche", isinstance(f4, RuntimeError) and len(z4["angefragt"]) == 5 and "Seite 1: 5 Versuche" in str(f4), f"{len(z4['angefragt'])} Anfragen, Meldung: {f4}")
+d5, f5, z5, g5 = laeuft(fehlerstatus={2: 500}, nur_200_json=True)
+messe("A05", "Regel 5 des Prompts, Vortext Satz 1", "Jeder andere Status außer 200 und 429 führt sofort zu RuntimeError mit Seite und Status (429 wird nach Regel 3 wiederholt, Regel 5 stand im Prompt ungenau als „außer 200“)", isinstance(f5, RuntimeError) and "Seite 2" in str(f5) and "500" in str(f5) and g5 == [] and f is None and g == [1], f"Status 500: {f5}, warte {g5}; Status 429: kein Fehler, warte {g}")
+d6, f6, z6, g6 = laeuft(seiten=2, n429={1: 4, 2: 4})
+messe("A06", "Vortext Satz 1", "Der Versuchszähler geht bei jeder neuen Seite auf 0 (innere Schleife)", f6 is None and len(z6["angefragt"]) == 10 and len(d6) == 4, f"{len(z6['angefragt'])} Anfragen, {len(d6)} Datensätze, kein Fehler")
+messe("A07", "Vortext Satz 2", "Die Seitennummer wird erst nach einer 200-Antwort übernommen, bei 429 bleibt sie gleich", z["angefragt"] == [1, 2, 2, 3], f"Seiten angefragt {z['angefragt']} (dieselbe Messung wie A03)")
+messe("A08", "Vortext Satz 3", "Beim 5. Fehlversuch wird sofort abgebrochen und nicht mehr gewartet", len(g4) == 4 and len(z4["angefragt"]) == 5, f"{len(z4['angefragt'])} Anfragen, warte {len(g4)} Mal")
+messe("A09", "Vortext Satz 4", "Ich habe nichts ausgeführt, die Aussagen sind Thesen", None, "nicht gemessen: Aussage über das eigene Vorgehen des Copilot, es gibt kein Messverfahren")
+d10, f10, z10, g10 = laeuft(retry_after="3")
+messe("A10", "These 1", "3 Seiten mit je 2 Datensätzen, einmal 429 auf Seite 2: 4 Anfragen [1, 2, 2, 3], 6 Datensätze, warte einmal mit 3", f10 is None and z10["angefragt"] == [1, 2, 2, 3] and len(d10) == 6 and g10 == [3], f"Anfragen {z10['angefragt']}, {len(d10)} Datensätze, warte {g10}")
+laufe_json = [laeuft(nur_200_json=True), laeuft(immer_429=True, nur_200_json=True), laeuft(fehlerstatus={2: 500}, nur_200_json=True)]
+messe("A11", "These 2", "json() wird nur bei Status 200 aufgerufen", all(not isinstance(l[1], AssertionError) for l in laufe_json), "3 Läufe (429 einmal, 429 dauerhaft, Status 500): kein AssertionError")
+messe("A12", "These 3", "Dauerhaftes 429: genau 5 Anfragen, 4 Aufrufe von warte, Meldung `Seite 1: 5 Versuche fehlgeschlagen (Status 429)`", len(z4["angefragt"]) == 5 and len(g4) == 4 and str(f4) == "Seite 1: 5 Versuche fehlgeschlagen (Status 429)", f"{len(z4['angefragt'])} Anfragen, warte {len(g4)} Mal, Meldung gleich: {str(f4) == 'Seite 1: 5 Versuche fehlgeschlagen (Status 429)'}")
+status_ok = []
+for status in (401, 404, 500):
+    dd, ff, zz, gg = laeuft(fehlerstatus={2: status}, nur_200_json=True)
+    status_ok.append(isinstance(ff, RuntimeError) and f"Seite 2: unerwarteter Status {status}" == str(ff) and gg == [] and zz["angefragt"] == [1, 2])
+messe("A13", "These 4", "Jeder andere Status als 200 und 429 führt sofort zu RuntimeError mit Seite und Status, ohne warte", all(status_ok), f"Status 401, 404, 500 geprüft: {status_ok}")
+messe("A14", "These 5", "Der Versuchszähler wird je Seite zurückgesetzt, Test 4 mit 10 Anfragen belegt das", len(z6["angefragt"]) == 10 and len(g6) == 8, f"10 Anfragen, warte {len(g6)} Mal (dieselbe Messung wie A06)")
+d15, f15, z15, g15 = laeuft(retry_after=None)
+messe("A15", "Offene Punkte 1", "Fehlt bei 429 der Header Retry-After, gibt es einen KeyError statt eines RuntimeError", isinstance(f15, KeyError), f"{type(f15).__name__}: {f15}")
+d16, f16, z16, g16 = laeuft(retry_after="1.5")
+messe("A16", "Offene Punkte 2", "Ein Dezimalwert wie 1.5 im Header löst bei int() einen ValueError aus", isinstance(f16, ValueError), f"{type(f16).__name__}: {f16}")
+messe("A17", "Prüfbefehl, Erwartung", "python test_pipeline.py gibt OK aus, keine Fehlermeldung", test_ergebnis == "ohne Fehler durchgelaufen" and ausgabe.getvalue().strip() == "OK", f"Test {test_ergebnis}, Ausgabe {ausgabe.getvalue().strip()!r}")
+
+for kennung, stelle, aussage, ergebnis, beleg in messungen:
+    zeichen = "nicht gemessen" if ergebnis is None else ("stimmt" if ergebnis else "stimmt nicht")
+    print(f"{kennung} | {stelle} | {zeichen} | {aussage} | {beleg}")
+gemessen = [m for m in messungen if m[3] is not None]
+print()
+print(f"Aufgezählt: {len(messungen)} Aussagen, gemessen: {len(gemessen)}, davon stimmen {sum(1 for m in gemessen if m[3])}, stimmen nicht {sum(1 for m in gemessen if not m[3])}, nicht gemessen: {len(messungen) - len(gemessen)}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 24">A01 | Regel 1, Vortext Satz 1 | stimmt | Die Schleife läuft ab Seite 1, solange es eine nächste Seite gibt | 6 Datensätze [1, 2, 3, 4, 5, 6]
+A02 | Regel 2, Vortext Satz 1 | stimmt | Der Statuscode wird vor json() geprüft | Attrappe wirft bei json() ohne Daten einen AssertionError, es kam keiner
+A03 | Regel 3, Vortext Satz 1 | stimmt | Bei 429 wird Retry-After gewartet und dieselbe Seite noch einmal geholt | Seiten angefragt [1, 2, 2, 3], warte [1]
+A04 | Regel 4, Vortext Satz 1 | stimmt | Höchstens 5 Versuche je Seite, dann RuntimeError mit Seite und Zahl der Versuche | 5 Anfragen, Meldung: Seite 1: 5 Versuche fehlgeschlagen (Status 429)
+A05 | Regel 5 des Prompts, Vortext Satz 1 | stimmt | Jeder andere Status außer 200 und 429 führt sofort zu RuntimeError mit Seite und Status (429 wird nach Regel 3 wiederholt, Regel 5 stand im Prompt ungenau als „außer 200“) | Status 500: Seite 2: unerwarteter Status 500, warte []; Status 429: kein Fehler, warte [1]
+A06 | Vortext Satz 1 | stimmt | Der Versuchszähler geht bei jeder neuen Seite auf 0 (innere Schleife) | 10 Anfragen, 4 Datensätze, kein Fehler
+A07 | Vortext Satz 2 | stimmt | Die Seitennummer wird erst nach einer 200-Antwort übernommen, bei 429 bleibt sie gleich | Seiten angefragt [1, 2, 2, 3] (dieselbe Messung wie A03)
+A08 | Vortext Satz 3 | stimmt | Beim 5. Fehlversuch wird sofort abgebrochen und nicht mehr gewartet | 5 Anfragen, warte 4 Mal
+A09 | Vortext Satz 4 | nicht gemessen | Ich habe nichts ausgeführt, die Aussagen sind Thesen | nicht gemessen: Aussage über das eigene Vorgehen des Copilot, es gibt kein Messverfahren
+A10 | These 1 | stimmt | 3 Seiten mit je 2 Datensätzen, einmal 429 auf Seite 2: 4 Anfragen [1, 2, 2, 3], 6 Datensätze, warte einmal mit 3 | Anfragen [1, 2, 2, 3], 6 Datensätze, warte [3]
+A11 | These 2 | stimmt | json() wird nur bei Status 200 aufgerufen | 3 Läufe (429 einmal, 429 dauerhaft, Status 500): kein AssertionError
+A12 | These 3 | stimmt | Dauerhaftes 429: genau 5 Anfragen, 4 Aufrufe von warte, Meldung `Seite 1: 5 Versuche fehlgeschlagen (Status 429)` | 5 Anfragen, warte 4 Mal, Meldung gleich: True
+A13 | These 4 | stimmt | Jeder andere Status als 200 und 429 führt sofort zu RuntimeError mit Seite und Status, ohne warte | Status 401, 404, 500 geprüft: [True, True, True]
+A14 | These 5 | stimmt | Der Versuchszähler wird je Seite zurückgesetzt, Test 4 mit 10 Anfragen belegt das | 10 Anfragen, warte 8 Mal (dieselbe Messung wie A06)
+A15 | Offene Punkte 1 | stimmt | Fehlt bei 429 der Header Retry-After, gibt es einen KeyError statt eines RuntimeError | KeyError: 'Retry-After'
+A16 | Offene Punkte 2 | stimmt | Ein Dezimalwert wie 1.5 im Header löst bei int() einen ValueError aus | ValueError: invalid literal for int() with base 10: '1.5'
+A17 | Prüfbefehl, Erwartung | stimmt | python test_pipeline.py gibt OK aus, keine Fehlermeldung | Test ohne Fehler durchgelaufen, Ausgabe 'OK'
+
+Aufgezählt: 17 Aussagen, gemessen: 16, davon stimmen 16, stimmen nicht 0, nicht gemessen: 1</pre></div>
+<div class="notebook-zelle" id="zelle-25"><p class="kklein">Notebook Zelle 25, Ausführung 8: Gegenzählung: der Aufbau der Antwort</p><pre><code># Gegenzählung der Aufzählung oben: ein 2. Durchgang, der die Antwort nach ihrem Aufbau zählt (nicht nach der Tabelle)
+vortext = antwort_text.split("**pipeline.py**")[0]
+sätze_vortext = [s for s in re.split(r"(?&lt;!\d)\.\s+(?=[A-ZÄÖÜ])", vortext.strip()) if s.strip()]
+thesen = re.findall(r"^- \*\*These \d+:\*\*", antwort_text, re.M)
+offene = antwort_text.split("**Offene Punkte**")[1].count("\n- ")
+erwartung = len(re.findall(r"^Erwartung:", antwort_text, re.M))
+print("Sätze im Text vor dem Code:", len(sätze_vortext), "| Thesen:", len(thesen), "| offene Punkte:", offene, "| Zeile Erwartung:", erwartung)
+print("Einheiten der Antwort:", len(sätze_vortext) + len(thesen) + offene + erwartung)
+einheiten = len(sätze_vortext) + len(thesen) + offene + erwartung
+print("Satz 1 des Textes vor dem Code enthält 6 Aussagen (die 5 Regeln und die innere Schleife) und zählt als 1 Einheit, das sind 5 mehr.")
+print("Erwartet:", einheiten, "+ 5 =", einheiten + 5, "Aussagen | tatsächlich aufgezählt:", len(messungen), "| gleich:", einheiten + 5 == len(messungen))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 25">Sätze im Text vor dem Code: 4 | Thesen: 5 | offene Punkte: 2 | Zeile Erwartung: 1
+Einheiten der Antwort: 12
+Satz 1 des Textes vor dem Code enthält 6 Aussagen (die 5 Regeln und die innere Schleife) und zählt als 1 Einheit, das sind 5 mehr.
+Erwartet: 12 + 5 = 17 Aussagen | tatsächlich aufgezählt: 17 | gleich: True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 26</span>
+<p>Der Copilot lieferte eine lauffähige Funktion. Von den 17 aufgezählten Aussagen seiner Antwort sind 16 an der Attrappe gemessen (Zelle 24), und alle 16 stimmen: Die Schleife holt bei 429 dieselbe Seite noch einmal, bricht beim 5. Fehlversuch nach 5 Anfragen und 4 Aufrufen von <code>warte</code> ab, setzt den Zähler je Seite zurück (10 Anfragen bei 4 Datensätzen) und liest <code>json()</code> nur bei Status 200. Die Aussage zu Regel 5 stand in einer ersten Fassung dieser Messung zu weit gefasst („außer 200“): Die Regel stand im Prompt ungenau, und der Copilot hat sie zusammen mit Regel 3 richtig umgesetzt, denn 429 wird wiederholt. Gemessen ist sie jetzt mit „außer 200 und 429“. Auch seine 2 offenen Punkte stimmen: Ohne <code>Retry-After</code> kommt ein <code>KeyError</code> statt eines <code>RuntimeError</code>, und ein Dezimalwert im Header löst beim Umwandeln mit <code>int()</code> einen <code>ValueError</code> aus. 1 Aussage ist nicht gemessen, weil sie sein eigenes Vorgehen beschreibt (er habe nichts ausgeführt). Die Gegenzählung in Zelle 25 zählt den Aufbau der Antwort (4 Sätze, 5 Thesen, 2 offene Punkte, 1 Zeile Erwartung) und kommt auf dieselben 17 Aussagen, weil Satz 1 6 Aussagen enthält. Dass keine Aussage übersehen wurde, ist damit gestützt, aber eine Lesung und keine Messung. Die Funktion in Zelle 27 ist eigener Code nach den Schritten der Aufgabe, nicht der Code des Copilot. Sie unterscheidet sich in der Rückgabe (Ablauf, Wartesekunden, Zeilen je Seite) und im Wortlaut der Meldungen. Beide Funktionen erfüllen die Handwahrheit für Anfragen, Datensätze und Aufrufe von <code>warte</code>.</p>
+</div>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Die Funktion an der Attrappe</h2><p class="klede">Handwahrheit vor dem Lauf, Dauer-429 und Zähler je Seite.</p></div></div>
+<p>Eine Attrappe spielt die API ohne Server und ohne Netz: Sie liefert vorgegebene Antworten, Statuscodes und <code>Retry-After</code>. An ihr steht das richtige Ergebnis vor dem Lauf fest, von Hand aus ihrem Aufbau gerechnet. Die eigene Funktion muss es treffen.</p>
+<div class="notebook-zelle" id="zelle-22"><p class="kklein">Notebook Zelle 22, Ausführung 5: Attrappe einer seitenweisen API</p><pre><code># Attrappe einer seitenweisen API: kein Server, kein Netz. Sie spielt die Antworten, die auch die Übungs-API gibt.
+class Antwort:
+    def __init__(self, status_code, inhalt, headers=None, nur_200_json=False):
+        self.status_code, self.headers, self._inhalt, self._nur_200 = status_code, headers or {}, inhalt, nur_200_json
+
+    def json(self):
+        if self._nur_200 and self.status_code != 200:
+            raise AssertionError("json() bei einer Antwort ohne Daten gelesen")
+        return self._inhalt
+
+
+def baue_attrappe(seiten=3, pro_seite=2, n429=None, immer_429=False, retry_after="1", fehlerstatus=None, nur_200_json=False):
+    """Liefert hole_seite(seite) und den Zustand. n429: Seite -&gt; wie oft 429 kommt, bevor die Seite antwortet."""
+    n429 = {2: 1} if n429 is None else n429
+    zustand = {"rest": dict(n429), "angefragt": [], "status": [], "letzte": None}
+
+    def hole_seite(seite):
+        zustand["angefragt"].append(seite)
+        if seite is None:      # requests schickt einen Parameter mit dem Wert None nicht mit, die API nimmt dann Seite 1
+            seite = 1
+        if seite == 1 and zustand["letzte"] != 1:   # ein neuer Durchlauf beginnt, wie bei der Übungs-API
+            zustand["rest"] = dict(n429)
+        zustand["letzte"] = seite
+        kopf = {} if retry_after is None else {"Retry-After": retry_after}
+        if fehlerstatus and seite in fehlerstatus:
+            antwort = Antwort(fehlerstatus[seite], {"fehler": "Fehler"}, nur_200_json=nur_200_json)
+        elif immer_429 or zustand["rest"].get(seite, 0) &gt; 0:
+            if not immer_429:
+                zustand["rest"][seite] -= 1
+            antwort = Antwort(429, {"fehler": "Too Many Requests"}, kopf, nur_200_json)
+        else:
+            meta = {"seite": seite, "pro_seite": pro_seite, "gesamt_bestellungen": seiten * pro_seite,
+                    "naechste_seite": seite + 1 if seite &lt; seiten else None}
+            daten = [{"bestell_id": (seite - 1) * pro_seite + k} for k in range(1, pro_seite + 1)]
+            antwort = Antwort(200, {"meta": meta, "daten": daten}, nur_200_json=nur_200_json)
+        zustand["status"].append(antwort.status_code)
+        return antwort
+
+    return hole_seite, zustand
+
+
+print("Attrappe bereit")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 22">Attrappe bereit</pre></div>
+<p><strong>Die Funktion an der Attrappe prüfen.</strong> Die Handwahrheit steht vor dem Lauf fest. Sie ist aus dem Aufbau der Attrappe von Hand gerechnet: 3 Seiten mit je 2 Datensätzen, bei Seite 2 kommt einmal 429 mit <code>Retry-After: 1</code>.</p>
+<div aria-label="Handwahrheit der Attrappe" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Was</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Was" scope="row">Anfragen</th>
+<td data-label="erwartet (vor dem Lauf notiert)">4 (Seite 1, Seite 2 mit 429, Seite 2 noch einmal, Seite 3)</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">davon mit 429</th>
+<td data-label="erwartet (vor dem Lauf notiert)">1</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">Seiten mit Status 200</th>
+<td data-label="erwartet (vor dem Lauf notiert)">3</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">Datensätze</th>
+<td data-label="erwartet (vor dem Lauf notiert)">6, <code>bestell_id</code> 1 bis 6 in dieser Reihenfolge</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row"><code>warte</code> aufgerufen</th>
+<td data-label="erwartet (vor dem Lauf notiert)">genau 1 Mal, mit dem Wert 1</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">gewartet</th>
+<td data-label="erwartet (vor dem Lauf notiert)">1 Sekunde</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">Ablauf</th>
+<td data-label="erwartet (vor dem Lauf notiert)">Seite 1 mit 200, Seite 2 mit 429, Seite 2 mit 200, Seite 3 mit 200</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zweite Probe, Dauer-429 (die Attrappe antwortet immer mit 429, <code>warte</code> schläft nicht): erwartet 5 Anfragen, 4 Aufrufe von <code>warte</code> (nach dem 5. Versuch wird nicht mehr gewartet, sondern abgebrochen) und ein <code>RuntimeError</code>, dessen Meldung „Seite 1“ und „5 Versuche“ nennt.</p>
+<div class="notebook-zelle" id="zelle-32"><p class="kklein">Notebook Zelle 32, Ausführung 12: Handwahrheit gegen Lauf: 3 Seiten, 1 mal 429</p><pre><code>erwartet = {"anfragen": 4, "antworten_429": 1, "seiten_200": 3, "bestell_ids": [1, 2, 3, 4, 5, 6],
+            "warte_aufrufe": [1], "gewartet_sekunden": 1, "ablauf": [[1, 200], [2, 429], [2, 200], [3, 200]]}
+hole, z = baue_attrappe()
+warte_aufrufe = []
+daten, spur_attrappe = hole_alle_seiten(hole, warte_aufrufe.append)
+eingetroffen = {"anfragen": spur_attrappe["anfragen"], "antworten_429": spur_attrappe["antworten_429"], "seiten_200": spur_attrappe["seiten_200"],
+                "bestell_ids": [d["bestell_id"] for d in daten], "warte_aufrufe": warte_aufrufe,
+                "gewartet_sekunden": spur_attrappe["gewartet_sekunden"], "ablauf": spur_attrappe["ablauf"]}
+for name in erwartet:
+    print(f"{name}: erwartet {erwartet[name]}, eingetroffen {eingetroffen[name]}, gleich: {erwartet[name] == eingetroffen[name]}")
+print("Attrappe: erwartet gleich eingetroffen:", erwartet == eingetroffen)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 32">anfragen: erwartet 4, eingetroffen 4, gleich: True
+antworten_429: erwartet 1, eingetroffen 1, gleich: True
+seiten_200: erwartet 3, eingetroffen 3, gleich: True
+bestell_ids: erwartet [1, 2, 3, 4, 5, 6], eingetroffen [1, 2, 3, 4, 5, 6], gleich: True
+warte_aufrufe: erwartet [1], eingetroffen [1], gleich: True
+gewartet_sekunden: erwartet 1, eingetroffen 1, gleich: True
+ablauf: erwartet [[1, 200], [2, 429], [2, 200], [3, 200]], eingetroffen [[1, 200], [2, 429], [2, 200], [3, 200]], gleich: True
+Attrappe: erwartet gleich eingetroffen: True</pre></div>
+<div class="notebook-zelle" id="zelle-33"><p class="kklein">Notebook Zelle 33, Ausführung 13: Dauer-429: nach 5 Versuchen Abbruch</p><pre><code>hole, z = baue_attrappe(immer_429=True)
+warte_aufrufe = []
+try:
+    hole_alle_seiten(hole, warte_aufrufe.append)
+    meldung = None
+except RuntimeError as fehler:
+    meldung = str(fehler)
+print("Anfragen:", len(z["angefragt"]), "(erwartet 5)")
+print("warte aufgerufen:", len(warte_aufrufe), "Mal (erwartet 4)")
+print("Meldung:", meldung)
+print("Dauer-429: erwartet gleich eingetroffen:", len(z["angefragt"]) == 5 and len(warte_aufrufe) == 4 and meldung is not None and "Seite 1" in meldung and "5 Versuche" in meldung)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 33">Anfragen: 5 (erwartet 5)
+warte aufgerufen: 4 Mal (erwartet 4)
+Meldung: Seite 1: 5 Versuche mit Status 429, Abbruch
+Dauer-429: erwartet gleich eingetroffen: True</pre></div>
+<p><strong>Weitere Proben an der eigenen Funktion.</strong> Erwartet, vor dem Lauf notiert: Der Zähler beginnt bei jeder Seite neu. 2 Seiten, bei beiden 4 Mal 429 und danach 200, ergeben 10 Anfragen, 8 Aufrufe von <code>warte</code> und 4 Datensätze ohne Fehler. Jeder andere Status außer 200 und 429 (hier 401, 404 und 500 bei Seite 2) bricht sofort mit <code>RuntimeError</code> ab, Meldung <code>Seite 2: Status &lt;Zahl&gt;</code>, 2 Anfragen (Seite 1 und Seite 2) und kein Aufruf von <code>warte</code>.</p>
+<div class="notebook-zelle" id="zelle-35"><p class="kklein">Notebook Zelle 35, Ausführung 14: Zähler je Seite und andere Statuscodes</p><pre><code>hole, z = baue_attrappe(seiten=2, n429={1: 4, 2: 4})
+warte_aufrufe = []
+daten, spur_zaehler = hole_alle_seiten(hole, warte_aufrufe.append)
+print("Zähler je Seite: Anfragen", len(z["angefragt"]), "| warte", len(warte_aufrufe), "Mal | Datensätze", len(daten), "| erwartet gleich eingetroffen:", len(z["angefragt"]) == 10 and len(warte_aufrufe) == 8 and len(daten) == 4)
+for status in (401, 404, 500):
+    hole, z = baue_attrappe(fehlerstatus={2: status})
+    warte_aufrufe = []
+    try:
+        hole_alle_seiten(hole, warte_aufrufe.append)
+        meldung = None
+    except RuntimeError as fehler:
+        meldung = str(fehler)
+    print(f"Status {status} bei Seite 2:", meldung, "| Anfragen", z["angefragt"], "| warte", len(warte_aufrufe), "Mal | erwartet gleich eingetroffen:", meldung == f"Seite 2: Status {status}" and z["angefragt"] == [1, 2] and warte_aufrufe == [])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 35">Zähler je Seite: Anfragen 10 | warte 8 Mal | Datensätze 4 | erwartet gleich eingetroffen: True
+Status 401 bei Seite 2: Seite 2: Status 401 | Anfragen [1, 2] | warte 0 Mal | erwartet gleich eingetroffen: True
+Status 404 bei Seite 2: Seite 2: Status 404 | Anfragen [1, 2] | warte 0 Mal | erwartet gleich eingetroffen: True
+Status 500 bei Seite 2: Seite 2: Status 500 | Anfragen [1, 2] | warte 0 Mal | erwartet gleich eingetroffen: True</pre></div>
+<figure><a href="../bilder/w03t02-attrappe.png"><img alt="Ausgeführte Notebook-Zellen 32 und 33 mit den Ausführungsnummern 12 und 13: Attrappe mit erwartet gleich eingetroffen für 4 Anfragen, 1 Antwort mit 429, 3 Seiten mit Status 200, die 6 Datensätze 1 bis 6, warte genau 1 Mal mit dem Wert 1, gewartet 1 Sekunde und den Ablauf, danach Dauer-429 mit 5 Anfragen, 4 Aufrufen von warte und der Meldung Seite 1 mit 5 Versuchen und Abbruch" height="1128" src="../bilder/w03t02-attrappe.png" width="1894"/></a><figcaption>Ausgeführtes Notebook, Zellen 32 und 33 (im Bild In [12] und In [13]): erwartet gleich eingetroffen, auch bei Dauer-429.</figcaption></figure>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Das Stoppsignal ist None</h2><p class="klede">Was ein Vergleich mit 0 bewirkt, gemessen.</p></div></div>
+<p>Die Schleife endet, wenn <code>naechste_seite</code> <code>None</code> ist. Was ein Vergleich mit 0 stattdessen bewirkt, ist hier gemessen. Damit der Lauf endet, hat die Kopie der Schleife eine Notbremse nach 12 Anfragen.</p>
+<p><strong>Was der Vergleich mit 0 bewirkt.</strong> Erwartet, vor dem Lauf notiert: Mit <code>while seite != 0</code> endet die Schleife nie von selbst, weil <code>None != 0</code> wahr ist. <code>requests</code> schickt einen Parameter mit dem Wert <code>None</code> nicht mit, die API nimmt dann Seite 1 und die Schleife beginnt von vorn. An der Attrappe mit 3 Seiten kommen 12 Anfragen zusammen, bis die Notbremse greift: Seite 1 wird 3 Mal angefragt, es kommen 18 Datensätze zusammen (3 Runden mit je 6) und 3 Mal 429. Mit <code>while seite &gt; 0</code> bricht die Schleife mit einem <code>TypeError</code> ab, sobald <code>seite</code> <code>None</code> ist, nach 4 Anfragen. Dazu: Eine Schleife ohne Obergrenze an der Attrappe mit Dauer-429 endet ebenfalls nie von selbst, die Notbremse greift nach 12 Anfragen mit 12 Mal 429.</p>
+<div class="notebook-zelle" id="zelle-37"><p class="kklein">Notebook Zelle 37, Ausführung 15: Vergleich mit 0 und None, gemessen</p><pre><code>class Notbremse(Exception):
+    pass
+
+
+def schleife_mit_vergleich(hole_seite, weiter, gesammelt, notbremse=12):
+    """Kopie der Schleife (ohne Warten und Prüfungen), nur die Bedingung wechselt. Nach 12 Anfragen reißt die Notbremse."""
+    seite, anfragen = 1, 0
+    while weiter(seite):
+        if anfragen &gt;= notbremse:
+            raise Notbremse("Notbremse nach 12 Anfragen")
+        antwort = hole_seite(seite)
+        anfragen += 1
+        if antwort.status_code == 429:
+            continue
+        body = antwort.json()
+        gesammelt.extend(body["daten"])
+        seite = body["meta"]["naechste_seite"]
+
+
+print("None != 0:", None != 0, "| None != leerer Text:", None != "")
+hole, z = baue_attrappe()
+gesammelt = []
+try:
+    schleife_mit_vergleich(hole, lambda s: s != 0, gesammelt)
+    ergebnis = "die Schleife endete von selbst"
+except Notbremse as fehler:
+    ergebnis = f"{fehler}, die Schleife endet nie von selbst"
+print("while seite != 0:", ergebnis)
+print("Anfragen:", len(z["angefragt"]), "| Seite 1 angefragt:", sum(1 for s in z["angefragt"] if s in (1, None)), "Mal, davon", sum(1 for s in z["angefragt"] if s is None), "Mal mit dem Wert None | 429:", z["status"].count(429), "Mal | Datensätze gesammelt:", len(gesammelt))
+hole, z = baue_attrappe()
+try:
+    schleife_mit_vergleich(hole, lambda s: s &gt; 0, [])
+    ergebnis = "die Schleife endete von selbst"
+except Exception as fehler:
+    ergebnis = f"{type(fehler).__name__}: {fehler}"
+print("while seite &gt; 0:", ergebnis, "| Anfragen davor:", len(z["angefragt"]))
+# Schleife ohne Obergrenze an der Dauer-429-Attrappe
+hole, z = baue_attrappe(immer_429=True)
+try:
+    schleife_mit_vergleich(hole, lambda s: s is not None, [])
+    ergebnis = "die Schleife endete von selbst"
+except Notbremse as fehler:
+    ergebnis = f"{fehler}, die Schleife ohne Obergrenze endet nie von selbst"
+print("Dauer-429 ohne Obergrenze:", ergebnis, "| Anfragen:", len(z["angefragt"]), "| 429:", z["status"].count(429), "Mal")
+# Stimmt die Annahme über requests und die echte Übungs-API? 1 Anfrage mit dem Wert None.
+echt = requests.get(API_URL, params={"seite": None}, timeout=10)
+print("Adresse endet ohne Parameter:", echt.url.endswith("/v1/bestellungen"), "| meta.seite:", echt.json()["meta"]["seite"])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 37">None != 0: True | None != leerer Text: True
+while seite != 0: Notbremse nach 12 Anfragen, die Schleife endet nie von selbst
+Anfragen: 12 | Seite 1 angefragt: 3 Mal, davon 2 Mal mit dem Wert None | 429: 3 Mal | Datensätze gesammelt: 18
+while seite &gt; 0: TypeError: '&gt;' not supported between instances of 'NoneType' and 'int' | Anfragen davor: 4
+Dauer-429 ohne Obergrenze: Notbremse nach 12 Anfragen, die Schleife ohne Obergrenze endet nie von selbst | Anfragen: 12 | 429: 12 Mal
+Adresse endet ohne Parameter: True | meta.seite: 1</pre></div>
+<figure><a href="../bilder/w03t02-vergleich-null.png"><img alt="Ausgeführte Notebook-Zelle 37 mit der Ausführungsnummer 15: None ungleich 0 und None ungleich leerer Text True, while seite ungleich 0 mit Notbremse nach 12 Anfragen, Seite 1 wurde 3 Mal angefragt, 18 Datensätze und 3 Mal 429, while seite größer 0 mit TypeError nach 4 Anfragen, Dauer-429 ohne Obergrenze mit Notbremse nach 12 Anfragen und 12 Mal 429, die echte API nimmt bei dem Wert None die Seite 1" height="1557" src="../bilder/w03t02-vergleich-null.png" width="1974"/></a><figcaption>Ausgeführtes Notebook, Zelle 37 (im Bild In [15]): ein Vergleich mit 0 endet nie von selbst oder bricht mit einem Fehler ab.</figcaption></figure>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Vollständigkeit und die Dublette</h2><p class="klede">112 gegen 111, die Bestellung 4050 und der Vertrag des Abzugs.</p></div></div>
+<p>Aus der Liste wird mit <code>json_normalize</code> eine Tabelle. Ihre Zeilenzahl wird gegen <code>gesamt_bestellungen</code> aus <code>meta</code> gehalten: Ob alles da ist, wird geprüft, nicht geglaubt. Eine Zeile zu viel kann eine Kopie sein, die beim Abholen entstand (ein Transport-Mangel, den der Ingest behebt), oder 2 verschiedene Bestellungen mit derselben Nummer (ein Inhalts-Mangel, über den nicht still entschieden wird).</p>
+<div class="notebook-zelle" id="zelle-39"><p class="kklein">Notebook Zelle 39, Ausführung 16: Tabelle aus den Datensätzen</p><pre><code>import pandas as pd
+
+df = pd.json_normalize(alle, sep="_")
+print("Zeilen und Spalten:", df.shape)
+print("Spalten:", list(df.columns))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 39">Zeilen und Spalten: (112, 7)
+Spalten: ['bestell_id', 'datum', 'produkt', 'menge', 'preis_eur', 'kunde_email', 'kunde_land']</pre></div>
+<div class="notebook-zelle" id="zelle-40"><p class="kklein">Notebook Zelle 40, Ausführung 17: Vollständigkeit gegen meta: 112 gegen 111</p><pre><code>gesamt = body["meta"]["gesamt_bestellungen"]
+print("Zeilen in der Tabelle:", len(df), "| laut meta:", gesamt, "| Abweichung:", len(df) - gesamt)
+print("len(df) == gesamt:", len(df) == gesamt)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">Zeilen in der Tabelle: 112 | laut meta: 111 | Abweichung: 1
+len(df) == gesamt: False</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 42</span>
+<p>Die Tabelle hat 112 Zeilen und 7 Spalten, <code>meta</code> nennt 111 Bestellungen. Die Abweichung ist 1 Zeile zu viel, und der Vergleich <code>len(df) == gesamt</code> ergibt <code>False</code>. Das ist die Aufgabe von Schritt 3.</p>
+</div>
+<div class="notebook-zelle" id="zelle-44"><p class="kklein">Notebook Zelle 44, Ausführung 18: Die Kopie finden, ohne die Spalte kunde_email gezeigt</p><pre><code>dubletten = int(df.duplicated().sum())
+print("Zeilen, die es weiter oben schon in allen Spalten genauso gibt:", dubletten)
+print("Doppelte Bestellnummern:", int(df["bestell_id"].duplicated().sum()))
+print("Original und Kopie, ohne die Spalte kunde_email (nur die Anzeige, die Tabelle bleibt unverändert):")
+print(df[df.duplicated(keep=False)].drop(columns="kunde_email").to_string())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 44">Zeilen, die es weiter oben schon in allen Spalten genauso gibt: 1
+Doppelte Bestellnummern: 1
+Original und Kopie, ohne die Spalte kunde_email (nur die Anzeige, die Tabelle bleibt unverändert):
+    bestell_id       datum produkt  menge  preis_eur kunde_land
+49        4050  2026-04-14    Maus      2       19.9         DE
+50        4050  2026-04-14    Maus      2       19.9         DE</pre></div>
+<div class="notebook-zelle" id="zelle-45"><p class="kklein">Notebook Zelle 45, Ausführung 19: Woher sie kommt: Zeile 49 von Seite 2, Zeile 50 von Seite 3</p><pre><code>stellen = df.index[df.duplicated(keep=False)].tolist()
+print("Zeilennummern der beiden Zeilen (pandas zählt ab 0):", stellen)
+seite_von_zeile, ende = {}, 0
+for seite, anzahl in spur["zeilen_je_seite"]:
+    for nummer in range(ende, ende + anzahl):
+        seite_von_zeile[nummer] = seite
+    ende += anzahl
+for nummer in stellen:
+    print(f"Zeile {nummer} kam von Seite {seite_von_zeile[nummer]}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 45">Zeilennummern der beiden Zeilen (pandas zählt ab 0): [49, 50]
+Zeile 49 kam von Seite 2
+Zeile 50 kam von Seite 3</pre></div>
+<div class="notebook-zelle" id="zelle-46"><p class="kklein">Notebook Zelle 46, Ausführung 20: Nur die exakte Kopie entfernen</p><pre><code>def entferne_transportdubletten(df):
+    """Entfernt exakte Kopien (alle Spalten gleich). Gibt die Tabelle ohne Kopien und die bestell_id der entfernten Kopien zurück."""
+    kopien = df[df.duplicated()]
+    return df.drop_duplicates(), kopien["bestell_id"].tolist()
+
+
+df_roh, entfernte_ids = entferne_transportdubletten(df)
+print("Entfernte Kopien:", len(df) - len(df_roh), "| Bestellnummern:", entfernte_ids)
+print("len(df_roh) == gesamt:", len(df_roh) == gesamt, f"({len(df_roh)} Zeilen)")
+print("bestell_id eindeutig:", df_roh["bestell_id"].is_unique)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 46">Entfernte Kopien: 1 | Bestellnummern: [4050]
+len(df_roh) == gesamt: True (111 Zeilen)
+bestell_id eindeutig: True</pre></div>
+<p><strong>Der Vertrag des Abzugs wird im Code erzwungen.</strong> Die Belege oben zeigt das Notebook. Die Funktion <code>pruefe_vertrag</code> macht sie zur Bedingung: Die Zeilenzahl muss gleich <code>gesamt</code> laut <code>meta</code> sein, und <code>bestell_id</code> muss eindeutig sein. Ein Verstoß bricht laut mit <code>ValueError</code> ab. Im Code steht diese Prüfung vor dem Schreiben des Roh-Artefakts. Geputzt wird dabei nichts: Auffällige Werte, auch die fehlenden Adressen, bleiben, wie sie ankamen. Entfernt wird nur die exakte Kopie (alle Spalten gleich), eine gleiche Nummer mit anderem Inhalt wird nicht entfernt, sondern vom Vertrag gemeldet (Probe 3, Zelle 75). Der Vertrag belegt die Anzahl und die eindeutigen Nummern, nicht die Richtigkeit jedes einzelnen Werts. Das Feld <code>vollstaendig</code> im Protokoll sagt entsprechend nur, dass die Anzahl zu <code>gesamt</code> passt.</p>
+<div class="notebook-zelle" id="zelle-48"><p class="kklein">Notebook Zelle 48, Ausführung 21: Der Vertrag des Abzugs im Code</p><pre><code>def pruefe_vertrag(df, gesamt):
+    """Vertrag des Abzugs: Zeilenzahl gleich gesamt laut meta, bestell_id eindeutig. Ein Verstoß bricht ab. Geputzt wird nichts."""
+    if len(df) != gesamt:
+        unterschied = f"{gesamt - len(df)} fehlen" if len(df) &lt; gesamt else f"{len(df) - gesamt} zu viel"
+        raise ValueError(f"Vertrag verletzt: {len(df)} Zeilen, laut meta {gesamt} ({unterschied})")
+    if not df["bestell_id"].is_unique:
+        doppelt = df.loc[df["bestell_id"].duplicated(), "bestell_id"].tolist()
+        raise ValueError(f"Vertrag verletzt: bestell_id nicht eindeutig, doppelt: {doppelt}")
+
+
+pruefe_vertrag(df_roh, gesamt)
+print(f"Vertrag erfüllt: {len(df_roh)} Zeilen gleich gesamt laut meta, bestell_id eindeutig")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">Vertrag erfüllt: 111 Zeilen gleich gesamt laut meta, bestell_id eindeutig</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 50</span>
+<p>Doppelt war die Bestellung 4050. Sie stand in Zeile 49 und noch einmal in Zeile 50, also als letzte Bestellung von Seite 2 und als erste von Seite 3. Beide Zeilen sind in allen Spalten gleich, und es gibt genau 1 doppelte Bestellnummer: Das ist eine exakte Kopie und damit ein Transport-Mangel. Die Ursache ist die Offset-Pagination, denn Seite 3 beginnt 1 Zeile vor dem Ende von Seite 2. Nach dem Entfernen bleiben 111 Zeilen, der Vergleich mit <code>meta</code> ergibt <code>True</code>, und <code>bestell_id.is_unique</code> ergibt <code>True</code>.</p>
+</div>
+<figure><a href="../bilder/w03t02-dublette.png"><img alt="Ausgeführte Notebook-Zellen 39, 40, 44 und 46 mit den Ausführungsnummern 16, 17, 18 und 20: Tabelle mit 112 Zeilen und 7 Spalten, Spaltennamen, 112 Zeilen gegen 111 laut meta mit Abweichung 1 und len gleich gesamt False, die Bestellung 4050 in den Zeilen 49 und 50 ohne die Spalte kunde_email, 1 entfernte Kopie, danach 111 Zeilen gleich gesamt True und bestell_id eindeutig True" height="1278" src="../bilder/w03t02-dublette.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 39, 40, 44 und 46 (im Bild In [16], In [17], In [18] und In [20]): 112 Zeilen, 1 Kopie (Bestellung 4050), 111 Zeilen.</figcaption></figure>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Roh-Artefakt und Protokoll</h2><p class="klede">111 Zeilen, 16 Felder, 4 Bestellungen ohne Adresse.</p></div></div>
+<p>Der Ingest liefert roh, so wie es kam: <code>01_ingest.parquet</code> mit den 111 Zeilen und das Protokoll mit Zahlen und Ablauf. Auffällige Werte, auch die 4 fehlenden Adressen, bleiben. Ob eine Lücke bleibt, gefüllt wird oder die Bestellung anders behandelt wird, entscheidet der nächste Schritt nach Regeln, die man nachlesen kann. Das Protokoll wird erst in eine Hilfsdatei geschrieben und dann mit <code>os.replace</code> an seinen Platz gesetzt.</p>
+<div class="notebook-zelle" id="zelle-54"><p class="kklein">Notebook Zelle 54, Ausführung 23: Ordner artefakte leeren (verschieben, nicht löschen) und das Roh-Artefakt schreiben</p><pre><code>import os
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+# Ein Abzug beginnt ab leerem Ordner artefakte: Was schon da ist, wird verschoben, nie gelöscht.
+if Path("artefakte").exists() and any(Path("artefakte").iterdir()):
+    ziel = Path("laufreste") / f"artefakte_{datetime.now():%Y%m%d_%H%M%S}"
+    ziel.parent.mkdir(exist_ok=True)
+    shutil.move("artefakte", ziel)
+    print("Frühere Artefakte verschoben nach", ziel.as_posix())
+os.makedirs("artefakte", exist_ok=True)
+print("artefakte ist leer:", not any(Path("artefakte").iterdir()))
+
+df_roh.to_parquet("artefakte/01_ingest.parquet", index=False)
+print("Geschrieben: artefakte/01_ingest.parquet,", len(df_roh), "Zeilen")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 54">Frühere Artefakte verschoben nach laufreste/artefakte_20261215_143615
+artefakte ist leer: True
+Geschrieben: artefakte/01_ingest.parquet, 111 Zeilen</pre></div>
+<div class="notebook-zelle" id="zelle-55"><p class="kklein">Notebook Zelle 55, Ausführung 24: Protokoll schreiben, über eine Hilfsdatei</p><pre><code>import json
+
+def schreibe_protokoll(prot, pfad="artefakte/01_ingest_protokoll.json"):
+    """Schreibt das Protokoll erst in eine Hilfsdatei und ersetzt dann die Zieldatei mit os.replace.
+    Scheitert das Schreiben (zum Beispiel an einer pandas-Zahl), bleibt die alte Zieldatei unverändert und keine halbe Datei liegen."""
+    pfad = Path(pfad)
+    hilfsdatei = pfad.with_name(pfad.name + ".tmp")
+    try:
+        with open(hilfsdatei, "w", encoding="utf-8") as f:
+            json.dump(prot, f, ensure_ascii=False, indent=2)
+        os.replace(hilfsdatei, pfad)
+    except Exception:
+        hilfsdatei.unlink(missing_ok=True)
+        raise
+
+
+roh = pd.read_parquet("artefakte/01_ingest.parquet")   # so liest der nächste Schritt das Artefakt
+protokoll = {
+    "quelle": API_URL,
+    "abgerufen_am": datetime.now().isoformat(timespec="seconds"),
+    "seiten": spur["seiten_200"],
+    "anfragen": spur["anfragen"],
+    "antworten_429": spur["antworten_429"],
+    "eingesammelt": len(alle),
+    "transport_dubletten": len(entfernte_ids),
+    "dubletten_bestell_ids": [int(i) for i in entfernte_ids],
+    "zeilen_artefakt": len(roh),
+    "gesamt_laut_meta": spur["gesamt_laut_meta"],
+    "vollstaendig": len(roh) == spur["gesamt_laut_meta"],
+    "ablauf": spur["ablauf"],
+    "gewartet_sekunden": spur["gewartet_sekunden"],
+    "pruefsumme_export": pruefsumme_export(roh),
+}
+schreibe_protokoll(protokoll)
+print(json.dumps(protokoll, ensure_ascii=False))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 55">{"quelle": "http://127.0.0.1:8712/v1/bestellungen", "abgerufen_am": "2026-12-15T14:36:29", "seiten": 5, "anfragen": 6, "antworten_429": 1, "eingesammelt": 112, "transport_dubletten": 1, "dubletten_bestell_ids": [4050], "zeilen_artefakt": 111, "gesamt_laut_meta": 111, "vollstaendig": true, "ablauf": [[1, 200], [2, 200], [3, 200], [4, 429], [4, 200], [5, 200]], "gewartet_sekunden": 1, "pruefsumme_export": "d865100b9c8e170698fc06c55d70416cbdc97ae19e4442aa0bd34cc7b1209ee0"}</pre></div>
+<div class="notebook-zelle" id="zelle-58"><p class="kklein">Notebook Zelle 58, Ausführung 25: Fehlende E-Mails zählen, nichts auffüllen</p><pre><code>def fehlende_emails(df):
+    """Zählt die Bestellungen ohne E-Mail-Adresse und nennt ihre Nummern. Aufgefüllt wird nichts."""
+    fehlt = df["kunde_email"].isna()
+    return int(fehlt.sum()), [int(i) for i in df.loc[fehlt, "bestell_id"]]
+
+
+fehlende_email, fehlende_ids = fehlende_emails(df_roh)
+print("Bestellungen ohne E-Mail-Adresse:", fehlende_email)
+print("Ihre Nummern:", fehlende_ids)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 58">Bestellungen ohne E-Mail-Adresse: 4
+Ihre Nummern: [4017, 4046, 4078, 4103]</pre></div>
+<div class="notebook-zelle" id="zelle-59"><p class="kklein">Notebook Zelle 59, Ausführung 26: Protokoll um die fehlenden E-Mails ergänzen</p><pre><code>protokoll["fehlende_email"] = fehlende_email
+protokoll["fehlende_email_bestell_ids"] = fehlende_ids
+schreibe_protokoll(protokoll)
+print("Protokoll geschrieben mit", len(protokoll), "Feldern; das Parquet-Artefakt blieb, wie es war")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">Protokoll geschrieben mit 16 Feldern; das Parquet-Artefakt blieb, wie es war</pre></div>
+<div class="notebook-zelle" id="zelle-61"><p class="kklein">Notebook Zelle 61, Ausführung 27: Prüfzelle: Artefakt und Protokoll zurücklesen</p><pre><code># Prüfzelle: liest euer Artefakt und euer Protokoll zurück.
+import json
+import os
+import pandas as pd
+
+if not (os.path.exists("artefakte/01_ingest.parquet") and os.path.exists("artefakte/01_ingest_protokoll.json")):
+    print("Noch nicht da: artefakte/01_ingest.parquet und artefakte/01_ingest_protokoll.json. Erst Schritt 4 und 5.")
+else:
+    roh = pd.read_parquet("artefakte/01_ingest.parquet")
+    with open("artefakte/01_ingest_protokoll.json", encoding="utf-8") as f:
+        prot = json.load(f)
+    print("Zeilen im Artefakt:", len(roh), "| laut Protokoll:", prot.get("zeilen_artefakt"), "| laut meta:", prot.get("gesamt_laut_meta"))
+    print("Jede bestell_id nur einmal:", roh["bestell_id"].is_unique)
+    print("Fehlende E-Mails im Artefakt:", int(roh["kunde_email"].isna().sum()), "| laut Protokoll:", prot.get("fehlende_email"))
+    print("Felder im Protokoll:", ", ".join(prot))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 61">Zeilen im Artefakt: 111 | laut Protokoll: 111 | laut meta: 111
+Jede bestell_id nur einmal: True
+Fehlende E-Mails im Artefakt: 4 | laut Protokoll: 4
+Felder im Protokoll: quelle, abgerufen_am, seiten, anfragen, antworten_429, eingesammelt, transport_dubletten, dubletten_bestell_ids, zeilen_artefakt, gesamt_laut_meta, vollstaendig, ablauf, gewartet_sekunden, pruefsumme_export, fehlende_email, fehlende_email_bestell_ids</pre></div>
+<p><strong>Abweichung:</strong> Das Protokoll hat hier 16 Felder statt 13 (zusätzlich <code>ablauf</code>, <code>gewartet_sekunden</code> und <code>pruefsumme_export</code>). Die Prüfzelle nennt deshalb die Namen von 16 Feldern, die nächste Zelle zählt sie.</p>
+<div class="notebook-zelle" id="zelle-64"><p class="kklein">Notebook Zelle 64, Ausführung 28: Die Felder zählen: 16 statt 13</p><pre><code>kursmaterial = ["quelle", "abgerufen_am", "seiten", "anfragen", "antworten_429", "eingesammelt", "transport_dubletten", "dubletten_bestell_ids",
+                "zeilen_artefakt", "gesamt_laut_meta", "vollstaendig", "fehlende_email", "fehlende_email_bestell_ids"]
+print("Felder im Protokoll:", len(prot))
+print("davon die", len(kursmaterial), "Felder des Kursmaterials vorhanden:", all(name in prot for name in kursmaterial))
+print("zusätzlich:", [name for name in prot if name not in kursmaterial])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 64">Felder im Protokoll: 16
+davon die 13 Felder des Kursmaterials vorhanden: True
+zusätzlich: ['ablauf', 'gewartet_sekunden', 'pruefsumme_export']</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 65</span>
+<p>Mit leerem Text aufgefüllt, hätte die Spalte keine leeren Werte mehr: 0 statt 4, und die Lücken sähen aus wie eine Angabe. Die Probe 4 weiter unten zeigt, dass die Prüfzelle diesen Unterschied zwischen Protokoll (4) und Artefakt (0) meldet. Ob eine Lücke bleibt oder gefüllt wird, entscheidet der Schritt clean nach Regeln, die man nachlesen kann, und nicht der Ingest.</p>
+</div>
+<figure><a href="../bilder/w03t02-protokoll.png"><img alt="Ausgeführte Notebook-Zellen 55 und 61 mit den Ausführungsnummern 24 und 27: das Protokoll mit 5 Seiten, 6 Anfragen, 1 Antwort mit 429, 112 eingesammelt, 1 Transport-Dublette mit der Nummer 4050, 111 Zeilen im Artefakt gleich 111 laut meta, vollständig true, dem Ablauf je Anfrage, 1 Sekunde gewartet und der Prüfsumme des Exports, danach die Prüfzelle mit 111, 111, 111, jede bestell_id nur einmal True und 4 fehlenden E-Mails im Artefakt gleich 4 laut Protokoll und den Namen der 16 Felder" height="1726" src="../bilder/w03t02-protokoll.png" width="2214"/></a><figcaption>Ausgeführtes Notebook, Zellen 55 und 61 (im Bild In [24] und In [27]): das Protokoll und die Prüfzelle, die es zurückliest.</figcaption></figure>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Testzeilen und absichtliche Fehler</h2><p class="klede">8 von 8 Proben: erwartet gleich eingetroffen.</p></div></div>
+<p>Dieser Abschnitt gehört nicht zur Aufgabe. Er belegt, dass die Prüfungen oben wirken. Eine Prüfsumme belegt Gleichheit (2 Läufe liefern dasselbe), Testzeilen belegen die Richtigkeit der Regeln an kleinen Tabellen (die Regeln tun das Richtige, das ist nicht die Richtigkeit jedes Werts der Daten), denn ein fehlerhafter Ingest liefert 2 Mal dasselbe Falsche. Die Prüfungen des Abzugs (Statusprüfung, Obergrenze, Vertrag, Prüfzelle, Protokoll) werden außerdem mit mindestens 1 absichtlichen Fehler belegt, den sie melden muss. Für die Prüfsumme und die Messzeilen gelten die eigenen Proben weiter unten. Der Fehler steckt in einer Kopie, nie in den abgegebenen Daten. Die Erwartung steht jeweils vor dem Lauf, auch für Fälle, die angenommen werden müssen.</p>
+<h3>Testzeilen mit Handrechnung</h3>
+<p>Eine kleine Tabelle mit 6 Zeilen: <code>bestell_id</code> 1, 2, 3, 3, 4, 5. Die zweite 3 ist eine exakte Kopie der ersten. Die Adresse fehlt bei den Bestellungen 2 und 4 (die Werte <code>A</code>, <code>B</code>, <code>C</code> stehen für gefüllte Adressen, es sind keine echten). Von Hand gerechnet, vor dem Lauf notiert:</p>
+<div aria-label="Testzeilen: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Was</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Was" scope="row">Zeilen vorher</th>
+<td data-label="erwartet (vor dem Lauf notiert)">6</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">Zeilen, die es weiter oben schon genauso gibt</th>
+<td data-label="erwartet (vor dem Lauf notiert)">1, es ist die Bestellung 3</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">Zeilen nachher</th>
+<td data-label="erwartet (vor dem Lauf notiert)">5, <code>bestell_id</code> eindeutig</td>
+</tr>
+<tr>
+<th data-label="Was" scope="row">fehlende Adressen</th>
+<td data-label="erwartet (vor dem Lauf notiert)">2, bei den Bestellungen 2 und 4</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-70"><p class="kklein">Notebook Zelle 70, Ausführung 29: Testtabelle mit 6 Zeilen: erwartet gleich eingetroffen</p><pre><code>erwartet = {"zeilen_vorher": 6, "duplicated_summe": 1, "entfernte_ids": [3], "zeilen_nachher": 5, "bestell_id_eindeutig": True, "fehlende_email": 2, "fehlende_ids": [2, 4]}
+test = pd.DataFrame({"bestell_id": [1, 2, 3, 3, 4, 5], "kunde_email": ["A", None, "B", "B", None, "C"], "menge": [1, 2, 3, 3, 4, 5]})
+test_roh, test_entfernt = entferne_transportdubletten(test)
+test_anzahl, test_ids = fehlende_emails(test_roh)
+eingetroffen = {"zeilen_vorher": len(test), "duplicated_summe": int(test.duplicated().sum()), "entfernte_ids": test_entfernt, "zeilen_nachher": len(test_roh),
+                "bestell_id_eindeutig": bool(test_roh["bestell_id"].is_unique), "fehlende_email": test_anzahl, "fehlende_ids": test_ids}
+for name in erwartet:
+    print(f"{name}: erwartet {erwartet[name]}, eingetroffen {eingetroffen[name]}, gleich: {erwartet[name] == eingetroffen[name]}")
+print("Testtabelle: erwartet gleich eingetroffen:", erwartet == eingetroffen)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 70">zeilen_vorher: erwartet 6, eingetroffen 6, gleich: True
+duplicated_summe: erwartet 1, eingetroffen 1, gleich: True
+entfernte_ids: erwartet [3], eingetroffen [3], gleich: True
+zeilen_nachher: erwartet 5, eingetroffen 5, gleich: True
+bestell_id_eindeutig: erwartet True, eingetroffen True, gleich: True
+fehlende_email: erwartet 2, eingetroffen 2, gleich: True
+fehlende_ids: erwartet [2, 4], eingetroffen [2, 4], gleich: True
+Testtabelle: erwartet gleich eingetroffen: True</pre></div>
+<h3>Absichtliche Fehler</h3>
+<p>Jede Probe baut den Fehler in eine Kopie oder in eine Testvariante der Schleife und lässt die Prüfung laufen. Die Meldung wird gefangen und gedruckt. Die Erwartung ist vor dem Lauf notiert:</p>
+<div aria-label="Proben mit absichtlichem Fehler: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">absichtlicher Fehler</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">1</th>
+<td data-label="absichtlicher Fehler">Schleife liest <code>.json()</code> ohne den Statuscode zu prüfen (echte Übungs-API)</td>
+<td data-label="erwartet (vor dem Lauf notiert)"><code>KeyError: 'daten'</code> bei der 429 auf Seite 4</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">2</th>
+<td data-label="absichtlicher Fehler">Schleife zählt nach der 429 weiter, statt dieselbe Seite zu holen (echte Übungs-API)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">87 Datensätze, 86 nach dem Entfernen der Kopie, der Vertrag meldet 86 Zeilen gegen 111 und „25 fehlen“</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">3</th>
+<td data-label="absichtlicher Fehler">2 Zeilen mit derselben <code>bestell_id</code> und anderem Inhalt (Kopie von <code>df_roh</code>)</td>
+<td data-label="erwartet (vor dem Lauf notiert)"><code>duplicated().sum()</code> ergibt 0, <code>bestell_id.is_unique</code> ergibt <code>False</code>, der Vertrag meldet „bestell_id nicht eindeutig“ mit der Nummer 4001</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">4</th>
+<td data-label="absichtlicher Fehler">die 4 Lücken in <code>kunde_email</code> mit leerem Text aufgefüllt (Kopie des Artefakts)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">die Prüfzelle zählt 0 statt 4 und meldet den Unterschied zum Protokoll</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">5</th>
+<td data-label="absichtlicher Fehler">eine pandas-Zahl im Protokoll, ohne <code>int(...)</code>, in eine Kopie im temporären Ordner geschrieben</td>
+<td data-label="erwartet (vor dem Lauf notiert)"><code>TypeError: Object of type int64 is not JSON serializable</code>. Die Datei bleibt halb geschrieben: Die letzte Zeile ist der Anfang des Felds <code>fehlende_email</code>, das Zurücklesen ergibt <code>JSONDecodeError</code>. Mit dem Gegenmittel (erst Hilfsdatei, dann <code>os.replace</code>) bleibt bei demselben Fehler die alte Protokolldatei unverändert und keine halbe Datei liegen</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">6</th>
+<td data-label="absichtlicher Fehler">Schleife hört nach Seite 1 auf (25 von 111)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">der Vertrag meldet 25 Zeilen gegen 111 und „86 fehlen“</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">7</th>
+<td data-label="absichtlicher Fehler">Dauer-429, die Attrappe antwortet immer mit 429</td>
+<td data-label="erwartet (vor dem Lauf notiert)"><code>RuntimeError</code> nach 5 Versuchen, die Meldung nennt „Seite 1“ und „5 Versuche“</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">8</th>
+<td data-label="absichtlicher Fehler"><strong>kein Fehler</strong>: der unveränderte Abzug</td>
+<td data-label="erwartet (vor dem Lauf notiert)">wird angenommen, der Vertrag und die Prüfzelle melden nichts</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-74"><p class="kklein">Notebook Zelle 74, Ausführung 31: Die Prüfzelle als Funktion</p><pre><code>def pruefe_artefakt(roh, prot):
+    """Die Prüfzelle als Funktion: Artefakt und Protokoll müssen zusammenpassen. Ein Unterschied bricht ab."""
+    probleme = []
+    if not (len(roh) == prot["zeilen_artefakt"] == prot["gesamt_laut_meta"]):
+        probleme.append(f"Zeilen im Artefakt: {len(roh)}, laut Protokoll: {prot['zeilen_artefakt']}, laut meta: {prot['gesamt_laut_meta']}")
+    if not roh["bestell_id"].is_unique:
+        probleme.append("bestell_id nicht eindeutig")
+    if int(roh["kunde_email"].isna().sum()) != prot["fehlende_email"]:
+        probleme.append(f"Fehlende E-Mails im Artefakt: {int(roh['kunde_email'].isna().sum())}, laut Protokoll: {prot['fehlende_email']}")
+    if probleme:
+        raise ValueError("Artefakt und Protokoll passen nicht zusammen: " + "; ".join(probleme))
+
+
+pruefe_artefakt(roh, prot)
+print("Artefakt und Protokoll passen zusammen (der unveränderte Abzug wird angenommen)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 74">Artefakt und Protokoll passen zusammen (der unveränderte Abzug wird angenommen)</pre></div>
+<div class="notebook-zelle" id="zelle-75"><p class="kklein">Notebook Zelle 75, Ausführung 32: 8 Proben mit Meldung im Wortlaut</p><pre><code>import tempfile
+
+
+def schleife_ohne_statuspruefung(hole_seite):
+    alle_, seite = [], 1
+    while seite is not None:
+        body_ = hole_seite(seite).json()          # absichtlicher Fehler: kein Blick auf den Statuscode
+        alle_.extend(body_["daten"])
+        seite = body_["meta"]["naechste_seite"]
+    return alle_
+
+
+def schleife_zaehlt_nach_429_weiter(hole_seite, warte):
+    alle_, seite = [], 1
+    while seite is not None:
+        antwort_ = hole_seite(seite)
+        if antwort_.status_code == 429:
+            warte(int(antwort_.headers["Retry-After"]))
+            seite += 1                              # absichtlicher Fehler: weiterzählen statt dieselbe Seite holen
+            continue
+        body_ = antwort_.json()
+        alle_.extend(body_["daten"])
+        seite = body_["meta"]["naechste_seite"]
+    return alle_
+
+
+def probe1():
+    schleife_ohne_statuspruefung(hole_seite_api)
+
+
+def probe2():
+    alle2 = schleife_zaehlt_nach_429_weiter(hole_seite_api, time.sleep)
+    roh2, _ = entferne_transportdubletten(pd.json_normalize(alle2, sep="_"))
+    print(f"  Probe 2: {len(alle2)} Datensätze eingesammelt, {len(roh2)} nach dem Entfernen der Kopie, laut meta {gesamt}")
+    pruefe_vertrag(roh2, gesamt)
+
+
+def probe3():
+    kopie = df_roh.copy()
+    kopie.loc[kopie.index[-1], "bestell_id"] = kopie["bestell_id"].iloc[0]   # absichtlicher Fehler: dieselbe Nummer, anderer Inhalt
+    print(f"  Probe 3: duplicated().sum() = {int(kopie.duplicated().sum())}, bestell_id.is_unique = {kopie['bestell_id'].is_unique}")
+    pruefe_vertrag(kopie, gesamt)
+
+
+def probe4():
+    kopie = roh.copy()
+    kopie["kunde_email"] = kopie["kunde_email"].fillna("")                    # absichtlicher Fehler: mit leerem Text aufgefüllt
+    print(f"  Probe 4: fehlende E-Mails nach dem Auffüllen: {int(kopie['kunde_email'].isna().sum())}")
+    pruefe_artefakt(kopie, prot)
+
+
+def probe5():
+    fehlerhaft = dict(protokoll)
+    fehlerhaft["fehlende_email"] = df_roh["kunde_email"].isna().sum()          # absichtlicher Fehler: pandas-Zahl ohne int(...)
+    with tempfile.TemporaryDirectory() as ordner:                              # temporärer Ordner außerhalb von artefakte, danach weg
+        halb = Path(ordner) / "protokoll_halb.json"
+        fehler = None
+        try:
+            with open(halb, "w", encoding="utf-8") as f:
+                json.dump(fehlerhaft, f, ensure_ascii=False, indent=2)
+        except TypeError as ausnahme:
+            fehler = ausnahme
+        text = halb.read_text(encoding="utf-8")
+        letzte_zeile = text.splitlines()[-1]
+        try:
+            json.loads(text)
+            zurueck = "gelesen"
+        except json.JSONDecodeError as ausnahme:
+            zurueck = f"JSONDecodeError: {ausnahme}"
+        print(f"  Probe 5, ohne Gegenmittel: Datei mit {len(text)} Zeichen, letzte Zeile {letzte_zeile!r}, Zurücklesen: {zurueck}")
+        # Gegenmittel im echten Code: schreibe_protokoll (Hilfsdatei, dann os.replace) bei demselben Fehler
+        alt = Path(ordner) / "protokoll.json"
+        schreibe_protokoll(protokoll, alt)
+        vorher = hashlib.sha256(alt.read_bytes()).hexdigest()
+        try:
+            schreibe_protokoll(fehlerhaft, alt)
+            gegenmittel = None
+        except TypeError as ausnahme:
+            gegenmittel = ausnahme
+        nachher = hashlib.sha256(alt.read_bytes()).hexdigest()
+        hilfsdatei_da = Path(str(alt) + ".tmp").exists()
+        print(f"  Probe 5, mit Gegenmittel: Fehler gemeldet: {gegenmittel is not None} | alte Datei unverändert: {vorher == nachher} | Hilfsdatei liegt noch da: {hilfsdatei_da} | alte Datei lesbar mit {len(json.loads(alt.read_text(encoding='utf-8')))} Feldern")
+    print("  Probe 5, temporärer Ordner danach weg:", not halb.parent.exists())
+    erfuellt = (fehler is not None and letzte_zeile.lstrip().startswith('"fehlende_email"') and zurueck.startswith("JSONDecodeError")
+                and gegenmittel is not None and vorher == nachher and not hilfsdatei_da and not halb.parent.exists())
+    if not erfuellt:
+        raise AssertionError("Probe 5: Erwartung nicht eingetroffen")
+    raise fehler
+
+
+def probe6():
+    erste_seite = hole_seite_api(1).json()                                      # absichtlicher Fehler: die Schleife hört nach Seite 1 auf
+    roh6, _ = entferne_transportdubletten(pd.json_normalize(erste_seite["daten"], sep="_"))
+    print(f"  Probe 6: {len(roh6)} Zeilen von {gesamt}")
+    pruefe_vertrag(roh6, gesamt)
+
+
+def probe7():
+    hole, _ = baue_attrappe(immer_429=True)
+    hole_alle_seiten(hole, lambda sekunden: None)
+
+
+def probe8():
+    pruefe_vertrag(df_roh, gesamt)
+    pruefe_artefakt(roh, prot)
+
+
+# erwartet, vor dem Lauf notiert (siehe Tabelle oben): Art der Meldung und Textteile, die in ihr vorkommen müssen
+PROBEN = [
+    (1, "Schleife ohne Statusprüfung", "KeyError: 'daten'", "KeyError", ["'daten'"], probe1),
+    (2, "Schleife zählt nach der 429 weiter", "ValueError mit 86 Zeilen, 111 und 25 fehlen", "ValueError", ["86 Zeilen", "111", "25 fehlen"], probe2),
+    (3, "gleiche Nummer, anderer Inhalt", "ValueError, bestell_id nicht eindeutig, Nummer 4001", "ValueError", ["bestell_id nicht eindeutig", "4001"], probe3),
+    (4, "Lücken mit leerem Text aufgefüllt", "ValueError, 0 statt 4 fehlende E-Mails", "ValueError", ["Fehlende E-Mails im Artefakt: 0", "laut Protokoll: 4"], probe4),
+    (5, "pandas-Zahl im Protokoll", "TypeError: Object of type int64 is not JSON serializable, halbe Datei endet im Feld, Zurücklesen JSONDecodeError, mit Hilfsdatei bleibt die alte Datei unverändert", "TypeError", ["Object of type int64 is not JSON serializable"], probe5),
+    (6, "Schleife hört nach Seite 1 auf", "ValueError mit 25 Zeilen, 111 und 86 fehlen", "ValueError", ["25 Zeilen", "111", "86 fehlen"], probe6),
+    (7, "Dauer-429", "RuntimeError, Seite 1, 5 Versuche", "RuntimeError", ["Seite 1", "5 Versuche"], probe7),
+    (8, "kein Fehler, unveränderter Abzug", "wird angenommen, keine Meldung", None, [], probe8),
+]
+ergebnisse = []
+for nr, fehler, erwartet_text, typ, teile, lauf in PROBEN:
+    try:
+        lauf()
+        eingetroffen_typ, meldung = None, ""
+    except Exception as ausnahme:
+        eingetroffen_typ, meldung = type(ausnahme).__name__, str(ausnahme)
+    gleich = eingetroffen_typ == typ and all(teil in meldung for teil in teile)
+    ergebnisse.append((nr, fehler, erwartet_text, eingetroffen_typ, meldung, gleich))
+
+print()
+print("| Probe | absichtlicher Fehler | erwartet | eingetroffen | Meldung im Wortlaut | gleich |")
+for nr, fehler, erwartet_text, eingetroffen_typ, meldung, gleich in ergebnisse:
+    print(f"| {nr} | {fehler} | {erwartet_text} | {eingetroffen_typ or 'keine Meldung (angenommen)'} | {meldung or '-'} | {gleich} |")
+print()
+print("Alle", len(ergebnisse), "Proben: erwartet gleich eingetroffen:", all(e[-1] for e in ergebnisse))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 75">  Probe 2: 87 Datensätze eingesammelt, 86 nach dem Entfernen der Kopie, laut meta 111
+  Probe 3: duplicated().sum() = 0, bestell_id.is_unique = False
+  Probe 4: fehlende E-Mails nach dem Auffüllen: 0
+  Probe 5, ohne Gegenmittel: Datei mit 668 Zeichen, letzte Zeile '  "fehlende_email": ', Zurücklesen: JSONDecodeError: Expecting value: line 43 column 21 (char 668)
+  Probe 5, mit Gegenmittel: Fehler gemeldet: True | alte Datei unverändert: True | Hilfsdatei liegt noch da: False | alte Datei lesbar mit 16 Feldern
+  Probe 5, temporärer Ordner danach weg: True
+  Probe 6: 25 Zeilen von 111
+
+| Probe | absichtlicher Fehler | erwartet | eingetroffen | Meldung im Wortlaut | gleich |
+| 1 | Schleife ohne Statusprüfung | KeyError: 'daten' | KeyError | 'daten' | True |
+| 2 | Schleife zählt nach der 429 weiter | ValueError mit 86 Zeilen, 111 und 25 fehlen | ValueError | Vertrag verletzt: 86 Zeilen, laut meta 111 (25 fehlen) | True |
+| 3 | gleiche Nummer, anderer Inhalt | ValueError, bestell_id nicht eindeutig, Nummer 4001 | ValueError | Vertrag verletzt: bestell_id nicht eindeutig, doppelt: [4001] | True |
+| 4 | Lücken mit leerem Text aufgefüllt | ValueError, 0 statt 4 fehlende E-Mails | ValueError | Artefakt und Protokoll passen nicht zusammen: Fehlende E-Mails im Artefakt: 0, laut Protokoll: 4 | True |
+| 5 | pandas-Zahl im Protokoll | TypeError: Object of type int64 is not JSON serializable, halbe Datei endet im Feld, Zurücklesen JSONDecodeError, mit Hilfsdatei bleibt die alte Datei unverändert | TypeError | Object of type int64 is not JSON serializable | True |
+| 6 | Schleife hört nach Seite 1 auf | ValueError mit 25 Zeilen, 111 und 86 fehlen | ValueError | Vertrag verletzt: 25 Zeilen, laut meta 111 (86 fehlen) | True |
+| 7 | Dauer-429 | RuntimeError, Seite 1, 5 Versuche | RuntimeError | Seite 1: 5 Versuche mit Status 429, Abbruch | True |
+| 8 | kein Fehler, unveränderter Abzug | wird angenommen, keine Meldung | keine Meldung (angenommen) | - | True |
+
+Alle 8 Proben: erwartet gleich eingetroffen: True</pre></div>
+<figure><a href="../bilder/w03t02-proben.png"><img alt="Ausgeführte Notebook-Zelle 75 mit der Ausführungsnummer 32: die Tabelle der 8 Proben mit absichtlichem Fehler, erwartet, eingetroffen und der Meldung im Wortlaut, 6 Fehlerproben, Dauer-429 und die Annahme-Probe ohne Meldung, in jeder Zeile gleich True, zuletzt Alle 8 Proben erwartet gleich eingetroffen True" height="4358" src="../bilder/w03t02-proben.png" width="2534"/></a><figcaption>Ausgeführtes Notebook, Zelle 75 (im Bild In [32]): 8 von 8 Proben, erwartet gleich eingetroffen.</figcaption></figure>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Prüfsumme und 2 Abzüge</h2><p class="klede">Was die Prüfsumme des Exports sieht und was nicht.</p></div></div>
+<p>Eine Prüfsumme belegt Gleichheit: 2 Abzüge liefern dasselbe. Ein fehlerhafter Ingest liefert aber 2 Mal dasselbe Falsche, deshalb stehen die Testzeilen und Proben daneben. Die Prüfsumme wird über den Inhalt gebildet (sortierter Export des Roh-Artefakts), nicht über die Bytes der Parquet-Datei, und ihre Proben mit vorab notierter Erwartung zeigen, was sie sieht und was nicht.</p>
+<p><strong>Eine Prüfsumme über den Export.</strong> Das Protokoll bekommt ein Feld <code>pruefsumme_export</code>, damit sich 2 Abzüge vergleichen lassen. Berechnet wird sie nicht über die Parquet-Datei (deren Bytes hängen von der Version von pyarrow ab), sondern über den Inhalt: Das Roh-Artefakt wird gelesen, nach allen Spalten sortiert und als Text mit Zeilenende <code>\n</code> in UTF-8 geschrieben, <code>preis_eur</code> mit 2 Nachkommastellen. Ein fehlender Wert steht als <code>&lt;fehlt&gt;</code> im Export, damit er sich von einem leeren Text unterscheidet. Kommt dieser Text in den Daten selbst vor, bricht die Funktion ab. Die erste Zeile nennt die Art jeder Spalte. Davon ist der SHA256.</p>
+<p><strong>Der feste Typrahmen.</strong> Vor dem Export prüft <code>pruefe_typrahmen</code> und bricht bei einem Verstoß mit <code>ValueError</code> und dem Namen der Spalte ab: genau die 7 Spalten, <code>bestell_id</code> und <code>menge</code> ganzzahlig und ohne fehlende Werte, <code>preis_eur</code> als Gleitkommazahl (<code>float64</code>), und <code>datum</code>, <code>produkt</code>, <code>kunde_email</code> und <code>kunde_land</code> als Spalte Text (<code>object</code> oder <code>str</code>, ein anderer Spaltentyp wie <code>float64</code> bei einer ganz leeren Spalte wird abgewiesen) und in jeder einzelnen Zelle Text oder fehlender Wert (jede Zelle wird geprüft, nicht nur der Datentyp der Spalte). Ohne diesen Rahmen rundete der Export auch eine Spalte <code>menge</code> mit Kommazahlen, und eine Zahl in einer Textspalte sah aus wie derselbe Text. Im Rahmen kann die Rundung nur <code>preis_eur</code> treffen.</p>
+<p><strong>Was die Proben ergaben.</strong> In den Proben aus Zelle 72 blieben diese 5 Arten von Unterschieden verborgen, die Prüfsumme blieb gleich:</p>
+<ol>
+<li>Preise, die auf denselben 2-stelligen Wert runden (zum Beispiel 9,95 und 9,951, oder -0,001 und -0,0).</li>
+<li>Der Ganzzahltyp von <code>bestell_id</code> und <code>menge</code> (int32, int64 oder nullable Int64): der Typ, nicht der Wert.</li>
+<li>Die Reihenfolge der Zeilen, die Reihenfolge der Spalten und die Beschriftung der Zeilen.</li>
+<li>Die Art des fehlenden Werts in einer Textspalte (<code>None</code>, <code>NaN</code> oder <code>pd.NA</code>), auch wenn alle Werte der Spalte fehlen: alle stehen als <code>&lt;fehlt&gt;</code>.</li>
+<li>Die Speicherart einer Textspalte (<code>object</code> oder <code>str</code>).</li>
+</ol>
+<p>Andere Unterschiede haben wir nicht geprüft, und was die Proben nicht berühren, ist nicht behauptet. Für die 2 Abzüge gilt zusätzlich der genaue Tabellenvergleich in Zelle 79.</p>
+<p>In denselben Proben änderten diese Unterschiede die Prüfsumme: ein fehlender Wert gegen einen leeren Text, 1 Cent beim Preis, <code>-0,0</code> gegen <code>0,0</code>, <code>inf</code> gegen <code>NaN</code> und <code>-inf</code>, ein Zeilenumbruch (auch <code>\r\n</code> gegen <code>\n</code>), ein Komma, ein Anführungszeichen, ein Leerzeichen am Ende, ein geschütztes Leerzeichen, eine Schreibweise mit zusammengesetztem gegen getrennten Umlautzeichen, ein leerer Text gegen ein Leerzeichen, der Text <code>&lt;FEHLT&gt;</code> gegen einen fehlenden Wert und eine Zahl als Text (<code>&quot;123&quot;</code>). Der Vergleich ohne Rundung steht im Abschnitt „2 Abzüge“ (Zelle 79).</p>
+<div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 22: Der Export für die Prüfsumme</p><pre><code>import hashlib
+
+SPALTEN = ["bestell_id", "datum", "produkt", "menge", "preis_eur", "kunde_email", "kunde_land"]
+TEXTSPALTEN = ["datum", "produkt", "kunde_email", "kunde_land"]
+NA_MARKE = "&lt;fehlt&gt;"          # steht im Export für einen fehlenden Wert, die Funktion prüft, dass dieser Text nicht in den Daten vorkommt
+
+
+def pruefe_typrahmen(df):
+    """Fester Typrahmen vor dem Export: Ein Verstoß bricht mit ValueError und dem Namen der Spalte ab."""
+    if sorted(df.columns) != sorted(SPALTEN):
+        raise ValueError(f"Spalten: genau {sorted(SPALTEN)} erwartet, vorhanden {sorted(map(str, df.columns))}")
+    for name in ("bestell_id", "menge"):
+        spalte = df[name]
+        if pd.api.types.is_bool_dtype(spalte) or not pd.api.types.is_integer_dtype(spalte) or spalte.isna().any():
+            raise ValueError(f"Spalte {name}: ganzzahlig und ohne fehlende Werte erwartet, vorhanden {spalte.dtype}")
+    if str(df["preis_eur"].dtype) != "float64":
+        raise ValueError(f"Spalte preis_eur: float64 erwartet, vorhanden {df['preis_eur'].dtype}")
+    for name in TEXTSPALTEN:
+        if not (df[name].dtype == object or isinstance(df[name].dtype, pd.StringDtype)):
+            raise ValueError(f"Spalte {name}: als Spalte Text (object oder str) erwartet, vorhanden {df[name].dtype}")
+        andere = sorted({type(wert).__name__ for wert in df[name].dropna() if not isinstance(wert, str)})
+        if andere:
+            raise ValueError(f"Spalte {name}: in jeder Zelle Text oder fehlender Wert erwartet, gefunden {andere}")
+        if any(NA_MARKE in wert for wert in df[name].dropna()):
+            raise ValueError(f"Spalte {name}: der Text {NA_MARKE} kommt in den Daten vor und könnte einen fehlenden Wert vortäuschen")
+
+
+def art_der_spalte(spalte):
+    """Art einer Spalte für die erste Zeile des Exports: Wahrheitswert, Ganzzahl, Dezimalzahl oder Text."""
+    if pd.api.types.is_bool_dtype(spalte):
+        return "wahrheitswert"
+    if pd.api.types.is_integer_dtype(spalte):
+        return "ganzzahl"
+    if pd.api.types.is_float_dtype(spalte):
+        return "dezimal"
+    return "text"
+
+
+def export_text(df):
+    """Der Export für die Prüfsumme: erste Zeile mit den Arten der Spalten, dann die Zeilen sortiert, Zeilenende LF, fehlende Werte als NA_MARKE, preis_eur mit 2 Nachkommastellen."""
+    pruefe_typrahmen(df)
+    kopf = "#arten:" + ",".join(f"{name}={art_der_spalte(df[name])}" for name in SPALTEN) + "\n"
+    return kopf + df.sort_values(SPALTEN).to_csv(index=False, columns=SPALTEN, lineterminator="\n", float_format="%.2f", na_rep=NA_MARKE)
+
+
+def pruefsumme_export(df):
+    return hashlib.sha256(export_text(df).encode("utf-8")).hexdigest()
+
+
+print("Bereit. Die ersten 3 Zeilen des Exports, die Adressen sind durch fehlende Werte ersetzt:")
+print("\n".join(export_text(df_roh.assign(kunde_email=None)).splitlines()[:3]))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 53">Bereit. Die ersten 3 Zeilen des Exports, die Adressen sind durch fehlende Werte ersetzt:
+#arten:bestell_id=ganzzahl,datum=text,produkt=text,menge=ganzzahl,preis_eur=dezimal,kunde_email=text,kunde_land=text
+bestell_id,datum,produkt,menge,preis_eur,kunde_email,kunde_land
+4001,2026-04-01,Webcam,1,69.00,&lt;fehlt&gt;,DE</pre></div>
+<p>Je Probe wird aus dem Roh-Artefakt <code>roh</code> (aus der Prüfzelle) eine Kopie mit 1 Änderung gebaut, in dessen 1. Zeile <code>kunde_email</code> fehlt, und die Prüfsumme mit der des Originals verglichen. Erwartet, vor dem Lauf notiert:</p>
+<div aria-label="Proben zur Prüfsumme: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">Änderung in der Kopie</th>
+<th scope="col">erwartet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">a</th>
+<td data-label="Änderung in der Kopie"><code>kunde_email</code> der 1. Zeile: leerer Text statt fehlendem Wert</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">b</th>
+<td data-label="Änderung in der Kopie"><code>menge</code> als Text</td>
+<td data-label="erwartet"><code>ValueError</code> (Typrahmen)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">c</th>
+<td data-label="Änderung in der Kopie"><code>preis_eur</code> einer Zeile plus 0,01</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">d</th>
+<td data-label="Änderung in der Kopie"><code>preis_eur</code> einer Zeile plus 0,001</td>
+<td data-label="erwartet">gleich (Rundung)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">e</th>
+<td data-label="Änderung in der Kopie"><code>produkt</code> mit Zeilenumbruch</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">f</th>
+<td data-label="Änderung in der Kopie"><code>produkt</code> mit Anführungszeichen</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">g</th>
+<td data-label="Änderung in der Kopie"><code>produkt</code> mit Leerzeichen am Ende</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">h</th>
+<td data-label="Änderung in der Kopie">Zeilen in anderer Reihenfolge</td>
+<td data-label="erwartet">gleich</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">i</th>
+<td data-label="Änderung in der Kopie">Spalten in anderer Reihenfolge</td>
+<td data-label="erwartet">gleich</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">j</th>
+<td data-label="Änderung in der Kopie"><code>menge</code> als int32 statt int64</td>
+<td data-label="erwartet">gleich (Ganzzahltyp)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">k</th>
+<td data-label="Änderung in der Kopie">fehlender Wert als <code>NaN</code> statt <code>None</code></td>
+<td data-label="erwartet">gleich</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">l</th>
+<td data-label="Änderung in der Kopie">der Text <code>&lt;fehlt&gt;</code> in den Daten</td>
+<td data-label="erwartet"><code>ValueError</code></td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">m1</th>
+<td data-label="Änderung in der Kopie"><code>menge</code> als Gleitkommazahl mit ganzen Werten</td>
+<td data-label="erwartet"><code>ValueError</code> (Typrahmen)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">m2</th>
+<td data-label="Änderung in der Kopie"><code>menge</code> als Gleitkommazahl, 1 Wert 1,001</td>
+<td data-label="erwartet"><code>ValueError</code> (Typrahmen)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">n1</th>
+<td data-label="Änderung in der Kopie"><code>produkt</code> mit der Zahl 123 in 1 Zelle</td>
+<td data-label="erwartet"><code>ValueError</code> (Typrahmen)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">n2</th>
+<td data-label="Änderung in der Kopie"><code>produkt</code> mit dem Text "123" in 1 Zelle</td>
+<td data-label="erwartet">verschieden (Text wird angenommen)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">q</th>
+<td data-label="Änderung in der Kopie"><code>produkt</code> komplett fehlend als <code>float64</code> (Gegenprobe: alle Werte fehlen)</td>
+<td data-label="erwartet"><code>ValueError</code> (Spaltentyp)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">o</th>
+<td data-label="Änderung in der Kopie">Annahme-Probe: der echte Abzug <code>roh</code></td>
+<td data-label="erwartet">angenommen, Prüfsumme gleich der im Protokoll</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dazu 17 Paare, je 2 Kopien mit 1 Änderung gegeneinander verglichen:</p>
+<div aria-label="Proben zur Prüfsumme: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Paar</th>
+<th scope="col">Kopie A gegen Kopie B</th>
+<th scope="col">erwartet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Paar" scope="row">P1</th>
+<td data-label="Kopie A gegen Kopie B">Preis <code>-0,0</code> gegen <code>0,0</code></td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P2</th>
+<td data-label="Kopie A gegen Kopie B">Preis <code>-0,001</code> gegen <code>-0,0</code></td>
+<td data-label="erwartet">gleich (Rundung)</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P3</th>
+<td data-label="Kopie A gegen Kopie B">Preis <code>inf</code> gegen <code>NaN</code></td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P4</th>
+<td data-label="Kopie A gegen Kopie B">Preis <code>inf</code> gegen <code>-inf</code></td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P5</th>
+<td data-label="Kopie A gegen Kopie B">Text <code>&lt;FEHLT&gt;</code> (andere Schreibweise) gegen fehlender Wert</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P6</th>
+<td data-label="Kopie A gegen Kopie B">Umlaut zusammengesetzt gegen getrennt (Unicode)</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P7</th>
+<td data-label="Kopie A gegen Kopie B">Leerzeichen gegen geschütztes Leerzeichen</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P8</th>
+<td data-label="Kopie A gegen Kopie B">Komma im Text gegen Leerzeichen</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P9</th>
+<td data-label="Kopie A gegen Kopie B"><code>\r\n</code> im Text gegen <code>\n</code></td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P10</th>
+<td data-label="Kopie A gegen Kopie B">leerer Text gegen Leerzeichen</td>
+<td data-label="erwartet">verschieden</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P11</th>
+<td data-label="Kopie A gegen Kopie B"><code>None</code> gegen <code>NaN</code> in einer Textspalte</td>
+<td data-label="erwartet">gleich (Art des fehlenden Werts)</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P12</th>
+<td data-label="Kopie A gegen Kopie B"><code>NaN</code> gegen <code>pd.NA</code> in einer Textspalte</td>
+<td data-label="erwartet">gleich (Art des fehlenden Werts)</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P13</th>
+<td data-label="Kopie A gegen Kopie B">Textspalte als <code>object</code> gegen <code>str</code></td>
+<td data-label="erwartet">gleich (Speicherart)</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P14</th>
+<td data-label="Kopie A gegen Kopie B"><code>menge</code> als nullable Int64 gegen int64</td>
+<td data-label="erwartet">gleich (Ganzzahltyp)</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P15</th>
+<td data-label="Kopie A gegen Kopie B">andere Beschriftung der Zeilen</td>
+<td data-label="erwartet">gleich</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P16</th>
+<td data-label="Kopie A gegen Kopie B">komplett fehlende <code>object</code>-Spalte <code>produkt</code>: <code>None</code> gegen <code>NaN</code></td>
+<td data-label="erwartet">gleich</td>
+</tr>
+<tr>
+<th data-label="Paar" scope="row">P17</th>
+<td data-label="Kopie A gegen Kopie B">komplett fehlende <code>object</code>-Spalte <code>produkt</code>: <code>NaN</code> gegen <code>pd.NA</code></td>
+<td data-label="erwartet">gleich</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Probe a ist die Gegenprobe zu einem früheren Stand dieser Funktion: Dort ergab ein fehlender Wert gegen einen leeren Text dieselbe Prüfsumme. Die Proben b, m1, m2 und n1 sind die Gegenproben zu einem früheren Stand ohne festen Typrahmen: Dort ergab eine Gleitkomma-Menge 1,001 gegen 1,0 und eine Zahl 123 gegen den Text &quot;123&quot; dieselbe Prüfsumme. Die Probe q ist die Gegenprobe zu einem Stand, der die Textspalten nur Zelle für Zelle prüfte: Eine ganz leere Spalte als <code>float64</code> bestand die Prüfung, ihre Prüfsumme unterschied sich aber von der einer leeren <code>object</code>-Spalte.</p>
+<div class="notebook-zelle" id="zelle-72"><p class="kklein">Notebook Zelle 72, Ausführung 30: Proben zur Prüfsumme, jede mit 1 Änderung</p><pre><code>import numpy as np
+
+basis = roh.copy()
+basis.loc[basis.index[0], "kunde_email"] = None                 # Ausgangslage: fehlender Wert in der 1. Zeile
+original = pruefsumme_export(basis)
+i1 = basis.index[1]
+
+
+def kopie_mit(funktion):
+    kopie = basis.copy()
+    ergebnis = funktion(kopie)
+    return kopie if ergebnis is None else ergebnis
+
+
+def text_spalte(k, wert):
+    k["produkt"] = k["produkt"].astype(object)
+    k.loc[i1, "produkt"] = wert
+
+
+def preis(k, wert): k.loc[i1, "preis_eur"] = wert
+
+
+def probe_a(k): k.loc[k.index[0], "kunde_email"] = ""
+def probe_b(k): k["menge"] = k["menge"].astype(str)
+def probe_c(k): k.loc[i1, "preis_eur"] += 0.01
+def probe_d(k): k.loc[i1, "preis_eur"] += 0.001
+def probe_e(k): text_spalte(k, "Maus\nPad")
+def probe_f(k): text_spalte(k, 'Maus "Pad"')
+def probe_g(k): text_spalte(k, k["produkt"].iloc[1] + " ")
+def probe_h(k): return k.iloc[::-1]
+def probe_i(k): return k[list(reversed(k.columns))]
+def probe_j(k): k["menge"] = k["menge"].astype("int32")
+def probe_k(k): k.loc[k.index[0], "kunde_email"] = np.nan
+def probe_l(k): text_spalte(k, NA_MARKE)
+def probe_m1(k): k["menge"] = k["menge"].astype(float)
+def probe_m2(k): k["menge"] = k["menge"].astype(float); k.loc[i1, "menge"] = 1.001
+def probe_n1(k): text_spalte(k, 123)
+def probe_n2(k): text_spalte(k, "123")
+def probe_q(k): k["produkt"] = pd.Series(np.nan, index=k.index, dtype="float64")
+
+
+def ergebnis_von(funktion):
+    try:
+        return "gleich" if pruefsumme_export(kopie_mit(funktion)) == original else "verschieden"
+    except ValueError as fehler:
+        return "ValueError"
+
+
+# erwartet, vor dem Lauf notiert (Tabellen oben)
+ERWARTET = [("a", "leerer Text statt fehlendem Wert", probe_a, "verschieden"), ("b", "menge als Text", probe_b, "ValueError"),
+            ("c", "Preis plus 0,01", probe_c, "verschieden"), ("d", "Preis plus 0,001", probe_d, "gleich"),
+            ("e", "Zeilenumbruch im Text", probe_e, "verschieden"), ("f", "Anführungszeichen im Text", probe_f, "verschieden"),
+            ("g", "Leerzeichen am Ende", probe_g, "verschieden"), ("h", "Zeilen in anderer Reihenfolge", probe_h, "gleich"),
+            ("i", "Spalten in anderer Reihenfolge", probe_i, "gleich"), ("j", "menge als int32", probe_j, "gleich"),
+            ("k", "NaN statt None", probe_k, "gleich"), ("l", "der Text &lt;fehlt&gt; in den Daten", probe_l, "ValueError"),
+            ("m1", "menge als Gleitkommazahl, ganze Werte", probe_m1, "ValueError"), ("m2", "menge als Gleitkommazahl, 1 Wert 1,001", probe_m2, "ValueError"),
+            ("n1", "produkt mit der Zahl 123", probe_n1, "ValueError"), ("n2", "produkt mit dem Text 123", probe_n2, "verschieden"),
+            ("q", "produkt komplett fehlend als float64", probe_q, "ValueError")]
+ergebnisse_export = [(kennung, aenderung, erwartet_text, ergebnis_von(funktion)) for kennung, aenderung, funktion, erwartet_text in ERWARTET]
+ergebnisse_export = [z + (z[2] == z[3],) for z in ergebnisse_export]
+# Probe o: der echte Abzug wird angenommen
+try:
+    angenommen = pruefsumme_export(roh) == prot["pruefsumme_export"]
+    o_eingetroffen = "angenommen, gleich Protokoll" if angenommen else "angenommen, ungleich Protokoll"
+except ValueError as fehler:
+    o_eingetroffen = "ValueError"
+ergebnisse_export.append(("o", "der echte Abzug", "angenommen, gleich Protokoll", o_eingetroffen, o_eingetroffen == "angenommen, gleich Protokoll"))
+
+
+# Paare: je 2 Kopien mit 1 Änderung gegeneinander
+def paar(a, b):
+    try:
+        return "gleich" if pruefsumme_export(kopie_mit(a)) == pruefsumme_export(kopie_mit(b)) else "verschieden"
+    except ValueError:
+        return "ValueError"
+
+
+def mit_preis(wert): return lambda k: preis(k, wert)
+def mit_text(wert): return lambda k: text_spalte(k, wert)
+def textspalte_als_str(k): k["produkt"] = k["produkt"].astype("str")
+def textspalte_als_object(k): k["produkt"] = k["produkt"].astype(object)
+def menge_nullable(k): k["menge"] = k["menge"].astype("Int64")
+def menge_int64(k): k["menge"] = k["menge"].astype("int64")
+def zeilen_anders_beschriftet(k): k.index = range(100, 100 + len(k))
+def nichts(k): pass
+def ganz_fehlend(wert): return lambda k: k.__setitem__("produkt", pd.Series([wert] * len(k), index=k.index, dtype=object))
+
+
+PAARE = [("P1", "Preis -0,0 gegen 0,0", mit_preis(-0.0), mit_preis(0.0), "verschieden"),
+         ("P2", "Preis -0,001 gegen -0,0", mit_preis(-0.001), mit_preis(-0.0), "gleich"),
+         ("P3", "Preis inf gegen NaN", mit_preis(np.inf), mit_preis(np.nan), "verschieden"),
+         ("P4", "Preis inf gegen -inf", mit_preis(np.inf), mit_preis(-np.inf), "verschieden"),
+         ("P5", "Text &lt;FEHLT&gt; gegen fehlender Wert", mit_text("&lt;FEHLT&gt;"), mit_text(None), "verschieden"),
+         ("P6", "Umlaut zusammengesetzt gegen getrennt", mit_text("M\u00e4uschen"), mit_text("Ma\u0308uschen"), "verschieden"),
+         ("P7", "Leerzeichen gegen geschütztes Leerzeichen", mit_text("Maus Pad"), mit_text("Maus\u00a0Pad"), "verschieden"),
+         ("P8", "Komma im Text gegen Leerzeichen", mit_text("Maus,Pad"), mit_text("Maus Pad"), "verschieden"),
+         ("P9", "\\r\\n im Text gegen \\n", mit_text("Maus\r\nPad"), mit_text("Maus\nPad"), "verschieden"),
+         ("P10", "leerer Text gegen Leerzeichen", mit_text(""), mit_text(" "), "verschieden"),
+         ("P11", "None gegen NaN in einer Textspalte", mit_text(None), mit_text(np.nan), "gleich"),
+         ("P12", "NaN gegen pd.NA in einer Textspalte", mit_text(np.nan), mit_text(pd.NA), "gleich"),
+         ("P13", "Textspalte als object gegen str", textspalte_als_object, textspalte_als_str, "gleich"),
+         ("P14", "menge als nullable Int64 gegen int64", menge_nullable, menge_int64, "gleich"),
+         ("P15", "andere Beschriftung der Zeilen", zeilen_anders_beschriftet, nichts, "gleich"),
+         ("P16", "produkt komplett fehlend als object: None gegen NaN", ganz_fehlend(None), ganz_fehlend(np.nan), "gleich"),
+         ("P17", "produkt komplett fehlend als object: NaN gegen pd.NA", ganz_fehlend(np.nan), ganz_fehlend(pd.NA), "gleich")]
+for kennung, aenderung, a, b, erwartet_text in PAARE:
+    eingetroffen_text = paar(a, b)
+    ergebnisse_export.append((kennung, aenderung, erwartet_text, eingetroffen_text, erwartet_text == eingetroffen_text))
+print("| Probe | Änderung | erwartet | eingetroffen | gleich |")
+for zeile in ergebnisse_export:
+    print("|", " | ".join(str(x) for x in zeile), "|")
+print("Alle", len(ergebnisse_export), "Proben zur Prüfsumme: erwartet gleich eingetroffen:", all(z[-1] for z in ergebnisse_export))
+gleich_geblieben = [z[0] for z in ergebnisse_export if z[3] == "gleich"]
+print("Prüfsumme gleich geblieben bei:", gleich_geblieben)
+print("Meldungen des Typrahmens im Wortlaut (Spalte genannt):")
+for kennung, funktion in (("b", probe_b), ("m2", probe_m2), ("n1", probe_n1), ("l", probe_l), ("q", probe_q), ("Spalte fehlt", lambda k: k.drop(columns=["kunde_land"]))):
+    try:
+        pruefsumme_export(kopie_mit(funktion))
+        print(" ", kennung, ": keine Meldung")
+    except ValueError as fehler:
+        print(" ", kennung, ":", fehler)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 72">| Probe | Änderung | erwartet | eingetroffen | gleich |
+| a | leerer Text statt fehlendem Wert | verschieden | verschieden | True |
+| b | menge als Text | ValueError | ValueError | True |
+| c | Preis plus 0,01 | verschieden | verschieden | True |
+| d | Preis plus 0,001 | gleich | gleich | True |
+| e | Zeilenumbruch im Text | verschieden | verschieden | True |
+| f | Anführungszeichen im Text | verschieden | verschieden | True |
+| g | Leerzeichen am Ende | verschieden | verschieden | True |
+| h | Zeilen in anderer Reihenfolge | gleich | gleich | True |
+| i | Spalten in anderer Reihenfolge | gleich | gleich | True |
+| j | menge als int32 | gleich | gleich | True |
+| k | NaN statt None | gleich | gleich | True |
+| l | der Text &lt;fehlt&gt; in den Daten | ValueError | ValueError | True |
+| m1 | menge als Gleitkommazahl, ganze Werte | ValueError | ValueError | True |
+| m2 | menge als Gleitkommazahl, 1 Wert 1,001 | ValueError | ValueError | True |
+| n1 | produkt mit der Zahl 123 | ValueError | ValueError | True |
+| n2 | produkt mit dem Text 123 | verschieden | verschieden | True |
+| q | produkt komplett fehlend als float64 | ValueError | ValueError | True |
+| o | der echte Abzug | angenommen, gleich Protokoll | angenommen, gleich Protokoll | True |
+| P1 | Preis -0,0 gegen 0,0 | verschieden | verschieden | True |
+| P2 | Preis -0,001 gegen -0,0 | gleich | gleich | True |
+| P3 | Preis inf gegen NaN | verschieden | verschieden | True |
+| P4 | Preis inf gegen -inf | verschieden | verschieden | True |
+| P5 | Text &lt;FEHLT&gt; gegen fehlender Wert | verschieden | verschieden | True |
+| P6 | Umlaut zusammengesetzt gegen getrennt | verschieden | verschieden | True |
+| P7 | Leerzeichen gegen geschütztes Leerzeichen | verschieden | verschieden | True |
+| P8 | Komma im Text gegen Leerzeichen | verschieden | verschieden | True |
+| P9 | \r\n im Text gegen \n | verschieden | verschieden | True |
+| P10 | leerer Text gegen Leerzeichen | verschieden | verschieden | True |
+| P11 | None gegen NaN in einer Textspalte | gleich | gleich | True |
+| P12 | NaN gegen pd.NA in einer Textspalte | gleich | gleich | True |
+| P13 | Textspalte als object gegen str | gleich | gleich | True |
+| P14 | menge als nullable Int64 gegen int64 | gleich | gleich | True |
+| P15 | andere Beschriftung der Zeilen | gleich | gleich | True |
+| P16 | produkt komplett fehlend als object: None gegen NaN | gleich | gleich | True |
+| P17 | produkt komplett fehlend als object: NaN gegen pd.NA | gleich | gleich | True |
+Alle 35 Proben zur Prüfsumme: erwartet gleich eingetroffen: True
+Prüfsumme gleich geblieben bei: ['d', 'h', 'i', 'j', 'k', 'P2', 'P11', 'P12', 'P13', 'P14', 'P15', 'P16', 'P17']
+Meldungen des Typrahmens im Wortlaut (Spalte genannt):
+  b : Spalte menge: ganzzahlig und ohne fehlende Werte erwartet, vorhanden str
+  m2 : Spalte menge: ganzzahlig und ohne fehlende Werte erwartet, vorhanden float64
+  n1 : Spalte produkt: in jeder Zelle Text oder fehlender Wert erwartet, gefunden ['int']
+  l : Spalte produkt: der Text &lt;fehlt&gt; kommt in den Daten vor und könnte einen fehlenden Wert vortäuschen
+  q : Spalte produkt: als Spalte Text (object oder str) erwartet, vorhanden float64
+  Spalte fehlt : Spalten: genau ['bestell_id', 'datum', 'kunde_email', 'kunde_land', 'menge', 'preis_eur', 'produkt'] erwartet, vorhanden ['bestell_id', 'datum', 'kunde_email', 'menge', 'preis_eur', 'produkt']</pre></div>
+<p>Ein 2. Abzug läuft ab leerem Ordner <code>artefakte</code> (der erste wird nach <code>laufreste/</code> verschoben, nicht gelöscht) mit denselben Funktionen wie oben. Verglichen wird die Prüfsumme über den sortierten Export, dazu der volle Vergleich ohne Rundung, das Protokoll (alle Felder außer <code>abgerufen_am</code>) und, nur gemessen, die Prüfsumme der Parquet-Dateien. Erwartet, vor dem Lauf notiert: beide Abzüge 111 Zeilen, 6 Anfragen, 1 Mal gewartet, gleiche Prüfsumme, voller Vergleich gleich. Ein Preis plus 0,001 (rundet auf denselben 2-stelligen Wert) ändert die Prüfsumme nicht, der volle Vergleich sieht ihn.</p>
+<div class="notebook-zelle" id="zelle-79"><p class="kklein">Notebook Zelle 79, Ausführung 34: 2 Abzüge ab leerem Ordner und ihr Vergleich</p><pre><code>import pandas.testing as pdt
+
+
+def voll_gleich(a, b):
+    """Vergleich ohne Rundung: alle Zellen exakt gleich (sortiert nach bestell_id)."""
+    try:
+        pdt.assert_frame_equal(a.sort_values("bestell_id").reset_index(drop=True), b.sort_values("bestell_id").reset_index(drop=True), check_exact=True)
+        return True
+    except AssertionError:
+        return False
+
+
+def abzug():
+    """Ein kompletter Abzug ab leerem Ordner artefakte, mit denselben Funktionen wie in den Schritten oben."""
+    ziel = Path("laufreste") / f"artefakte_{datetime.now():%Y%m%d_%H%M%S}"
+    ziel.parent.mkdir(exist_ok=True)
+    shutil.move("artefakte", ziel)                     # verschieben, nicht löschen
+    os.makedirs("artefakte")
+    leer = not any(Path("artefakte").iterdir())
+    alle_, spur_ = hole_alle_seiten(hole_seite_api, time.sleep)
+    roh_, entfernt_ = entferne_transportdubletten(pd.json_normalize(alle_, sep="_"))
+    pruefe_vertrag(roh_, spur_["gesamt_laut_meta"])
+    roh_.to_parquet("artefakte/01_ingest.parquet", index=False)
+    gelesen = pd.read_parquet("artefakte/01_ingest.parquet")
+    anzahl, nummern = fehlende_emails(gelesen)
+    prot_ = {"quelle": API_URL, "abgerufen_am": datetime.now().isoformat(timespec="seconds"), "seiten": spur_["seiten_200"], "anfragen": spur_["anfragen"],
+             "antworten_429": spur_["antworten_429"], "eingesammelt": len(alle_), "transport_dubletten": len(entfernt_),
+             "dubletten_bestell_ids": [int(i) for i in entfernt_], "zeilen_artefakt": len(gelesen), "gesamt_laut_meta": spur_["gesamt_laut_meta"],
+             "vollstaendig": len(gelesen) == spur_["gesamt_laut_meta"], "ablauf": spur_["ablauf"], "gewartet_sekunden": spur_["gewartet_sekunden"],
+             "pruefsumme_export": pruefsumme_export(gelesen), "fehlende_email": anzahl, "fehlende_email_bestell_ids": nummern}
+    schreibe_protokoll(prot_)
+    return gelesen, prot_, leer, ziel
+
+
+roh_1, prot_1 = roh.copy(), dict(prot)                 # Abzug 1: gelesen aus artefakte, wie in Schritt 4 und 5 geschrieben
+roh_2, prot_2, leer_2, ziel_1 = abzug()
+sha_1 = hashlib.sha256((ziel_1 / "01_ingest.parquet").read_bytes()).hexdigest()
+sha_2 = hashlib.sha256(Path("artefakte/01_ingest.parquet").read_bytes()).hexdigest()
+print("Abzug 2 begann ab leerem Ordner artefakte:", leer_2, "| Abzug 1 liegt jetzt in", ziel_1.as_posix())
+print("Zeilen:", len(roh_1), "und", len(roh_2), "| Anfragen:", prot_1["anfragen"], "und", prot_2["anfragen"], "| gewartet:", prot_1["gewartet_sekunden"], "und", prot_2["gewartet_sekunden"])
+print("Prüfsumme Abzug 1:", prot_1["pruefsumme_export"])
+print("Prüfsumme Abzug 2:", prot_2["pruefsumme_export"])
+print("Prüfsummen gleich:", prot_1["pruefsumme_export"] == prot_2["pruefsumme_export"])
+print("Prüfsumme neu aus beiden Tabellen gerechnet, gleich:", pruefsumme_export(roh_1) == pruefsumme_export(roh_2) == prot_2["pruefsumme_export"])
+print("Vergleich ohne Rundung (alle Zellen exakt gleich):", voll_gleich(roh_1, roh_2))
+print("Protokolle gleich bis auf abgerufen_am:", {k: v for k, v in prot_1.items() if k != "abgerufen_am"} == {k: v for k, v in prot_2.items() if k != "abgerufen_am"}, "| Felder:", len(prot_1), "und", len(prot_2), "| gleiche Namen:", list(prot_1) == list(prot_2))
+print("Parquet-Dateien (nur gemessen, nicht der Beleg): gleiche Prüfsumme:", sha_1 == sha_2)
+# Grenze der Prüfsumme: ein Preis plus 0,001 rundet auf denselben 2-stelligen Wert
+verändert = roh_2.copy()
+verändert.loc[verändert.index[0], "preis_eur"] = verändert["preis_eur"].iloc[0] + 0.001
+print("Gegenbeleg, 1 Preis plus 0,001: Prüfsumme gleich:", pruefsumme_export(verändert) == pruefsumme_export(roh_2), "| voller Vergleich gleich:", voll_gleich(verändert, roh_2))
+pruefe_artefakt(roh_2, prot_2)
+print("Abzug 2: Artefakt und Protokoll passen zusammen, Zeilen:", len(roh_2), "| Felder im Protokoll:", len(prot_2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 79">Abzug 2 begann ab leerem Ordner artefakte: True | Abzug 1 liegt jetzt in laufreste/artefakte_20261215_143633
+Zeilen: 111 und 111 | Anfragen: 6 und 6 | gewartet: 1 und 1
+Prüfsumme Abzug 1: d865100b9c8e170698fc06c55d70416cbdc97ae19e4442aa0bd34cc7b1209ee0
+Prüfsumme Abzug 2: d865100b9c8e170698fc06c55d70416cbdc97ae19e4442aa0bd34cc7b1209ee0
+Prüfsummen gleich: True
+Prüfsumme neu aus beiden Tabellen gerechnet, gleich: True
+Vergleich ohne Rundung (alle Zellen exakt gleich): True
+Protokolle gleich bis auf abgerufen_am: True | Felder: 16 und 16 | gleiche Namen: True
+Parquet-Dateien (nur gemessen, nicht der Beleg): gleiche Prüfsumme: True
+Gegenbeleg, 1 Preis plus 0,001: Prüfsumme gleich: True | voller Vergleich gleich: False
+Abzug 2: Artefakt und Protokoll passen zusammen, Zeilen: 111 | Felder im Protokoll: 16</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 80</span>
+<p>Beide Abzüge haben 111 Zeilen, 6 Anfragen und 1 Sekunde Wartezeit, und die Prüfsumme über den sortierten Export ist gleich. Der volle Vergleich ohne Rundung ist ebenfalls gleich, ebenso die Protokolle bis auf <code>abgerufen_am</code>. Die Prüfsumme der Parquet-Dateien war in diesem Lauf auch gleich, sie wurde nur gemessen und ist kein Beleg. In den Proben in Zelle 72 blieben diese 5 Arten von Unterschieden verborgen: Preise, die auf denselben 2-stelligen Wert runden, der Ganzzahltyp (int32, int64, nullable Int64), die Reihenfolge und die Beschriftung der Zeilen und die Reihenfolge der Spalten, die Art des fehlenden Werts in einer Textspalte (<code>None</code>, <code>NaN</code>, <code>pd.NA</code>, auch bei einer ganz leeren Spalte) und die Speicherart einer Textspalte (<code>object</code> oder <code>str</code>). Andere Unterschiede haben wir nicht geprüft, und was die Proben nicht berühren, ist nicht behauptet. Für die 2 Abzüge gilt zusätzlich der genaue Tabellenvergleich in Zelle 79, dessen Gegenbeleg den ersten Punkt zeigt: Preis plus 0,001, Prüfsumme gleich, voller Vergleich nicht gleich. Dass die API an einem anderen Tag dasselbe liefert, belegt das nicht.</p>
+</div>
+<figure><a href="../bilder/w03t02-abzuege.png"><img alt="Ausgeführte Notebook-Zelle 79 mit der Ausführungsnummer 34: Abzug 2 begann ab leerem Ordner artefakte True, 111 und 111 Zeilen, 6 und 6 Anfragen, 1 und 1 Sekunden gewartet, die Prüfsumme des Exports von Abzug 1 und Abzug 2 und Prüfsummen gleich True, Vergleich ohne Rundung True, Protokolle gleich bis auf abgerufen_am True mit 16 und 16 Feldern, Parquet-Dateien nur gemessen, Gegenbeleg mit einem Preis plus 0,001" height="1965" src="../bilder/w03t02-abzuege.png" width="1974"/></a><figcaption>Ausgeführtes Notebook, Zelle 79 (im Bild In [34]): 2 Abzüge, Prüfsumme und voller Vergleich.</figcaption></figure>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Datenschutz und Schlüssel</h2><p class="klede">0 Adressen im Protokoll und im Notebook, Messzeile zu Zugangsschlüsseln.</p></div></div>
+<p>Das Roh-Artefakt trägt Adressen, das Repository ist öffentlich. Die Messung zählt nur und gibt nie eine Adresse aus: Zuerst die Positivprobe (das Muster findet die Adressen der Übungsdaten), danach die Zahl der Treffer im Protokoll, in der gespeicherten Fassung des Notebooks und in der Tabelle.</p>
+<p>Die Positivprobe zuerst: Die Rohdatei hat Adressen, und das Muster findet sie. Danach wird gezählt, wie viele dieser Adressen im Protokoll, in der gespeicherten Fassung dieses Notebooks (Stand der Datei beim Start dieses Laufs) und in der Spalte der Tabelle vorkommen, nur als Zahlen. Es wird keine Adresse ausgegeben.</p>
+<div class="notebook-zelle" id="zelle-82"><p class="kklein">Notebook Zelle 82, Ausführung 35: Datenschutz-Beleg: nur Zahlen</p><pre><code>muster_adresse = r"[A-Za-z0-9._%+-]+" + chr(64) + r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+roh_text = Path("api_bestand_april.csv").read_text(encoding="utf-8")
+adressen = set(re.findall(muster_adresse, roh_text))
+print("Positivprobe, Rohdatei: Zeilen mit Adresse:", len(re.findall(muster_adresse, roh_text)), "| verschiedene Adressen:", len(adressen))
+protokoll_text = Path("artefakte/01_ingest_protokoll.json").read_text(encoding="utf-8")
+notebook_text = Path("Woche3_Tag2.ipynb").read_text(encoding="utf-8") if Path("Woche3_Tag2.ipynb").exists() else ""
+print("Adressen der Rohdatei im Protokoll:", sum(1 for a in adressen if a in protokoll_text), "| irgendein Adressmuster im Protokoll:", len(re.findall(muster_adresse, protokoll_text)))
+print("Adressen der Rohdatei im Notebook (gespeicherter Stand):", sum(1 for a in adressen if a in notebook_text), "| irgendein Adressmuster im Notebook:", len(re.findall(muster_adresse, notebook_text)))
+domains = {}
+for a in adressen:
+    domains[a.split(chr(64))[1]] = domains.get(a.split(chr(64))[1], 0) + 1
+print("Domains der verschiedenen Adressen (nur die Domain, mit Anzahl):", domains, "| alle auf reservierten Beispieldomains:", all(d in ("example.org", "example.net", "example.com") for d in domains))
+print("Im Artefakt: gefüllte Adressen:", int(roh_2["kunde_email"].notna().sum()), "von", len(roh_2), "Zeilen (liegt nur in der Moodle-Abgabe, nicht im Repository)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 82">Positivprobe, Rohdatei: Zeilen mit Adresse: 107 | verschiedene Adressen: 35
+Adressen der Rohdatei im Protokoll: 0 | irgendein Adressmuster im Protokoll: 0
+Adressen der Rohdatei im Notebook (gespeicherter Stand): 0 | irgendein Adressmuster im Notebook: 0
+Domains der verschiedenen Adressen (nur die Domain, mit Anzahl): {'example.org': 22, 'example.net': 13} | alle auf reservierten Beispieldomains: True
+Im Artefakt: gefüllte Adressen: 107 von 111 Zeilen (liegt nur in der Moodle-Abgabe, nicht im Repository)</pre></div>
+<figure><a href="../bilder/w03t02-datenschutz.png"><img alt="Ausgeführte Notebook-Zelle 82 mit der Ausführungsnummer 35: Positivprobe mit 107 Zeilen mit Adresse und 35 verschiedenen Adressen in der Datenquelle, 0 Adressen im Protokoll, 0 Adressen im Notebook, die Domains example.org mit 22 und example.net mit 13, alle auf reservierten Beispieldomains True, im Artefakt 107 gefüllte Adressen von 111 Zeilen" height="741" src="../bilder/w03t02-datenschutz.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 82 (im Bild In [35]): 0 Adressen im Protokoll und im Notebook, 35 verschiedene in den Übungsdaten.</figcaption></figure>
+<p>Die Aufgabe braucht keinen Schlüssel. Falls später eine API einen verlangt, gehört er in <code>.env</code> (nur lokal, nie ins Repository) und in den Code über <code>os.getenv</code>. Gemessen wird hier zweierlei: ob <code>.env</code> in der <code>.gitignore</code> des Repositorys steht, und wie oft in diesem Notebook (Stand der Datei beim Start dieses Laufs) ein Muster auftaucht, das wie ein Schlüssel aussieht. Das ist eine Musterprüfung und kein Beweis, dass kein Geheimnis vorkommt. Ein Schlüssel, der einmal gepusht wurde, steht in der Historie: Er gilt als verbrannt und wird sofort beim Anbieter getauscht, erst danach kommt der neue Schlüssel in <code>.env</code>. Eine Positivprobe zeigt, dass jedes der 5 Muster sein Beispiel findet.</p>
+<div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 33: Zugangsschlüssel: .env in der .gitignore und 5 Muster mit Positivprobe</p><pre><code>import re
+
+gitignore = [zeile.strip() for zeile in Path("../../../.gitignore").read_text(encoding="utf-8").splitlines()]
+muster = {"sk-Schlüssel": r"sk-[A-Za-z0-9]{16,}", "AWS-Schlüssel": r"AKIA[0-9A-Z]{16}", "GitHub-Token": r"ghp_[A-Za-z0-9]{20,}",
+          "Bearer-Token": r"(?i)bearer\s+[A-Za-z0-9._-]{16,}", "Zuweisung eines Geheimnisses": r"(?i)(api[_-]?key|secret|passwort|password)\s*[=:]\s*[\"'][^\"']{8,}[\"']"}
+quelltext = Path("Woche3_Tag2.ipynb").read_text(encoding="utf-8") if Path("Woche3_Tag2.ipynb").exists() else ""
+treffer = {name: len(re.findall(m, quelltext)) for name, m in muster.items()}
+# Positivprobe: jedes Muster findet sein Beispiel (die Beispiele werden erst hier zusammengesetzt, damit sie nicht im Quelltext stehen)
+beispiele = {"sk-Schlüssel": "sk-" + "a" * 20, "AWS-Schlüssel": "AKIA" + "A" * 16, "GitHub-Token": "ghp_" + "a" * 24, "Bearer-Token": "Bearer " + "a" * 20,
+             "Zuweisung eines Geheimnisses": "api_key = " + chr(34) + "a" * 10 + chr(34)}
+print("Positivprobe, jedes Muster findet sein Beispiel genau 1 Mal:", all(len(re.findall(m, beispiele[name])) == 1 for name, m in muster.items()))
+print(".env steht in der .gitignore des Repositorys:", ".env" in gitignore, "| *.env:", "*.env" in gitignore)
+print("Geprüfte Zeichen im Notebook:", len(quelltext), "| Treffer je Schlüsselmuster:", treffer, "| Summe:", sum(treffer.values()))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 77">Positivprobe, jedes Muster findet sein Beispiel genau 1 Mal: True
+.env steht in der .gitignore des Repositorys: True | *.env: True
+Geprüfte Zeichen im Notebook: 145965 | Treffer je Schlüsselmuster: {'sk-Schlüssel': 0, 'AWS-Schlüssel': 0, 'GitHub-Token': 0, 'Bearer-Token': 0, 'Zuweisung eines Geheimnisses': 0} | Summe: 0</pre></div>
+<div class="notebook-zelle" id="zelle-88"><p class="kklein">Notebook Zelle 88, Ausführung 37: Übungs-API beenden</p><pre><code>import socket
+
+server.shutdown()
+server.server_close()
+test_socket = socket.socket()
+test_socket.settimeout(1)
+verbunden = test_socket.connect_ex(("127.0.0.1", server.server_port)) == 0
+test_socket.close()
+print("Übungs-API beendet:", not verbunden)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 88">Übungs-API beendet: True</pre></div>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Zusatz: Euer Code zum Durchklicken</h2><p class="klede">Eine Seite zur Schleife, selbst geprüft.</p></div></div>
+<p>Dieser Teil ist freiwillig. Eine KI baut aus dem Code von <code>hole_alle_seiten</code> eine einzige HTML-Seite, auf der man den Lauf Schritt für Schritt durchklickt. In den Chat ging nur der Code, keine Daten, keine Datei, keine Adresse. Die Seite <a href="../assets/durchklick/einsammel-schleife-durchklicken.html"><code>einsammel-schleife-durchklicken.html</code></a> läuft ohne Server und ohne Internet und lässt sich hier direkt öffnen (als Kopie der Datei im Tagesordner, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t02/Aufgaben/Woche_3/Tag_02/einsammel-schleife-durchklicken.html">Quelltext auf GitHub</a>). Sie hat 66 Schritte und ist nicht unverändert übernommen: Der Text ist von Gedankenstrichen befreit, und 2 Sprechblasen sind berichtigt.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Durchklick-Seite, wörtlich, mit dem Code der Funktion am Ende (Notebook Zelle 84)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Durchklick-Seite"><span class="frage">Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.
+Ich lerne gerade Python und programmiere sonst nicht. Unten steht meine Schleife, die alle Seiten einer API einsammelt und bei Status 429 wartet.
+Baue mir daraus eine einzige HTML-Datei, auf der man den Code Schritt für Schritt durchklickt, für Menschen, die nicht programmieren:
+- links der Code, die gerade laufende Zeile hervorgehoben
+- rechts ein einfaches Ablaufdiagramm, der aktive Kasten leuchtet
+- dazu eine Sprechblase mit ein bis zwei einfachen Sätzen: Was passiert hier, und warum?
+- Knöpfe „Zurück“ und „Weiter“, die Pfeiltasten gehen auch
+Spiel einen Lauf durch: 5 Seiten, bei Seite 4 kommt einmal Status 429 mit Retry-After 1. Zeig dabei mit, welche Seite gerade angefragt wird, wie viele Datensätze schon gesammelt sind, und wo und wie lange der Code wartet.
+Zeigst du Daten, dann nur erfundene Beispielwerte.
+Alles in einer Datei, ohne Server. Schreib auf Deutsch, ohne Fachwörter, oder erkläre jedes Fachwort in einem halben Satz.
+Hier ist der Code:
+def hole_alle_seiten(hole_seite, warte, max_versuche=5, melde=None):
+    """Sammelt alle Seiten der API ein.
+
+    hole_seite(seite) schickt die Anfrage und liefert die Antwort, warte(sekunden) wartet.
+    Beide werden übergeben, damit die Funktion auch ohne Netz geprüft werden kann.
+    Rückgabe: alle Datensätze und eine Spur des Ablaufs (für das Protokoll).
+    """
+    alle, seite, versuche = [], 1, 0
+    ablauf, zeilen_je_seite, gewartet, gesamt = [], [], 0, None
+    while seite is not None:
+        antwort = hole_seite(seite)
+        versuche += 1
+        ablauf.append([seite, antwort.status_code])
+        if melde:
+            melde(f"Seite {seite}, Versuch {versuche}: Status {antwort.status_code}")
+        if antwort.status_code == 429:
+            if versuche &gt;= max_versuche:
+                raise RuntimeError(f"Seite {seite}: {versuche} Versuche mit Status 429, Abbruch")
+            sekunden = int(antwort.headers["Retry-After"])
+            warte(sekunden)
+            gewartet += sekunden
+            continue
+        if antwort.status_code != 200:
+            raise RuntimeError(f"Seite {seite}: Status {antwort.status_code}")
+        body = antwort.json()
+        alle.extend(body["daten"])
+        zeilen_je_seite.append([seite, len(body["daten"])])
+        gesamt = body["meta"]["gesamt_bestellungen"]
+        seite = body["meta"]["naechste_seite"]
+        versuche = 0
+    spur = {
+        "ablauf": ablauf,
+        "anfragen": len(ablauf),
+        "antworten_429": sum(1 for _, status in ablauf if status == 429),
+        "seiten_200": sum(1 for _, status in ablauf if status == 200),
+        "gewartet_sekunden": gewartet,
+        "gesamt_laut_meta": gesamt,
+        "zeilen_je_seite": zeilen_je_seite,
+    }
+    return alle, spur</span></pre></div>
+<p>Der Prompt wurde 2 Mal gesendet. Beim 1. Versuch (ohne Zusatzsatz) bestand die Antwort aus einem Werkzeugaufruf als Text, die Seite steckte darin und kam nicht als Codeblock. Der Versuch ist gesichert und wurde nicht verwendet. Beim 2. Versuch stand derselbe Zusatzsatz vor dem Prompt wie in Runde 1, und die Seite kam als 1 Datei in einem Codeblock. Die Seite hat 66 Schritte (gezählt, indem das Skript der Seite außerhalb dieses Notebooks ausgeführt wurde). Sie ist nicht unverändert übernommen: Alle 31 Gedankenstriche im Text der Seite sind ersetzt, und 2 Sprechblasen sind berichtigt (siehe die Notiz). Alle 66 Sprechblasen wurden außerhalb dieses Notebooks gegen den Code geprüft und die Zahlen der Beispielwerte nachgerechnet. Die nächste Zelle zählt Netzverweise nach Muster (erwartet 0) und vergleicht den Code der Seite mit der Funktion.</p>
+<div class="notebook-zelle" id="zelle-85"><p class="kklein">Notebook Zelle 85, Ausführung 36: Die Seite selbst prüfen: Netzverweise, Adressen, Code, Zeilenzeiger</p><pre><code>import inspect
+import re
+
+seite_datei = Path("einsammel-schleife-durchklicken.html")
+html = seite_datei.read_text(encoding="utf-8") if seite_datei.is_file() else ""
+extern = (re.findall(r"(?i)(?:src|href|action)\s*=\s*[\"']?\s*(?:https?:)?//", html) + re.findall(r"(?i)url\(\s*[\"']?\s*(?:https?:)?//", html)
+          + re.findall(r"@import|fetch\(|XMLHttpRequest|WebSocket|sendBeacon", html))
+print("Datei:", seite_datei.name, "| Größe:", len(html.encode("utf-8")), "Byte | externe Verweise oder Netzaufrufe:", len(extern), "| Adressmuster:", len(re.findall(muster_adresse, html)))
+code_in_seite = re.search(r"const CODE = `(.*?)`\.split", html, re.S).group(1)
+print("Der Code in der Seite ist gleich dem Code der Funktion in diesem Notebook:", code_in_seite.strip() == inspect.getsource(hole_alle_seiten).strip())
+zeilen_code = code_in_seite.split("\n")
+erwartet_anfang = {10: "while seite is not None", 11: "antwort = hole_seite(seite)", 12: "versuche += 1", 13: "ablauf.append", 14: "if melde", 16: "if antwort.status_code == 429",
+                   17: "if versuche &gt;= max_versuche", 18: "raise RuntimeError", 19: "sekunden = int(", 20: "warte(sekunden)", 21: "gewartet += sekunden", 22: "continue",
+                   23: "if antwort.status_code != 200", 24: "raise RuntimeError", 25: "body = antwort.json()", 26: "alle.extend", 27: "zeilen_je_seite.append",
+                   28: "gesamt =", 29: "seite = body", 30: "versuche = 0", 40: "return alle, spur"}
+stimmt = {nr: zeilen_code[nr - 1].strip().startswith(text) for nr, text in erwartet_anfang.items()}
+print("Zeilennummern, auf die die Seite zeigt, treffen die richtige Codezeile:", all(stimmt.values()), f"({sum(stimmt.values())} von {len(stimmt)} geprüft)")
+print("Gedankenstriche in der Seite:", html.count(chr(0x2013)) + html.count(chr(0x2014)))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 85">Datei: einsammel-schleife-durchklicken.html | Größe: 34481 Byte | externe Verweise oder Netzaufrufe: 0 | Adressmuster: 0
+Der Code in der Seite ist gleich dem Code der Funktion in diesem Notebook: True
+Zeilennummern, auf die die Seite zeigt, treffen die richtige Codezeile: True (21 von 21 geprüft)
+Gedankenstriche in der Seite: 0</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 86</span>
+<p>Klarer macht die Seite den Ablauf bei 429: Der leuchtende Kasten zeigt bei Seite 4, dass die Seitennummer gleich bleibt und dieselbe Seite noch einmal angefragt wird, weil <code>continue</code> die Zeile überspringt, die die Seitennummer ändert. Ungenau war zuerst die Sprechblase zu Zeile 20, die sagte, nur hier lege das Programm eine Pause ein, obwohl die kleine Pause nach jeder Anfrage in <code>hole_seite_api</code> steht, und die Sprechblase zur Spur, die das Tagebuch, die Seiten mit Status 200 und die Gesamtzahl nicht nannte, beide sind berichtigt.</p>
+</div>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Reflexion, Grenzen und Abweichungen</h2><p class="klede">Der Copilot, was offen bleibt und was von der Aufgabe abweicht.</p></div></div>
+<h3>Der Copilot</h3>
+<blockquote>Der Copilot hat mir die Schleife mit dem Abbruch nach 5 Versuchen schnell geschrieben, und von seinen 17 Aussagen konnte ich 16 nachmessen, alle 16 stimmten. Beim ersten Anlauf kam allerdings nichts Brauchbares, erst mit dem Hinweis, dass er selbst nichts ausführen kann, hat es geklappt. Seinen Code habe ich trotzdem nicht übernommen, weil ich fürs Protokoll auch den Ablauf und die Wartezeit brauchte, und überrascht hat mich, wie schnell die Schleife endlos läuft, wenn man auf 0 statt auf None prüft.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 67, 3 Sätze.</p>
+<h3>Grenzen</h3>
+<ul>
+<li><code>artefakte/01_ingest.parquet</code> liegt nicht im öffentlichen Repository, sondern in der Moodle-Abgabe, weil die Spalte <code>kunde_email</code> Adressen enthält. Ohne diese Datei und ohne die Übungsdaten <code>api_bestand_april.csv</code> läuft das Notebook nicht durch, die gespeicherten Ausgaben zeigen den vollständigen Lauf. Dass die Adressen der Aufgabe erfunden sind, nennt die Aufgabe, gemessen ist nur, dass alle 35 auf den reservierten Beispieldomains <code>example.org</code> (22) und <code>example.net</code> (13) liegen.</li>
+<li>Belegt sind die Anzahl der Zeilen und die eindeutigen Bestellnummern, nicht die Richtigkeit jedes einzelnen Werts. Das Protokollfeld <code>vollstaendig</code> sagt nur, dass die Anzahl zu <code>gesamt</code> passt. Entfernt wird nur die exakte Kopie, eine gleiche Nummer mit anderem Inhalt wird vom Vertrag gemeldet (Probe 3).</li>
+<li>Bei 429 gibt es höchstens 5 Versuche je Seite mit der Wartezeit aus <code>Retry-After</code>. Längere Wartepausen (Backoff) kommen laut Kursplan in Woche 4. Fehlt der Header oder ist er keine ganze Zahl, bricht die Funktion mit <code>KeyError</code> beziehungsweise <code>ValueError</code> ab, gemessen an der Funktion des Copilot, nicht an der eigenen.</li>
+<li>In den Proben aus Zelle 72 blieben diese 5 Arten von Unterschieden verborgen, die Prüfsumme blieb gleich:
+<ol>
+<li>Preise, die auf denselben 2-stelligen Wert runden (zum Beispiel 9,95 und 9,951, oder -0,001 und -0,0).</li>
+<li>Der Ganzzahltyp von <code>bestell_id</code> und <code>menge</code> (int32, int64 oder nullable Int64): der Typ, nicht der Wert.</li>
+<li>Die Reihenfolge der Zeilen, die Reihenfolge der Spalten und die Beschriftung der Zeilen.</li>
+<li>Die Art des fehlenden Werts in einer Textspalte (<code>None</code>, <code>NaN</code> oder <code>pd.NA</code>), auch wenn alle Werte der Spalte fehlen: alle stehen als <code>&lt;fehlt&gt;</code>.</li>
+<li>Die Speicherart einer Textspalte (<code>object</code> oder <code>str</code>).</li>
+</ol>
+Andere Unterschiede haben wir nicht geprüft, und was die Proben nicht berühren, ist nicht behauptet. Für die 2 Abzüge gilt zusätzlich der genaue Tabellenvergleich in Zelle 79.</li>
+<li>Ein Schlüssel, der einmal gepusht wurde, steht in der Historie und gilt als verbrannt. Die Messzeile zu Zugangsschlüsseln ist eine Musterprüfung (5 Muster mit Positivprobe, 0 Treffer) und kein Beweis, dass kein Geheimnis vorkommt. Diese Aufgabe braucht keinen Schlüssel.</li>
+<li>Die Aussagen des Copilot sind aufgezählt (17) und gemessen (16 davon, alle 16 stimmen), 1 ist nicht gemessen, weil sie sein eigenes Vorgehen beschreibt. Die Gegenzählung zählt den Aufbau der Antwort und kommt auf dieselben 17: Dass keine Aussage übersehen wurde, ist damit gestützt, aber eine Lesung und keine Messung. Beim 1. Versuch kam keine brauchbare Antwort, welcher der 2 Unterschiede zum 2. Versuch (Zusatzsatz, anderes Modell) den Unterschied machte, ist nicht gemessen.</li>
+<li>Die Seite zum Durchklicken ist außerhalb des Notebooks gegen den Code geprüft (alle 66 Sprechblasen, 2 mussten berichtigt werden). Dass keine Sprechblase ungenau ist, ist damit nicht bewiesen.</li>
+<li>Gemessen mit Python 3.13.12, pandas 3.1.1, pyarrow 26.0.1 und requests 2.32.5 unter Windows. In Colab sind die Versionen andere.</li>
+<li>Der Ordner heißt im eigenen Repository <code>Aufgaben/Woche_3/Tag_02/</code> und gehört zum 12. Tag des Moduls. Der Ordnername <code>tag-12</code> der Aufgabenstellung wird nicht verwendet.</li>
+</ul>
+<h3>Abweichungen von der Aufgabenstellung, mit Grund</h3>
+<p>Ein Zellvergleich gegen die Aufgabe (außerhalb des Notebooks gerechnet) ergibt: 23 von 44 Zellen sind textgleich, 16 leere Übungs- und Notizzellen sind gefüllt, 5 sind geändert: Zelle 10, 11 und 12 (stehen unten in der Tabelle), Zelle 15 (die ausgefüllte Belegtabelle) und Zelle 43 (die angekreuzte Checkliste). Die Zellennummern in der Spalte „Stelle“ sind die der Aufgabe, alle anderen Zellennummern in diesem Notebook zählen die Zellen dieses Notebooks ab 1.</p>
+<div aria-label="Abweichungen von der Aufgabe mit Grund" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Stelle</th>
+<th scope="col">Aufgabe</th>
+<th scope="col">Hier</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Stelle" scope="row">Schleife (Zellen 13 und 14)</th>
+<td data-label="Aufgabe"><code>while</code>-Schleife direkt in den Zellen</td>
+<td data-label="Hier">Funktion <code>hole_alle_seiten(hole_seite, warte)</code>, die Anfrage und das Warten werden übergeben</td>
+<td data-label="Grund">Die Funktion lässt sich an einer Attrappe ohne Server gegen ein von Hand berechnetes Ergebnis prüfen. Als Funktion ist sie auch der Baustein für den nächsten Kurstag.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">429 ohne Grenze (Zelle 12, Punkt 3)</th>
+<td data-label="Aufgabe"><code>continue</code> ohne Obergrenze</td>
+<td data-label="Hier">höchstens 5 Versuche je Seite, der Zähler beginnt bei jeder Seite neu, danach <code>RuntimeError</code> mit Seite und Zahl der Versuche</td>
+<td data-label="Grund">Eine API, die dauerhaft 429 liefert, hielte die Schleife sonst für immer an. Die Probe mit Dauer-429 belegt die Grenze. Längere Wartepausen (Backoff) kommen laut Kursplan in Woche 4.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Höflichkeitspause (Zelle 12, Punkt 5)</th>
+<td data-label="Aufgabe"><code>time.sleep(0.2)</code> in der Schleife</td>
+<td data-label="Hier"><code>time.sleep(0.2)</code> in <code>hole_seite_api</code>, nach jeder Anfrage</td>
+<td data-label="Grund">Die Schleife übergibt das Warten nur für <code>Retry-After</code>, <code>gewartet_sekunden</code> zählt damit nur diese Zeit.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Ausgabe des ersten Datensatzes (Zelle 10)</th>
+<td data-label="Aufgabe">druckt den Datensatz mit der Adresse</td>
+<td data-label="Hier">Adresse durch <code>(nicht angezeigt)</code> ersetzt, Hinweis in Zelle 13</td>
+<td data-label="Grund">Die Ausgaben gehen in ein öffentliches Repository.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Beispielantwort (Zelle 11)</th>
+<td data-label="Aufgabe">nennt eine Beispieladresse mit Namen</td>
+<td data-label="Hier"><code>kunde01@...</code></td>
+<td data-label="Grund">Es soll keine Adresse im Notebook stehen.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Beispiel für den Copilot (Zelle 12)</th>
+<td data-label="Aufgabe">Beispielantwort mit einer erfundenen Adresse und einem Platzhalterprodukt</td>
+<td data-label="Hier">die Werte <code>maskiert</code> und <code>beispiel</code></td>
+<td data-label="Grund">Der Prompt an den Copilot enthält keine Adresse, auch keine erfundene.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Dublettenanzeige (Zelle 22)</th>
+<td data-label="Aufgabe">zeigt Original und Kopie mit allen Spalten</td>
+<td data-label="Hier">zeigt beide ohne die Spalte <code>kunde_email</code></td>
+<td data-label="Grund">Ausgaben ohne Adressen. Die Tabelle selbst bleibt unverändert.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Roh-Artefakt</th>
+<td data-label="Aufgabe"><code>01_ingest.parquet</code> im Repository (Zellen 42 und 43)</td>
+<td data-label="Hier">nicht im Repository, in der Moodle-Abgabe; im Repository stehen das Protokoll, die Zeilenzahl und die Prüfsumme des Exports</td>
+<td data-label="Grund">Die Spalte <code>kunde_email</code> enthält Adressen. Das Repository ist öffentlich, und eine Adresse in der Git-Historie lässt sich nicht mehr entfernen.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Protokoll (Zellen 27 und 31, 13 Felder)</th>
+<td data-label="Aufgabe">13 Felder</td>
+<td data-label="Hier">16 Felder: zusätzlich <code>ablauf</code> (Seite und Status je Anfrage), <code>gewartet_sekunden</code> und <code>pruefsumme_export</code></td>
+<td data-label="Grund">Das Protokoll ist die einzige Spur eines Abzugs, den später niemand beobachtet: Es belegt die 429 nachträglich und erlaubt den Vergleich zweier Abzüge. Die Prüfzelle (Zelle 61) zeigt deshalb die Namen von 16 Feldern, Zelle 64 zählt sie.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Protokoll schreiben (Zellen 27 und 31)</th>
+<td data-label="Aufgabe"><code>with open(...)</code> und <code>json.dump</code> direkt in die Zieldatei</td>
+<td data-label="Hier"><code>schreibe_protokoll</code>: erst in eine Hilfsdatei, dann <code>os.replace</code></td>
+<td data-label="Grund">Scheitert das Schreiben (Probe 5), bleibt die alte Protokolldatei unverändert, und keine halbe Datei liegt für den nächsten Schritt da.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Abgabeordner (Zellen 42 und 43)</th>
+<td data-label="Aufgabe">Ordner <code>tag-12</code> im eigenen privaten Repository</td>
+<td data-label="Hier"><code>Aufgaben/Woche_3/Tag_02/</code> im öffentlichen Abgabe-Repository</td>
+<td data-label="Grund">bestehende Ablage der anderen Tage</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Ordner <code>artefakte</code> beim Start</th>
+<td data-label="Aufgabe">wird nur angelegt</td>
+<td data-label="Hier">früher vorhandene Artefakte werden vorher nach <code>laufreste/</code> verschoben, nie gelöscht</td>
+<td data-label="Grund">Jeder Abzug beginnt ab leerem Ordner.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zusätzliche Zellen</th>
+<td data-label="Aufgabe">nicht vorhanden</td>
+<td data-label="Hier">„Zu diesem Notebook“ (Zelle 6), Versionen (Zelle 10), Stoppsignal (Zelle 15), Unsere Fassung der Schleife und Copilot-Loop mit Messungen (Zellen 17 bis 26), Attrappe und Dauer-429 (Zellen 31 bis 33), Vergleich mit 0 (Zellen 36 und 37), Vertrag (Zellen 47 und 48), Prüfsumme des Exports (Zellen 52 und 53), Zählung der Felder (Zelle 64), „Belege für die Belege“ (Zellen 68 bis 80), Datenschutz-Beleg (Zellen 81 und 82), Übungs-API beenden (Zelle 88)</td>
+<td data-label="Grund">Sie belegen die Prüfungen mit Testzeilen, absichtlichen Fehlern und 2 Abzügen.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Zellennummern in der Spalte „Stelle“ sind die der Aufgabenstellung, alle anderen Zellennummern dieser Seite zählen die Zellen des Notebooks ab 1.</p>
+</section>
+<figure id="plan"><a href="../plan/plan-w03t02-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W03T02: Übungs-API mit 5 Seiten und 111 Bestellungen, Schleife hole_alle_seiten, echter Abzug mit 6 Anfragen, 1 mal 429 und 1 Sekunde gewartet, 112 Datensätze eingesammelt, 1 Dublette (Bestellung 4050), 111 Zeilen, Roh-Artefakt als Parquet und Protokoll mit 16 Feldern, Attrappe mit Handwahrheit, Dauer-429, Vergleich mit 0, Copilot Runde 1 mit 16 von 17 Aussagen gemessen, 8 Proben, Prüfsumme in 2 Abzügen, Datenschutz-Beleg, Schlüssel-Messzeile, Durchklick-Seite, Inhalt von Repository und Moodle-Abgabe" height="1377" src="../plan/plan-w03t02-v01.png" width="2480"/></a><figcaption>Datenfluss W03T02, Endstand. <a href="../plan/plan-w03t02-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 3 Tag 2, 15.12.2026: Aufgabenstellung „Der April-Abzug“ mit den Übungsdaten <code>api_bestand_april.csv</code> (111 Bestellungen).</li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_02/README.md">README.md</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_02/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_02/versionen/VERSIONEN.md">VERSIONEN.md</a> des Tages.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t02/Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb">Notebook W03T02</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop, und das <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_02/artefakte/01_ingest_protokoll.json">Protokoll des Abzugs</a>.</li>
+<li>Dokumentation: <a href="https://requests.readthedocs.io/">Python, requests</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html">pandas, json_normalize</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html">pandas, to_parquet</a>, <a href="https://docs.python.org/3/library/hashlib.html">Python, hashlib</a> und <a href="https://developer.mozilla.org/de/docs/Web/HTTP/Reference/Status/429">HTTP-Status 429</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 3" class="blaettern">
+<a class="knopf zweit" href="w03t01.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 1</a>
+<span class="knopf aus">Weiter: Tag 3 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 3 Tag 2</span><a href="index.html">Woche 3</a><span>Stand 15.12.2026</span></footer>
+</div>
+</body>
+</html>

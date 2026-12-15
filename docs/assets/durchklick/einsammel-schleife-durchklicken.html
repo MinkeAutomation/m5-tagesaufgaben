@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seiten abholen und bei „Zu schnell!“ warten: Schritt für Schritt</title>
+<style>
+:root{
+  --bg:#f3f5fa;--card:#fff;--ink:#1c2333;--muted:#667089;--line:#d8deeb;
+  --gelb:#fff3bf;--gelb-rand:#f59f00;--orange:#f97316;--orange-hell:#ffedd5;
+  --gruen-hell:#dcfce7;--blau:#2563eb;--blau-hell:#e8efff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.app{height:100vh;height:100dvh;min-height:820px;display:flex;flex-direction:column;gap:10px;padding:10px 16px 0}
+
+header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start}
+h1{font-size:19px;margin:0 0 2px}
+header p{margin:0;font-size:13.5px;color:#39425a;max-width:980px}
+.begriffe{position:relative;flex:none;font-size:13px}
+.begriffe summary{cursor:pointer;font-weight:600;color:var(--blau);list-style:none;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.begriffe .liste{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(580px,92vw);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.18);padding:10px 16px 14px;max-height:70vh;overflow:auto}
+.liste dt{font-weight:700;margin-top:8px}
+.liste dd{margin:0}
+
+.dash{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+.kacheln{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.kachel{border:2px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;text-align:center;font-size:12px;line-height:1.25;min-width:0}
+.kachel b{display:block;font-size:13px}
+.kachel.offen{color:var(--muted);background:#f7f8fb}
+.kachel.dran{border-color:var(--blau);background:var(--blau-hell)}
+.kachel.sperre{border-color:var(--orange);background:var(--orange-hell)}
+.kachel.fertig{border-color:#4ade80;background:var(--gruen-hell)}
+.korb{margin-top:6px}
+.korbkopf{font-size:13.5px}
+.korbkopf b{font-size:16px}
+.korbkopf span{color:var(--muted)}
+.punkte{display:flex;flex-wrap:wrap;gap:2px;min-height:11px;margin-top:3px}
+.pt{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;min-width:0}
+.chip .ct{font-size:11px;color:var(--muted)}
+.chip b{font-size:16px;line-height:1.2}
+.chip small{font-size:11.5px;color:var(--muted);line-height:1.3}
+.chip.ok{border-color:#86efac;background:#f0fdf4}
+.chip.warn{border-color:#fdba74;background:#fff7ed}
+.chip.pause{border-color:var(--orange);background:var(--orange-hell);box-shadow:0 0 0 3px rgba(249,115,22,.25)}
+.balken{display:block;height:6px;border-radius:3px;background:var(--orange);margin-top:4px;transform-origin:left;animation:fuellen 1s linear forwards}
+@keyframes fuellen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.spalten{flex:1 1 0;min-height:440px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.panel h2{margin:0;padding:8px 14px;font-size:14px;border-bottom:1px solid var(--line);background:#fafbfe}
+.panel h2 small{font-weight:400;color:var(--muted);margin-left:8px;font-size:12px}
+.code{flex:1;min-height:0;overflow:auto;position:relative;padding:6px 0;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:#fbfcff}
+.zeile{display:flex;align-items:flex-start;border-left:5px solid transparent;transition:background .15s}
+.zeile .nr{flex:none;width:34px;text-align:right;padding-right:10px;color:#9aa3b8;user-select:none}
+.zeile .tx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:10px}
+.zeile.aktiv{background:var(--gelb);border-left-color:var(--gelb-rand)}
+.zeile.aktiv.warte{background:var(--orange-hell);border-left-color:var(--orange)}
+.zeile.doc .tx{color:#8a93a8;font-style:italic}
+.zeile.nie{opacity:.55}
+.k{color:#7c3aed;font-weight:600}.s{color:#15803d}.z{color:#c2410c}
+.logkopf{padding:5px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:#fafbfe}
+.log{height:108px;overflow:auto;padding:4px 14px;font:12.5px/1.6 ui-monospace,Consolas,monospace;background:#fff}
+.log div.neu{background:var(--gelb)}
+.log .leer{color:#9aa3b8;font-style:italic}
+
+.diagramm{flex:1;min-height:0;padding:6px}
+#svg{width:100%;height:100%;display:block}
+#svg .form{fill:#fff;stroke:#9aa5bd;stroke-width:2;transition:fill .2s,stroke .2s}
+#svg .raute .form{fill:#eef3ff}
+#svg .abbruch .form{fill:#fdeeee;stroke:#e29a9a;stroke-dasharray:5 4}
+#svg .abbruch text{fill:#9b4d4d;font-size:12.5px}
+#svg .wartebox .form{fill:#fff7ed;stroke:#fdba74}
+#svg .gl{fill:#f59f00;opacity:0;filter:url(#glow);transition:opacity .2s}
+#svg .knoten.aktiv .gl{opacity:.85;animation:puls 1.3s ease-in-out infinite}
+#svg .knoten.aktiv .form{fill:var(--gelb);stroke:var(--gelb-rand);stroke-width:3}
+#svg .wartebox.aktiv .gl{fill:#f97316}
+#svg .wartebox.aktiv .form{fill:var(--orange-hell);stroke:#ea580c}
+#svg text{font-size:13.5px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#svg .wartebox text.t0{font-weight:700}
+#svg text.lab{font-size:12px;fill:#5b6580}
+#svg text.retry{fill:#c2410c;font-size:12px}
+#svg .kante{fill:none;stroke:#8a93a8;stroke-width:2}
+#svg .kante.retry{stroke:#f97316;stroke-dasharray:6 4;stroke-width:2.5}
+@keyframes puls{50%{opacity:.45}}
+
+.unten{position:sticky;bottom:0;background:rgba(243,245,250,.97);border-top:1px solid var(--line);margin:0 -16px;padding:10px 16px 12px}
+.blasezeile{display:flex;gap:12px;align-items:flex-start}
+.figur{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:22px}
+.blase{position:relative;flex:1;background:#fff;border:2px solid #b9c6ee;border-radius:14px;padding:8px 14px 10px;min-height:100px;font-size:15.5px}
+.blase::before{content:"";position:absolute;left:-10px;top:14px;width:16px;height:16px;background:#fff;border-left:2px solid #b9c6ee;border-bottom:2px solid #b9c6ee;transform:rotate(45deg)}
+.blase .kopf{font-size:12px;color:var(--muted);margin-bottom:2px}
+.blase code,.liste code{background:#eef1f8;border-radius:4px;padding:0 4px;font-size:.92em}
+.kv{display:inline-block;margin:4px 8px 0 0;font-size:13px;background:#f3f6ff;border:1px solid #d5def5;border-radius:8px;padding:2px 8px}
+.pille{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:600}
+.pille.warte{background:var(--orange-hell);color:#9a3412;border:1px solid #fdba74}
+.steuer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:#fff;padding:8px 18px;font-weight:600;color:var(--ink)}
+button.primaer{background:var(--blau);border-color:var(--blau);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.mini{padding:3px 10px;font-size:12.5px;font-weight:500}
+button:focus-visible,input:focus-visible,summary:focus-visible,.code:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.regler{flex:1;min-width:140px}
+.zaehler{font-size:13px;color:var(--muted);white-space:nowrap}
+.sprung{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.tipp{font-size:12px;color:var(--muted)}
+
+@media (max-width:960px){
+  .app{height:auto;min-height:0}
+  .dash,.spalten{grid-template-columns:1fr}
+  .spalten{display:flex;flex-direction:column;min-height:0}
+  .panel{height:480px;flex:none}
+  .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div>
+    <h1>Seite für Seite Daten abholen und bei „Zu schnell!“ kurz warten</h1>
+    <p>Der Code holt Bestellungen von einer Datenquelle ab, immer eine Seite nach der anderen. Sagt die Quelle „Du fragst zu oft“ (Status 429), wartet er kurz und fragt dieselbe Seite noch einmal. Hier läuft ein Beispiel mit 5 Seiten durch; bei Seite 4 kommt einmal „Bitte 1 Sekunde warten“. Das Programm weiß vorher nicht, wie viele Seiten es gibt, es erfährt es erst aus den Antworten. Alle Zahlen sind erfundene Beispielwerte.</p>
+  </div>
+  <details class="begriffe">
+    <summary>Begriffe in einfachen Worten</summary>
+    <dl class="liste">
+      <dt>Datenquelle („API“)</dt><dd>Ein Dienst im Internet, bei dem man Daten abholen kann. Hier sind die Daten in Seiten aufgeteilt, wie die Seiten eines Buchs.</dd>
+      <dt>Anfrage</dt><dd>Eine Bitte an die Datenquelle, zum Beispiel: „Gib mir Seite 3.“</dd>
+      <dt>Status</dt><dd>Eine Nummer in der Antwort, die sagt, wie es gelaufen ist: 200 heißt „alles gut“, 429 heißt „zu viele Anfragen in kurzer Zeit“.</dd>
+      <dt>Retry-After</dt><dd>Ein Hinweis in der Antwort: „Versuch es nach so vielen Sekunden noch einmal.“</dd>
+      <dt>Datensatz</dt><dd>Ein einzelner Eintrag, hier eine Bestellung.</dd>
+      <dt>Variable („Merkzettel“)</dt><dd>Ein Name, unter dem sich der Code einen Wert merkt, zum Beispiel <code>seite</code> = 4.</dd>
+      <dt>Schleife („Wiederholung“)</dt><dd>Ein Stück Code, das sich wiederholt, solange eine Bedingung stimmt.</dd>
+      <dt>None</dt><dd>Das Python-Wort für „nichts“ oder „noch kein Wert“.</dd>
+      <dt>Spur / Protokoll</dt><dd>Aufzeichnungen darüber, was der Code getan hat. Das Protokoll wird nebenbei geschrieben, die Spur am Ende zusammengefasst.</dd>
+    </dl>
+  </details>
+</header>
+
+<section class="dash" aria-label="Zwischenstand">
+  <div>
+    <div class="kacheln" id="kacheln"></div>
+    <div class="korb">
+      <div class="korbkopf"><b id="korbzahl"></b> <span id="korbinfo"></span></div>
+      <div class="punkte" id="punkte" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<main class="spalten">
+  <section class="panel">
+    <h2>Der Code <small>gelb = läuft gerade · orange = Wartepause · blass = kommt in diesem Lauf nicht dran</small></h2>
+    <div id="code" class="code" tabindex="0" aria-label="Programmcode"></div>
+    <div class="logkopf">Protokoll: das schreibt der Mitschreib-Helfer (Zeile 15)</div>
+    <div id="log" class="log"></div>
+  </section>
+  <section class="panel">
+    <h2>Ablauf als Bild <small>der leuchtende Kasten zeigt, wo der Code gerade ist · gestrichelt = Abbruch</small></h2>
+    <div class="diagramm">
+      <svg id="svg" viewBox="0 0 640 616" role="img" aria-label="Ablaufdiagramm des Codes"></svg>
+    </div>
+  </section>
+</main>
+
+<footer class="unten">
+  <div class="blasezeile">
+    <div class="figur" aria-hidden="true">💡</div>
+    <div class="blase" role="status" aria-live="polite">
+      <div class="kopf" id="bkopf"></div>
+      <div id="btext"></div>
+      <div id="bextra"></div>
+    </div>
+  </div>
+  <div class="steuer">
+    <button id="zurueck" type="button">← Zurück</button>
+    <button id="weiter" type="button" class="primaer">Weiter →</button>
+    <input id="regler" class="regler" type="range" min="0" max="0" value="0" aria-label="Schritt wählen">
+    <span class="zaehler" id="zaehler"></span>
+    <span class="sprung" id="sprung"><span>Springe zu:</span></span>
+    <span class="tipp">Tipp: Pfeiltasten ← →</span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Der Code (genau wie vorgegeben) ---------- */
+const CODE = `def hole_alle_seiten(hole_seite, warte, max_versuche=5, melde=None):
+    """Sammelt alle Seiten der API ein.
+
+    hole_seite(seite) schickt die Anfrage und liefert die Antwort, warte(sekunden) wartet.
+    Beide werden übergeben, damit die Funktion auch ohne Netz geprüft werden kann.
+    Rückgabe: alle Datensätze und eine Spur des Ablaufs (für das Protokoll).
+    """
+    alle, seite, versuche = [], 1, 0
+    ablauf, zeilen_je_seite, gewartet, gesamt = [], [], 0, None
+    while seite is not None:
+        antwort = hole_seite(seite)
+        versuche += 1
+        ablauf.append([seite, antwort.status_code])
+        if melde:
+            melde(f"Seite {seite}, Versuch {versuche}: Status {antwort.status_code}")
+        if antwort.status_code == 429:
+            if versuche >= max_versuche:
+                raise RuntimeError(f"Seite {seite}: {versuche} Versuche mit Status 429, Abbruch")
+            sekunden = int(antwort.headers["Retry-After"])
+            warte(sekunden)
+            gewartet += sekunden
+            continue
+        if antwort.status_code != 200:
+            raise RuntimeError(f"Seite {seite}: Status {antwort.status_code}")
+        body = antwort.json()
+        alle.extend(body["daten"])
+        zeilen_je_seite.append([seite, len(body["daten"])])
+        gesamt = body["meta"]["gesamt_bestellungen"]
+        seite = body["meta"]["naechste_seite"]
+        versuche = 0
+    spur = {
+        "ablauf": ablauf,
+        "anfragen": len(ablauf),
+        "antworten_429": sum(1 for _, status in ablauf if status == 429),
+        "seiten_200": sum(1 for _, status in ablauf if status == 200),
+        "gewartet_sekunden": gewartet,
+        "gesamt_laut_meta": gesamt,
+        "zeilen_je_seite": zeilen_je_seite,
+    }
+    return alle, spur`.split('\n');
+
+const DOC_ZEILEN = [2,3,4,5,6,7];   // Beschreibung, läuft nicht mit
+const NIE_ZEILEN = [18,24];         // Abbruch: kommt in diesem Lauf nicht dran
+
+/* ---------- Der durchgespielte Lauf (erfundene Beispielwerte) ---------- */
+const MAX = 5, RETRY = 1, GESAMT = 47, LETZTE = 5;
+const DATEN = {1:10, 2:10, 3:10, 4:10, 5:7};   // Datensätze je Seite
+const PLAN  = [200, 200, 200, 429, 200, 200];  // Reihenfolge der Antworten
+const MARKEN = {1:'Seite 1', 4:'Seite 4: Pause', 5:'Seite 5'};
+
+const STEPS = (function(){
+  const S = [];
+  const st = {seite:undefined, phase:'bereit', versuche:0, anzahl:0, gewartet:0, gesamt:null,
+              antwort:null, protokoll:[], kachel:{}, punkte:[], wartet:0};
+  for (let p=1; p<=LETZTE; p++) st.kachel[p] = {z:'offen', n:0};
+  const ablauf = [], proSeite = [];
+  const b = x => '<b>'+x+'</b>';
+  const c = x => '<code>'+x+'</code>';
+  const sekText = n => n===1 ? '1 Sekunde' : n+' Sekunden';
+  const r = (a,z) => { const o=[]; for(let i=a;i<=z;i++) o.push(i); return o; };
+  const add = (zeilen, knoten, text, o) => {
+    o = o || {};
+    S.push({zeilen:zeilen, knoten:knoten, text:text, extra:o.extra||'', marke:o.marke||'',
+            art:o.art||'', st:JSON.parse(JSON.stringify(st))});
+  };
+
+  add([1],'start',
+    `Die Funktion startet und bekommt drei Helfer mit: einen zum Seiten-Abholen, einen zum Warten und einen zum Mitschreiben, dazu die Regel „höchstens ${MAX} Versuche pro Seite“. Die Zeilen 2 bis 7 sind nur eine Beschreibung für Menschen und laufen nicht mit.`,
+    {marke:'Anfang'});
+
+  st.seite = 1; st.versuche = 0;
+  add([8],'start',
+    `Der Code legt drei Merkzettel an (in Python „Variablen“ genannt): einen leeren Sammelkorb namens ${c('alle')}, die Seitennummer ${c('seite')} = 1 und einen Versuchszähler ${c('versuche')} = 0.`);
+
+  add([9],'start',
+    `Noch vier Merkzettel: ein Tagebuch (${c('ablauf')}), eine Liste „Datensätze je Seite“, ein Zähler für die Wartezeit (steht auf 0) und die Gesamtzahl: die ist noch unbekannt, dafür steht ${c('None')} („nichts“).`);
+
+  let seite = 1, versuche = 0, i = 0, warteSumme = 0;
+
+  while (seite !== null) {
+    st.seite = seite; st.phase = 'bereit'; st.wartet = 0;
+    if (st.kachel[seite].z !== 'fertig') st.kachel[seite].z = 'dran';
+    const wiederholung = versuche > 0;
+
+    let t10;
+    if (i === 0) t10 = `Die Wiederholung beginnt (in Python „Schleife“ genannt): Solange es eine nächste Seite gibt, wird alles Eingerückte darunter immer wieder ausgeführt. Seite 1 ist dran.`;
+    else if (wiederholung) t10 = `Zurück am Anfang der Wiederholung: Die Seitennummer steht noch auf ${seite}, also wird Seite ${seite} gleich noch einmal angefragt.`;
+    else t10 = `Gibt es noch eine Seite? Ja, Seite ${seite} ist dran, die Wiederholung geht eine Runde weiter.`;
+    add([10],'frage', t10, {marke: (!wiederholung && MARKEN[seite]) || ''});
+
+    const status = PLAN[i++];
+    st.phase = 'angefragt';
+    if (status === 429) {
+      st.antwort = {status:429, retry:RETRY};
+      st.kachel[seite].z = 'sperre';
+    } else {
+      st.antwort = {status:200, n:DATEN[seite], naechste: seite<LETZTE ? seite+1 : null};
+    }
+    let t11;
+    if (status === 429) {
+      t11 = `Die Anfrage „Bitte Seite ${seite}“ geht raus, diesmal antwortet die Datenquelle mit ${b('Status 429')}: „Du fragst zu oft hintereinander.“ Dazu schickt sie den Hinweis ${c('Retry-After: '+RETRY)}, das heißt: „versuch es in ${sekText(RETRY)} wieder“.`;
+    } else if (i === 1) {
+      t11 = `Der Code schickt die Anfrage „Bitte Seite ${seite}“ an die Datenquelle (die „API“) und wartet auf die Antwort. Sie kommt zurück mit ${b('Status 200')}, eine Nummer, die „alles gut“ bedeutet.`;
+    } else {
+      t11 = `Die Anfrage „Bitte Seite ${seite}“ geht an die Datenquelle. Die Antwort kommt zurück mit ${b('Status 200')} („alles gut“).`;
+    }
+    add([11],'anfrage', t11);
+
+    versuche++; st.versuche = versuche; ablauf.push([seite, status]);
+    add([12,13],'zaehlen',
+      `Der Code zählt den Versuch mit (jetzt Versuch ${versuche} für Seite ${seite}) und schreibt ins Tagebuch: „Seite ${seite}, Status ${status}“. Am Ende lässt sich damit nachlesen, was alles passiert ist.`);
+
+    st.protokoll.push(`Seite ${seite}, Versuch ${versuche}: Status ${status}`);
+    add([14,15],'zaehlen',
+      `Weil ein Mitschreib-Helfer mitgegeben wurde, schreibt er jetzt „Seite ${seite}, Versuch ${versuche}: Status ${status}“ ins Protokoll (links unten). Gäbe es keinen Helfer, würde der Code diese Zeilen überspringen.`);
+
+    add([16],'ist429', status===429
+      ? `Ist die Nummer 429? ${b('Ja!')} Die Datenquelle bremst uns aus, also geht der Code jetzt in den Warte-Teil (Zeilen 17 bis 22).`
+      : `Ist die Nummer 429? Nein, sie lautet ${status}, also kein Grund zu warten, der Warte-Teil wird übersprungen.`);
+
+    if (status === 429) {
+      add([17],'zuoft',
+        `Hat der Code für Seite ${seite} schon ${MAX} Versuche hinter sich? Bisher erst ${versuche}, also nein, er macht weiter (diese Grenze verhindert, dass er ewig weiterwartet).`);
+      add([19],'ablesen',
+        `Der Code liest aus der Antwort, wie lange er warten soll (${c('Retry-After')} = „versuch es nach so vielen Sekunden wieder“): ${b(sekText(RETRY))}. Diese Zahl merkt er sich unter dem Namen ${c('sekunden')}.`);
+      st.wartet = RETRY;
+      add([20],'warten',
+        `Jetzt wartet der Code ${b(sekText(RETRY))}. Nur hier, in Zeile 20, wartet diese Funktion selbst. Die kleine Höflichkeitspause nach jeder Anfrage steckt nicht in diesem Code, sondern im Helfer, der die Seite abholt. So bekommt die Datenquelle Luft, und die nächste Anfrage wird nicht gleich wieder abgewiesen.`,
+        {art:'warte', extra:`<span class="pille warte">⏳ Pause läuft: ${sekText(RETRY)}, bei Seite ${seite}, in Zeile 20</span>`});
+      st.wartet = 0; warteSumme += RETRY; st.gewartet = warteSumme;
+      add([21],'mitzaehlen',
+        `Die Wartezeit wird zum Zähler dazugerechnet: bisher ${sekText(warteSumme)} gewartet. Das braucht der Code nur für die Zusammenfassung am Ende.`);
+      add([22],'mitzaehlen',
+        `${c('continue')} heißt: den Rest überspringen und sofort zurück zum Anfang der Wiederholung. Die Seitennummer bleibt ${seite}, also wird dieselbe Seite gleich neu angefragt.`);
+      continue;
+    }
+
+    add([23],'fehler',
+      `Ist es ein anderer Fehler (jede Nummer außer 200)? Nein, es ist 200, sonst würde der Code hier mit einer Fehlermeldung abbrechen.`);
+
+    const n = DATEN[seite];
+    add([25],'ablegen', proSeite.length === 0
+      ? `Der Code packt den Inhalt der Antwort aus (er nennt ihn ${c('body')}). Darin stecken die ${n} Datensätze dieser Seite (ein Datensatz ist ein einzelner Eintrag, hier eine Bestellung) und Hinweise zur nächsten Seite.`
+      : `Der Code packt wieder den Inhalt der Antwort aus: ${n} Datensätze (Bestellungen) und die Hinweise zur nächsten Seite.`);
+
+    st.anzahl += n;
+    for (let k=0; k<n; k++) st.punkte.push(seite);
+    st.kachel[seite] = {z:'fertig', n:n};
+    proSeite.push([seite, n]);
+    add([26,27],'ablegen',
+      `Die ${n} Datensätze wandern in den Sammelkorb, jetzt liegen ${b(st.anzahl)} darin. Außerdem merkt sich der Code, dass Seite ${seite} genau ${n} geliefert hat.`);
+
+    const nxt = seite < LETZTE ? seite+1 : null;
+    st.gesamt = GESAMT; st.seite = nxt; st.phase = 'bereit';
+    add([28,29],'weiter', nxt !== null
+      ? `Aus den Hinweisen liest der Code ab: Insgesamt gibt es ${GESAMT} Bestellungen, und die nächste Seite ist die ${nxt}. Damit steht die Seitennummer jetzt auf ${nxt}.`
+      : `Aus den Hinweisen liest der Code ab: Es gibt ${GESAMT} Bestellungen, und die nächste Seite ist „nichts“ (${c('None')}), das Zeichen für „das war die letzte Seite“. Die Seitennummer wird deshalb auf „nichts“ gestellt.`);
+
+    versuche = 0; st.versuche = 0;
+    add([30],'weiter', nxt !== null
+      ? `Der Versuchszähler geht zurück auf 0, weil für die nächste Seite wieder frisch gezählt wird. Dann springt der Code nach oben zur Wiederholung.`
+      : `Der Versuchszähler geht zurück auf 0. Danach geht es oben bei der Wiederholung weiter, dort wird sich zeigen, dass keine Seite mehr kommt.`);
+
+    seite = nxt;
+  }
+
+  st.seite = null; st.phase = 'bereit';
+  add([10],'frage',
+    `Gibt es noch eine Seite? Nein, die Seitennummer ist „nichts“. Die Wiederholung endet, und der Code macht hinter ihr weiter.`,
+    {marke:'Ende'});
+
+  const n429 = ablauf.filter(a => a[1]===429).length;
+  const n200 = ablauf.filter(a => a[1]===200).length;
+  const kv = (k,v) => `<span class="kv">${c(k)} = ${v}</span>`;
+  const spurHtml = [
+    kv('anfragen', ablauf.length),
+    kv('antworten_429', n429),
+    kv('seiten_200', n200),
+    kv('gewartet_sekunden', warteSumme),
+    kv('gesamt_laut_meta', GESAMT),
+    kv('zeilen_je_seite', proSeite.map(p => 'Seite '+p[0]+': '+p[1]).join(' · '))
+  ].join('');
+
+  add(r(31,39),'ende',
+    `Jetzt stellt der Code die Zusammenfassung zusammen (hier „Spur“ genannt): das Tagebuch, wie viele Anfragen es waren, wie viele Seiten mit Status 200 und wie oft 429 kam, wie lange gewartet wurde, die Gesamtzahl laut Datenquelle und wie viele Datensätze jede Seite geliefert hat. Das ist nur noch Zählen und Zusammenstellen, es wird nichts mehr abgeholt.`,
+    {extra:spurHtml});
+  add([40],'ende',
+    `${c('return')} gibt zwei Dinge zurück: alle ${st.anzahl} gesammelten Datensätze und die Zusammenfassung. Damit ist die Funktion fertig, der Lauf ist zu Ende.`,
+    {extra:spurHtml});
+
+  return S;
+})();
+
+/* ---------- Code anzeigen ---------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function faerbe(s){
+  return esc(s).replace(/("(?:[^"\\]|\\.)*")|\b(def|while|if|raise|continue|return|for|in|is|not|None)\b|\b(\d+)\b/g,
+    (m,str,kw,num) => str ? '<span class="s">'+str+'</span>' : kw ? '<span class="k">'+kw+'</span>' : '<span class="z">'+num+'</span>');
+}
+const codeEl = document.getElementById('code');
+const zeilenEls = CODE.map((zeile, idx) => {
+  const nr = idx+1;
+  const ind = zeile.match(/^ */)[0].length;
+  const rest = zeile.slice(ind);
+  const d = document.createElement('div');
+  d.className = 'zeile' + (DOC_ZEILEN.includes(nr) ? ' doc' : '') + (NIE_ZEILEN.includes(nr) ? ' nie' : '');
+  if (NIE_ZEILEN.includes(nr)) d.title = 'Diese Zeile kommt in diesem Lauf nicht dran (sie greift nur bei einem Abbruch).';
+  const inhalt = DOC_ZEILEN.includes(nr) ? esc(rest) : faerbe(rest);
+  d.innerHTML = '<span class="nr">'+nr+'</span><span class="tx" style="padding-left:calc('+ind+'ch + 3ch);text-indent:-3ch">'+(rest ? inhalt : '&nbsp;')+'</span>';
+  codeEl.appendChild(d);
+  return d;
+});
+
+/* ---------- Ablaufdiagramm zeichnen ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(name, attrs, parent){
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const svg = document.getElementById('svg');
+const defs = el('defs', {}, svg);
+const marker = el('marker', {id:'pfeil', viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto'}, defs);
+el('path', {d:'M0 0L10 5L0 10z', fill:'#8a93a8'}, marker);
+const filt = el('filter', {id:'glow', x:'-30%', y:'-80%', width:'160%', height:'260%'}, defs);
+el('feGaussianBlur', {stdDeviation:'7'}, filt);
+
+function kante(d, retry, pfeil){
+  const p = el('path', {d:d, class:'kante'+(retry?' retry':'')}, svg);
+  if (pfeil) p.setAttribute('marker-end', 'url(#pfeil)');
+}
+function label(x, y, text, anker, klasse, drehen){
+  const t = el('text', {x:x, y:y, class:klasse||'lab'}, svg);
+  t.setAttribute('style', 'text-anchor:'+(anker||'middle'));
+  if (drehen) t.setAttribute('transform', 'rotate(-90 '+x+' '+y+')');
+  t.textContent = text;
+}
+
+// Pfeile
+kante('M270 52 V70', false, true);
+kante('M270 142 V160', false, true);            label(282,154,'ja','start');
+kante('M385 106 H420', false, true);            label(402,97,'nein');
+kante('M270 204 V222', false, true);
+kante('M270 266 V284', false, true);
+kante('M270 356 V374', false, true);            label(282,368,'nein','start');
+kante('M385 320 H420', false, true);            label(402,311,'ja');
+kante('M520 284 V240', false, true);            label(532,264,'ja','start');
+kante('M520 356 V376', false, true);            label(532,369,'nein','start');
+kante('M520 420 V438', false, true);
+kante('M520 482 V500', false, true);
+kante('M155 410 H128', false, true);            label(141,401,'ja');
+kante('M270 446 V464', false, true);            label(282,458,'nein','start');
+kante('M270 508 V526', false, true);
+kante('M160 548 H10 V106 H155', false, true);   // zurück nach oben
+kante('M520 544 V592 H10 V548', true, false);   // nach der Pause
+label(22,250,'weiter mit der nächsten Seite','middle','lab',true);
+label(270,608,'nach der Pause: dieselbe Seite noch einmal','middle','retry');
+
+// Kästen
+const KNOTEN = [
+ {id:'start',     typ:'box',     x:160,y:8,  w:220,h:44,t:['Vorbereiten:','leerer Korb, Seite 1']},
+ {id:'frage',     typ:'raute',   x:155,y:70, w:230,h:72,t:['Gibt es noch','eine Seite?']},
+ {id:'anfrage',   typ:'box',     x:160,y:160,w:220,h:44,t:['Seite anfragen','(Antwort abwarten)']},
+ {id:'zaehlen',   typ:'box',     x:160,y:222,w:220,h:44,t:['Mitzählen und','aufschreiben']},
+ {id:'ist429',    typ:'raute',   x:155,y:284,w:230,h:72,t:['Antwort „429“:','zu viele Anfragen?']},
+ {id:'fehler',    typ:'raute',   x:155,y:374,w:230,h:72,t:['Anderer Fehler','(nicht Status 200)?']},
+ {id:'ablegen',   typ:'box',     x:160,y:464,w:220,h:44,t:['Datensätze in den','Sammelkorb legen']},
+ {id:'weiter',    typ:'box',     x:160,y:526,w:220,h:44,t:['Nächste Seite merken,','Versuche auf 0']},
+ {id:'ende',      typ:'box',     x:420,y:82, w:200,h:48,t:['Fertig: Zusammenfassung','erstellen und zurückgeben']},
+ {id:'abbruch1',  typ:'abbruch', x:420,y:196,w:200,h:44,t:['Abbruch mit','Fehlermeldung']},
+ {id:'zuoft',     typ:'raute',   x:420,y:284,w:200,h:72,t:['Schon 5 Versuche','für diese Seite?']},
+ {id:'ablesen',   typ:'box',     x:420,y:376,w:200,h:44,t:['Wartezeit aus der','Antwort ablesen']},
+ {id:'warten',    typ:'warte',   x:420,y:438,w:200,h:44,t:['WARTEN','Pause einlegen']},
+ {id:'mitzaehlen',typ:'box',     x:420,y:500,w:200,h:44,t:['Wartezeit mitzählen,','dann von vorn']},
+ {id:'abbruch2',  typ:'abbruch', x:24, y:388,w:104,h:44,t:['Abbruch mit','Fehlermeldung']}
+];
+const knotenEls = {};
+let wartetextEl = null;
+KNOTEN.forEach(k => {
+  const klasse = 'knoten ' + (k.typ==='warte' ? 'wartebox' : k.typ);
+  const g = el('g', {class:klasse, id:'k-'+k.id}, svg);
+  const cx = k.x + k.w/2, cy = k.y + k.h/2;
+  const pts = cx+','+k.y+' '+(k.x+k.w)+','+cy+' '+cx+','+(k.y+k.h)+' '+k.x+','+cy;
+  const mk = cls => k.typ==='raute'
+    ? el('polygon', {points:pts, class:cls}, g)
+    : el('rect', {x:k.x, y:k.y, width:k.w, height:k.h, rx:10, class:cls}, g);
+  mk('gl'); mk('form');
+  k.t.forEach((zeile, idx) => {
+    const y = cy + (idx - (k.t.length-1)/2) * 16;
+    const t = el('text', {x:cx, y:y, class:'t'+idx}, g);
+    t.textContent = zeile;
+    if (k.id==='warten' && idx===1) wartetextEl = t;
+  });
+  knotenEls[k.id] = g;
+});
+
+/* ---------- Anzeige-Elemente ---------- */
+const $ = id => document.getElementById(id);
+const kachelEl=$('kacheln'), korbZahl=$('korbzahl'), korbInfo=$('korbinfo'), punkteEl=$('punkte'),
+      chipsEl=$('chips'), logEl=$('log'), bKopf=$('bkopf'), bText=$('btext'), bExtra=$('bextra'),
+      btnZurueck=$('zurueck'), btnWeiter=$('weiter'), regler=$('regler'), zaehlerEl=$('zaehler'), sprungEl=$('sprung');
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sekText = n => n===1 ? '1 Sekunde' : n+' Sekunden';
+const zt = z => z.length===1 ? 'Zeile '+z[0] : 'Zeilen '+z[0]+' bis '+z[z.length-1];
+function chip(titel, wert, unter, cls){
+  return '<div class="chip '+(cls||'')+'"><span class="ct">'+titel+'</span><b>'+wert+'</b><small>'+unter+'</small></div>';
+}
+
+let cur = 0, warteTimer = null;
+
+function zeige(n){
+  n = Math.max(0, Math.min(STEPS.length-1, n));
+  cur = n;
+  const s = STEPS[n], st = s.st;
+
+  // Code hervorheben
+  zeilenEls.forEach((e, idx) => {
+    const an = s.zeilen.includes(idx+1);
+    e.classList.toggle('aktiv', an);
+    e.classList.toggle('warte', an && s.art==='warte');
+    if (an) e.setAttribute('aria-current','step'); else e.removeAttribute('aria-current');
+  });
+  const ersteZ = zeilenEls[s.zeilen[0]-1], letzteZ = zeilenEls[s.zeilen[s.zeilen.length-1]-1];
+  const mitte = (ersteZ.offsetTop + letzteZ.offsetTop + letzteZ.offsetHeight)/2;
+  codeEl.scrollTo({top:Math.max(0, mitte - codeEl.clientHeight/2), behavior: reduce ? 'auto' : 'smooth'});
+
+  // Diagramm: aktiven Kasten leuchten lassen
+  for (const id in knotenEls) knotenEls[id].classList.toggle('aktiv', id===s.knoten);
+  clearTimeout(warteTimer);
+  if (st.wartet > 0) {
+    wartetextEl.textContent = '⏳ ' + sekText(st.wartet) + ' …';
+    warteTimer = setTimeout(() => { wartetextEl.textContent = 'Pause vorbei'; }, st.wartet*1000);
+  } else {
+    wartetextEl.textContent = 'Pause einlegen';
+  }
+
+  // Seiten-Kacheln
+  kachelEl.innerHTML = [1,2,3,4,5].map(p => {
+    const k = st.kachel[p];
+    const txt = {offen:'noch nicht dran', dran:'wird abgeholt', sperre:'abgewiesen (429)', fertig:k.n+' Datensätze ✓'}[k.z];
+    return '<div class="kachel '+k.z+'"><b>Seite '+p+'</b>'+txt+'</div>';
+  }).join('');
+
+  // Sammelkorb
+  korbZahl.textContent = st.anzahl + ' Datensätze gesammelt';
+  korbInfo.textContent = st.gesamt ? '(laut Datenquelle gibt es insgesamt ' + st.gesamt + ')' : '(die Gesamtzahl ist dem Code noch unbekannt)';
+  punkteEl.innerHTML = st.punkte.map(p => '<i class="pt" style="background:hsl('+(p*55+190)+',65%,52%)"></i>').join('');
+
+  // Kennzahlen
+  const sv = st.seite===undefined ? 'keine' : st.seite===null ? 'keine weitere' : 'Seite '+st.seite;
+  const ss = st.seite===undefined ? 'noch nicht angelegt' : st.seite===null ? 'Schluss' :
+             st.phase==='angefragt' ? 'angefragt, Antwort liegt vor' : 'kommt als Nächstes dran';
+  const a = st.antwort;
+  const antwortChip = !a ? chip('Letzte Antwort','keine','noch keine Antwort da')
+    : a.status===200
+      ? chip('Letzte Antwort','Status 200 ✓','alles gut · '+a.n+' Datensätze · nächste Seite: '+(a.naechste===null?'keine':a.naechste),'ok')
+      : chip('Letzte Antwort','Status 429 ✋','zu viele Anfragen · Retry-After: '+a.retry+' (bitte '+sekText(a.retry)+' warten)','warn');
+  const warteChip = st.wartet > 0
+    ? '<div class="chip pause"><span class="ct">Wartet gerade</span><b>⏳ '+sekText(st.wartet)+'</b><small>Pause in Zeile 20</small><span class="balken" style="animation-duration:'+st.wartet+'s"></span></div>'
+    : chip('Insgesamt gewartet', sekText(st.gewartet), st.gewartet ? 'Pausen wegen „429“' : 'noch keine Pause');
+  chipsEl.innerHTML =
+    chip('Aktuelle Seite', sv, ss) +
+    chip('Versuch für diese Seite', st.versuche, 'höchstens '+MAX+' erlaubt') +
+    warteChip + antwortChip;
+
+  // Protokoll
+  const neu = n>0 && st.protokoll.length > STEPS[n-1].st.protokoll.length;
+  logEl.innerHTML = st.protokoll.length
+    ? st.protokoll.map((t,i) => '<div class="'+(neu && i===st.protokoll.length-1 ? 'neu' : '')+'">▸ '+t+'</div>').join('')
+    : '<div class="leer">(noch nichts mitgeschrieben)</div>';
+  logEl.scrollTop = logEl.scrollHeight;
+
+  // Sprechblase und Bedienung
+  bKopf.textContent = 'Schritt '+(n+1)+' von '+STEPS.length+' · '+zt(s.zeilen);
+  bText.innerHTML = s.text;
+  bExtra.innerHTML = s.extra;
+  zaehlerEl.textContent = (n+1)+' / '+STEPS.length;
+  regler.value = n;
+  btnZurueck.disabled = n===0;
+  btnWeiter.disabled = n===STEPS.length-1;
+}
+
+/* ---------- Bedienung ---------- */
+regler.max = STEPS.length-1;
+regler.addEventListener('input', () => zeige(+regler.value));
+btnZurueck.addEventListener('click', () => zeige(cur-1));
+btnWeiter.addEventListener('click', () => zeige(cur+1));
+STEPS.forEach((s, i) => {
+  if (!s.marke) return;
+  const bt = document.createElement('button');
+  bt.type = 'button'; bt.className = 'mini'; bt.textContent = s.marke;
+  bt.addEventListener('click', () => zeige(i));
+  sprungEl.appendChild(bt);
+});
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target && e.target.matches && e.target.matches('input[type=range]')) return;
+  if (e.key==='ArrowRight')      { e.preventDefault(); zeige(cur+1); }
+  else if (e.key==='ArrowLeft')  { e.preventDefault(); zeige(cur-1); }
+  else if (e.key==='Home')       { e.preventDefault(); zeige(0); }
+  else if (e.key==='End')        { e.preventDefault(); zeige(STEPS.length-1); }
+});
+
+zeige(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "quelle": "http://127.0.0.1:8712/v1/bestellungen",
+  "abgerufen_am": "2026-12-15T14:36:35",
+  "seiten": 5,
+  "anfragen": 6,
+  "antworten_429": 1,
+  "eingesammelt": 112,
+  "transport_dubletten": 1,
+  "dubletten_bestell_ids": [
+    4050
+  ],
+  "zeilen_artefakt": 111,
+  "gesamt_laut_meta": 111,
+  "vollstaendig": true,
+  "ablauf": [
+    [
+      1,
+      200
+    ],
+    [
+      2,
+      200
+    ],
+    [
+      3,
+      200
+    ],
+    [
+      4,
+      429
+    ],
+    [
+      4,
+      200
+    ],
+    [
+      5,
+      200
+    ]
+  ],
+  "gewartet_sekunden": 1,
+  "pruefsumme_export": "d865100b9c8e170698fc06c55d70416cbdc97ae19e4442aa0bd34cc7b1209ee0",
+  "fehlende_email": 4,
+  "fehlende_email_bestell_ids": [
+    4017,
+    4046,
+    4078,
+    4103
+  ]
+}

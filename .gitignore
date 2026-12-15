@@ -10,10 +10,10 @@ Thumbs.db
 .env
 *.env
 
-# Rohdaten mit Personenbezug und Zuordnungstabellen nur in Moodle, nie im oeffentlichen Repo (W02T03-E10)
+# Rohdaten mit Personenbezug und Zuordnungstabellen nur in Moodle, nie im oeffentlichen Repo
 Aufgaben/Woche_2/Tag_03/bestellungen_pii.csv
 Aufgaben/Woche_2/Tag_03/mapping_kunde_id.csv
-# Tag 4: Rohdatei enthaelt kunde_email (W02T04-E02), Laufartefakte des Notebooks
+# Tag 4: Rohdatei enthaelt kunde_email, Laufartefakte des Notebooks
 Aufgaben/Woche_2/Tag_04/bestellungen_april_roh.csv
 Aufgaben/Woche_2/Tag_04/data/raw/bestellungen_april_roh.csv
 Aufgaben/Woche_2/Tag_04/data/clean/
@@ -22,10 +22,15 @@ Aufgaben/Woche_2/Tag_04/von_null/
 Aufgaben/Woche_2/Tag_05/kunden_clean.csv
 Aufgaben/Woche_2/Tag_05/shop.db
 Aufgaben/Woche_2/Tag_05/von_null/
-# Woche 3 Tag 1: bestellungen_april_roh.csv enthaelt E-Mail-Adressen (Spalte kunde_email) und liegt nur in der Moodle-Abgabe, nie im oeffentlichen Repo (W03T01-E01); artefakte/ entsteht bei jedem Lauf neu und enthaelt im Ingest-Artefakt die Adressen
+# Woche 3 Tag 1: bestellungen_april_roh.csv enthaelt E-Mail-Adressen (Spalte kunde_email) und liegt nur in der Moodle-Abgabe, nie im oeffentlichen Repo; artefakte/ entsteht bei jedem Lauf neu und enthaelt im Ingest-Artefakt die Adressen
 Aufgaben/Woche_3/Tag_01/bestellungen_april_roh.csv
 Aufgaben/Woche_3/Tag_01/artefakte/
 Aufgaben/Woche_3/Tag_01/von_null/
-# Woche 3 Tag 1, freiwilliger Zusatz: Erkundungs-Notebook (seine gespeicherten Ausgaben zeigen Adressen), Export, Copilot-Skript und Ergebnisdatei nur auf dem eigenen Rechner (W03T01-E15)
+# Woche 3 Tag 1, freiwilliger Zusatz: Erkundungs-Notebook (seine gespeicherten Ausgaben zeigen Adressen), Export, Copilot-Skript und Ergebnisdatei nur auf dem eigenen Rechner
 Aufgaben/Woche_3/Tag_01/erkundung_*
 Aufgaben/Woche_3/Tag_01/ergebnis/
+# Woche 3 Tag 2: api_bestand_april.csv ist der Datenbestand der Uebungs-API und gehoert nicht zur Abgabe; artefakte/01_ingest.parquet enthaelt die Adressen (Spalte kunde_email) und entsteht bei jedem Lauf neu, das Protokoll artefakte/01_ingest_protokoll.json enthaelt keine Adresse und gehoert ins Repository; laufreste/ nimmt die verschobenen Artefakte frueherer Laeufe auf
+Aufgaben/Woche_3/Tag_02/api_bestand_april.csv
+Aufgaben/Woche_3/Tag_02/artefakte/01_ingest.parquet
+Aufgaben/Woche_3/Tag_02/laufreste/
+Aufgaben/Woche_3/Tag_02/von_null/
