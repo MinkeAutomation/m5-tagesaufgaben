@@ -10,7 +10,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 2. [Wochenübersicht](#wochen) mit Wochenseiten und Releases
 3. Die Tagesseiten und Notebooks stehen in den aufklappbaren Wochen.
 4. [Woche 3 Tag 1: Notebook](Aufgaben/Woche_3/Tag_01/Woche3_Tag1.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t01.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_01/versionen/VERSIONEN.md)
-5. [Woche 3 Tag 2: Notebook](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) und [Versionen v01 bis v07](Aufgaben/Woche_3/Tag_02/versionen/VERSIONEN.md)
+5. [Woche 3 Tag 2: Notebook](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_02/versionen/VERSIONEN.md)
 6. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Wochen
@@ -83,7 +83,7 @@ Aufgaben/
     Tag_01/     Notebook, pipeline.py, Durchklick-Seite, README, PRUEFSUMMEN.sha256
       versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
     Tag_02/     Notebook, Durchklick-Seite, Protokoll des Abzugs, README, PRUEFSUMMEN.sha256
-      versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v07)
+      versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
 docs/
   index.html    Modulseite
   woche1/
@@ -113,7 +113,7 @@ docs/
 
 Weitere Wochen verwenden `Aufgaben/Woche_N/Tag_MM/` und `docs/wocheN/`. Die bisherigen Pages-Adressen von Tag 1 und Woche 1 leiten weiter. Historische Links über den Git-Tag `w01t01` zeigen weiterhin auf den abgegebenen Stand vom 30.11.2026.
 
-Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v07). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
+Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
 
 Je Kurstag markiert ein Git-Tag `wNNtMM` den abgegebenen Stand. Der Wochen-Tag `wNN` und sein Release bündeln die Tages-PDFs. Die PDFs liegen nicht im Repo; jede Tagesseite bietet „Als PDF speichern“.
 
