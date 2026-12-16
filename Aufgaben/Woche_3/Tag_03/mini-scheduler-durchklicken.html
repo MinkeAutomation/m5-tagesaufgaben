@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Mini-Scheduler Schritt für Schritt</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef1f7;color:#1c2333;display:flex;flex-direction:column;height:100vh}
+  header{padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9deea}
+  header h1{font-size:18px;margin:0}
+  header .hint{font-size:13px;color:#5b6578}
+  .bar{height:4px;background:#d9deea}
+  .bar i{display:block;height:100%;width:0;background:#f5a623;transition:width .25s}
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;padding:12px}
+  .code{background:#1e2433;border-radius:10px;overflow:auto;position:relative;padding:8px 0;font:13.5px/1.6 Consolas,"Cascadia Mono",Menlo,monospace;color:#dbe4ff}
+  .ln{display:flex;white-space:pre;border-left:4px solid transparent;padding-right:14px}
+  .ln .no{flex:none;width:3.2em;text-align:right;padding-right:1em;color:#8795b5;user-select:none}
+  .ln.on{background:rgba(255,200,60,.22);border-left-color:#ffc83c}
+  .ln.on .no{color:#ffc83c}
+  .cm{color:#8795b5}
+  .right{overflow:auto;display:flex;gap:12px;flex-wrap:wrap;align-content:flex-start}
+  .col{flex:1 1 230px;min-width:0;display:flex;flex-direction:column;gap:12px}
+  .card{background:#fff;border:1px solid #d9deea;border-radius:10px;padding:10px 12px}
+  .card h2{font-size:13px;margin:0 0 6px;color:#5b6578;text-transform:uppercase;letter-spacing:.04em}
+  /* Uhr */
+  .clock{display:flex;align-items:center;gap:12px}
+  .clock svg{width:96px;height:96px;flex:none}
+  .digital{font:600 28px/1 Consolas,Menlo,monospace}
+  .tag{font-size:13px;color:#8a5300;height:1.2em;margin-top:4px}
+  .small{font-size:12px;color:#5b6578}
+  /* Merkzettel */
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td{padding:3px 4px;border-bottom:1px solid #eef1f7}
+  td:last-child{text-align:right;font-family:Consolas,Menlo,monospace}
+  td small{display:block;color:#5b6578;font-size:12px}
+  .chg{background:#fff2c9;border-radius:4px}
+  /* Dateien */
+  pre{margin:0;font:12.5px/1.5 Consolas,Menlo,monospace;white-space:pre-wrap;word-break:break-all;min-height:1.5em}
+  pre .new{background:#fff2c9;display:block}
+  pre .row{display:block}
+  .empty{color:#5b6578;font-style:italic}
+  /* Ablaufdiagramm */
+  .flow{display:flex;flex-direction:column;align-items:stretch}
+  .box{border:2px solid #b8c1d6;background:#fff;border-radius:10px;padding:7px 10px;text-align:center;font-size:14px;transition:all .2s;position:relative}
+  .box.active{border-color:#f5a623;background:#fff4d6;box-shadow:0 0 0 4px rgba(245,166,35,.35),0 0 18px rgba(245,166,35,.7);font-weight:600}
+  .box.active.skip{border-style:dashed;border-color:#8a93a6;background:#e9ecf3;box-shadow:0 0 0 4px rgba(138,147,166,.3);font-weight:400}
+  .box.active.skip::after{content:"wird übersprungen";display:block;font-size:11px;color:#5b6578}
+  .arr{height:14px;position:relative}
+  .arr::before{content:"";position:absolute;left:50%;top:0;bottom:4px;border-left:2px solid #b8c1d6}
+  .arr::after{content:"";position:absolute;left:calc(50% - 5px);bottom:0;border:5px solid transparent;border-top:6px solid #b8c1d6;border-bottom:0}
+  .loop{border:2px dashed #9aa6c4;border-radius:12px;padding:6px 8px 8px}
+  .looplabel{font-size:12px;color:#5b6578;text-align:center;margin-bottom:4px}
+  .pair{display:flex;gap:6px}
+  .pair .box{flex:1}
+  .box.rare{border-style:dashed;color:#5b6578}
+  /* Fußleiste */
+  footer{display:flex;gap:14px;align-items:center;padding:10px 14px 14px;background:#fff;border-top:1px solid #d9deea}
+  .bubble{flex:1;position:relative;background:#fff8e1;border:2px solid #f5a623;border-radius:14px;padding:10px 14px;min-height:4.6em;font-size:17px}
+  .bubble::before{content:"";position:absolute;left:28px;top:-14px;border:8px solid transparent;border-bottom:14px solid #f5a623;border-top:0}
+  .btns{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  button{font:inherit;min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid #2f5fd0;background:#2f5fd0;color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:#2f5fd0}
+  button:disabled{opacity:.4;cursor:default}
+  button:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+  .count{font-size:12px;color:#5b6578;text-align:center}
+  @media(max-width:820px){
+    body{height:auto}
+    header{flex-direction:column;align-items:flex-start}
+    main{grid-template-columns:1fr}
+    .code{max-height:40vh}
+    .bubble{font-size:16px;min-height:0}
+    footer{position:sticky;bottom:0;flex-direction:column;align-items:stretch}
+    .btns{flex-direction:row-reverse}
+    .btns button{flex:1}
+    .count{align-self:center;flex:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Was macht der Mini-Scheduler? Ein Vormittag Schritt für Schritt</h1>
+  <span class="hint">Mit „Weiter“ / „Zurück“ oder den Pfeiltasten ← → klicken. Alle Zeiten und Zahlen sind erfunden.</span>
+</header>
+<div class="bar"><i id="prog"></i></div>
+
+<main>
+  <div class="code" id="code" aria-label="Programmtext"></div>
+
+  <div class="right">
+    <div class="col">
+      <div class="card">
+        <h2>Ablauf</h2>
+        <div class="flow">
+          <div class="box" data-b="start">Programm wird gestartet</div>
+          <div class="arr"></div>
+          <div class="box" data-b="setup">Hilfsmittel, Einstellungen und Arbeitsanleitungen bereitlegen</div>
+          <div class="arr"></div>
+          <div class="loop">
+            <div class="looplabel">Das wiederholt sich für Lauf 1, 2 und 3</div>
+            <div class="box" data-b="loop" id="loopbox">Neuer Lauf beginnt</div>
+            <div class="arr"></div>
+            <div class="box" data-b="time">Startzeit merken</div>
+            <div class="arr"></div>
+            <div class="pair">
+              <div class="box" data-b="job">Job holt Bestellungen<br><small>dauert 1 Sekunde</small></div>
+              <div class="box rare" data-b="fail">Fehlerfall<br><small>Status „fehler“, nur im Notfall</small></div>
+            </div>
+            <div class="arr"></div>
+            <div class="box" data-b="end">Endzeit merken</div>
+            <div class="arr"></div>
+            <div class="box" data-b="log">Eine Zeile ins Lauf-Protokoll schreiben</div>
+            <div class="arr"></div>
+            <div class="box" data-b="print">Meldung auf dem Bildschirm</div>
+            <div class="arr"></div>
+            <div class="box" data-b="pause">5 Sekunden Pause<br><small>nicht nach dem letzten Lauf</small></div>
+          </div>
+          <div class="arr"></div>
+          <div class="box" data-b="done">Fertig</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2>Uhr (läuft vor)</h2>
+        <div class="clock">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="#fff" stroke="#9aa6c4" stroke-width="3"/>
+            <g id="ticks"></g>
+            <line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#1c2333" stroke-width="4" stroke-linecap="round"/>
+            <line id="mm" x1="50" y1="50" x2="50" y2="16" stroke="#1c2333" stroke-width="3" stroke-linecap="round"/>
+            <line id="ss" x1="50" y1="56" x2="50" y2="12" stroke="#d9381e" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="3" fill="#d9381e"/>
+          </svg>
+          <div>
+            <div class="digital" id="digital">10:14:45</div>
+            <div class="tag" id="tag"></div>
+            <div class="small">Vormittag, erfundene Uhrzeit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Merkzettel des Programms</h2>
+        <table id="memo"></table>
+      </div>
+
+      <div class="card">
+        <h2>Lauf-Protokoll<br><span class="small" style="text-transform:none;letter-spacing:0">Datei mein_lauf_protokoll.csv, eine einfache Tabelle als Text</span></h2>
+        <pre id="logfile"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Meldungen auf dem Bildschirm</h2>
+        <pre id="screen"></pre>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+  <div class="btns">
+    <button id="next">Weiter →</button>
+    <button id="prev" class="sec">← Zurück</button>
+    <div class="count" id="count"></div>
+  </div>
+</footer>
+
+<script>
+/* ---------- Der Programmtext (unverändert) ---------- */
+const CODE = String.raw`"""Mini-Scheduler für den Frühdienst.
+
+Startet einen kleinen Job mehrmals hintereinander, mit einer Pause dazwischen,
+und schreibt für jeden Lauf eine Zeile ins Lauf-Protokoll.
+Start im Notebook:  %run mini_scheduler.py      Im Terminal:  python mini_scheduler.py
+"""
+import time
+from datetime import datetime
+from pathlib import Path
+
+PROTOKOLL = Path("mein_lauf_protokoll.csv")
+PAUSE_SEKUNDEN = 5
+ANZAHL_LAEUFE = 3
+
+
+def job():
+    """Der Job: tut so, als hole er neue Bestellungen. Dauert etwa eine Sekunde."""
+    time.sleep(1)
+    return 4  # so viele Bestellungen hat er "geholt"
+
+
+def protokolliere(lauf_id, start, ende, status, zeilen):
+    """Schreibt genau EINE Zeile ins Lauf-Protokoll, in derselben Form wie lauf_protokoll.csv."""
+    # Erledigt 1: Gibt es die Datei PROTOKOLL noch nicht, zuerst die Kopfzeile schreiben:
+    #         lauf_id,start,ende,status,zeilen
+    if not PROTOKOLL.exists():
+        with PROTOKOLL.open("a", encoding="utf-8") as datei:
+            datei.write("lauf_id,start,ende,status,zeilen\n")
+    # Erledigt 2: Eine Zeile anhängen, zum Beispiel: 1,2026-12-16 10:15:03,2026-12-16 10:15:04,ok,4
+    #         Die Zeiten im Format %Y-%m-%d %H:%M:%S
+    with PROTOKOLL.open("a", encoding="utf-8") as datei:
+        datei.write(f"{lauf_id},{start:%Y-%m-%d %H:%M:%S},{ende:%Y-%m-%d %H:%M:%S},{status},{zeilen}\n")
+
+
+def main():
+    for lauf_id in range(1, ANZAHL_LAEUFE + 1):
+        start = datetime.now()
+        status, zeilen = "nicht gelaufen", 0
+        # Erledigt 3: job() aufrufen. Klappt es: status "ok" und zeilen = das Ergebnis von job().
+        #         Bricht job() ab: status "fehler". Stichwort: try und except.
+        try:
+            zeilen = job()
+            status = "ok"
+        except Exception:
+            status = "fehler"
+        ende = datetime.now()
+        protokolliere(lauf_id, start, ende, status, zeilen)
+        print(f"Lauf {lauf_id}: Start {start:%H:%M:%S}, Status {status}, {zeilen} Zeilen")
+        if status == "ok" and zeilen == 0:
+            print(f"Warnung: Lauf {lauf_id} meldet ok, hat aber 0 Zeilen geliefert.")
+        # Erledigt 4: Vor dem nächsten Lauf PAUSE_SEKUNDEN warten. Nach dem letzten Lauf nicht mehr.
+        if lauf_id < ANZAHL_LAEUFE:
+            time.sleep(PAUSE_SEKUNDEN)
+
+
+if __name__ == "__main__":
+    main()`;
+
+/* ---------- Die Schritte (alle Werte erfunden) ---------- */
+const H  = "lauf_id,start,ende,status,zeilen";
+const R1 = "1,2026-12-15 10:15:03,2026-12-15 10:15:04,ok,4";
+const R2 = "2,2026-12-15 10:15:09,2026-12-15 10:15:10,ok,4";
+const R3 = "3,2026-12-15 10:15:15,2026-12-15 10:15:16,ok,4";
+const O1 = "Lauf 1: Start 10:15:03, Status ok, 4 Zeilen";
+const O2 = "Lauf 2: Start 10:15:09, Status ok, 4 Zeilen";
+const O3 = "Lauf 3: Start 10:15:15, Status ok, 4 Zeilen";
+
+function st(l,b,t,say,x){ return Object.assign({l:l,b:b,t:t,say:say}, x||{}); }
+
+const S = [
+/* 0 */ st([], "start", "10:14:45",
+  "Wir spielen einen Vormittag durch, alle Zeiten und Zahlen sind erfunden. Es ist 10:14:45, und jemand will gleich das Programm starten (im Eingabefenster, dem „Terminal“, mit dem Befehl python mini_scheduler.py)."),
+/* 1 */ st([1,2,3,4,5,6], "start", "10:15:03",
+  "Um 10:15:03 startet das Programm und liest von oben nach unten. Die Beschreibung ganz oben ist nur zum Nachlesen für Menschen und wird übersprungen."),
+/* 2 */ st([7,8,9], "setup", "10:15:03",
+  "Das Programm holt sich 3 Hilfsmittel: eine Uhr, eine Datums-Funktion und eine Möglichkeit, mit Dateien zu arbeiten. Ohne sie könnte es weder die Zeit ablesen noch ins Protokoll schreiben."),
+/* 3 */ st([11,12,13], "setup", "10:15:03",
+  "Hier stehen die Einstellungen: Der Name der Protokoll-Datei, 5 Sekunden Pause zwischen den Läufen und 3 Läufe insgesamt. Wer etwas ändern möchte, ändert nur diese Zeilen."),
+/* 4 */ st([16,22,35], "setup", "10:15:03",
+  "Hier werden 3 Arbeitsanleitungen nur aufgeschrieben: „job“, „protokolliere“ und „main“. Ausgeführt wird noch nichts, das passiert erst, wenn jemand sie aufruft."),
+/* 5 */ st([56,57], "start", "10:15:03",
+  "Jetzt geht es richtig los: Die Hauptanleitung „main“ wird aufgerufen. Die Zeile davor sorgt dafür, dass das nur passiert, wenn man die Datei selbst startet."),
+/* 6 */ st([36], "loop", "10:15:03",
+  "Lauf 1 von 3 beginnt. Eine Schleife (dieselben Zeilen werden mehrmals durchlaufen) zählt dafür 1, 2, 3.",
+  {set:{lauf:"1"}}),
+/* 7 */ st([37,38], "time", "10:15:03",
+  "Das Programm schaut auf die Uhr und merkt sich die Startzeit: 10:15:03. Als Status steht vorsorglich „nicht gelaufen“ da, bis der Job etwas anderes meldet.",
+  {set:{start:"10:15:03",status:"nicht gelaufen",zeilen:"0",ende:"-"}}),
+/* 8 */ st([41,42], "job", "10:15:03",
+  "Jetzt wird der Job gestartet. „try“ heißt „versuch es“: Geht etwas schief, springt das Programm zu „except“, statt komplett abzustürzen."),
+/* 9 */ st([18], "job", "10:15:04",
+  "Der Job tut nur so, als hole er neue Bestellungen: Er wartet 1 Sekunde. Deshalb springt die Uhr gerade von 10:15:03 auf 10:15:04."),
+/* 10 */ st([19], "job", "10:15:04",
+  "Der Job ist fertig und meldet als Ergebnis die Zahl 4, so viele Bestellungen hat er (angeblich) geholt."),
+/* 11 */ st([42,43], "job", "10:15:04",
+  "Das Ergebnis kommt auf den Merkzettel: 4 Zeilen geholt, Status „ok“. Das heißt: Der Job lief ohne Fehler durch.",
+  {set:{zeilen:"4",status:"ok"}}),
+/* 12 */ st([44,45], "fail", "10:15:04",
+  "Dieser Teil ist nur für den Notfall: Wäre der Job abgebrochen, stünde jetzt „fehler“ im Status. Heute klappt alles, also wird er übersprungen.",
+  {skip:true}),
+/* 13 */ st([46], "end", "10:15:04",
+  "Das Programm schaut wieder auf die Uhr und merkt sich die Endzeit: 10:15:04. Aus Start und Ende sieht man später, wie lange der Lauf gedauert hat.",
+  {set:{ende:"10:15:04"}}),
+/* 14 */ st([47], "log", "10:15:04",
+  "Jetzt wird die Anleitung „protokolliere“ aufgerufen und bekommt die 5 Angaben vom Merkzettel mit. Sie schreibt genau eine Zeile ins Lauf-Protokoll."),
+/* 15 */ st([26,27,28], "log", "10:15:04",
+  "Die Protokoll-Datei gibt es noch nicht, denn das ist der erste Lauf. Also schreibt das Programm zuerst die Kopfzeile, das sind die Spaltenüberschriften.",
+  {log:[H]}),
+/* 16 */ st([31,32], "log", "10:15:04",
+  "Nun wird die Zeile für Lauf 1 hinten angehängt: Laufnummer, Start, Ende, Status und Anzahl, durch Kommas getrennt. „Anhängen“ sorgt dafür, dass nichts Altes überschrieben wird.",
+  {log:[R1]}),
+/* 17 */ st([48], "print", "10:15:04",
+  "Zusätzlich meldet das Programm auf dem Bildschirm, wie der Lauf lief. Das Protokoll ist für später, die Meldung für den, der gerade zuschaut.",
+  {out:[O1]}),
+/* 18 */ st([49], "print", "10:15:04",
+  "Eine Sicherheitsprüfung: Hieße es „ok“, kämen aber 0 Zeilen zurück, gäbe es eine Warnung. Hier sind es 4 Zeilen, also bleibt es still."),
+/* 19 */ st([52], "pause", "10:15:04",
+  "Das Programm fragt: Ist das schon der letzte Lauf? Lauf 1 ist kleiner als 3, es kommen also noch weitere, deshalb folgt jetzt eine Pause."),
+/* 20 */ st([53], "pause", "10:15:09",
+  "Das Programm wartet 5 Sekunden, damit der Job nicht ununterbrochen läuft. Die Uhr springt von 10:15:04 auf 10:15:09."),
+/* 21 */ st([36], "loop", "10:15:09",
+  "Die Pause ist vorbei, Lauf 2 von 3 beginnt, mit denselben Schritten wie eben.",
+  {set:{lauf:"2"}}),
+/* 22 */ st([37,38], "time", "10:15:09",
+  "Startzeit gemerkt: 10:15:09. Status und Zeilen stehen wieder auf „nicht gelaufen“ und 0, die Endzeit des vorigen Laufs bleibt, bis sie neu gemerkt wird.",
+  {set:{start:"10:15:09",status:"nicht gelaufen",zeilen:"0"}}),
+/* 23 */ st([41,42,18,19,43], "job", "10:15:10",
+  "Der Job wartet wieder 1 Sekunde (Uhr: 10:15:10) und liefert wieder 4 Bestellungen. Der Status ist „ok“.",
+  {set:{zeilen:"4",status:"ok"}}),
+/* 24 */ st([46,47], "log", "10:15:10",
+  "Endzeit gemerkt (10:15:10), danach wird die Anleitung „protokolliere“ aufgerufen.",
+  {set:{ende:"10:15:10"}}),
+/* 25 */ st([26,31,32], "log", "10:15:10",
+  "Die Protokoll-Datei gibt es jetzt schon, deshalb wird keine Kopfzeile mehr geschrieben. Nur die Zeile für Lauf 2 kommt hinten dran.",
+  {log:[R2]}),
+/* 26 */ st([48,49], "print", "10:15:10",
+  "Meldung auf dem Bildschirm für Lauf 2. Die Prüfung auf „ok, aber 0 Zeilen“ findet wieder nichts, also keine Warnung.",
+  {out:[O2]}),
+/* 27 */ st([52,53], "pause", "10:15:15",
+  "Lauf 2 ist kleiner als 3, also gibt es noch eine Pause von 5 Sekunden. Die Uhr springt auf 10:15:15."),
+/* 28 */ st([36,37,38], "loop", "10:15:15",
+  "Lauf 3 von 3 beginnt, die Startzeit wird gemerkt: 10:15:15.",
+  {set:{lauf:"3",start:"10:15:15",status:"nicht gelaufen",zeilen:"0"}}),
+/* 29 */ st([41,42,18,19,43], "job", "10:15:16",
+  "Der Job braucht wieder 1 Sekunde (Uhr: 10:15:16) und liefert wieder 4 Bestellungen. Der Status ist „ok“.",
+  {set:{zeilen:"4",status:"ok"}}),
+/* 30 */ st([46,47,31,32], "log", "10:15:16",
+  "Endzeit 10:15:16 gemerkt, und die dritte Zeile wird ans Protokoll angehängt.",
+  {set:{ende:"10:15:16"},log:[R3]}),
+/* 31 */ st([48,49], "print", "10:15:16",
+  "Meldung für Lauf 3 auf dem Bildschirm, wieder ohne Warnung.",
+  {out:[O3]}),
+/* 32 */ st([52], "pause", "10:15:16",
+  "Lauf 3 ist nicht kleiner als 3, es war also der letzte Lauf. Deshalb gibt es keine Pause mehr, sie würde nur Zeit kosten.",
+  {skip:true}),
+/* 33 */ st([57], "done", "11:30:00",
+  "Fertig: In 13 Sekunden (10:15:03 bis 10:15:16) gab es 3 Läufe und 3 Protokollzeilen. Danach tut das Programm nichts mehr, auch wenn die Uhr weiterläuft; am nächsten Morgen müsste es jemand neu starten.")
+];
+
+/* ---------- Programmtext anzeigen ---------- */
+const codeBox = document.getElementById("code");
+const DOC = new Set([1,2,3,4,5,6,17,23]);
+const lineEls = [];
+CODE.split("\n").forEach(function(txt, idx){
+  const n = idx + 1;
+  const row = document.createElement("div"); row.className = "ln";
+  const no = document.createElement("span"); no.className = "no"; no.textContent = n;
+  const body = document.createElement("span");
+  if (DOC.has(n)) {
+    const c = document.createElement("span"); c.className = "cm"; c.textContent = txt || " "; body.appendChild(c);
+  } else {
+    const m = /(^|\s)#\s/.exec(txt);
+    if (m) {
+      const p = m.index + m[1].length;
+      body.appendChild(document.createTextNode(txt.slice(0, p)));
+      const c = document.createElement("span"); c.className = "cm"; c.textContent = txt.slice(p); body.appendChild(c);
+    } else {
+      body.textContent = txt || " ";
+    }
+  }
+  row.appendChild(no); row.appendChild(body); codeBox.appendChild(row); lineEls.push(row);
+});
+
+/* ---------- Uhr ---------- */
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NS = "http://www.w3.org/2000/svg";
+for (let i = 0; i < 12; i++) {
+  const l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", 50); l.setAttribute("x2", 50);
+  l.setAttribute("y1", 8); l.setAttribute("y2", i % 3 === 0 ? 15 : 12);
+  l.setAttribute("stroke", "#9aa6c4"); l.setAttribute("stroke-width", i % 3 === 0 ? 3 : 1.5);
+  l.setAttribute("transform", "rotate(" + (i * 30) + " 50 50)");
+  document.getElementById("ticks").appendChild(l);
+}
+function toSec(t){ const p = t.split(":").map(Number); return p[0]*3600 + p[1]*60 + p[2]; }
+function pad(n){ return String(n).padStart(2, "0"); }
+let shown = toSec(S[0].t), anim = null;
+function drawClock(s){
+  const w = Math.floor(s);
+  document.getElementById("digital").textContent = pad(Math.floor(w/3600)%24) + ":" + pad(Math.floor(w/60)%60) + ":" + pad(w%60);
+  document.getElementById("hh").setAttribute("transform", "rotate(" + ((s/3600)%12*30) + " 50 50)");
+  document.getElementById("mm").setAttribute("transform", "rotate(" + ((s/60)%60*6) + " 50 50)");
+  document.getElementById("ss").setAttribute("transform", "rotate(" + (s%60*6) + " 50 50)");
+}
+function runClock(target){
+  if (anim) cancelAnimationFrame(anim);
+  const from = shown, diff = target - from, tag = document.getElementById("tag");
+  if (diff === 0 || reduce) { shown = target; drawClock(shown); tag.textContent = ""; return; }
+  const dur = Math.min(1400, Math.max(550, Math.abs(diff) * 180));
+  const t0 = performance.now();
+  tag.textContent = diff > 0 ? "Uhr läuft vor …" : "Uhr läuft zurück …";
+  (function frame(now){
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+    shown = from + diff * e; drawClock(shown);
+    if (k < 1) anim = requestAnimationFrame(frame); else { shown = target; drawClock(shown); tag.textContent = ""; }
+  })(t0);
+}
+
+/* ---------- Zustand bis Schritt i berechnen ---------- */
+function stateAt(i){
+  const v = {lauf:"-", start:"-", status:"-", zeilen:"-", ende:"-"}, log = [], out = [];
+  for (let k = 0; k <= i; k++) {
+    Object.assign(v, S[k].set || {});
+    (S[k].log || []).forEach(function(x){ log.push(x); });
+    (S[k].out || []).forEach(function(x){ out.push(x); });
+  }
+  return {v:v, log:log, out:out};
+}
+const LABELS = [["lauf","Laufnummer","lauf_id"],["start","Startzeit","start"],["ende","Endzeit","ende"],["status","Status","status"],["zeilen","geholte Bestellungen","zeilen"]];
+
+function fillList(el, arr, newCount){
+  el.textContent = "";
+  if (!arr.length) { const s = document.createElement("span"); s.className = "empty"; s.textContent = "noch leer"; el.appendChild(s); return; }
+  arr.forEach(function(t, k){
+    const d = document.createElement("span");
+    d.className = (k >= arr.length - newCount) ? "new" : "row";
+    d.textContent = t; el.appendChild(d);
+  });
+}
+
+/* ---------- Anzeige ---------- */
+let cur = 0;
+function render(){
+  const s = S[cur], now = stateAt(cur), before = cur > 0 ? stateAt(cur - 1) : {v:{}, log:[], out:[]};
+
+  lineEls.forEach(function(el){ el.classList.remove("on"); });
+  s.l.forEach(function(n){ lineEls[n-1].classList.add("on"); });
+  if (s.l.length) {
+    const el = lineEls[s.l[0]-1];
+    codeBox.scrollTo({top: el.offsetTop - codeBox.clientHeight/2 + el.offsetHeight/2, behavior: reduce ? "auto" : "smooth"});
+  }
+
+  document.querySelectorAll(".box").forEach(function(b){
+    b.classList.remove("active", "skip");
+    if (b.dataset.b === s.b) { b.classList.add("active"); if (s.skip) b.classList.add("skip"); }
+  });
+  document.getElementById("loopbox").firstChild.nodeValue =
+    "Neuer Lauf beginnt" + (now.v.lauf !== "-" ? " (Lauf " + now.v.lauf + " von 3)" : "");
+
+  const memo = document.getElementById("memo"); memo.textContent = "";
+  LABELS.forEach(function(L){
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.textContent = L[1];
+    const sm = document.createElement("small"); sm.textContent = "(" + L[2] + ")"; a.appendChild(sm);
+    const b = document.createElement("td"); b.textContent = now.v[L[0]];
+    if (cur > 0 && before.v[L[0]] !== now.v[L[0]]) b.classList.add("chg");
+    tr.appendChild(a); tr.appendChild(b); memo.appendChild(tr);
+  });
+
+  fillList(document.getElementById("logfile"), now.log, now.log.length - before.log.length);
+  fillList(document.getElementById("screen"), now.out, now.out.length - before.out.length);
+
+  document.getElementById("bubble").textContent = s.say;
+  document.getElementById("count").textContent = "Schritt " + (cur + 1) + " von " + S.length;
+  document.getElementById("prog").style.width = ((cur + 1) / S.length * 100) + "%";
+  document.getElementById("prev").disabled = cur === 0;
+  document.getElementById("next").disabled = cur === S.length - 1;
+  runClock(toSec(s.t));
+}
+function go(d){ const n = Math.min(S.length - 1, Math.max(0, cur + d)); if (n !== cur) { cur = n; render(); } }
+document.getElementById("next").addEventListener("click", function(){ go(1); });
+document.getElementById("prev").addEventListener("click", function(){ go(-1); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+});
+drawClock(shown);
+render();
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@
 <a aria-current="page" href="index.html">Woche 3</a>
 <a href="w03t01.html">Tag 1</a>
 <a href="w03t02.html">Tag 2</a>
-<span class="aus">Tag 3</span>
+<a href="w03t03.html">Tag 3</a>
 <span class="aus">Tag 4</span>
 <span class="aus">Tag 5</span>
 <a href="../index.html">Modulübersicht</a>
@@ -35,14 +35,15 @@
 </div>
 </div>
 <dl aria-label="Stand Woche 3" class="messleiste">
-<div><dt>Tage abgegeben</dt><dd>2 von 5<small>Stand Di 15.12.2026</small></dd></div>
-<div><dt>Notebooks</dt><dd>2<small>2 Tagesaufgaben</small></dd></div>
-<div><dt>Zeilen Tag 1</dt><dd>80, 74, 74<small>ingest, clean, store, 6 doppelte Zeilen entfernt</small></dd></div>
+<div><dt>Tage abgegeben</dt><dd>3 von 5<small>Stand Mi 16.12.2026</small></dd></div>
+<div><dt>Notebooks</dt><dd>3<small>3 Tagesaufgaben</small></dd></div>
+<div><dt>Läufe Tag 3</dt><dd>15 von 16<small>im Protokoll gegen geplant, 3 Befunde</small></dd></div>
 <div><dt>Datensätze Tag 2</dt><dd>112, 111<small>eingesammelt, nach dem Entfernen der Kopie, 6 Anfragen mit 1 mal 429</small></dd></div>
 </dl>
 <div class="knoepfe">
 <a class="knopf" href="w03t01.html">Tag 1: Pipeline, Eure erste Pipeline <span aria-hidden="true" class="pfeil">→</span></a>
 <a class="knopf" href="w03t02.html">Tag 2: Ingest, Der April-Abzug <span aria-hidden="true" class="pfeil">→</span></a>
+<a class="knopf" href="w03t03.html">Tag 3: Scheduling, Der Frühdienst <span aria-hidden="true" class="pfeil">→</span></a>
 <a class="knopf zweit" href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository <span aria-hidden="true" class="pfeil">↗</span></a>
 <a class="knopf zweit" href="../index.html">Modulübersicht <span aria-hidden="true" class="pfeil">→</span></a>
 </div>
@@ -51,7 +52,7 @@
 <ol>
 <li><a href="w03t01.html"><span class="nr">T1</span>Mo 14.12.: Pipeline, Eure erste Pipeline</a></li>
 <li><a href="w03t02.html"><span class="nr">T2</span>Di 15.12.: Ingest, Der April-Abzug</a></li>
-<li><a aria-disabled="true" class="aus" role="link"><span class="nr">T3</span>Mi 16.12.: folgt</a></li>
+<li><a href="w03t03.html"><span class="nr">T3</span>Mi 16.12.: Scheduling, Der Frühdienst</a></li>
 <li><a aria-disabled="true" class="aus" role="link"><span class="nr">T4</span>Do 17.12.: folgt</a></li>
 <li><a aria-disabled="true" class="aus" role="link"><span class="nr">T5</span>Fr 18.12.: folgt</a></li>
 </ol>
@@ -68,13 +69,13 @@
 <tbody>
 <tr><th data-label="Tag" scope="row">1</th><td data-label="Datum">Mo 14.12.2026</td><td data-label="Status">abgegeben</td><td data-label="Thema">Pipeline: Eure erste Pipeline</td><td data-label="Ergebnis">Aus dem April-Export mit 80 Zeilen und 8 Spalten wird eine Pipeline mit 3 Schritten: <code>ingest</code> 80 Zeilen, <code>clean</code> 74 Zeilen (6 doppelte entfernt, 7 Regeln), <code>store</code> 74 Zeilen in <code>shop.db</code>. 8 Testzeilen mit Handrechnung (42 von 42 Werten gleich), 11 Proben mit absichtlichem Fehler brechen mit der erwarteten Meldung ab, die Probe „ein Artefakt fehlt“ mit Wiederaufsetzen, 2 Läufe mit gleicher Export-Prüfsumme und gleichem Vergleich der vollen Tabellen, Plan mit 12 Zeilen und 12 Belegen. 3 Copilot-Runden, deren Aussagen aufgezählt und gemessen sind (Bilanz auf der Tagesseite). Die Rohdatei mit E-Mail-Adressen liegt nicht im Repository, nur ihre Prüfsumme.</td><td data-label="Links"><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t01/Aufgaben/Woche_3/Tag_01/Woche3_Tag1.ipynb">Notebook (Stand w03t01)</a>, <a href="w03t01.html">Tagesseite</a></td></tr>
 <tr><th data-label="Tag" scope="row">2</th><td data-label="Datum">Di 15.12.2026</td><td data-label="Status">abgegeben</td><td data-label="Thema">Ingest: Der April-Abzug</td><td data-label="Ergebnis">Die Bestellungen vom April werden von einer Übungs-API abgeholt: 5 Seiten, 6 Anfragen, davon 1 mit Status 429 bei Seite 4 (1 Sekunde gewartet), 112 Datensätze eingesammelt. Die Tabelle hat 112 Zeilen, die API nennt 111: Die Bestellung 4050 steht doppelt (Seite 2 und 3), nach dem Entfernen der exakten Kopie stimmen Zeilenzahl und eindeutige Nummern. Roh-Artefakt mit 111 Zeilen und Protokoll mit 16 Feldern. Die Funktion <code>hole_alle_seiten</code> ist an einer Attrappe mit vorab notierter Handwahrheit geprüft, 8 Proben (6 absichtliche Fehler, Dauer-429 und ein unveränderter Abzug) treffen alle ihre Erwartung, 2 Abzüge liefern dieselbe Prüfsumme und denselben Vergleich ohne Rundung. Die Aussagen der Copilot-Antwort sind aufgezählt (17) und gemessen (16, alle stimmen). Das Roh-Artefakt mit E-Mail-Adressen liegt nicht im Repository, nur in der Moodle-Abgabe.</td><td data-label="Links"><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t02/Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb">Notebook (Stand w03t02)</a>, <a href="w03t02.html">Tagesseite</a></td></tr>
-<tr><th data-label="Tag" scope="row">3</th><td data-label="Datum">Mi 16.12.2026</td><td data-label="Status">folgt</td><td data-label="Thema">folgt</td><td data-label="Ergebnis">folgt</td><td data-label="Links">folgt</td></tr>
+<tr><th data-label="Tag" scope="row">3</th><td data-label="Datum">Mi 16.12.2026</td><td data-label="Status">abgegeben</td><td data-label="Thema">Scheduling: Der Frühdienst</td><td data-label="Ergebnis">Der Job läuft nach der crontab-Zeile <code>*/15 5-8 * * *</code> auf einem Server in UTC: Am 15.12.2026 sind 16 Läufe geplant, 15 stehen im Protokoll. 6 Cron-Ausdrücke sind gelesen und 5 Zeilen geschrieben (die Winterzeile <code>0 5 * * *</code> läuft um 06:00 in Berlin, ab 29.03.2026 um 07:00), 6 Proben zu den Cron-Zeilen (5 falsche Zeilen, 1 Annahme-Probe) treffen ihre vorab notierte Erwartung. An 5 Fällen ist gemessen, wo die Prüfhilfe von der Regel im Quelltext von cronie abweicht (Fall 3: 28 statt 3 Läufe). Im Protokoll fehlt der Lauf von 06:15 UTC (Lauf 6), Lauf 8 überlappt den nächsten um 7 Minuten 8 Sekunden, und die Läufe 11 bis 15 melden ok mit 0 Zeilen. Die 3 Belege sind Funktionen mit 5 Proben (3 mit eingebautem Fehler, 1 Annahme-Probe, 1 Gegenprobe). Der Mini-Scheduler protokolliert 3 Läufe, alle ok, mit 6 statt 5 Sekunden Abstand, 5 Proben ohne Wartezeit zeigen unter anderem, dass nach einem Abbruch im 2. Lauf nur Lauf 1 im Protokoll steht. Von 19 aufgezählten Aussagen des Copilot sind 18 gemessen, alle 18 stimmen. Die Daten sind erfunden, in Moodle liegt nur das PDF.</td><td data-label="Links"><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t03/Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb">Notebook (Stand w03t03)</a>, <a href="w03t03.html">Tagesseite</a></td></tr>
 <tr><th data-label="Tag" scope="row">4</th><td data-label="Datum">Do 17.12.2026</td><td data-label="Status">folgt</td><td data-label="Thema">folgt</td><td data-label="Ergebnis">folgt</td><td data-label="Links">folgt</td></tr>
 <tr><th data-label="Tag" scope="row">5</th><td data-label="Datum">Fr 18.12.2026</td><td data-label="Status">folgt</td><td data-label="Thema">folgt</td><td data-label="Ergebnis">folgt</td><td data-label="Links">folgt</td></tr>
 </tbody>
 </table>
 </div>
-<p>Der Ordner <code>Aufgaben/Woche_3/Tag_01/</code> ist Tag 11 des Moduls, <code>Aufgaben/Woche_3/Tag_02/</code> ist Tag 12.</p>
+<p>Der Ordner <code>Aufgaben/Woche_3/Tag_01/</code> ist Tag 11 des Moduls, <code>Aufgaben/Woche_3/Tag_02/</code> ist Tag 12 und <code>Aufgaben/Woche_3/Tag_03/</code> ist Tag 13.</p>
 </section>
 <section aria-labelledby="k2-t" class="kapitel" id="k2">
 <div class="kkopf"><div aria-hidden="true" class="knum">02</div><div>
@@ -91,13 +92,14 @@
 <ul>
 <li>Notebook lokal in JupyterLab mit pandas, gespeichert mit allen Ausgaben, damit die Aussagen einen sichtbaren Beleg haben.</li>
 <li>Der Copilot hilft. Er bekommt nur kleine Ausschnitte der Daten, nie die ganze Datei. Seine Antwort ist eine These, bis eine Ausgabe im Notebook sie bestätigt.</li>
-<li>Die Datendateien bleiben unverändert im Ordner <code>Aufgaben/Woche_3/Tag_MM/</code> und werden nie in Excel gespeichert. Ihre Prüfsumme steht je Tag in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_01/PRUEFSUMMEN.sha256">Tag_01/PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_02/PRUEFSUMMEN.sha256">Tag_02/PRUEFSUMMEN.sha256</a>. Die Rohdatei von Tag 1 und das Roh-Artefakt von Tag 2 enthalten E-Mail-Adressen und liegen nicht im Repository, dort stehen nur Prüfsumme, Zeilenzahl und Protokoll.</li>
+<li>Die Datendateien bleiben unverändert im Ordner <code>Aufgaben/Woche_3/Tag_MM/</code> und werden nie in Excel gespeichert. Ihre Prüfsumme steht je Tag in <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_01/PRUEFSUMMEN.sha256">Tag_01/PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_02/PRUEFSUMMEN.sha256">Tag_02/PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_03/PRUEFSUMMEN.sha256">Tag_03/PRUEFSUMMEN.sha256</a>. Die Rohdatei von Tag 1 und das Roh-Artefakt von Tag 2 enthalten E-Mail-Adressen und liegen nicht im Repository, dort stehen nur Prüfsumme, Zeilenzahl und Protokoll. Die Daten von Tag 3 sind erfunden und ohne Personenbezug, sie liegen im Repository.</li>
 <li>Ab Tag 1 dieser Woche liegt je Tag ein Ordner <code>versionen/</code> mit jeder abgelösten Fassung und einer Tabelle mit Datum, Status, Inhalt, Grund und SHA256. Das <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/CHANGELOG.md">CHANGELOG</a> führt alle Stände, auch Entwürfe und verworfene.</li>
-<li>Je Kurstag markiert 1 Git-Tag den abgegebenen Stand (<code>w03t01</code>, <code>w03t02</code>), am Ende der Woche der Git-Tag <code>w03</code> mit Release.</li>
+<li>Je Kurstag markiert 1 Git-Tag den abgegebenen Stand (<code>w03t01</code>, <code>w03t02</code>, <code>w03t03</code>), am Ende der Woche der Git-Tag <code>w03</code> mit Release.</li>
 <li>Je Tag ein Datenfluss-Plan unter <code>docs/plan/</code>. Welcher Plan, welches Notebook, welche Daten und welche Tagesseite zu welchem Tag gehören, zeigt die <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/docs/versionsmatrix.md">Versionsmatrix</a>.</li>
 </ul>
 <figure><a href="../plan/plan-w03t01-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss-Plan Tag 1: Rohdatei mit 80 Zeilen, Skelett pipeline.py, Schritte ingest mit 80, clean mit 74 und store mit 74 Zeilen, Copilot-Runden 1 bis 3, 8 Testzeilen, Lauf von vorn, Probe ein Artefakt fehlt, Prüfsumme in 2 Läufen, 11 Fehlerproben, 5 typische Fehler, Zusatz Skript, Durchklick-Seite, Plan gegen Messung 12 von 12 und Inhalt von Repository und Moodle-Abgabe" height="1377" src="../plan/plan-w03t01-v01.png" width="2480"/></a><figcaption><strong>Plan Tag 1 (W03T01):</strong> von der Rohdatei über 3 Schritte mit Artefakten bis zu 11 Proben und 2 Läufen mit gleicher Export-Prüfsumme. Einzelheiten auf der <a href="w03t01.html#plan">Tagesseite</a>.</figcaption></figure>
 <figure><a href="../plan/plan-w03t02-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss-Plan Tag 2: Übungs-API mit 5 Seiten und 111 Bestellungen, Schleife hole_alle_seiten, echter Abzug mit 6 Anfragen und 112 Datensätzen, Dublette 4050, 111 Zeilen, Roh-Artefakt und Protokoll, Attrappe mit Handwahrheit, Dauer-429, Vergleich mit 0, Copilot Runde 1, 8 Proben, Prüfsumme in 2 Abzügen, Datenschutz-Beleg, Zugangsschlüssel, Durchklick-Seite und Inhalt von Repository und Moodle-Abgabe" height="1377" src="../plan/plan-w03t02-v01.png" width="2480"/></a><figcaption><strong>Plan Tag 2 (W03T02):</strong> von der Übungs-API über die Einsammel-Schleife und die Prüfung gegen <code>meta</code> bis zu Roh-Artefakt, Protokoll und 8 Proben. Einzelheiten auf der <a href="w03t02.html#plan">Tagesseite</a>.</figcaption></figure>
+<figure><a href="../plan/plan-w03t03-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss-Plan Tag 3: Cron-Zeile in UTC mit 16 geplanten Läufen, 6 Ausdrücke gelesen, 5 Zeilen geschrieben, 6 Proben zu den Cron-Zeilen (5 falsche Zeilen, 1 Annahme-Probe), 5 Fälle der Prüfhilfe, Lauf-Protokoll mit 15 Läufen, Lücke bei Lauf 6, Überlappung bei Lauf 8, stiller Ausfall bei den Läufen 11 bis 15, 3 Belege als Funktionen, Mini-Scheduler, 5 Proben ohne Wartezeit, Abbruch im 2. Lauf, Copilot Runde 1, Durchklick-Seite und Inhalt von Repository und Moodle-Abgabe" height="1377" src="../plan/plan-w03t03-v01.png" width="2480"/></a><figcaption><strong>Plan Tag 3 (W03T03):</strong> von der Cron-Zeile in UTC über das Lauf-Protokoll mit seinen 3 Befunden bis zum Mini-Scheduler und seinen Proben. Einzelheiten auf der <a href="w03t03.html#plan">Tagesseite</a>.</figcaption></figure>
 </section>
 <section aria-labelledby="k4-t" class="kapitel" id="k4">
 <div class="kkopf"><div aria-hidden="true" class="knum">04</div><div>
@@ -118,7 +120,7 @@
 <footer class="fuss">
 <span>m5-tagesaufgaben, Woche 3</span>
 <span><a href="../index.html">Modulübersicht</a></span>
-<span>Stand 15.12.2026</span>
+<span>Stand 16.12.2026</span>
 </footer>
 </div>
 </body>

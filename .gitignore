@@ -34,3 +34,5 @@ Aufgaben/Woche_3/Tag_02/api_bestand_april.csv
 Aufgaben/Woche_3/Tag_02/artefakte/01_ingest.parquet
 Aufgaben/Woche_3/Tag_02/laufreste/
 Aufgaben/Woche_3/Tag_02/von_null/
+# Woche 3 Tag 3: mein_lauf_protokoll.csv entsteht bei jedem Lauf des Notebooks neu (mit den Uhrzeiten des Laufs), die Belege stehen in den gespeicherten Ausgaben, nicht im Repository
+Aufgaben/Woche_3/Tag_03/mein_lauf_protokoll.csv

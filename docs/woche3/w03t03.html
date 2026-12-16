@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W03T03 Der Frühdienst</title>
+<meta content="Tagesseite W03T03: Cron-Zeilen lesen und schreiben, ein Lauf-Protokoll mit 15 von 16 geplanten Läufen prüfen (Lücke, Überlappung, stiller Ausfall) und einen Mini-Scheduler fertig bauen. 6 und 5 und 5 Proben mit vorab notierter Erwartung, 5 Fälle zur Prüfhilfe." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 3</span>
+<nav aria-label="Seiten der Woche 3">
+<a href="index.html">Woche 3</a>
+<a href="w03t01.html">Tag 1</a>
+<a href="w03t02.html">Tag 2</a>
+<a aria-current="page" href="w03t03.html">Tag 3</a>
+<span class="aus">Tag 4</span>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W03T03, Mi 16.12.2026, Tag 13 des Moduls, abgegeben</p>
+<h1>Der Frühdienst</h1>
+<p class="untertitel">Ein Ingest-Job läuft nach Zeitplan auf einem Server in UTC. Cron-Zeilen werden gelesen und geschrieben, im Lauf-Protokoll werden eine Lücke, eine Überlappung und ein stiller Ausfall belegt, und ein kleiner Scheduler wird fertig gebaut: 16 Läufe waren geplant, 15 stehen im Protokoll, und 5 davon melden ok mit 0 Zeilen. Proben mit vorab notierter Erwartung und Messungen am eigenen Skript zeigen, was die Prüfungen sehen und was nicht. Die Daten sind erfunden, in Moodle liegt nur das PDF.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W03T03" class="messleiste">
+<div><dt>Läufe</dt><dd>15 von 16<small>im Protokoll gegen geplant laut crontab-Zeile</small></dd></div>
+<div><dt>Befunde</dt><dd>3<small>Lücke (Lauf 6), Überlappung (Lauf 8), stiller Ausfall (Läufe 11 bis 15)</small></dd></div>
+<div><dt>Mini-Scheduler</dt><dd>3 von 3 ok<small>protokollierte Läufe, Abstand der Starts 6 Sekunden</small></dd></div>
+<div><dt>Copilot</dt><dd>18 von 19<small>Aussagen gemessen, alle 18 stimmen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>Am 15.12.2026 plant <code>*/15 5-8 * * *</code> 16 Läufe in UTC. 6 Ausdrücke sind gelesen, 5 Zeilen geschrieben: Die Winterzeile <code>0 5 * * *</code> läuft um 06:00 Berliner Zeit, ab dem 29.03.2026 um 07:00.</li>
+<li>6 Proben zu den Cron-Zeilen treffen ihre vorab notierte Erwartung: 1 Annahme-Probe (die 5 eigenen Zeilen werden angenommen) und 5 absichtlich falsche Zeilen, die abgewiesen werden. Die Prüfhilfe rechnet nicht überall wie cron: Fall 3 ergibt 28 statt 3 Läufe, Fall 4 ergibt 9 Läufe, Fall 5 ohne Suchende 0 und mit Suchende 2.</li>
+<li>Im Protokoll fehlt der Lauf von 06:15 UTC (07:15 in Berlin, Lauf 6 kommt 29 Minuten 59 Sekunden nach Lauf 5), Lauf 8 überlappt den nächsten um 7 Minuten 8 Sekunden, und die Läufe 11 bis 15 melden ok mit 0 Zeilen, vorher kamen 4 bis 11.</li>
+<li>Die 3 Belege sind Funktionen: Am echten Protokoll finden sie dieselben Läufe. An 5 Proben mit 1 Testtabelle (3 mit eingebautem Fehler, 1 Annahme-Probe, 1 Gegenprobe) melden sie genau die eingebauten Fehler und sonst nichts.</li>
+<li>Der Mini-Scheduler schreibt 3 Läufe ins Protokoll, alle ok, mit 6 statt 5 Sekunden Abstand. Eine Ausnahme im Job steht als <code>fehler</code> im Protokoll. Bricht dagegen das Programm im 2. Lauf ab, steht für diesen Lauf nichts darin.</li>
+<li>Der Copilot lieferte die Funktion <code>main</code>. Von 19 aufgezählten Aussagen sind 18 gemessen, alle 18 stimmen.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W03T03</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t03/Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb">Notebook des Tages, fester Stand w03t03</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t03.html">Tagesseite W03T03</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe und Lage</a></li>
+<li><a href="#k2"><span class="nr">02</span>Teil 1: Cron lesen</a></li>
+<li><a href="#k3"><span class="nr">03</span>Teil 2: Cron schreiben</a></li>
+<li><a href="#k4"><span class="nr">04</span>Grenzen der Prüfhilfe</a></li>
+<li><a href="#k5"><span class="nr">05</span>Teil 3: Das Lauf-Protokoll prüfen</a></li>
+<li><a href="#k6"><span class="nr">06</span>Die 3 Belege als Funktionen</a></li>
+<li><a href="#k7"><span class="nr">07</span>Teil 4: Der Mini-Scheduler</a></li>
+<li><a href="#k8"><span class="nr">08</span>Proben des Mini-Schedulers</a></li>
+<li><a href="#k9"><span class="nr">09</span>Copilot, Runde 1</a></li>
+<li><a href="#k10"><span class="nr">10</span>Teil 5: Reflexion</a></li>
+<li><a href="#k11"><span class="nr">11</span>Zusatz: Euer Code zum Durchklicken</a></li>
+<li><a href="#k12"><span class="nr">12</span>Datenschutz, Grenzen und Abweichungen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k13"><span class="nr">13</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe und Lage</h2><p class="klede">Der Frühdienst, die crontab-Zeile und die Dateien des Tages.</p></div></div>
+<p>Auf einem Server läuft ein Ingest-Job für das Dashboard eines Onlineshops, jeden Morgen soll er frische Bestellungen liefern. Der Server rechnet in UTC, Berlin liegt im Winter 1 Stunde und im Sommer 2 Stunden davor. In der crontab steht <code>*/15 5-8 * * *</code>. Die Aufgabe hat 5 Teile: Cron-Ausdrücke lesen, Cron-Zeilen schreiben, das Lauf-Protokoll des Jobs prüfen, einen kleinen Scheduler fertig bauen und über seine Fallen nachdenken. Der Zeitplan startet den Job von selbst. Ob ein Lauf stattfand und etwas lieferte, zeigt sich erst im Protokoll.</p>
+<p>Alle Daten dieses Tages sind erfunden und tragen keinen Personenbezug: <code>lauf_protokoll.csv</code> hat 5 Spalten und kein Adressmuster (gemessen in Zelle 86). Deshalb liegt anders als an den Vortagen keine Rohdatei in der Moodle-Abgabe, dort liegt nur das PDF. Die Datei <code>mein_lauf_protokoll.csv</code> entsteht bei jedem Lauf des Notebooks neu und liegt nicht im Repository, ihre Belege stehen in den gespeicherten Ausgaben.</p>
+<div aria-label="Dateien des Tages" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Datei</th>
+<th scope="col">Inhalt</th>
+<th scope="col">SHA256</th>
+<th scope="col">Ablage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Datei" scope="row"><code>lauf_protokoll.csv</code></th>
+<td data-label="Inhalt">Lauf-Protokoll des Jobs, 15 Läufe, 5 Spalten, erfundene Daten, unverändert</td>
+<td data-label="SHA256"><code>b704a2cf30f9c864c9183be97e2ea10c328a045cbbdadf07de1ba7330478c842</code></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>mini_scheduler.py</code></th>
+<td data-label="Inhalt">Skript, vom Notebook angelegt und ausgefüllt</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>mini-scheduler-durchklicken.html</code></th>
+<td data-label="Inhalt">Seite zum Durchklicken des Skripts, 34 Schritte</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository, Kopie unter <code>docs/assets/durchklick/</code></td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>Woche3_Tag3.ipynb</code></th>
+<td data-label="Inhalt">ausgeführtes Notebook mit allen Belegen</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>README.md</code>, <code>PRUEFSUMMEN.sha256</code>, <code>versionen/</code></th>
+<td data-label="Inhalt">Startanleitung, Prüfsumme der CSV, abgelöste Fassungen</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1: Vorbereitung: liegt die Datei neben dem Notebook?</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+import os
+
+DATEIEN = ['lauf_protokoll.csv']
+fehlt = [d for d in DATEIEN if not os.path.exists(d)]
+if fehlt:
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print("Bitte hochladen:", ", ".join(fehlt))
+        files.upload()
+    except ImportError:
+        print("Fehlt im Ordner des Notebooks:", ", ".join(fehlt))
+else:
+    print("Alle Dateien der Aufgabe sind da:", ", ".join(DATEIEN))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 4">Alle Dateien der Aufgabe sind da: lauf_protokoll.csv</pre></div>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: Versionen der Umgebung</p><pre><code># Ergänzung: Versionen der Umgebung, in der dieses Notebook gelaufen ist
+import sys
+
+print("Python", sys.version.split()[0], "| pandas", pd.__version__)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">Python 3.13.12 | pandas 3.1.1</pre></div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Teil 1: Cron lesen</h2><p class="klede">6 Ausdrücke in Sätzen, die Läufe dazu und die Zeitumstellung.</p></div></div>
+<p>Sechs Ausdrücke werden Feld für Feld gelesen und in je 1 Satz übersetzt, danach zeigt eine Prüfhilfe die nächsten Läufe. Die Prüfhilfe ist ein kleiner Nachbau aus der Aufgabe und kein cron, ihre Grenzen sind in Kapitel 4 gemessen.</p>
+<div aria-label="6 Cron-Ausdrücke der Aufgabe" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr.</th>
+<th scope="col">Ausdruck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr." scope="row">1</th>
+<td data-label="Ausdruck"><code>0 22 * * *</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">2</th>
+<td data-label="Ausdruck"><code>*/5 * * * *</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">3</th>
+<td data-label="Ausdruck"><code>0 9 * * 1</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">4</th>
+<td data-label="Ausdruck"><code>0 7,19 * * *</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">5</th>
+<td data-label="Ausdruck"><code>0 8-17 * * 1-5</code></td>
+</tr>
+<tr>
+<th data-label="Nr." scope="row">6</th>
+<td data-label="Ausdruck"><code>30 2 * * 0</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 12</span>
+<ol>
+<li><code>0 22 * * *</code>: Jeden Tag um 22:00 Uhr.</li>
+<li><code>*/5 * * * *</code>: Alle 5 Minuten, rund um die Uhr, an jedem Tag.</li>
+<li><code>0 9 * * 1</code>: Jeden Montag um 09:00 Uhr.</li>
+<li><code>0 7,19 * * *</code>: Jeden Tag um 07:00 und um 19:00 Uhr.</li>
+<li><code>0 8-17 * * 1-5</code>: Montag bis Freitag zu jeder vollen Stunde von 08:00 bis 17:00 Uhr, also 10 Mal am Tag.</li>
+<li><code>30 2 * * 0</code>: Jeden Sonntag um 02:30 Uhr.</li>
+</ol>
+</div>
+<div class="notebook-zelle" id="zelle-14"><p class="kklein">Notebook Zelle 14, Ausführung 4: Die nächsten 3 Läufe je Ausdruck</p><pre><code>for ausdruck in ["0 22 * * *", "*/5 * * * *", "0 9 * * 1", "0 7,19 * * *", "0 8-17 * * 1-5", "30 2 * * 0"]:
+    zeige(ausdruck, anzahl=3)
+    print()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 14">0 22 * * *  -&gt;  die nächsten 3 Läufe ab 2026-12-14 00:00:
+   Mo 14.12.2026 22:00
+   Di 15.12.2026 22:00
+   Mi 16.12.2026 22:00
+
+*/5 * * * *  -&gt;  die nächsten 3 Läufe ab 2026-12-14 00:00:
+   Mo 14.12.2026 00:00
+   Mo 14.12.2026 00:05
+   Mo 14.12.2026 00:10
+
+0 9 * * 1  -&gt;  die nächsten 3 Läufe ab 2026-12-14 00:00:
+   Mo 14.12.2026 09:00
+   Mo 21.12.2026 09:00
+   Mo 28.12.2026 09:00
+
+0 7,19 * * *  -&gt;  die nächsten 3 Läufe ab 2026-12-14 00:00:
+   Mo 14.12.2026 07:00
+   Mo 14.12.2026 19:00
+   Di 15.12.2026 07:00
+
+0 8-17 * * 1-5  -&gt;  die nächsten 3 Läufe ab 2026-12-14 00:00:
+   Mo 14.12.2026 08:00
+   Mo 14.12.2026 09:00
+   Mo 14.12.2026 10:00
+
+30 2 * * 0  -&gt;  die nächsten 3 Läufe ab 2026-12-14 00:00:
+   So 20.12.2026 02:30
+   So 27.12.2026 02:30
+   So 03.01.2027 02:30</pre></div>
+<div class="notebook-zelle" id="zelle-16"><p class="kklein">Notebook Zelle 16, Ausführung 5: Ausdruck 5: wie viele Läufe je Tag?</p><pre><code>for tag_nr in range(7):
+    ab = datetime(2026, 12, 14) + timedelta(days=tag_nr)
+    bis = ab + timedelta(days=1)
+    anzahl = len(naechste_laeufe("0 8-17 * * 1-5", ab=f"{ab:%Y-%m-%d %H:%M}", anzahl=100, bis=f"{bis:%Y-%m-%d %H:%M}"))
+    print(f"{TAGE[ab.weekday()]} {ab:%d.%m.%Y}: {anzahl} Läufe")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 16">Mo 14.12.2026: 10 Läufe
+Di 15.12.2026: 10 Läufe
+Mi 16.12.2026: 10 Läufe
+Do 17.12.2026: 10 Läufe
+Fr 18.12.2026: 10 Läufe
+Sa 19.12.2026: 0 Läufe
+So 20.12.2026: 0 Läufe</pre></div>
+<div class="notebook-zelle" id="zelle-18"><p class="kklein">Notebook Zelle 18, Ausführung 6: 30 2 * * 0 in Berliner Zeit an allen Sonntagen 2026</p><pre><code># Ergänzung: Messung zu 30 2 * * 0 in Berliner Zeit, an allen Sonntagen 2026
+from datetime import date, timezone
+from zoneinfo import ZoneInfo
+
+berlin = ZoneInfo("Europe/Berlin")
+sonntage_2026 = [date(2026, 1, 1) + timedelta(days=t) for t in range(365) if (date(2026, 1, 1) + timedelta(days=t)).weekday() == 6]
+kein_0230, zweimal_0230, normal_0230 = [], [], []
+for tag in sonntage_2026:
+    naiv = datetime(tag.year, tag.month, tag.day, 2, 30)
+    frueh = naiv.replace(tzinfo=berlin, fold=0)
+    spaet = naiv.replace(tzinfo=berlin, fold=1)
+    zurueck = frueh.astimezone(timezone.utc).astimezone(berlin).replace(tzinfo=None)
+    if zurueck != naiv:
+        kein_0230.append(tag)
+    elif frueh.utcoffset() != spaet.utcoffset():
+        zweimal_0230.append((tag, frueh.utcoffset(), spaet.utcoffset()))
+    else:
+        normal_0230.append(tag)
+print("Sonntage 2026 geprüft:", len(sonntage_2026))
+print("02:30 gibt es nicht am:", [f"{t:%d.%m.%Y}" for t in kein_0230])
+print("02:30 gibt es 2 Mal am:", [f"{t:%d.%m.%Y} (UTC{a.total_seconds() / 3600:+.0f} und UTC{b.total_seconds() / 3600:+.0f})" for t, a, b in zweimal_0230])
+print("Sonntage mit normalem 02:30:", len(normal_0230))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 18">Sonntage 2026 geprüft: 52
+02:30 gibt es nicht am: ['29.03.2026']
+02:30 gibt es 2 Mal am: ['25.10.2026 (UTC+2 und UTC+1)']
+Sonntage mit normalem 02:30: 50</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 19</span>
+<p>Heikel sind der 29.03.2026 und der 25.10.2026, die Sonntage der Zeitumstellung. Am 29.03.2026 springt die Uhr in Berlin von 02:00 auf 03:00, also gibt es 02:30 Uhr an diesem Tag nicht. Am 25.10.2026 springt sie von 03:00 auf 02:00 zurück, also gibt es 02:30 Uhr 2 Mal, einmal mit UTC+2 und einmal mit UTC+1. Die Uhrzeiten des Sprungs sind die Regel der Zeitumstellung und nicht im Notebook gemessen, gemessen ist das Ergebnis für 02:30. Gemessen mit <code>zoneinfo</code> an allen 52 Sonntagen des Jahres 2026 (Zelle 18): Nur diese 2 sind betroffen. Was ein cron auf einem Server in Berliner Zeit an diesen Tagen tut, ist hier nicht gemessen und hängt von der cron-Variante ab.</p>
+</div>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Teil 2: Cron schreiben</h2><p class="klede">5 Zeilen, der Beleg zur Zeitumstellung und 6 Proben (5 falsche Zeilen, 1 Annahme-Probe).</p></div></div>
+<p>Für 4 Anforderungen (5 Zeilen, weil die Zeit in Berlin im Winter und im Sommer eine andere UTC-Zeit hat) werden die Cron-Ausdrücke geschrieben. Die Prüfzelle zeigt ihre Läufe, und der Beleg zur Zeitumstellung zeigt, dass dieselbe Winterzeile ab dem 29.03.2026 eine Stunde später in Berlin läuft. Der Vergleich mit dem Soll-Bild geschieht danach auch automatisch, mit 5 absichtlich falschen Zeilen und 1 Annahme-Probe.</p>
+<div aria-label="Anforderungen für Teil 2, in eigenen Worten" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Name</th>
+<th scope="col">Anforderung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Name" scope="row"><code>a</code></th>
+<td data-label="Anforderung">einmal täglich um 06:30</td>
+</tr>
+<tr>
+<th data-label="Name" scope="row"><code>b</code></th>
+<td data-label="Anforderung">im Viertelstundentakt, nur Montag bis Freitag</td>
+</tr>
+<tr>
+<th data-label="Name" scope="row"><code>c</code></th>
+<td data-label="Anforderung">am 1. und am 15. eines Monats, jeweils um 03:00</td>
+</tr>
+<tr>
+<th data-label="Name" scope="row"><code>d_winter</code>, <code>d_sommer</code></th>
+<td data-label="Anforderung">täglich um 06:00 in Berlin bei einem Server in UTC, je 1 Zeile für Winter- und Sommerzeit</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-21"><p class="kklein">Notebook Zelle 21, Ausführung 7: Die 5 Cron-Zeilen</p><pre><code>meine_zeilen = {
+    "a": "30 6 * * *",
+    "b": "*/15 * * * 1-5",
+    "c": "0 3 1,15 * *",
+    "d_winter": "0 5 * * *",
+    "d_sommer": "0 4 * * *",
+}
+print("Ausgefüllt:", sum(1 for z in meine_zeilen.values() if z.strip()), "von 5")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 21">Ausgefüllt: 5 von 5</pre></div>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 8: Die nächsten 3 Läufe je Zeile</p><pre><code>PRUEFEN_AB = {
+    "a": "2026-12-14 00:00",
+    "b": "2026-12-18 23:30",
+    "c": "2026-12-14 00:00",
+    "d_winter": "2026-12-14 00:00",
+    "d_sommer": "2026-07-13 00:00",
+}
+for name, ausdruck in meine_zeilen.items():
+    if not ausdruck.strip():
+        print(f"{name}: noch leer")
+        continue
+    print(f"{name}: {ausdruck}")
+    for zeit in naechste_laeufe(ausdruck, PRUEFEN_AB[name], 3):
+        text = f"   {TAGE[zeit.weekday()]} {zeit:%d.%m.%Y %H:%M}"
+        if name.startswith("d_"):
+            text += f" UTC  =  {in_berlin(zeit):%H:%M} in Berlin"
+        print(text)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">a: 30 6 * * *
+   Mo 14.12.2026 06:30
+   Di 15.12.2026 06:30
+   Mi 16.12.2026 06:30
+b: */15 * * * 1-5
+   Fr 18.12.2026 23:30
+   Fr 18.12.2026 23:45
+   Mo 21.12.2026 00:00
+c: 0 3 1,15 * *
+   Di 15.12.2026 03:00
+   Fr 01.01.2027 03:00
+   Fr 15.01.2027 03:00
+d_winter: 0 5 * * *
+   Mo 14.12.2026 05:00 UTC  =  06:00 in Berlin
+   Di 15.12.2026 05:00 UTC  =  06:00 in Berlin
+   Mi 16.12.2026 05:00 UTC  =  06:00 in Berlin
+d_sommer: 0 4 * * *
+   Mo 13.07.2026 04:00 UTC  =  06:00 in Berlin
+   Di 14.07.2026 04:00 UTC  =  06:00 in Berlin
+   Mi 15.07.2026 04:00 UTC  =  06:00 in Berlin</pre></div>
+<div class="notebook-zelle" id="zelle-25"><p class="kklein">Notebook Zelle 25, Ausführung 9: Beleg zur Zeitumstellung: 28. und 29.03.2026</p><pre><code>if meine_zeilen["d_winter"].strip():
+    for zeit in naechste_laeufe(meine_zeilen["d_winter"], ab="2026-03-28 00:00", anzahl=2):
+        print(f"{TAGE[zeit.weekday()]} {zeit:%d.%m.%Y}: {zeit:%H:%M} UTC = {in_berlin(zeit):%H:%M} in Berlin")
+else:
+    print("Erst d_winter oben eintragen und die Zelle mit meine_zeilen ausführen.")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 25">Sa 28.03.2026: 05:00 UTC = 06:00 in Berlin
+So 29.03.2026: 05:00 UTC = 07:00 in Berlin</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 27</span>
+<p>Am 29.03.2026 muss die Zeile <code>0 5 * * *</code> (Winter) durch <code>0 4 * * *</code> (Sommer) ersetzt werden, sonst ist der Report ab da um 07:00 Berliner Zeit fertig statt um 06:00. Am 25.10.2026 muss wieder <code>0 5 * * *</code> eingetragen werden. Die Alternative ist, nicht die Zeile umzustellen, sondern dem Zeitplan die Zeitzone mitzugeben: Im Quelltext von cronie (Datei <code>src/cron.c</code>) kommt dafür die Variable <code>CRON_TZ</code> vor, andere cron-Varianten sind nicht geprüft.</p>
+</div>
+<h3>Fehlerproben zu den Cron-Zeilen</h3>
+<div aria-label="Proben zu den Cron-Zeilen (1 Annahme-Probe, 5 falsche Zeilen): erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">Zeile in der Kopie</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">Annahme</th>
+<td data-label="Zeile in der Kopie">die 5 eigenen Zeilen, nichts verändert</td>
+<td data-label="erwartet (vor dem Lauf notiert)">annehmen: 0 Zeilen weichen vom Sollbild ab</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">F1</th>
+<td data-label="Zeile in der Kopie"><code>a</code> als <code>6 30 * * *</code> (Minute und Stunde vertauscht)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">abweisen: <code>a</code> weicht ab, die 4 anderen nicht</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">F2</th>
+<td data-label="Zeile in der Kopie"><code>b</code> als <code>*/15 * * 1-5 *</code> (die Zahlen 1 bis 5 stehen im Feld für den Monat statt für den Wochentag)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">abweisen: <code>b</code> weicht ab, die 4 anderen nicht</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">F3</th>
+<td data-label="Zeile in der Kopie"><code>c</code> als <code>0 3 1-15 * *</code> (die Tage 1 bis 15 statt nur der 1. und der 15.)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">abweisen: <code>c</code> weicht ab, die 4 anderen nicht</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">F4</th>
+<td data-label="Zeile in der Kopie"><code>d_winter</code> als <code>0 6 * * *</code> (Berliner Uhrzeit eingetragen, die Stunde Abzug fehlt)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">abweisen: <code>d_winter</code> weicht ab, die 4 anderen nicht</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">F5</th>
+<td data-label="Zeile in der Kopie"><code>d_sommer</code> als <code>0 5 * * *</code> (die Winterzeile im Sommer, nur 1 Stunde abgezogen statt 2)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">abweisen: <code>d_sommer</code> weicht ab, die 4 anderen nicht</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-29"><p class="kklein">Notebook Zelle 29, Ausführung 10: Vergleich mit dem Soll-Bild: Annahme-Probe und 5 falsche Zeilen</p><pre><code># Ergänzung: Fehlerproben zu Teil 2, der Vergleich mit dem Sollbild läuft automatisch
+# Sollbild, von Hand aus der Aufgabe abgeschrieben (die ersten 3 Läufe je Zeile, Zeiten in UTC), vor dem Lauf notiert
+SOLL_BILD = {
+    "a": ["2026-12-14 06:30", "2026-12-15 06:30", "2026-12-16 06:30"],
+    "b": ["2026-12-18 23:30", "2026-12-18 23:45", "2026-12-21 00:00"],
+    "c": ["2026-12-15 03:00", "2027-01-01 03:00", "2027-01-15 03:00"],
+    "d_winter": ["2026-12-14 05:00", "2026-12-15 05:00", "2026-12-16 05:00"],
+    "d_sommer": ["2026-07-13 04:00", "2026-07-14 04:00", "2026-07-15 04:00"],
+}
+
+
+def weicht_ab(zeilen):
+    """Namen der Zeilen, deren erste 3 Läufe nicht dem Sollbild entsprechen (bei den d-Zeilen muss die Berliner Zeit 06:00 sein)."""
+    abweichend = []
+    for name, ausdruck in zeilen.items():
+        laeufe = naechste_laeufe(ausdruck, PRUEFEN_AB[name], 3)
+        gleich = [f"{z:%Y-%m-%d %H:%M}" for z in laeufe] == SOLL_BILD[name]
+        if name.startswith("d_"):
+            gleich = gleich and all(f"{in_berlin(z):%H:%M}" == "06:00" for z in laeufe)
+        if not gleich:
+            abweichend.append(name)
+    return abweichend
+
+
+def erster_lauf(zeile, name):
+    laeufe = naechste_laeufe(zeile, PRUEFEN_AB[name], 1)
+    if not laeufe:
+        return "kein Lauf in 400 Tagen"
+    text = f"{TAGE[laeufe[0].weekday()]} {laeufe[0]:%d.%m.%Y %H:%M} UTC"
+    return text + (f" = {in_berlin(laeufe[0]):%H:%M} in Berlin" if name.startswith("d_") else "")
+
+
+# erwartet, vor dem Lauf notiert (Tabelle oben): welche Zeilen vom Sollbild abweichen
+PROBEN_CRON = [
+    ("Annahme", None, None, []),
+    ("F1", "a", "6 30 * * *", ["a"]),
+    ("F2", "b", "*/15 * * 1-5 *", ["b"]),
+    ("F3", "c", "0 3 1-15 * *", ["c"]),
+    ("F4", "d_winter", "0 6 * * *", ["d_winter"]),
+    ("F5", "d_sommer", "0 5 * * *", ["d_sommer"]),
+]
+
+
+def urteil(abweichend):
+    return "annehmen: 0 Zeilen weichen ab" if not abweichend else "abweisen: " + ", ".join(abweichend) + " weicht ab"
+
+
+eigene_zeilen_vorher = dict(meine_zeilen)
+ergebnis_cron = []
+for probe, name, falsch, erwartet in PROBEN_CRON:
+    kopie = dict(meine_zeilen)
+    if name:
+        kopie[name] = falsch
+    abweichend = weicht_ab(kopie)
+    zeile_text = "die 5 eigenen Zeilen" if not name else f"{name} als {falsch}"
+    eingetroffen = urteil(abweichend) + ("" if not name else f" (erster Lauf: {erster_lauf(falsch, name)})")
+    ergebnis_cron.append((probe, zeile_text, urteil(erwartet), eingetroffen, abweichend == erwartet))
+print("| Probe | Zeile in der Kopie | erwartet | eingetroffen | gleich |")
+for zeile in ergebnis_cron:
+    print("|", " | ".join(str(x) for x in zeile), "|")
+print("Eigene Zeilen:", 5 - len(weicht_ab(meine_zeilen)), "von 5 stimmen mit dem Sollbild überein | meine_zeilen nach den Proben unverändert:", meine_zeilen == eigene_zeilen_vorher)
+print("Alle", len(ergebnis_cron), "Proben (je 5 Zeilen, zusammen", 5 * len(ergebnis_cron), "Vergleiche): erwartet gleich eingetroffen:", all(z[-1] for z in ergebnis_cron))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 29">| Probe | Zeile in der Kopie | erwartet | eingetroffen | gleich |
+| Annahme | die 5 eigenen Zeilen | annehmen: 0 Zeilen weichen ab | annehmen: 0 Zeilen weichen ab | True |
+| F1 | a als 6 30 * * * | abweisen: a weicht ab | abweisen: a weicht ab (erster Lauf: kein Lauf in 400 Tagen) | True |
+| F2 | b als */15 * * 1-5 * | abweisen: b weicht ab | abweisen: b weicht ab (erster Lauf: Fr 01.01.2027 00:00 UTC) | True |
+| F3 | c als 0 3 1-15 * * | abweisen: c weicht ab | abweisen: c weicht ab (erster Lauf: Mo 14.12.2026 03:00 UTC) | True |
+| F4 | d_winter als 0 6 * * * | abweisen: d_winter weicht ab | abweisen: d_winter weicht ab (erster Lauf: Mo 14.12.2026 06:00 UTC = 07:00 in Berlin) | True |
+| F5 | d_sommer als 0 5 * * * | abweisen: d_sommer weicht ab | abweisen: d_sommer weicht ab (erster Lauf: Mo 13.07.2026 05:00 UTC = 07:00 in Berlin) | True |
+Eigene Zeilen: 5 von 5 stimmen mit dem Sollbild überein | meine_zeilen nach den Proben unverändert: True
+Alle 6 Proben (je 5 Zeilen, zusammen 30 Vergleiche): erwartet gleich eingetroffen: True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 30</span>
+<p>Die Proben zeigen, dass der Vergleich in Zelle 29 die 5 eigenen Zeilen annimmt und jeden der 5 eingebauten Fehler an der richtigen Zeile abweist, sie zeigen nicht, dass er andere falsche Zeilen erkennt, denn er sieht nur die ersten 3 Läufe je Zeile und kann 2 Schreibweisen mit denselben 3 Läufen nicht unterscheiden.</p>
+</div>
+<figure><a href="../bilder/w03t03-fehlerproben.png"><img alt="Ausgeführte Notebook-Zelle 29 mit der Ausführungsnummer 10: die Tabelle der 6 Proben mit Annahme-Probe und den falschen Zeilen F1 bis F5, jeweils erwartet, eingetroffen und gleich True, dazu 5 von 5 eigene Zeilen stimmen mit dem Soll-Bild überein, meine_zeilen nach den Proben unverändert True und Alle 6 Proben mit 30 Vergleichen erwartet gleich eingetroffen True" height="2046" src="../bilder/w03t03-fehlerproben.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 29 (im Bild In [10]): 6 von 6 Proben, erwartet gleich eingetroffen.</figcaption></figure>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Grenzen der Prüfhilfe</h2><p class="klede">5 Fälle gegen die Regel von cronie gemessen.</p></div></div>
+<p>Die Prüfhilfe kennt nur Zahlen sowie <code>*</code>, <code>/</code>, <code>-</code> und <code>,</code>. Hier ist an 5 Fällen gemessen, wo sie von der Regel im Quelltext von cronie abweicht, mit ihr übereinstimmt oder zu kurz sucht. Die Erwartung für die Fälle 4 und 5 steht vor dem Lauf fest, von Hand gerechnet. Was über cron gesagt wird, stützt sich auf den gelesenen Quelltext und nicht auf einen echten cron-Lauf.</p>
+<div aria-label="Erwartung für die Fälle 4 und 5, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Fall</th>
+<th scope="col">Zeile</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Fall" scope="row">4</th>
+<td data-label="Zeile"><code>0 0 29 2 3</code> mit <code>anzahl=100</code> und <code>bis="2028-03-01 00:00"</code></td>
+<td data-label="erwartet (vor dem Lauf notiert)">9 Läufe: 4 Mittwoche im Februar 2027, 4 Mittwoche im Februar 2028 und der Dienstag, 29.02.2028</td>
+</tr>
+<tr>
+<th data-label="Fall" scope="row">5</th>
+<td data-label="Zeile"><code>0 5 29 2 *</code></td>
+<td data-label="erwartet (vor dem Lauf notiert)">ohne <code>bis</code> 0 Läufe, mit <code>bis="2033-01-01 00:00"</code> 2 Läufe (29.02.2028 und 29.02.2032)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-32"><p class="kklein">Notebook Zelle 32, Ausführung 11: 5 Fälle: Prüfhilfe gegen die Regel von cronie</p><pre><code># Ergänzung: 5 Fälle, in denen die Prüfhilfe von der Regel in cronie abweicht, mit ihr übereinstimmt oder zu kurz sucht
+import calendar
+
+# Fall 1: Wochentag 7 und 0
+l7 = naechste_laeufe("0 6 * * 7", anzahl=10)
+l0 = naechste_laeufe("0 6 * * 0", anzahl=10)
+print("Fall 1, Wochentag 7 gegen 0:", len(l7), "und", len(l0), "Läufe | gleiche Läufe:", l7 == l0, "| erster:", f"{TAGE[l7[0].weekday()]} {l7[0]:%d.%m.%Y %H:%M}")
+
+# Fall 2: ein Schritt hinter einer einzelnen Zahl
+ohne_bereich = naechste_laeufe("5/15 * * * *", anzahl=3)
+mit_bereich = naechste_laeufe("5-59/15 * * * *", anzahl=3)
+print("Fall 2, 5/15 in der Prüfhilfe:", [f"{z:%H:%M}" for z in ohne_bereich], "| 5-59/15:", [f"{z:%H:%M}" for z in mit_bereich])
+
+# Fall 3: Tag im Monat mit Schritt und zugleich ein Wochentag
+ende_fall3 = "2027-01-31 00:00"
+oder_laeufe = naechste_laeufe("0 3 */2 * 1", anzahl=1000, bis=ende_fall3)
+ungerade_tage = set(range(1, 32, 2))
+und_laeufe = [z for z in oder_laeufe if z.day in ungerade_tage and z.weekday() == 0]
+print("Fall 3, 0 3 */2 * 1 von Mo 14.12.2026 bis vor dem 31.01.2027:")
+print("   Prüfhilfe rechnet mit ODER:", len(oder_laeufe), "Läufe")
+print("   nach der Regel von cronie (UND, nachgerechnet):", len(und_laeufe), "Läufe:", [f"{z:%d.%m.%Y}" for z in und_laeufe])
+
+# Fall 4: Tag im Monat und Wochentag, beide gesetzt und ohne Stern (erwartet vor dem Lauf: 9 Läufe)
+fall4 = naechste_laeufe("0 0 29 2 3", anzahl=100, bis="2028-03-01 00:00")
+am_29 = [z for z in fall4 if z.day == 29]
+mittwoche = {jahr: sum(1 for z in fall4 if z.year == jahr and z.weekday() == 2) for jahr in (2027, 2028)}
+print("Fall 4, 0 0 29 2 3 von Mo 14.12.2026 bis vor dem 01.03.2028:", len(fall4), "Läufe (erwartet 9)")
+print("   Schaltjahr 2027:", calendar.isleap(2027), "| Schaltjahr 2028:", calendar.isleap(2028), "| Läufe an Mittwochen 2027:", mittwoche[2027], "| 2028:", mittwoche[2028], "| Läufe am 29.02.:", [f"{TAGE[z.weekday()]} {z:%d.%m.%Y}" for z in am_29])
+
+# Fall 5: nur der 29. Februar (erwartet vor dem Lauf: ohne bis 0 Läufe, mit bis vor dem 01.01.2033 2 Läufe)
+ohne_bis = naechste_laeufe("0 5 29 2 *", anzahl=100)
+mit_bis = naechste_laeufe("0 5 29 2 *", anzahl=100, bis="2033-01-01 00:00")
+suchende = datetime.fromisoformat("2026-12-14 00:00") + timedelta(days=400)
+print("Fall 5, 0 5 29 2 *: ohne bis", len(ohne_bis), "Läufe (die Suche endet am", f"{suchende:%d.%m.%Y})", "| mit bis vor dem 01.01.2033:", len(mit_bis), "Läufe:", [f"{z:%d.%m.%Y}" for z in mit_bis])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 32">Fall 1, Wochentag 7 gegen 0: 10 und 10 Läufe | gleiche Läufe: True | erster: So 20.12.2026 06:00
+Fall 2, 5/15 in der Prüfhilfe: ['00:05', '01:05', '02:05'] | 5-59/15: ['00:05', '00:20', '00:35']
+Fall 3, 0 3 */2 * 1 von Mo 14.12.2026 bis vor dem 31.01.2027:
+   Prüfhilfe rechnet mit ODER: 28 Läufe
+   nach der Regel von cronie (UND, nachgerechnet): 3 Läufe: ['21.12.2026', '11.01.2027', '25.01.2027']
+Fall 4, 0 0 29 2 3 von Mo 14.12.2026 bis vor dem 01.03.2028: 9 Läufe (erwartet 9)
+   Schaltjahr 2027: False | Schaltjahr 2028: True | Läufe an Mittwochen 2027: 4 | 2028: 4 | Läufe am 29.02.: ['Di 29.02.2028']
+Fall 5, 0 5 29 2 *: ohne bis 0 Läufe (die Suche endet am 18.01.2028) | mit bis vor dem 01.01.2033: 2 Läufe: ['29.02.2028', '29.02.2032']</pre></div>
+<p><strong>Zu den 5 Fällen</strong>, jeweils mit der Quelle (cronie, Stand des Commits <code>57c29130afadfd43841d06f5fc88ab3b4c091128</code>):</p>
+<ol>
+<li><strong>Wochentag 7 gleich 0.</strong> Die Prüfhilfe behandelt beide gleich. In <code>src/entry.c</code> werden nach dem Lesen einer Zeile beide Bits für den Sonntag gesetzt („make sundays equivalent“), cronie behandelt sie also auch gleich.</li>
+<li><strong><code>5/15</code>.</strong> Die Prüfhilfe liest nur die Minute 5. In <code>src/entry.c</code> kennt der Ablauf in <code>get_range</code> einen Schritt (<code>/</code>) nach <code>*</code> und nach einem Bereich <code>a-b</code>, aber nicht nach einer einzelnen Zahl: Die Zeile wird abgelehnt.</li>
+<li><strong><code>*/2</code> im Tag-Feld zusammen mit einem Wochentag.</strong> Die Prüfhilfe prüft auf genau <code>*</code> und rechnet bei <code>*/2</code> mit ODER. In <code>src/entry.c</code> setzt ein Feld, das mit <code>*</code> beginnt, die Markierung <code>DOM_STAR</code>, und in <code>src/cron.c</code> müssen bei gesetzter Markierung beide Felder passen (UND). Die Zahl für UND ist nach dieser Regel nachgerechnet, ein echter cron-Lauf ist nicht gemessen.</li>
+<li><strong><code>0 0 29 2 3</code>: Tag im Monat und Wochentag, beide gesetzt, kein <code>*</code>.</strong> Hier rechnen die Prüfhilfe und cronie gleich, nämlich mit ODER: Nach <code>man/crontab.5</code> läuft eine Zeile, in der beide Tagesfelder eingeschränkt sind, sobald eines der beiden zum Zeitpunkt passt, und <code>src/cron.c</code> verknüpft die beiden Felder ohne die Markierungen <code>DOM_STAR</code> und <code>DOW_STAR</code> mit <code>||</code>. Die Zeile heißt also „am 29. Februar oder an jedem Mittwoch im Februar“. Den 29. Februar gibt es nur in Schaltjahren, im betrachteten Zeitraum nur 2028: 2027 läuft die Zeile allein wegen der Mittwoche (4 Läufe), 2028 wegen der Mittwoche (4 Läufe) und zusätzlich am Dienstag, 29.02.2028 (1 Lauf), zusammen 9 Läufe (Ausgabe der Zelle 32). Gemeint wäre oft „am 29. Februar, aber nur an einem Mittwoch“, doch cron startet, sobald eines von beiden passt. Die Regel ist aus dem Quelltext gelesen und nicht ausgeführt.</li>
+<li><strong><code>0 5 29 2 *</code>: nur der 29. Februar.</strong> Die Prüfhilfe sucht ohne <code>bis</code> nur 400 Tage weit (Zelle 8), ab dem 14.12.2026 also bis zum 18.01.2028, und findet darin 0 Läufe. Mit <code>bis</code> vor dem 01.01.2033 findet sie 2 Läufe, den 29.02.2028 und den 29.02.2032. Die Lehre aus dieser Messung: 0 gefundene Läufe heißen nicht, dass die Zeile nie läuft, sondern dass die Suche für diese Zeile zu kurz war.</li>
+</ol>
+<p>Adressen: <code>https://github.com/cronie-crond/cronie/blob/57c29130afadfd43841d06f5fc88ab3b4c091128/src/entry.c</code>, <code>https://github.com/cronie-crond/cronie/blob/57c29130afadfd43841d06f5fc88ab3b4c091128/src/cron.c</code> und <code>https://github.com/cronie-crond/cronie/blob/57c29130afadfd43841d06f5fc88ab3b4c091128/man/crontab.5</code>.</p>
+<figure><a href="../bilder/w03t03-grenzen.png"><img alt="Ausgeführte Notebook-Zelle 32 mit der Ausführungsnummer 11: Fall 1 Wochentag 7 gegen 0 mit 10 und 10 Läufen und gleichen Läufen True, Fall 2 die Minute 5 gegen 5-59/15, Fall 3 mit 28 Läufen nach der Prüfhilfe gegen 3 Läufe nach der Regel von cronie, Fall 4 mit 9 Läufen, Fall 5 ohne bis mit 0 Läufen und mit bis vor dem 01.01.2033 mit 2 Läufen" height="1285" src="../bilder/w03t03-grenzen.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 32 (im Bild In [11]): 5 Fälle, Fall 3 mit 28 gegen 3 Läufen, Fall 5 mit 0 und 2 Läufen.</figcaption></figure>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Teil 3: Das Lauf-Protokoll prüfen</h2><p class="klede">16 Läufe geplant, 15 im Protokoll: Lücke, Überlappung und stiller Ausfall.</p></div></div>
+<p>Das Protokoll des Jobs hat 15 Läufe, die crontab-Zeile plant 16. Wer nur auf den Status schaut, sieht nichts Auffälliges: Alle 15 Läufe melden <code>ok</code>. Drei Befunde stehen erst in den Zeilen: ein fehlender Lauf, zwei Läufe zugleich und eine Strecke, in der ok gemeldet wird, aber nichts ankommt.</p>
+<div class="notebook-zelle" id="zelle-35"><p class="kklein">Notebook Zelle 35, Ausführung 12: Das Protokoll laden</p><pre><code>from pathlib import Path
+
+if Path("lauf_protokoll.csv").is_file():
+    PROTOKOLL_CSV = Path("lauf_protokoll.csv")
+    protokoll = pd.read_csv(PROTOKOLL_CSV, parse_dates=["start", "ende"])
+    print("Zeilen und Spalten:", protokoll.shape)
+    print(protokoll.dtypes)
+    display(protokoll)
+else:
+    print("Datei fehlt neben dem Notebook: lauf_protokoll.csv")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 35">Zeilen und Spalten: (15, 5)
+lauf_id             int64
+start      datetime64[us]
+ende       datetime64[us]
+status                str
+zeilen              int64
+dtype: object</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 35">    lauf_id               start                ende status  zeilen
+0         1 2026-12-15 05:00:02 2026-12-15 05:00:51     ok       6
+1         2 2026-12-15 05:15:01 2026-12-15 05:15:44     ok       4
+2         3 2026-12-15 05:30:02 2026-12-15 05:31:03     ok       7
+3         4 2026-12-15 05:45:01 2026-12-15 05:45:49     ok       5
+4         5 2026-12-15 06:00:02 2026-12-15 06:01:15     ok       9
+5         6 2026-12-15 06:30:01 2026-12-15 06:31:22     ok      11
+6         7 2026-12-15 06:45:02 2026-12-15 06:45:56     ok       6
+7         8 2026-12-15 07:00:01 2026-12-15 07:22:10     ok       7
+8         9 2026-12-15 07:15:02 2026-12-15 07:16:04     ok       7
+9        10 2026-12-15 07:30:01 2026-12-15 07:30:47     ok       5
+10       11 2026-12-15 07:45:02 2026-12-15 07:45:09     ok       0
+11       12 2026-12-15 08:00:01 2026-12-15 08:00:08     ok       0
+12       13 2026-12-15 08:15:02 2026-12-15 08:15:08     ok       0
+13       14 2026-12-15 08:30:01 2026-12-15 08:30:07     ok       0
+14       15 2026-12-15 08:45:02 2026-12-15 08:45:09     ok       0</pre></div>
+<div class="notebook-zelle" id="zelle-37"><p class="kklein">Notebook Zelle 37, Ausführung 13: Soll gegen Ist: 16 geplant, 15 im Protokoll</p><pre><code>soll = naechste_laeufe("*/15 5-8 * * *", ab="2026-12-15 00:00", anzahl=100, bis="2026-12-16 00:00")
+print("Geplante Läufe am 15.12.2026:", len(soll), "| erster:", f"{soll[0]:%H:%M}", "| letzter:", f"{soll[-1]:%H:%M}")
+print("Läufe im Protokoll:", len(protokoll))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 37">Geplante Läufe am 15.12.2026: 16 | erster: 05:00 | letzter: 08:45
+Läufe im Protokoll: 15</pre></div>
+<h3>Beleg 1: die Lücke</h3>
+<div class="notebook-zelle" id="zelle-40"><p class="kklein">Notebook Zelle 40, Ausführung 14: Abstand zum vorigen Start, Schwelle 16 Minuten</p><pre><code>protokoll["abstand"] = protokoll["start"].diff()
+luecke = protokoll[protokoll["abstand"] &gt; pd.Timedelta(minutes=16)]
+luecke</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">   lauf_id               start                ende status  zeilen  \
+5        6 2026-12-15 06:30:01 2026-12-15 06:31:22     ok      11   
+
+          abstand  
+5 0 days 00:29:59  </pre></div>
+<div class="notebook-zelle" id="zelle-41"><p class="kklein">Notebook Zelle 41, Ausführung 15: Der fehlende Lauf, in UTC und in Berliner Zeit</p><pre><code>fehlender_lauf = protokoll["start"].shift(1)[luecke.index[0]] + pd.Timedelta(minutes=15)
+print(f"Gefehlt hat der Lauf um {fehlender_lauf:%H:%M} UTC = {in_berlin(fehlender_lauf):%H:%M} in Berlin")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 41">Gefehlt hat der Lauf um 06:15 UTC = 07:15 in Berlin</pre></div>
+<div class="notebook-zelle" id="zelle-44"><p class="kklein">Notebook Zelle 44, Ausführung 16: Zweiter Weg: jeder geplante Zeitpunkt gegen das Protokoll</p><pre><code>def finde_fehlende_laeufe(soll_zeiten, protokoll, toleranz=pd.Timedelta(seconds=60)):
+    """Geplante Zeitpunkte, zu denen kein Start im Protokoll liegt (Abstand zum nächsten Start über der Toleranz)."""
+    starts = protokoll["start"]
+    fehlt = []
+    for geplant in soll_zeiten:
+        abstand = (starts - pd.Timestamp(geplant)).abs().min()
+        if abstand &gt; toleranz:
+            fehlt.append(pd.Timestamp(geplant))
+    return fehlt
+
+
+fehlende = finde_fehlende_laeufe(soll, protokoll)
+print("Geplante Zeitpunkte:", len(soll), "| ohne Start innerhalb von 60 Sekunden:", len(fehlende))
+for zeit in fehlende:
+    print(f"Fehlt: {zeit:%H:%M} UTC = {in_berlin(zeit):%H:%M} in Berlin")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 44">Geplante Zeitpunkte: 16 | ohne Start innerhalb von 60 Sekunden: 1
+Fehlt: 06:15 UTC = 07:15 in Berlin</pre></div>
+<div class="notebook-zelle" id="zelle-45"><p class="kklein">Notebook Zelle 45, Ausführung 17: Warum die Schwelle 16 Minuten trägt</p><pre><code>from collections import Counter
+
+abstaende = protokoll["start"].diff().dropna()
+haeufigkeit = Counter(int(a.total_seconds()) for a in abstaende)
+print("Abstände der Starts in Sekunden (Wert: wie oft):", dict(sorted(haeufigkeit.items())), "| Zahl der Abstände:", len(abstaende))
+for minuten in (14, 15, 16, 30):
+    treffer = int((abstaende &gt; pd.Timedelta(minutes=minuten)).sum())
+    print(f"Schwelle {minuten} Minuten: {treffer} Treffer")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 45">Abstände der Starts in Sekunden (Wert: wie oft): {899: 6, 901: 7, 1799: 1} | Zahl der Abstände: 14
+Schwelle 14 Minuten: 14 Treffer
+Schwelle 15 Minuten: 8 Treffer
+Schwelle 16 Minuten: 1 Treffer
+Schwelle 30 Minuten: 0 Treffer</pre></div>
+<p><strong>Warum 16 Minuten trägt, 15 und 30 nicht</strong> (gemessen nur an diesem Protokoll): Die Abstände der Starts sind 899 oder 901 Sekunden (15 Minuten, 1 Sekunde Streuung) und 1 Mal 1799 Sekunden, die Lücke. Mit 15 Minuten als Schwelle zählen auch die 7 Abstände von 901 Sekunden als Treffer, das sind 8 Treffer für 1 Lücke. Mit 30 Minuten, dem doppelten Intervall, liegt die Lücke von 29 Minuten 59 Sekunden darunter und wird nicht gefunden. Der Weg über den Zeitplan braucht keine solche Zahl, er nennt die fehlende Uhrzeit. Die Toleranz von 60 Sekunden ist an keinem anderen Protokoll geprüft.</p>
+<figure><a href="../bilder/w03t03-luecke.png"><img alt="Ausgeführte Notebook-Zellen 40, 41 und 44 mit den Ausführungsnummern 14, 15 und 16: Lauf 6 mit Start 06:30:01 und dem Abstand 0 days 00:29:59, Gefehlt hat der Lauf um 06:15 UTC gleich 07:15 in Berlin, 16 geplante Zeitpunkte und 1 ohne Start innerhalb von 60 Sekunden, Fehlt 06:15 UTC gleich 07:15 in Berlin" height="938" src="../bilder/w03t03-luecke.png" width="1974"/></a><figcaption>Ausgeführtes Notebook, Zellen 40, 41 und 44 (im Bild In [14], In [15] und In [16]): Lauf 6, es fehlt der Lauf von 06:15 UTC.</figcaption></figure>
+<h3>Beleg 2: die Überlappung</h3>
+<div class="notebook-zelle" id="zelle-48"><p class="kklein">Notebook Zelle 48, Ausführung 18: Läufe, die noch liefen, als der nächste startete</p><pre><code>protokoll["naechster_start"] = protokoll["start"].shift(-1)
+ueberlappung = protokoll[protokoll["ende"] &gt; protokoll["naechster_start"]]
+print("Zeilen mit Überlappung:", len(ueberlappung), "| 2 Läufe zugleich:", (ueberlappung["ende"] - ueberlappung["naechster_start"]).iloc[0], "| Dauer des Laufs:", (ueberlappung["ende"] - ueberlappung["start"]).iloc[0])
+ueberlappung</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">Zeilen mit Überlappung: 1 | 2 Läufe zugleich: 0 days 00:07:08 | Dauer des Laufs: 0 days 00:22:09</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 48">   lauf_id               start                ende status  zeilen  \
+7        8 2026-12-15 07:00:01 2026-12-15 07:22:10     ok       7   
+
+          abstand     naechster_start  
+7 0 days 00:14:59 2026-12-15 07:15:02  </pre></div>
+<h3>Beleg 3: der stille Ausfall</h3>
+<div class="notebook-zelle" id="zelle-51"><p class="kklein">Notebook Zelle 51, Ausführung 19: Läufe mit Status ok und 0 Zeilen</p><pre><code>still = protokoll[(protokoll["status"] == "ok") &amp; (protokoll["zeilen"] == 0)]
+davor = protokoll.loc[protokoll["lauf_id"] &lt; still["lauf_id"].min(), "zeilen"]
+print("Läufe mit ok und 0 Zeilen:", len(still), "| erster Start:", f"{still['start'].iloc[0]:%H:%M:%S}", "| Zeilen der Läufe davor: kleinster Wert", davor.min(), "und größter Wert", davor.max())
+still</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 51">Läufe mit ok und 0 Zeilen: 5 | erster Start: 07:45:02 | Zeilen der Läufe davor: kleinster Wert 4 und größter Wert 11</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 51">    lauf_id               start                ende status  zeilen  \
+10       11 2026-12-15 07:45:02 2026-12-15 07:45:09     ok       0   
+11       12 2026-12-15 08:00:01 2026-12-15 08:00:08     ok       0   
+12       13 2026-12-15 08:15:02 2026-12-15 08:15:08     ok       0   
+13       14 2026-12-15 08:30:01 2026-12-15 08:30:07     ok       0   
+14       15 2026-12-15 08:45:02 2026-12-15 08:45:09     ok       0   
+
+           abstand     naechster_start  
+10 0 days 00:15:01 2026-12-15 08:00:01  
+11 0 days 00:14:59 2026-12-15 08:15:02  
+12 0 days 00:15:01 2026-12-15 08:30:01  
+13 0 days 00:14:59 2026-12-15 08:45:02  
+14 0 days 00:15:01                 NaT  </pre></div>
+<figure><a href="../bilder/w03t03-ausfall.png"><img alt="Ausgeführte Notebook-Zellen 48 und 51 mit den Ausführungsnummern 18 und 19: 1 Zeile mit Überlappung, Lauf 8 mit Start 07:00:01 und Ende 07:22:10, der nächste Start war 07:15:02, 7 Minuten 8 Sekunden mit 2 Läufen zugleich, danach 5 Läufe mit ok und 0 Zeilen, die Läufe 11 bis 15, der erste Start um 07:45:02, die Läufe davor lieferten 4 bis 11 Zeilen" height="886" src="../bilder/w03t03-ausfall.png" width="1974"/></a><figcaption>Ausgeführtes Notebook, Zellen 48 und 51 (im Bild In [18] und In [19]): Überlappung bei Lauf 8, stiller Ausfall bei den Läufen 11 bis 15.</figcaption></figure>
+<h3>Befundbericht</h3>
+<div aria-label="Befundbericht: 3 Befunde mit ihrem Beleg" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Befund</th>
+<th scope="col">Welche Läufe</th>
+<th scope="col">Woran man es sieht (Zahl oder Uhrzeit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Befund" scope="row">Lücke</th>
+<td data-label="Welche Läufe">Lauf 6</td>
+<td data-label="Woran man es sieht (Zahl oder Uhrzeit)">Abstand zum vorigen Start 29 Minuten 59 Sekunden (Start 06:30:01), es fehlt der Lauf von 06:15 UTC, in Berlin 07:15</td>
+</tr>
+<tr>
+<th data-label="Befund" scope="row">Überlappung</th>
+<td data-label="Welche Läufe">Lauf 8</td>
+<td data-label="Woran man es sieht (Zahl oder Uhrzeit)">Ende 07:22:10, der nächste Start war schon um 07:15:02: 7 Minuten 8 Sekunden liefen 2 Läufe zugleich</td>
+</tr>
+<tr>
+<th data-label="Befund" scope="row">Stiller Ausfall</th>
+<td data-label="Welche Läufe">Läufe 11 bis 15</td>
+<td data-label="Woran man es sieht (Zahl oder Uhrzeit)">5 Läufe mit ok und 0 Zeilen, der erste um 07:45:02, die Läufe davor lieferten 4 bis 11 Zeilen</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 53</span>
+<p>Wer nicht ins Protokoll schaut, bekommt keine Fehlermeldung: Alle 5 Läufe ab 07:45:02 UTC melden ok. Auffallen würde der stille Ausfall erst, wenn jemand die Daten selbst ansieht, zum Beispiel im Dashboard (hier nicht gemessen). Die Frage, die ihn nach einer Minute aufgedeckt hätte, lautet sinngemäß: Gelaufen heißt nicht gelungen, hat jeder Lauf auch etwas geliefert? Ein Blick auf die Spalte <code>zeilen</code> zeigt 5 Mal 0.</p>
+</div>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Die 3 Belege als Funktionen</h2><p class="klede">5 Proben mit vorab notierter Erwartung.</p></div></div>
+<p>Die 3 Belege sind hier Funktionen. Sie sollen am echten Protokoll dasselbe finden wie die Filter oben, an Testtabellen melden, was gemeldet werden muss, und nichts melden, wenn nichts da ist. Jede Probe arbeitet mit einer eigenen, frisch gebauten Fassung der Testtabelle <code>T0</code> mit 6 sauberen Läufen, die Erwartung jeder Probe ist von Hand gerechnet und steht vor dem Lauf fest. Von den 5 Proben bauen 3 einen Fehler ein, den die Funktionen melden müssen. Die Annahme-Probe und eine Gegenprobe (ein Lauf mit Status fehler, kein stiller Lauf) sollen nichts melden.</p>
+<div class="notebook-zelle" id="zelle-55"><p class="kklein">Notebook Zelle 55, Ausführung 20: 3 Funktionen, am echten Protokoll gegen Beleg und Aufgabe gehalten</p><pre><code>def finde_luecke(protokoll, schwelle=pd.Timedelta(minutes=16)):
+    """lauf_id der Läufe, deren Start mehr als die Schwelle nach dem Start des vorigen liegt."""
+    abstand = protokoll["start"].diff()
+    return protokoll.loc[abstand &gt; schwelle, "lauf_id"].tolist()
+
+
+def finde_ueberlappung(protokoll):
+    """lauf_id der Läufe, die noch nicht fertig waren, als der nächste startete."""
+    naechster_start = protokoll["start"].shift(-1)
+    return protokoll.loc[protokoll["ende"] &gt; naechster_start, "lauf_id"].tolist()
+
+
+def finde_stillen_lauf(protokoll):
+    """lauf_id der Läufe mit Status ok und 0 Zeilen."""
+    return protokoll.loc[(protokoll["status"] == "ok") &amp; (protokoll["zeilen"] == 0), "lauf_id"].tolist()
+
+
+echt = {"Lücke": finde_luecke(protokoll), "Überlappung": finde_ueberlappung(protokoll), "stiller Lauf": finde_stillen_lauf(protokoll)}
+beleg = {"Lücke": luecke["lauf_id"].tolist(), "Überlappung": ueberlappung["lauf_id"].tolist(), "stiller Lauf": still["lauf_id"].tolist()}
+laut_aufgabe = {"Lücke": [6], "Überlappung": [8], "stiller Lauf": [11, 12, 13, 14, 15]}
+for name in echt:
+    print(f"{name}: Funktion {echt[name]}, Beleg oben {beleg[name]}, laut Aufgabe {laut_aufgabe[name]}, alle gleich: {echt[name] == beleg[name] == laut_aufgabe[name]}")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 55">Lücke: Funktion [6], Beleg oben [6], laut Aufgabe [6], alle gleich: True
+Überlappung: Funktion [8], Beleg oben [8], laut Aufgabe [8], alle gleich: True
+stiller Lauf: Funktion [11, 12, 13, 14, 15], Beleg oben [11, 12, 13, 14, 15], laut Aufgabe [11, 12, 13, 14, 15], alle gleich: True</pre></div>
+<div aria-label="5 Proben: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">absichtlicher Fehler</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">1</th>
+<td data-label="absichtlicher Fehler">keiner (Annahme-Probe)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">alle 4 Prüfungen melden nichts</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">2</th>
+<td data-label="absichtlicher Fehler">der Lauf von 05:45 fehlt, <code>lauf_id</code> neu 1 bis 5</td>
+<td data-label="erwartet (vor dem Lauf notiert)">Lücke: Lauf 4, fehlender Zeitpunkt 05:45, sonst nichts</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">3</th>
+<td data-label="absichtlicher Fehler">Ende von Lauf 3 auf 05:50:00 (der nächste Start war 05:45:00)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">Überlappung: Lauf 3, sonst nichts</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">4</th>
+<td data-label="absichtlicher Fehler">Läufe 5 und 6 mit ok und 0 Zeilen</td>
+<td data-label="erwartet (vor dem Lauf notiert)">stiller Lauf: Läufe 5 und 6, sonst nichts</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">5</th>
+<td data-label="absichtlicher Fehler">Lauf 6 mit Status fehler und 0 Zeilen (der Fehler steht im Status, kein stiller Lauf)</td>
+<td data-label="erwartet (vor dem Lauf notiert)">alle 4 Prüfungen melden nichts</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-57"><p class="kklein">Notebook Zelle 57, Ausführung 21: 5 Proben mit der Testtabelle T0</p><pre><code>def baue_t0():
+    start = pd.to_datetime(["2026-12-15 05:00:00", "2026-12-15 05:15:00", "2026-12-15 05:30:00", "2026-12-15 05:45:00", "2026-12-15 06:00:00", "2026-12-15 06:15:00"])
+    return pd.DataFrame({"lauf_id": range(1, 7), "start": start, "ende": start + pd.Timedelta(seconds=30), "status": "ok", "zeilen": 5})
+
+
+def probe_1(t):
+    return t
+
+
+def probe_2(t):
+    t = t[t["start"] != pd.Timestamp("2026-12-15 05:45:00")].copy()
+    t["lauf_id"] = range(1, len(t) + 1)
+    return t
+
+
+def probe_3(t):
+    t.loc[t["lauf_id"] == 3, "ende"] = pd.Timestamp("2026-12-15 05:50:00")
+    return t
+
+
+def probe_4(t):
+    t.loc[t["lauf_id"].isin([5, 6]), "zeilen"] = 0
+    return t
+
+
+def probe_5(t):
+    t.loc[t["lauf_id"] == 6, "status"] = "fehler"
+    t.loc[t["lauf_id"] == 6, "zeilen"] = 0
+    return t
+
+
+soll_t0 = naechste_laeufe("*/15 5-6 * * *", ab="2026-12-15 05:00", anzahl=6)
+
+
+def pruefe_tabelle(t):
+    return {"Lücke": finde_luecke(t), "Überlappung": finde_ueberlappung(t), "stiller Lauf": finde_stillen_lauf(t),
+            "fehlt": [f"{z:%H:%M}" for z in finde_fehlende_laeufe(soll_t0, t)]}
+
+
+# erwartet, vor dem Lauf notiert (Tabelle oben)
+KEINE = {"Lücke": [], "Überlappung": [], "stiller Lauf": [], "fehlt": []}
+PROBEN = [
+    (1, "keiner (Annahme-Probe)", probe_1, dict(KEINE)),
+    (2, "Lauf von 05:45 fehlt", probe_2, {**KEINE, "Lücke": [4], "fehlt": ["05:45"]}),
+    (3, "Ende von Lauf 3 nach dem nächsten Start", probe_3, {**KEINE, "Überlappung": [3]}),
+    (4, "Läufe 5 und 6 mit ok und 0 Zeilen", probe_4, {**KEINE, "stiller Lauf": [5, 6]}),
+    (5, "Lauf 6 fehler mit 0 Zeilen", probe_5, dict(KEINE)),
+]
+
+
+def kurz(d):
+    teile = [f"{k} {v}" for k, v in d.items() if v]
+    return ", ".join(teile) if teile else "nichts"
+
+
+ergebnis_proben = []
+for nummer, fehler, probe, erwartet in PROBEN:
+    eingetroffen = pruefe_tabelle(probe(baue_t0()))
+    ergebnis_proben.append((nummer, fehler, kurz(erwartet), kurz(eingetroffen), erwartet == eingetroffen))
+print("| Probe | absichtlicher Fehler | erwartet | eingetroffen | gleich |")
+for zeile in ergebnis_proben:
+    print("|", " | ".join(str(x) for x in zeile), "|")
+print("Alle", len(ergebnis_proben), "Proben (je 4 Prüfungen, zusammen", 4 * len(ergebnis_proben), "Vergleiche): erwartet gleich eingetroffen:", all(z[-1] for z in ergebnis_proben))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 57">| Probe | absichtlicher Fehler | erwartet | eingetroffen | gleich |
+| 1 | keiner (Annahme-Probe) | nichts | nichts | True |
+| 2 | Lauf von 05:45 fehlt | Lücke [4], fehlt ['05:45'] | Lücke [4], fehlt ['05:45'] | True |
+| 3 | Ende von Lauf 3 nach dem nächsten Start | Überlappung [3] | Überlappung [3] | True |
+| 4 | Läufe 5 und 6 mit ok und 0 Zeilen | stiller Lauf [5, 6] | stiller Lauf [5, 6] | True |
+| 5 | Lauf 6 fehler mit 0 Zeilen | nichts | nichts | True |
+Alle 5 Proben (je 4 Prüfungen, zusammen 20 Vergleiche): erwartet gleich eingetroffen: True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 58</span>
+<p>Die Annahme-Probe (1) und Probe 5 melden nichts, wie erwartet. Die Proben 2, 3 und 4 melden je den eingebauten Fehler an der erwarteten Stelle, und keine Prüfung meldet etwas, was in ihrer Probe nicht eingebaut ist. Am echten Protokoll finden die Funktionen dieselben Läufe wie die Belege (6, 8 und 11 bis 15). Gemessen sind 5 Proben an 1 Testtabelle (je Probe frisch gebaut) und das echte Protokoll, mehr nicht: Andere Tabellen und andere Fehlerarten sind nicht geprüft.</p>
+</div>
+<figure><a href="../bilder/w03t03-proben.png"><img alt="Ausgeführte Notebook-Zelle 57 mit der Ausführungsnummer 21: die Tabelle der 5 Proben mit Annahme-Probe, fehlendem Lauf, Überlappung, 2 stillen Läufen und einem Lauf mit Status fehler, in jeder Zeile erwartet gleich eingetroffen True, zuletzt Alle 5 Proben mit 20 Vergleichen erwartet gleich eingetroffen True" height="1992" src="../bilder/w03t03-proben.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 57 (im Bild In [21]): 5 von 5 Proben, erwartet gleich eingetroffen.</figcaption></figure>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Teil 4: Der Mini-Scheduler</h2><p class="klede">3 protokollierte Läufe, 3 davon ok, 6 Sekunden Abstand.</p></div></div>
+<p>Das Skript <code>mini_scheduler.py</code> startet einen Job 3 Mal hintereinander, wartet dazwischen 5 Sekunden und schreibt für jeden Lauf 1 Zeile in <code>mein_lauf_protokoll.csv</code>. Das Notebook legt die Datei in der ersten Zelle selbst an, 4 Stellen sind ausgefüllt: Kopfzeile, Protokollzeile, <code>try</code> und <code>except</code> um den Job und die Pause nur vor einem weiteren Lauf. Dazu kommt eine Warnung auf der Konsole, wenn ein Lauf ok meldet und 0 Zeilen lieferte. Der Status im Protokoll bleibt dabei ok.</p>
+<div class="notebook-zelle" id="zelle-60"><p class="kklein">Notebook Zelle 60, Ausführung 22: mini_scheduler.py anlegen</p><pre><code>%%writefile mini_scheduler.py
+"""Mini-Scheduler für den Frühdienst.
+
+Startet einen kleinen Job mehrmals hintereinander, mit einer Pause dazwischen,
+und schreibt für jeden Lauf eine Zeile ins Lauf-Protokoll.
+Start im Notebook:  %run mini_scheduler.py      Im Terminal:  python mini_scheduler.py
+"""
+import time
+from datetime import datetime
+from pathlib import Path
+
+PROTOKOLL = Path("mein_lauf_protokoll.csv")
+PAUSE_SEKUNDEN = 5
+ANZAHL_LAEUFE = 3
+
+
+def job():
+    """Der Job: tut so, als hole er neue Bestellungen. Dauert etwa eine Sekunde."""
+    time.sleep(1)
+    return 4  # so viele Bestellungen hat er "geholt"
+
+
+def protokolliere(lauf_id, start, ende, status, zeilen):
+    """Schreibt genau EINE Zeile ins Lauf-Protokoll, in derselben Form wie lauf_protokoll.csv."""
+    # Erledigt 1: Gibt es die Datei PROTOKOLL noch nicht, zuerst die Kopfzeile schreiben:
+    #         lauf_id,start,ende,status,zeilen
+    if not PROTOKOLL.exists():
+        with PROTOKOLL.open("a", encoding="utf-8") as datei:
+            datei.write("lauf_id,start,ende,status,zeilen\n")
+    # Erledigt 2: Eine Zeile anhängen, zum Beispiel: 1,2026-12-16 10:15:03,2026-12-16 10:15:04,ok,4
+    #         Die Zeiten im Format %Y-%m-%d %H:%M:%S
+    with PROTOKOLL.open("a", encoding="utf-8") as datei:
+        datei.write(f"{lauf_id},{start:%Y-%m-%d %H:%M:%S},{ende:%Y-%m-%d %H:%M:%S},{status},{zeilen}\n")
+
+
+def main():
+    for lauf_id in range(1, ANZAHL_LAEUFE + 1):
+        start = datetime.now()
+        status, zeilen = "nicht gelaufen", 0
+        # Erledigt 3: job() aufrufen. Klappt es: status "ok" und zeilen = das Ergebnis von job().
+        #         Bricht job() ab: status "fehler". Stichwort: try und except.
+        try:
+            zeilen = job()
+            status = "ok"
+        except Exception:
+            status = "fehler"
+        ende = datetime.now()
+        protokolliere(lauf_id, start, ende, status, zeilen)
+        print(f"Lauf {lauf_id}: Start {start:%H:%M:%S}, Status {status}, {zeilen} Zeilen")
+        if status == "ok" and zeilen == 0:
+            print(f"Warnung: Lauf {lauf_id} meldet ok, hat aber 0 Zeilen geliefert.")
+        # Erledigt 4: Vor dem nächsten Lauf PAUSE_SEKUNDEN warten. Nach dem letzten Lauf nicht mehr.
+        if lauf_id &lt; ANZAHL_LAEUFE:
+            time.sleep(PAUSE_SEKUNDEN)
+
+
+if __name__ == "__main__":
+    main()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 60">Overwriting mini_scheduler.py</pre></div>
+<div class="notebook-zelle" id="zelle-71"><p class="kklein">Notebook Zelle 71, Ausführung 26: Das Skript starten</p><pre><code>from pathlib import Path
+
+Path("mein_lauf_protokoll.csv").unlink(missing_ok=True)  # jeder Versuch beginnt mit leerem Protokoll
+%run mini_scheduler.py</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 71">Lauf 1: Start 12:31:19, Status ok, 4 Zeilen
+Lauf 2: Start 12:31:25, Status ok, 4 Zeilen
+Lauf 3: Start 12:31:31, Status ok, 4 Zeilen</pre></div>
+<div class="notebook-zelle" id="zelle-73"><p class="kklein">Notebook Zelle 73, Ausführung 27: Nachweis: das eigene Protokoll mit pandas gelesen</p><pre><code>if Path("mein_lauf_protokoll.csv").exists():
+    MEIN_PROTOKOLL = Path("mein_lauf_protokoll.csv")
+    mein = pd.read_csv(MEIN_PROTOKOLL, parse_dates=["start", "ende"])
+    mein["abstand"] = mein["start"].diff()
+    print("Protokollierte Läufe:", len(mein), "| davon ok:", (mein["status"] == "ok").sum())
+    print(mein)
+else:
+    print("Noch kein Protokoll: Die Datei mein_lauf_protokoll.csv gibt es nicht. Erst die offenen Stellen 1 und 2 erledigen.")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 73">Protokollierte Läufe: 3 | davon ok: 3
+   lauf_id               start                ende status  zeilen  \
+0        1 2026-12-16 12:31:19 2026-12-16 12:31:20     ok       4   
+1        2 2026-12-16 12:31:25 2026-12-16 12:31:26     ok       4   
+2        3 2026-12-16 12:31:31 2026-12-16 12:31:32     ok       4   
+
+          abstand  
+0             NaT  
+1 0 days 00:00:06  
+2 0 days 00:00:06  </pre></div>
+<figure><a href="../bilder/w03t03-scheduler.png"><img alt="Ausgeführte Notebook-Zellen 71 und 73 mit den Ausführungsnummern 26 und 27: Lauf 1, 2 und 3 mit Status ok und 4 Zeilen, danach Protokollierte Läufe 3, davon ok 3, die 3 Zeilen des eigenen Protokolls und in der Spalte abstand je 6 Sekunden zwischen den Starts" height="856" src="../bilder/w03t03-scheduler.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 71 und 73 (im Bild In [26] und In [27]): 3 Läufe, 3 ok, Abstand der Starts 6 Sekunden.</figcaption></figure>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Proben des Mini-Schedulers</h2><p class="klede">5 Proben ohne Wartezeit, 2 echte Läufe und der Abbruch im 2. Lauf.</p></div></div>
+<p>Die Proben laufen ohne echte Wartezeit: Ein Ersatz für <code>job</code> liefert 4, wirft eine Ausnahme, liefert 0 oder bricht das ganze Programm ab, und die Wartezeit steht in einer Liste statt zu vergehen. Zwei echte Läufe in leeren Ordnern kommen dazu. Die Erwartung ist von Hand gerechnet und steht vor dem Lauf fest. Von den 5 Proben bauen 3 eine Störung ein (Ausnahme im Job, 0 Zeilen, Abbruch), 1 ist die Annahme-Probe und 1 startet <code>main</code> 2 Mal ohne Fehler im Job.</p>
+<div aria-label="5 Proben des Mini-Schedulers: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">absichtlicher Fehler</th>
+<th scope="col">erwartet (vor dem Lauf notiert)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">Annahme</th>
+<td data-label="absichtlicher Fehler">keiner, der Job liefert immer 4</td>
+<td data-label="erwartet (vor dem Lauf notiert)">Status ok, ok, ok; Zeilen 4, 4, 4; Pausen 5 und 5; 3 Protokollzeilen und 1 Kopfzeile; 0 Warnungen</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Ausnahme</th>
+<td data-label="absichtlicher Fehler">der Job wirft im 2. Lauf eine Ausnahme (<code>RuntimeError</code>), <code>main</code> fängt sie ab</td>
+<td data-label="erwartet (vor dem Lauf notiert)">Status ok, fehler, ok; Zeilen 4, 0, 4; Pausen 5 und 5; 3 Protokollzeilen und 1 Kopfzeile; 0 Warnungen</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">0 Zeilen</th>
+<td data-label="absichtlicher Fehler">der Job liefert immer 0</td>
+<td data-label="erwartet (vor dem Lauf notiert)">Status ok, ok, ok; Zeilen 0, 0, 0; Pausen 5 und 5; 3 Protokollzeilen und 1 Kopfzeile; 3 Warnungen</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">2 Aufrufe</th>
+<td data-label="absichtlicher Fehler"><code>main</code> läuft 2 Mal in dieselbe Protokolldatei</td>
+<td data-label="erwartet (vor dem Lauf notiert)"><code>lauf_id</code> 1, 2, 3, 1, 2, 3; Pausen 5, 5, 5, 5; 6 Protokollzeilen und 1 Kopfzeile; 0 Warnungen</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Abbruch</th>
+<td data-label="absichtlicher Fehler">der Job bricht im 2. Lauf mit <code>KeyboardInterrupt</code> ab (das Programm wird mitten im Lauf beendet, wie bei Strg+C), <code>main</code> fängt das nicht ab</td>
+<td data-label="erwartet (vor dem Lauf notiert)"><code>main</code> endet mit der Ausnahme; im Protokoll steht nur Lauf 1 (Status ok, 4 Zeilen), für Lauf 2 keine Zeile und kein Eintrag mit Status fehler; Pausen 5; 1 Kopfzeile</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-63"><p class="kklein">Notebook Zelle 63, Ausführung 23: Hilfsfunktionen für Läufe ohne Wartezeit</p><pre><code>import contextlib
+import csv
+import hashlib
+import importlib.util
+import io
+import subprocess
+import tempfile
+import time
+import types
+
+
+def lade_scheduler(name="scheduler_probe"):
+    """Lädt mini_scheduler.py als eigenes Modul. Beim Laden läuft nichts, main() startet nur, wenn man es aufruft."""
+    spec = importlib.util.spec_from_file_location(name, "mini_scheduler.py")
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+def lauf_ohne_wartezeit(job_ersatz, ordner, wiederholungen=1, modul=None, laeufe=3):
+    """main() mit ersetztem job und ersetzter Wartezeit. Gibt Protokollzeilen, Pausen, Konsole, Kopfzeilen und Dauer zurück."""
+    modul = modul or lade_scheduler()
+    pausen = []
+    modul.job = job_ersatz
+    modul.time = types.SimpleNamespace(sleep=pausen.append)
+    modul.PROTOKOLL = Path(ordner) / "probe_protokoll.csv"
+    modul.ANZAHL_LAEUFE = laeufe
+    konsole = io.StringIO()
+    t0 = time.perf_counter()
+    with contextlib.redirect_stdout(konsole):
+        for _ in range(wiederholungen):
+            modul.main()
+    dauer = time.perf_counter() - t0
+    zeilen, kopfzeilen = [], 0
+    if modul.PROTOKOLL.is_file():
+        with open(modul.PROTOKOLL, encoding="utf-8", newline="") as datei:
+            zeilen = list(csv.DictReader(datei))
+        kopfzeilen = modul.PROTOKOLL.read_text(encoding="utf-8").splitlines().count("lauf_id,start,ende,status,zeilen")
+    return {"zeilen": zeilen, "pausen": pausen, "konsole": konsole.getvalue().splitlines(), "kopfzeilen": kopfzeilen, "dauer": dauer}
+
+
+print("Hilfsfunktionen bereit")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 63">Hilfsfunktionen bereit</pre></div>
+<div class="notebook-zelle" id="zelle-76"><p class="kklein">Notebook Zelle 76, Ausführung 28: 5 Proben, darunter der Abbruch im 2. Lauf</p><pre><code>stand_vorher = hashlib.sha256(Path("mein_lauf_protokoll.csv").read_bytes()).hexdigest() if Path("mein_lauf_protokoll.csv").is_file() else None
+
+
+def job_ausnahme_im_2():
+    zaehler_job = {"n": 0}
+
+    def job():
+        zaehler_job["n"] += 1
+        if zaehler_job["n"] == 2:
+            raise RuntimeError("Ausnahme im 2. Lauf (absichtlich eingebaut)")
+        return 4
+    return job
+
+
+def beschreibe(m):
+    return (f"Status {', '.join(m['status'])}; Zeilen {', '.join(m['zeilen'])}; Pausen {', '.join(str(p) for p in m['pausen'])}; "
+            f"{m['protokollzeilen']} Protokollzeilen und {m['kopfzeilen']} Kopfzeile; {m['warnungen']} Warnungen")
+
+
+def messe_probe(job_ersatz, wiederholungen=1):
+    with tempfile.TemporaryDirectory(prefix="sched_probe_") as ordner:
+        r = lauf_ohne_wartezeit(job_ersatz, ordner, wiederholungen=wiederholungen)
+    return {"status": [z["status"] for z in r["zeilen"]], "zeilen": [z["zeilen"] for z in r["zeilen"]], "lauf_id": [z["lauf_id"] for z in r["zeilen"]],
+            "pausen": r["pausen"], "protokollzeilen": len(r["zeilen"]), "kopfzeilen": r["kopfzeilen"],
+            "warnungen": sum(1 for z in r["konsole"] if z.startswith("Warnung")), "dauer": r["dauer"]}
+
+
+def job_abbruch_im_2():
+    zaehler_job = {"n": 0}
+
+    def job():
+        zaehler_job["n"] += 1
+        if zaehler_job["n"] == 2:
+            raise KeyboardInterrupt  # wie Strg+C: ein Abbruch des Programms, keine gewöhnliche Ausnahme
+        return 4
+    return job
+
+
+def lauf_mit_abbruch(job_ersatz):
+    """Wie lauf_ohne_wartezeit, aber main darf mit der Ausnahme enden. Eigene Protokolldatei in einem vorübergehenden Ordner."""
+    with tempfile.TemporaryDirectory(prefix="sched_abbruch_") as ordner:
+        modul = lade_scheduler("scheduler_abbruch")
+        pausen = []
+        modul.job = job_ersatz
+        modul.time = types.SimpleNamespace(sleep=pausen.append)
+        modul.PROTOKOLL = Path(ordner) / "probe_protokoll.csv"
+        abgebrochen = False
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                modul.main()
+            except KeyboardInterrupt:
+                abgebrochen = True
+        with open(modul.PROTOKOLL, encoding="utf-8", newline="") as datei:
+            zeilen = list(csv.DictReader(datei))
+        kopfzeilen = modul.PROTOKOLL.read_text(encoding="utf-8").splitlines().count("lauf_id,start,ende,status,zeilen")
+    return {"abgebrochen": abgebrochen, "lauf_id": [z["lauf_id"] for z in zeilen], "status": [z["status"] for z in zeilen],
+            "zeilen": [z["zeilen"] for z in zeilen], "pausen": pausen, "kopfzeilen": kopfzeilen}
+
+
+# erwartet, vor dem Lauf notiert (Tabelle oben)
+ERWARTET4 = {
+    "Annahme": dict(status=["ok"] * 3, zeilen=["4"] * 3, pausen=[5, 5], protokollzeilen=3, kopfzeilen=1, warnungen=0),
+    "Ausnahme im 2. Lauf": dict(status=["ok", "fehler", "ok"], zeilen=["4", "0", "4"], pausen=[5, 5], protokollzeilen=3, kopfzeilen=1, warnungen=0),
+    "0 Zeilen": dict(status=["ok"] * 3, zeilen=["0"] * 3, pausen=[5, 5], protokollzeilen=3, kopfzeilen=1, warnungen=3),
+}
+ergebnis4, dauern = [], []
+for name, job_ersatz in [("Annahme", lambda: 4), ("Ausnahme im 2. Lauf", job_ausnahme_im_2()), ("0 Zeilen", lambda: 0)]:
+    m = messe_probe(job_ersatz)
+    dauern.append(m["dauer"])
+    gemessen4 = {k: m[k] for k in ERWARTET4[name]}
+    ergebnis4.append((name, beschreibe(ERWARTET4[name]), beschreibe(m), gemessen4 == ERWARTET4[name]))
+m2 = messe_probe(lambda: 4, wiederholungen=2)
+dauern.append(m2["dauer"])
+erwartet_2 = dict(lauf_id=["1", "2", "3", "1", "2", "3"], pausen=[5, 5, 5, 5], protokollzeilen=6, kopfzeilen=1, warnungen=0)
+ergebnis4.append(("2 Aufrufe", f"lauf_id {', '.join(erwartet_2['lauf_id'])}; Pausen 5, 5, 5, 5; 6 Protokollzeilen und 1 Kopfzeile; 0 Warnungen",
+                  f"lauf_id {', '.join(m2['lauf_id'])}; Pausen {', '.join(str(p) for p in m2['pausen'])}; {m2['protokollzeilen']} Protokollzeilen und {m2['kopfzeilen']} Kopfzeile; {m2['warnungen']} Warnungen",
+                  {k: m2[k] for k in erwartet_2} == erwartet_2))
+# Abbruch im 2. Lauf: erwartet, vor dem Lauf notiert (Tabelle oben)
+ERWARTET_ABBRUCH = dict(abgebrochen=True, lauf_id=["1"], status=["ok"], zeilen=["4"], pausen=[5], kopfzeilen=1)
+t_abbruch = time.perf_counter()
+ab = lauf_mit_abbruch(job_abbruch_im_2())
+dauern.append(time.perf_counter() - t_abbruch)
+
+
+def beschreibe_abbruch(m):
+    return (f"main endet mit der Ausnahme: {m['abgebrochen']}; Läufe im Protokoll {', '.join(m['lauf_id'])} (Status {', '.join(m['status'])}, Zeilen {', '.join(m['zeilen'])}); "
+            f"Einträge mit Status fehler: {m['status'].count('fehler')}; Pausen {', '.join(str(p) for p in m['pausen'])}; {m['kopfzeilen']} Kopfzeile")
+
+
+ergebnis4.append(("Abbruch im 2. Lauf", beschreibe_abbruch(dict(ERWARTET_ABBRUCH, status=["ok"])), beschreibe_abbruch(ab), {k: ab[k] for k in ERWARTET_ABBRUCH} == ERWARTET_ABBRUCH and "fehler" not in ab["status"]))
+print("| Probe | erwartet | eingetroffen | gleich |")
+for zeile in ergebnis4:
+    print("|", " | ".join(str(x) for x in zeile), "|")
+print("Alle", len(ergebnis4), "Proben des Mini-Schedulers: erwartet gleich eingetroffen:", all(z[-1] for z in ergebnis4), "| Dauer aller Proben zusammen:", f"{sum(dauern):.2f}".replace(".", ","), "Sekunden")
+m_abs = messe_probe(job_ausnahme_im_2())
+print("Nachweis wie in Zelle", 73, "für die Probe mit der Ausnahme: Protokollierte Läufe:", m_abs["protokollzeilen"], "| davon ok:", m_abs["status"].count("ok"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 76">| Probe | erwartet | eingetroffen | gleich |
+| Annahme | Status ok, ok, ok; Zeilen 4, 4, 4; Pausen 5, 5; 3 Protokollzeilen und 1 Kopfzeile; 0 Warnungen | Status ok, ok, ok; Zeilen 4, 4, 4; Pausen 5, 5; 3 Protokollzeilen und 1 Kopfzeile; 0 Warnungen | True |
+| Ausnahme im 2. Lauf | Status ok, fehler, ok; Zeilen 4, 0, 4; Pausen 5, 5; 3 Protokollzeilen und 1 Kopfzeile; 0 Warnungen | Status ok, fehler, ok; Zeilen 4, 0, 4; Pausen 5, 5; 3 Protokollzeilen und 1 Kopfzeile; 0 Warnungen | True |
+| 0 Zeilen | Status ok, ok, ok; Zeilen 0, 0, 0; Pausen 5, 5; 3 Protokollzeilen und 1 Kopfzeile; 3 Warnungen | Status ok, ok, ok; Zeilen 0, 0, 0; Pausen 5, 5; 3 Protokollzeilen und 1 Kopfzeile; 3 Warnungen | True |
+| 2 Aufrufe | lauf_id 1, 2, 3, 1, 2, 3; Pausen 5, 5, 5, 5; 6 Protokollzeilen und 1 Kopfzeile; 0 Warnungen | lauf_id 1, 2, 3, 1, 2, 3; Pausen 5, 5, 5, 5; 6 Protokollzeilen und 1 Kopfzeile; 0 Warnungen | True |
+| Abbruch im 2. Lauf | main endet mit der Ausnahme: True; Läufe im Protokoll 1 (Status ok, Zeilen 4); Einträge mit Status fehler: 0; Pausen 5; 1 Kopfzeile | main endet mit der Ausnahme: True; Läufe im Protokoll 1 (Status ok, Zeilen 4); Einträge mit Status fehler: 0; Pausen 5; 1 Kopfzeile | True |
+Alle 5 Proben des Mini-Schedulers: erwartet gleich eingetroffen: True | Dauer aller Proben zusammen: 0,01 Sekunden
+Nachweis wie in Zelle 73 für die Probe mit der Ausnahme: Protokollierte Läufe: 3 | davon ok: 2</pre></div>
+<div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 29: 2 echte Läufe in leeren Ordnern</p><pre><code>def echter_lauf():
+    """Startet mini_scheduler.py in einem eigenen Prozess in einem leeren Ordner, wie im Terminal. Rückgabe: Exitcode, Protokollzeilen."""
+    with tempfile.TemporaryDirectory(prefix="echter_lauf_") as ordner:
+        skript = Path("mini_scheduler.py").resolve()
+        lauf = subprocess.run([sys.executable, "-X", "utf8", str(skript)], cwd=ordner, capture_output=True, text=True, encoding="utf-8")
+        with open(Path(ordner) / "mein_lauf_protokoll.csv", encoding="utf-8", newline="") as datei:
+            return lauf.returncode, list(csv.DictReader(datei))
+
+
+def abstaende_sekunden(zeilen):
+    starts = [datetime.strptime(z["start"], "%Y-%m-%d %H:%M:%S") for z in zeilen]
+    return [int((b - a).total_seconds()) for a, b in zip(starts, starts[1:])]
+
+
+(code_1, lauf_1), (code_2, lauf_2) = echter_lauf(), echter_lauf()
+drei = lambda zeilen, feld: [z[feld] for z in zeilen]
+summe_1 = hashlib.sha256("\n".join(f"{a},{b},{c}" for a, b, c in zip(drei(lauf_1, "lauf_id"), drei(lauf_1, "status"), drei(lauf_1, "zeilen"))).encode("utf-8")).hexdigest()
+summe_2 = hashlib.sha256("\n".join(f"{a},{b},{c}" for a, b, c in zip(drei(lauf_2, "lauf_id"), drei(lauf_2, "status"), drei(lauf_2, "zeilen"))).encode("utf-8")).hexdigest()
+print("Exitcodes der 2 Läufe:", code_1, code_2, "| Protokollzeilen:", len(lauf_1), len(lauf_2))
+print("lauf_id gleich:", drei(lauf_1, "lauf_id") == drei(lauf_2, "lauf_id"), drei(lauf_1, "lauf_id"), "| status gleich:", drei(lauf_1, "status") == drei(lauf_2, "status"), drei(lauf_1, "status"), "| zeilen gleich:", drei(lauf_1, "zeilen") == drei(lauf_2, "zeilen"), drei(lauf_1, "zeilen"))
+print("Abstand der Starts in ganzen Sekunden: Lauf A", abstaende_sekunden(lauf_1), "| Lauf B", abstaende_sekunden(lauf_2), "| alle 6 oder 7:", all(a in (6, 7) for a in abstaende_sekunden(lauf_1) + abstaende_sekunden(lauf_2)))
+stand_nachher = hashlib.sha256(Path("mein_lauf_protokoll.csv").read_bytes()).hexdigest() if Path("mein_lauf_protokoll.csv").is_file() else None
+print("Die Datei mein_lauf_protokoll.csv aus dem echten Lauf ist nach den Proben und den 2 Läufen unverändert:", stand_vorher is not None and stand_vorher == stand_nachher)
+print("Prüfsumme über lauf_id, status und zeilen gleich:", summe_1 == summe_2)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 77">Exitcodes der 2 Läufe: 0 0 | Protokollzeilen: 3 3
+lauf_id gleich: True ['1', '2', '3'] | status gleich: True ['ok', 'ok', 'ok'] | zeilen gleich: True ['4', '4', '4']
+Abstand der Starts in ganzen Sekunden: Lauf A [6, 6] | Lauf B [6, 6] | alle 6 oder 7: True
+Die Datei mein_lauf_protokoll.csv aus dem echten Lauf ist nach den Proben und den 2 Läufen unverändert: True
+Prüfsumme über lauf_id, status und zeilen gleich: True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 78</span>
+<p>Beide Läufe, jeder in einem leeren Ordner, haben <code>lauf_id</code> 1, 2, 3, <code>status</code> ok und <code>zeilen</code> 4, und die Prüfsumme über genau diese 3 Spalten ist gleich. Der Abstand der Starts betrug in beiden Läufen 6 Sekunden, nicht 5: 5 Sekunden Pause plus 1 Sekunde Job. Die Uhrzeiten der Starts und Enden werden bewusst nicht verglichen (auch nicht in dieser Zelle), denn sie hängen von der Uhrzeit ab, zu der ein Lauf beginnt. Die Aussage gilt für diese 2 Läufe und für die 3 Spalten ohne Uhrzeit, der Abstand ist in ganzen Sekunden gemessen und kann in einem anderen Lauf auch 7 betragen. Dass jeder weitere Lauf dasselbe protokolliert, belegt das nicht.</p>
+</div>
+<figure><a href="../bilder/w03t03-abbruch.png"><img alt="Ausgeführte Notebook-Zellen 76 und 77 mit den Ausführungsnummern 28 und 29: die Tabelle der 5 Proben des Mini-Schedulers mit Annahme, Ausnahme im 2. Lauf, 0 Zeilen, 2 Aufrufen und dem Abbruch im 2. Lauf, bei dem im Protokoll nur Lauf 1 mit Status ok und 4 Zeilen steht und kein Eintrag fehler, danach 2 echte Läufe mit gleicher lauf_id, gleichem status, gleichen zeilen und gleicher Prüfsumme, Abstand der Starts 6 und 6 Sekunden" height="4038" src="../bilder/w03t03-abbruch.png" width="2694"/></a><figcaption>Ausgeführtes Notebook, Zellen 76 und 77 (im Bild In [28] und In [29]): 5 von 5 Proben, im Protokoll nach dem Abbruch nur Lauf 1.</figcaption></figure>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">Copilot, Runde 1</h2><p class="klede">Die Funktion main im Loop: 19 Aussagen aufgezählt, 18 gemessen.</p></div></div>
+<p>Der Copilot bekam nur die Funktion <code>main</code> des Gerüsts mit ihren offenen Stellen und eine kurze Beschreibung der Funktionen, die sie aufruft, nie Daten. Seine Antwort steht unten, wie sie kam. Der Code des Copilot läuft wörtlich in einem eigenen Modul, danach misst Zelle 68 die messbaren Aussagen der Antwort an Ersatz-Jobs.</p>
+<p>Der Copilot ist Claude, ein frischer Aufruf ohne Dateizugriff und ohne Werkzeuge (Modell <code>sonnet</code>, Aufruf <code>claude -p</code> mit abgeschalteten Werkzeugen und ohne gespeicherte Sitzung). Im Prompt standen die Funktion <code>main</code> des Gerüsts mit ihren offenen Stellen und eine kurze Beschreibung der Funktionen, die sie aufruft, nie Daten. Der Prompt wurde 1 Mal gesendet (Angabe zum Ablauf des Chats, außerhalb des Notebooks, keine gespeicherte Ausgabe). Die Antwort steht unten, so wie sie kam.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 65)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.
+Ich arbeite in Python 3.13 an einem kleinen Zeitplan-Skript (ein Job läuft mehrmals nacheinander, jeder Lauf schreibt eine Zeile ins Lauf-Protokoll). Unten steht die Funktion main aus meinem Gerüst. Weiter oben im Skript stehen: job() liefert die Zahl der geholten Bestellungen oder bricht mit einer Ausnahme ab, protokolliere(lauf_id, start, ende, status, zeilen) schreibt die Zeile ins Protokoll, PAUSE_SEKUNDEN und ANZAHL_LAEUFE sind ganze Zahlen, und time und datetime sind importiert.
+Fülle nur die TODOs aus, verändere sonst nichts.
+Kennzeichne Aussagen über deinen Code als Thesen und gib mir Prüfbefehle mit Erwartungswert.
+Gib mir die Funktion, mit einem kurzen Text davor (höchstens 6 Sätze).
+
+def main():
+    for lauf_id in range(1, ANZAHL_LAEUFE + 1):
+        start = datetime.now()
+        status, zeilen = "nicht gelaufen", 0
+        # TODO 3: job() aufrufen. Klappt es: status "ok" und zeilen = das Ergebnis von job().
+        #         Bricht job() ab: status "fehler". Stichwort: try und except.
+        ende = datetime.now()
+        protokolliere(lauf_id, start, ende, status, zeilen)
+        print(f"Lauf {lauf_id}: Start {start:%H:%M:%S}, Status {status}, {zeilen} Zeilen")
+        # TODO 4: Vor dem nächsten Lauf PAUSE_SEKUNDEN warten. Nach dem letzten Lauf nicht mehr.</span></pre></div>
+<div class="notiz antwort"><span class="ktag">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft</span>
+<p>Beide TODOs sind ausgefüllt, alles andere ist unverändert. <code>status</code> wird erst nach dem erfolgreichen <code>job()</code>-Aufruf auf "ok" gesetzt, damit ein Abbruch nie als Erfolg im Protokoll landet. Gefangen wird <code>Exception</code>, nicht alles, damit Strg+C den Lauf weiterhin beendet. Die Pause wird nur übersprungen, wenn es der letzte Lauf ist.</p>
+<pre><code class="language-python">def main():
+    for lauf_id in range(1, ANZAHL_LAEUFE + 1):
+        start = datetime.now()
+        status, zeilen = "nicht gelaufen", 0
+        try:
+            zeilen = job()
+            status = "ok"
+        except Exception:
+            status = "fehler"
+        ende = datetime.now()
+        protokolliere(lauf_id, start, ende, status, zeilen)
+        print(f"Lauf {lauf_id}: Start {start:%H:%M:%S}, Status {status}, {zeilen} Zeilen")
+        if lauf_id &lt; ANZAHL_LAEUFE:
+            time.sleep(PAUSE_SEKUNDEN)
+</code></pre>
+<p><strong>Thesen</strong> (von mir nicht ausgeführt, nur durch Lesen begründet):</p>
+<ol>
+<li><strong>These A:</strong> Bei Erfolg wird "ok" und der Rückgabewert von <code>job()</code> protokolliert.</li>
+<li><strong>These B:</strong> Bei einer Ausnahme wird "fehler" mit <code>zeilen = 0</code> protokolliert, und die Schleife läuft mit dem nächsten Lauf weiter.</li>
+<li><strong>These C:</strong> Bei n Läufen wird genau (n−1)-mal gewartet, nach dem letzten Lauf nicht.</li>
+<li><strong>These D:</strong> <code>zeilen</code> wird in jedem Durchlauf neu auf 0 gesetzt, ein früherer Erfolg färbt also nicht auf einen späteren Fehler ab.</li>
+</ol>
+<p><strong>Prüfung:</strong> Speichere das als <code>pruefe.py</code> neben dein Skript. Ich nehme an, dass dein Skript <code>zeitplan.py</code> heißt und seinen Aufruf von <code>main()</code> hinter <code>if __name__ == "__main__":</code> hat. Passe sonst den Importnamen an.</p>
+<pre><code class="language-python">import zeitplan as z
+from unittest.mock import patch
+
+def lauf(job_mock, n):
+    with patch.object(z, "job", job_mock), \
+         patch.object(z, "protokolliere") as p, \
+         patch.object(z.time, "sleep") as s, \
+         patch.object(z, "ANZAHL_LAEUFE", n), \
+         patch.object(z, "PAUSE_SEKUNDEN", 5):
+        z.main()
+    return [c.args[3:] for c in p.call_args_list], s.call_args_list
+
+print(lauf(lambda: 7, 3))
+print(lauf(lambda: 1/0, 3))
+print(lauf(__import__("unittest.mock").mock.Mock(side_effect=[4, RuntimeError("x"), 9]), 3))
+print(lauf(lambda: 7, 1))
+</code></pre>
+<p>Starte sie mit <code>python -I pruefe.py</code> (im Ordner mit beiden Dateien, ggf. ohne <code>-I</code>, da <code>zeitplan</code> aus dem aktuellen Ordner importiert wird).</p>
+<p><strong>Erwartete Ausgabe:</strong></p>
+
+<p>Außerdem erscheinen drei bzw. eine <code>Lauf …</code>-Zeile pro Durchgang von <code>print</code> in der Konsole, das gehört dazu.</p>
+<div aria-label="Tabelle in der Antwort des Copilot, Runde Runde 1" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Aufruf</th>
+<th scope="col">Protokoll-Einträge</th>
+<th scope="col">Aufrufe von <code>sleep</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Aufruf" scope="row">1 (Erfolg, These A, C)</th>
+<td data-label="Protokoll-Einträge"><code>[('ok', 7), ('ok', 7), ('ok', 7)]</code></td>
+<td data-label="Aufrufe von sleep"><code>[call(5), call(5)]</code></td>
+</tr>
+<tr>
+<th data-label="Aufruf" scope="row">2 (Fehler, These B, C)</th>
+<td data-label="Protokoll-Einträge"><code>[('fehler', 0), ('fehler', 0), ('fehler', 0)]</code></td>
+<td data-label="Aufrufe von sleep"><code>[call(5), call(5)]</code></td>
+</tr>
+<tr>
+<th data-label="Aufruf" scope="row">3 (gemischt, These D)</th>
+<td data-label="Protokoll-Einträge"><code>[('ok', 4), ('fehler', 0), ('ok', 9)]</code></td>
+<td data-label="Aufrufe von sleep"><code>[call(5), call(5)]</code></td>
+</tr>
+<tr>
+<th data-label="Aufruf" scope="row">4 (ein Lauf, These C)</th>
+<td data-label="Protokoll-Einträge"><code>[('ok', 7)]</code></td>
+<td data-label="Aufrufe von sleep"><code>[]</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Prüfung der Antwort.</strong> Der Code des Copilot läuft hier wörtlich in einem eigenen Modul <code>zeitplan</code> (so nennt er das Skript in seinem Prüfcode), das aus unserer Datei <code>mini_scheduler.py</code> geladen wird und nur die Funktion <code>main</code> des Copilot bekommt. Sein Prüfcode läuft unverändert. Danach misst die Zelle jede Aussage der Antwort, soweit sie messbar ist, mit <code>job</code>-Ersatz und Wartezeit als Liste (Hilfsfunktionen aus Zelle 63).</p>
+<div class="notebook-zelle" id="zelle-68"><p class="kklein">Notebook Zelle 68, Ausführung 24: Jede Aussage der Antwort messen</p><pre><code>import ast
+import difflib
+import json
+import re
+import sys
+
+nb_datei = json.loads(Path("Woche3_Tag3.ipynb").read_text(encoding="utf-8"))
+texte = ["".join(c["source"]) for c in nb_datei["cells"] if c["cell_type"] == "markdown"]
+antwort_text = next(t for t in texte if t.startswith("**Vorschlag des Copilot"))
+prompt_text = re.search(r"```text\n(.*?)\n```", next(t for t in texte if t.startswith("*Prompt an den Copilot")), re.S).group(1)
+main_geruest = prompt_text[prompt_text.index("def main():"):]
+copilot_main, pruefe_code = re.findall(r"```python\n(.*?)\n```", antwort_text, re.S)
+print("Code des Copilot gelesen: main", len(copilot_main.splitlines()), "Zeilen, Prüfcode", len(pruefe_code.splitlines()), "Zeilen")
+
+# 1. sein Prüfcode, unverändert, gegen unsere Datei mit SEINER Funktion main
+modul_zeitplan = lade_scheduler("zeitplan")
+exec(copilot_main, modul_zeitplan.__dict__)
+sys.modules["zeitplan"] = modul_zeitplan
+ausgabe = io.StringIO()
+try:
+    with contextlib.redirect_stdout(ausgabe):
+        exec(pruefe_code, {"__name__": "pruefe"})
+    test_ergebnis = "ohne Fehler durchgelaufen"
+except Exception as fehler:
+    test_ergebnis = f"{type(fehler).__name__}: {fehler}"
+finally:
+    del sys.modules["zeitplan"]
+ausgabe_zeilen = ausgabe.getvalue().splitlines()
+ergebnis_zeilen = [z for z in ausgabe_zeilen if z.startswith("([")]
+lauf_zeilen_je_aufruf, zaehler = [], 0
+for z in ausgabe_zeilen:
+    if z.startswith("Lauf "):
+        zaehler += 1
+    elif z.startswith("(["):
+        lauf_zeilen_je_aufruf.append(zaehler)
+        zaehler = 0
+tabelle = re.findall(r"^\| \d \(.*?\) \| `(.*?)` \| `(.*?)` \|$", antwort_text, re.M)
+print("Sein Prüfcode ist", test_ergebnis, "| Ergebniszeilen:", len(ergebnis_zeilen), "| Zeilen seiner Tabelle:", len(tabelle))
+
+# 2. Messungen mit unserer Hilfe, in einem eigenen Modul mit seiner Funktion main
+modul_cop = lade_scheduler("copilot_probe")
+exec(copilot_main, modul_cop.__dict__)
+
+
+def laeuft(job_ersatz, **optionen):
+    with tempfile.TemporaryDirectory(prefix="cop_probe_") as ordner:
+        return lauf_ohne_wartezeit(job_ersatz, ordner, modul=modul_cop, **optionen)
+
+
+def job_fest(wert):
+    return lambda: wert
+
+
+def job_wirft(art):
+    def job():
+        raise art("absichtlicher Abbruch")
+    return job
+
+
+def job_folge(folge):
+    zaehler_job = {"n": 0}
+
+    def job():
+        wert = folge[zaehler_job["n"]]
+        zaehler_job["n"] += 1
+        if isinstance(wert, Exception):
+            raise wert
+        return wert
+    return job
+
+
+baum = ast.parse(copilot_main)
+a_zeilen, b_zeilen = main_geruest.splitlines(), copilot_main.splitlines()
+ops = [op for op in difflib.SequenceMatcher(None, a_zeilen, b_zeilen).get_opcodes() if op[0] != "equal"]
+entfernt = [z for op in ops for z in a_zeilen[op[1]:op[2]]]
+hinzu = [z for op in ops for z in b_zeilen[op[3]:op[4]]]
+nur_kommentare_entfernt = all(z.strip().startswith("#") for z in entfernt)
+rest_gleich = all(z in b_zeilen for z in a_zeilen if not z.strip().startswith("#"))
+status_erfolg = laeuft(job_fest(7))
+status_abbruch = {art.__name__: [z["status"] for z in laeuft(job_wirft(art))["zeilen"]] for art in (ZeroDivisionError, RuntimeError, ValueError)}
+laeufe_n = {n: laeuft(job_fest(7), laeufe=n)["pausen"] for n in (1, 2, 3, 4)}
+dauerfehler = laeuft(job_wirft(RuntimeError))
+folge = laeuft(job_folge([4, RuntimeError("x"), 9]))
+try:
+    laeuft(job_wirft(KeyboardInterrupt))
+    strg_c = False
+except KeyboardInterrupt:
+    strg_c = True
+try_knoten = [n for n in ast.walk(baum) if isinstance(n, ast.Try)]
+reihenfolge_ok = bool(try_knoten) and ast.unparse(try_knoten[0].body[0]) == "zeilen = job()" and ast.unparse(try_knoten[0].body[1]) == "status = 'ok'"
+fangen = [h.type.id if isinstance(h.type, ast.Name) else None for n in try_knoten for h in n.handlers]
+schutz = ast.parse(Path("mini_scheduler.py").read_text(encoding="utf-8")).body[-1]
+hat_pause = any(isinstance(n, ast.Call) and ast.unparse(n.func) == "time.sleep" for n in ast.walk(baum))
+
+messungen = []
+
+
+def messe(kennung, stelle, aussage, ergebnis, beleg):
+    messungen.append((kennung, stelle, aussage, ergebnis, beleg))
+
+
+messe("A01", "Vortext Satz 1", "Beide offenen Stellen sind ausgefüllt (try mit except und eine Pause mit time.sleep)", bool(try_knoten) and hat_pause, f"try-Blöcke {len(try_knoten)}, Aufruf time.sleep vorhanden: {hat_pause}")
+messe("A02", "Vortext Satz 1", "Alles andere ist unverändert", nur_kommentare_entfernt and rest_gleich, f"gegenüber dem Gerüst entfallen {len(entfernt)} Zeilen (alle Kommentare: {nur_kommentare_entfernt}), {len(hinzu)} Zeilen kommen hinzu, jede Codezeile des Gerüsts steht noch da: {rest_gleich}")
+messe("A03", "Vortext Satz 2", "status wird erst nach dem erfolgreichen job()-Aufruf auf ok gesetzt", reihenfolge_ok, "im try-Block steht zeilen = job() vor status = 'ok'")
+messe("A04", "Vortext Satz 2", "Ein Abbruch landet nie als Erfolg im Protokoll (gemessen mit 3 Arten von Abbruch)", all(s == ["fehler"] * 3 for s in status_abbruch.values()), f"Status je Abbruch: {status_abbruch}")
+messe("A05", "Vortext Satz 3", "Gefangen wird Exception, nicht alles", fangen == ["Exception"], f"gefangene Typen: {fangen}")
+messe("A06", "Vortext Satz 3", "Strg+C beendet den Lauf weiterhin (KeyboardInterrupt wird nicht gefangen)", strg_c, f"KeyboardInterrupt aus job kam bei main an: {strg_c}")
+messe("A07", "Vortext Satz 4", "Die Pause wird nur übersprungen, wenn es der letzte Lauf ist", all(p == [5] * (n - 1) for n, p in laeufe_n.items()), f"Pausen bei 1 bis 4 Läufen: {laeufe_n}")
+messe("A08", "These A", "Bei Erfolg wird ok und der Rückgabewert von job() protokolliert", [(z["status"], z["zeilen"]) for z in status_erfolg["zeilen"]] == [("ok", "7")] * 3, f"Protokoll: {[(z['status'], z['zeilen']) for z in status_erfolg['zeilen']]}")
+messe("A09", "These B", "Bei einer Ausnahme steht fehler mit 0 Zeilen im Protokoll, und die Schleife läuft weiter", [(z["status"], z["zeilen"]) for z in dauerfehler["zeilen"]] == [("fehler", "0")] * 3, f"Protokoll: {[(z['status'], z['zeilen']) for z in dauerfehler['zeilen']]}")
+messe("A10", "These C", "Bei n Läufen wird genau (n-1)-mal gewartet, nach dem letzten nicht", all(len(p) == n - 1 for n, p in laeufe_n.items()), f"Zahl der Pausen bei n = 1 bis 4: {[len(p) for p in laeufe_n.values()]} (dieselbe Messung wie A07)")
+messe("A11", "These D", "zeilen wird in jedem Durchlauf neu auf 0 gesetzt, ein früherer Erfolg färbt nicht ab", [(z["status"], z["zeilen"]) for z in folge["zeilen"]] == [("ok", "4"), ("fehler", "0"), ("ok", "9")], f"Protokoll: {[(z['status'], z['zeilen']) for z in folge['zeilen']]}")
+for nr, (kennung, (p_erwartet, s_erwartet)) in enumerate(zip(["A12", "A13", "A14", "A15"], tabelle), 1):
+    soll_zeile = f"({p_erwartet}, {s_erwartet})"
+    ist_zeile = ergebnis_zeilen[nr - 1] if nr &lt;= len(ergebnis_zeilen) else "keine Zeile"
+    messe(kennung, f"Tabelle Zeile {nr}", "Die erwartete Ausgabe des Prüfcodes stimmt (Protokoll-Einträge und Aufrufe von sleep)", soll_zeile == ist_zeile, f"erwartet {soll_zeile}, eingetroffen {ist_zeile}")
+messe("A16", "Absatz Prüfung", "Der Aufruf von main steht hinter if __name__ == \"__main__\" (der Name zeitplan.py war seine Annahme, die Datei heißt mini_scheduler.py)", isinstance(schutz, ast.If) and "__main__" in ast.unparse(schutz.test) and ast.unparse(schutz.body[0]) == "main()", f"letzte Anweisung der Datei: {ast.unparse(schutz.test)}")
+with tempfile.TemporaryDirectory(prefix="cop_aufruf_") as ordner:
+    (Path(ordner) / "zeitplan.py").write_text(Path("mini_scheduler.py").read_text(encoding="utf-8"), encoding="utf-8")
+    (Path(ordner) / "pruefe.py").write_text(pruefe_code, encoding="utf-8")
+    mit_i = subprocess.run([sys.executable, "-X", "utf8", "-I", "pruefe.py"], cwd=ordner, capture_output=True, text=True, encoding="utf-8")
+    ohne_i = subprocess.run([sys.executable, "-X", "utf8", "pruefe.py"], cwd=ordner, capture_output=True, text=True, encoding="utf-8")
+messe("A17", "Absatz Aufruf", "python -I pruefe.py findet zeitplan nicht, ohne -I läuft es", mit_i.returncode != 0 and ohne_i.returncode == 0, f"Exitcode mit -I: {mit_i.returncode}, ohne -I: {ohne_i.returncode}")
+messe("A18", "letzter Satz", "Pro Durchgang erscheinen 3 beziehungsweise 1 Zeilen Lauf in der Konsole", lauf_zeilen_je_aufruf == [3, 3, 3, 1], f"Zeilen je Aufruf: {lauf_zeilen_je_aufruf}")
+messe("A19", "Überschrift Thesen", "von mir nicht ausgeführt, nur durch Lesen begründet", None, "nicht gemessen: Aussage über das eigene Vorgehen des Copilot, es gibt kein Messverfahren")
+
+for kennung, stelle, aussage, ergebnis, beleg in messungen:
+    zeichen = "nicht gemessen" if ergebnis is None else ("stimmt" if ergebnis else "stimmt nicht")
+    print(f"{kennung} | {stelle} | {zeichen} | {aussage} | {beleg}")
+gemessen = [m for m in messungen if m[3] is not None]
+print()
+print(f"Aufgezählt: {len(messungen)} Aussagen, gemessen: {len(gemessen)}, davon stimmen {sum(1 for m in gemessen if m[3])}, stimmen nicht {sum(1 for m in gemessen if not m[3])}, nicht gemessen: {len(messungen) - len(gemessen)}")
+
+# Unterschied zwischen seiner Funktion main und der main in mini_scheduler.py
+eigene_quelle = Path("mini_scheduler.py").read_text(encoding="utf-8")
+eigene_main = eigene_quelle[eigene_quelle.index("def main():"):eigene_quelle.index("if __name__")].rstrip()
+unterschied = [z for z in difflib.ndiff(copilot_main.splitlines(), eigene_main.splitlines()) if z[:1] in "+-"]
+print()
+print("Unterschied zwischen seiner main (-) und der main in mini_scheduler.py (+):", len(unterschied), "Zeilen")
+for z in unterschied:
+    print("  ", z)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">Code des Copilot gelesen: main 14 Zeilen, Prüfcode 16 Zeilen
+Sein Prüfcode ist ohne Fehler durchgelaufen | Ergebniszeilen: 4 | Zeilen seiner Tabelle: 4
+A01 | Vortext Satz 1 | stimmt | Beide offenen Stellen sind ausgefüllt (try mit except und eine Pause mit time.sleep) | try-Blöcke 1, Aufruf time.sleep vorhanden: True
+A02 | Vortext Satz 1 | stimmt | Alles andere ist unverändert | gegenüber dem Gerüst entfallen 3 Zeilen (alle Kommentare: True), 7 Zeilen kommen hinzu, jede Codezeile des Gerüsts steht noch da: True
+A03 | Vortext Satz 2 | stimmt | status wird erst nach dem erfolgreichen job()-Aufruf auf ok gesetzt | im try-Block steht zeilen = job() vor status = 'ok'
+A04 | Vortext Satz 2 | stimmt | Ein Abbruch landet nie als Erfolg im Protokoll (gemessen mit 3 Arten von Abbruch) | Status je Abbruch: {'ZeroDivisionError': ['fehler', 'fehler', 'fehler'], 'RuntimeError': ['fehler', 'fehler', 'fehler'], 'ValueError': ['fehler', 'fehler', 'fehler']}
+A05 | Vortext Satz 3 | stimmt | Gefangen wird Exception, nicht alles | gefangene Typen: ['Exception']
+A06 | Vortext Satz 3 | stimmt | Strg+C beendet den Lauf weiterhin (KeyboardInterrupt wird nicht gefangen) | KeyboardInterrupt aus job kam bei main an: True
+A07 | Vortext Satz 4 | stimmt | Die Pause wird nur übersprungen, wenn es der letzte Lauf ist | Pausen bei 1 bis 4 Läufen: {1: [], 2: [5], 3: [5, 5], 4: [5, 5, 5]}
+A08 | These A | stimmt | Bei Erfolg wird ok und der Rückgabewert von job() protokolliert | Protokoll: [('ok', '7'), ('ok', '7'), ('ok', '7')]
+A09 | These B | stimmt | Bei einer Ausnahme steht fehler mit 0 Zeilen im Protokoll, und die Schleife läuft weiter | Protokoll: [('fehler', '0'), ('fehler', '0'), ('fehler', '0')]
+A10 | These C | stimmt | Bei n Läufen wird genau (n-1)-mal gewartet, nach dem letzten nicht | Zahl der Pausen bei n = 1 bis 4: [0, 1, 2, 3] (dieselbe Messung wie A07)
+A11 | These D | stimmt | zeilen wird in jedem Durchlauf neu auf 0 gesetzt, ein früherer Erfolg färbt nicht ab | Protokoll: [('ok', '4'), ('fehler', '0'), ('ok', '9')]
+A12 | Tabelle Zeile 1 | stimmt | Die erwartete Ausgabe des Prüfcodes stimmt (Protokoll-Einträge und Aufrufe von sleep) | erwartet ([('ok', 7), ('ok', 7), ('ok', 7)], [call(5), call(5)]), eingetroffen ([('ok', 7), ('ok', 7), ('ok', 7)], [call(5), call(5)])
+A13 | Tabelle Zeile 2 | stimmt | Die erwartete Ausgabe des Prüfcodes stimmt (Protokoll-Einträge und Aufrufe von sleep) | erwartet ([('fehler', 0), ('fehler', 0), ('fehler', 0)], [call(5), call(5)]), eingetroffen ([('fehler', 0), ('fehler', 0), ('fehler', 0)], [call(5), call(5)])
+A14 | Tabelle Zeile 3 | stimmt | Die erwartete Ausgabe des Prüfcodes stimmt (Protokoll-Einträge und Aufrufe von sleep) | erwartet ([('ok', 4), ('fehler', 0), ('ok', 9)], [call(5), call(5)]), eingetroffen ([('ok', 4), ('fehler', 0), ('ok', 9)], [call(5), call(5)])
+A15 | Tabelle Zeile 4 | stimmt | Die erwartete Ausgabe des Prüfcodes stimmt (Protokoll-Einträge und Aufrufe von sleep) | erwartet ([('ok', 7)], []), eingetroffen ([('ok', 7)], [])
+A16 | Absatz Prüfung | stimmt | Der Aufruf von main steht hinter if __name__ == "__main__" (der Name zeitplan.py war seine Annahme, die Datei heißt mini_scheduler.py) | letzte Anweisung der Datei: __name__ == '__main__'
+A17 | Absatz Aufruf | stimmt | python -I pruefe.py findet zeitplan nicht, ohne -I läuft es | Exitcode mit -I: 1, ohne -I: 0
+A18 | letzter Satz | stimmt | Pro Durchgang erscheinen 3 beziehungsweise 1 Zeilen Lauf in der Konsole | Zeilen je Aufruf: [3, 3, 3, 1]
+A19 | Überschrift Thesen | nicht gemessen | von mir nicht ausgeführt, nur durch Lesen begründet | nicht gemessen: Aussage über das eigene Vorgehen des Copilot, es gibt kein Messverfahren
+
+Aufgezählt: 19 Aussagen, gemessen: 18, davon stimmen 18, stimmen nicht 0, nicht gemessen: 1
+
+Unterschied zwischen seiner main (-) und der main in mini_scheduler.py (+): 5 Zeilen
+   +         # Erledigt 3: job() aufrufen. Klappt es: status "ok" und zeilen = das Ergebnis von job().
+   +         #         Bricht job() ab: status "fehler". Stichwort: try und except.
+   +         if status == "ok" and zeilen == 0:
+   +             print(f"Warnung: Lauf {lauf_id} meldet ok, hat aber 0 Zeilen geliefert.")
+   +         # Erledigt 4: Vor dem nächsten Lauf PAUSE_SEKUNDEN warten. Nach dem letzten Lauf nicht mehr.</pre></div>
+<div class="notebook-zelle" id="zelle-69"><p class="kklein">Notebook Zelle 69, Ausführung 25: Gegenzählung: der Aufbau der Antwort</p><pre><code># Gegenzählung: ein 2. Durchgang, der die Antwort nach ihrem Aufbau zählt (nicht nach der Tabelle oben)
+vortext = antwort_text.split("```python")[0]
+saetze_vortext = [s for s in re.split(r"(?&lt;=[.!?])\s+(?=[A-ZÄÖÜ`])", vortext.strip()) if s.strip()]
+thesen_zahl = len(re.findall(r"^\d\. \*\*These [A-D]:\*\*", antwort_text, re.M))
+ueberschrift_thesen = len(re.findall(r"^\*\*Thesen\*\*", antwort_text, re.M))
+tabellenzeilen = len(re.findall(r"^\| \d \(", antwort_text, re.M))
+saetze_nach_code = sum(antwort_text.count(satz) == 1 for satz in ("Ich nehme an", "Starte sie mit", "Außerdem erscheinen"))
+einheiten = len(saetze_vortext) + thesen_zahl + ueberschrift_thesen + tabellenzeilen + saetze_nach_code
+print("Sätze im Text vor dem Code:", len(saetze_vortext), "| Thesen:", thesen_zahl, "| Überschrift der Thesen:", ueberschrift_thesen, "| Tabellenzeilen:", tabellenzeilen, "| Sätze nach dem Code:", saetze_nach_code)
+print("Einheiten der Antwort:", einheiten)
+print("Die Sätze 1, 2 und 3 des Textes vor dem Code enthalten je 2 Aussagen und zählen als 1 Einheit, das sind 3 mehr.")
+print("Erwartet:", einheiten, "+ 3 =", einheiten + 3, "Aussagen | tatsächlich aufgezählt:", len(messungen), "| gleich:", einheiten + 3 == len(messungen))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 69">Sätze im Text vor dem Code: 4 | Thesen: 4 | Überschrift der Thesen: 1 | Tabellenzeilen: 4 | Sätze nach dem Code: 3
+Einheiten der Antwort: 16
+Die Sätze 1, 2 und 3 des Textes vor dem Code enthalten je 2 Aussagen und zählen als 1 Einheit, das sind 3 mehr.
+Erwartet: 16 + 3 = 19 Aussagen | tatsächlich aufgezählt: 19 | gleich: True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 70</span>
+<p>Der Copilot lieferte eine lauffähige Funktion <code>main</code>, und sein Prüfcode lief unverändert ohne Fehler durch (Zelle 68). Von den 19 aufgezählten Aussagen seiner Antwort sind 18 gemessen, und alle 18 stimmen: Die Funktion fängt <code>Exception</code> und nicht alles (Strg+C kommt durch), schreibt bei den 3 gemessenen Arten von Abbruch den Status <code>fehler</code> (mit 0 Zeilen gemessen bei <code>RuntimeError</code>), wartet bei n Läufen genau n minus 1 Mal (gemessen für n = 1 bis 4) und setzt <code>zeilen</code> in jedem Durchlauf neu. Seine erwartete Ausgabe stimmt in allen 4 Zeilen, und die Zeilen <code>Lauf</code> in der Konsole kommen wie von ihm genannt (3, 3, 3 und 1). Den Dateinamen <code>zeitplan.py</code> hatte er nur angenommen, die Datei heißt <code>mini_scheduler.py</code>. 1 Aussage ist nicht gemessen, weil sie sein eigenes Vorgehen beschreibt (er habe nichts ausgeführt). Die Gegenzählung in Zelle 69 zählt den Aufbau der Antwort und kommt auf dieselben 19 Aussagen, das ist eine Lesung und keine Messung. Gemessen sind diese Aussagen an diesen Ersatz-Jobs, andere Fehlerarten sind nicht geprüft. Die Funktion in Zelle 60 ist nach den Schritten der Aufgabe geschrieben, nachdem die Antwort vorlag: Ihre <code>main</code> stimmt im Aufbau mit dem Vorschlag überein (try mit <code>except Exception</code>, Pause nur vor einem weiteren Lauf) und unterscheidet sich nach der Ausgabe von Zelle 68 nur durch die Kommentare und die Warnung bei ok und 0 Zeilen. Die Funktion <code>protokolliere</code> (offene Stellen 1 und 2) stammt nicht vom Copilot, ihm wurde nur <code>main</code> gegeben.</p>
+</div>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Teil 5: Reflexion</h2><p class="klede">Welche Fallen das eigene Skript hat.</p></div></div>
+<p>Das eigene Skript wird gegen die 4 Fallen geprüft. Die Zahlen und Befunde der Tabelle stehen in den Zellen, auf die sie verweisen.</p>
+<div class="notebook-zelle" id="zelle-79"><p class="kklein">Notebook Zelle 79, Ausführung 30: Messungen zu den Fallen am eigenen Protokoll</p><pre><code># Ergänzung: Messungen zu den Fallen für die Tabelle unten, am eigenen Protokoll aus Zelle 73
+print("Überlappungen im eigenen Protokoll:", finde_ueberlappung(mein), "| stille Läufe:", finde_stillen_lauf(mein))
+print("Abstand der Uhr des Rechners zu UTC in diesem Lauf:", f"{datetime.now().astimezone().utcoffset().total_seconds() / 3600:+.0f}", "Stunden | Startzeit im Protokoll trägt eine Zeitzone:", mein["start"].dt.tz is not None)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 79">Überlappungen im eigenen Protokoll: [] | stille Läufe: []
+Abstand der Uhr des Rechners zu UTC in diesem Lauf: +1 Stunden | Startzeit im Protokoll trägt eine Zeitzone: False</pre></div>
+<div aria-label="Die 4 Fallen am eigenen Mini-Scheduler" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Falle</th>
+<th scope="col">Hat mein Mini-Scheduler sie?</th>
+<th scope="col">Woran ich das sehe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Falle" scope="row">Zeitzone</th>
+<td data-label="Hat mein Mini-Scheduler sie?">ja, in einer Form: Die Zeiten im Protokoll tragen keine Zeitzone</td>
+<td data-label="Woran ich das sehe">Zelle 79: <code>start</code> hat keine Zeitzone, der Rechner liegt in diesem Lauf bei UTC+1. Welche Zeit in der Datei steht, sagt die Datei nicht. In Colab wäre es UTC (so steht es oben, hier nicht gemessen).</td>
+</tr>
+<tr>
+<th data-label="Falle" scope="row">Überlappung</th>
+<td data-label="Hat mein Mini-Scheduler sie?">nein, in diesem Lauf</td>
+<td data-label="Woran ich das sehe">Zelle 79: 0 Überlappungen in den 3 Läufen. Die Schleife startet den nächsten Lauf erst nach dem Ende des vorigen (aus dem Code gelesen). 2 gleichzeitig gestartete Skripte sind nicht gemessen.</td>
+</tr>
+<tr>
+<th data-label="Falle" scope="row">Verpasste Läufe</th>
+<td data-label="Hat mein Mini-Scheduler sie?">ja</td>
+<td data-label="Woran ich das sehe">Zelle 76: Ruft man <code>main</code> ein 2. Mal auf, zählt <code>lauf_id</code> wieder bei 1. Das Skript kennt keinen früheren Lauf und holt nichts nach. Wird das Programm im 2. Lauf abgebrochen (Probe mit <code>KeyboardInterrupt</code>, gleiche Zelle), steht für diesen Lauf keine Zeile im Protokoll. Ob das Schließen des Notebooks während des Laufs dasselbe bewirkt, ist nicht ausprobiert.</td>
+</tr>
+<tr>
+<th data-label="Falle" scope="row">Stiller Ausfall</th>
+<td data-label="Hat mein Mini-Scheduler sie?">teilweise</td>
+<td data-label="Woran ich das sehe">Zelle 76: Ein Fehler (Ausnahme) im Job steht als <code>fehler</code> im Protokoll. Wird das Programm mitten im Lauf abgebrochen (Probe mit <code>KeyboardInterrupt</code>, gleiche Zelle), steht für diesen Lauf nichts im Protokoll, kein <code>fehler</code> und kein anderer Status, und wer nur das Protokoll liest, findet keinen Hinweis auf den Abbruch (gemessen ist, was im Protokoll steht, nicht, ob es jemand bemerkt). Das harte Beenden des Prozesses (Windows) wurde außerhalb des Notebooks mit demselben Ergebnis gemessen: In 3 von 3 Versuchen stand im Protokoll nur Lauf 1, nicht in diesem Notebook belegt. Ok mit 0 Zeilen erzeugt 3 Warnungen, die nur auf der Konsole stehen (aus dem Code gelesen: <code>print</code>), wer das Skript nicht selbst beobachtet, sieht sie nicht.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Reflexion</h3>
+<blockquote>Überrascht hat mich, dass mein Mini-Scheduler bei nur rund 13 Sekunden Laufzeit schon 2 der 4 Fallen hat: In seinen Zeiten steht keine Zeitzone, und verpasste Läufe holt er nicht nach. Außerdem startet er alle 6 statt alle 5 Sekunden, weil die Laufzeit des Jobs zur Pause dazukommt. Am meisten mitgenommen habe ich aus dem Test mit 0 Zeilen, denn im Protokoll stand trotzdem ok, gelaufen heißt also noch lange nicht gelungen.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 81, 3 Sätze.</p>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Zusatz: Euer Code zum Durchklicken</h2><p class="klede">Eine Seite zum Skript, selbst geprüft.</p></div></div>
+<p>Dieser Teil ist freiwillig. Eine KI baut aus dem Code von <code>mini_scheduler.py</code> eine einzige HTML-Seite, auf der man den Lauf Schritt für Schritt durchklickt. In den Chat ging nur der Code, keine Daten, keine Datei, keine Adresse. Die Seite <a href="../assets/durchklick/mini-scheduler-durchklicken.html"><code>mini-scheduler-durchklicken.html</code></a> läuft ohne Server und ohne Internet und lässt sich hier direkt öffnen (als Kopie der Datei im Tagesordner, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t03/Aufgaben/Woche_3/Tag_03/mini-scheduler-durchklicken.html">Quelltext auf GitHub</a>). Sie hat 34 Schritte und ist nicht unverändert übernommen: Der Text ist von Gedankenstrichen und Zahlwörtern befreit, 1 Sprechblase und die Anzeige der Endzeit sind berichtigt.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Durchklick-Seite, wörtlich, mit dem Code des Skripts am Ende (Notebook Zelle 83)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Durchklick-Seite"><span class="frage">Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.
+Ich lerne gerade Python und programmiere sonst nicht. Unten steht mein Skript mini_scheduler.py, das einen Job nach Zeitplan startet und jeden Lauf in ein Protokoll schreibt.
+Baue mir daraus eine einzige HTML-Datei, auf der man den Code Schritt für Schritt durchklickt, für Menschen, die nicht programmieren:
+- links der Code, die gerade laufende Zeile hervorgehoben
+- rechts ein einfaches Ablaufdiagramm, der aktive Kasten leuchtet
+- dazu eine Sprechblase mit ein bis zwei einfachen Sätzen: Was passiert hier, und warum?
+- Knöpfe „Zurück“ und „Weiter“, die Pfeiltasten gehen auch
+Spiel einen Vormittag durch: Wann startet der Job, was passiert bei jedem Lauf, und welche Zeile landet im Lauf-Protokoll? Zeig eine Uhr mit, die vorläuft.
+Zeigst du Daten, dann nur erfundene Beispielwerte.
+Alles in einer Datei, ohne Server. Schreib auf Deutsch, ohne Fachwörter, oder erkläre jedes Fachwort in einem halben Satz.
+Hier ist der Code:
+"""Mini-Scheduler für den Frühdienst.
+
+Startet einen kleinen Job mehrmals hintereinander, mit einer Pause dazwischen,
+und schreibt für jeden Lauf eine Zeile ins Lauf-Protokoll.
+Start im Notebook:  %run mini_scheduler.py      Im Terminal:  python mini_scheduler.py
+"""
+import time
+from datetime import datetime
+from pathlib import Path
+
+PROTOKOLL = Path("mein_lauf_protokoll.csv")
+PAUSE_SEKUNDEN = 5
+ANZAHL_LAEUFE = 3
+
+
+def job():
+    """Der Job: tut so, als hole er neue Bestellungen. Dauert etwa eine Sekunde."""
+    time.sleep(1)
+    return 4  # so viele Bestellungen hat er "geholt"
+
+
+def protokolliere(lauf_id, start, ende, status, zeilen):
+    """Schreibt genau EINE Zeile ins Lauf-Protokoll, in derselben Form wie lauf_protokoll.csv."""
+    # Erledigt 1: Gibt es die Datei PROTOKOLL noch nicht, zuerst die Kopfzeile schreiben:
+    #         lauf_id,start,ende,status,zeilen
+    if not PROTOKOLL.exists():
+        with PROTOKOLL.open("a", encoding="utf-8") as datei:
+            datei.write("lauf_id,start,ende,status,zeilen\n")
+    # Erledigt 2: Eine Zeile anhängen, zum Beispiel: 1,2026-12-16 10:15:03,2026-12-16 10:15:04,ok,4
+    #         Die Zeiten im Format %Y-%m-%d %H:%M:%S
+    with PROTOKOLL.open("a", encoding="utf-8") as datei:
+        datei.write(f"{lauf_id},{start:%Y-%m-%d %H:%M:%S},{ende:%Y-%m-%d %H:%M:%S},{status},{zeilen}\n")
+
+
+def main():
+    for lauf_id in range(1, ANZAHL_LAEUFE + 1):
+        start = datetime.now()
+        status, zeilen = "nicht gelaufen", 0
+        # Erledigt 3: job() aufrufen. Klappt es: status "ok" und zeilen = das Ergebnis von job().
+        #         Bricht job() ab: status "fehler". Stichwort: try und except.
+        try:
+            zeilen = job()
+            status = "ok"
+        except Exception:
+            status = "fehler"
+        ende = datetime.now()
+        protokolliere(lauf_id, start, ende, status, zeilen)
+        print(f"Lauf {lauf_id}: Start {start:%H:%M:%S}, Status {status}, {zeilen} Zeilen")
+        if status == "ok" and zeilen == 0:
+            print(f"Warnung: Lauf {lauf_id} meldet ok, hat aber 0 Zeilen geliefert.")
+        # Erledigt 4: Vor dem nächsten Lauf PAUSE_SEKUNDEN warten. Nach dem letzten Lauf nicht mehr.
+        if lauf_id &lt; ANZAHL_LAEUFE:
+            time.sleep(PAUSE_SEKUNDEN)
+
+
+if __name__ == "__main__":
+    main()</span></pre></div>
+<p>Der Prompt wurde 1 Mal gesendet (Modell <code>sonnet</code>, ohne Werkzeuge; Angabe zum Ablauf des Chats, außerhalb des Notebooks, keine gespeicherte Ausgabe), und die Seite kam als 1 Datei in einem Codeblock. Sie ist nicht unverändert übernommen: Die 9 Halbgeviertstriche (als Zeichen für „kein Wert“) sind durch einen Bindestrich ersetzt, 8 Zahlwörter bei Zählungen durch Ziffern, 1 Sprechblase und die Anzeige der Endzeit in 2 Schritten sind berichtigt (siehe die Notiz), in 2 Schritten ist die Zeilenmarkierung um die Zeile 41 ergänzt. Dazu sind Kontraste verbessert und die Knöpfe für schmale Bildschirme angepasst (mindestens 44 Pixel hoch, unter 820 Pixel Breite einspaltig). Die Seite ist bei 375 Pixel Breite im Browser angesehen und mit 1 echten Mausklick und ausgelösten Pfeiltasten-Ereignissen bedient (kein echter Tastendruck), mehr nicht: Andere Geräte und Browser sind nicht geprüft. Diese Änderungen und die Messungen im Browser (375 Pixel Breite, Knöpfe 44 Pixel hoch, Umbruch bei 820 Pixel im Quelltext der Seite) sind außerhalb des Notebooks vorgenommen und gezählt, belegt ist hier nur das Ergebnis (Ausgabe der nächsten Zelle). Die Seite hat 34 Schritte. Die nächste Zelle zählt Netzverweise nach Muster (erwartet 0), sucht nach einer Zeitzonenangabe in der Seite und zählt die Schritte mit dem Fehlerfall, vergleicht den Code der Seite mit der Datei, spielt den Beispiellauf nach und prüft die markierten Zeilen und die Zahlen mit Einheit in den Sprechblasen gegen diesen Lauf. Der Wortlaut jeder der 34 Sprechblasen ist außerdem von Hand gegen den Code gelesen (eine Lesung, keine Messung).</p>
+<div class="notebook-zelle" id="zelle-84"><p class="kklein">Notebook Zelle 84, Ausführung 31: Die Seite selbst prüfen: Netzverweise, Code, Schritte, Zeilen, Zahlen</p><pre><code>from unittest import mock
+
+seite_datei = Path("mini-scheduler-durchklicken.html")
+html = seite_datei.read_text(encoding="utf-8") if seite_datei.is_file() else ""
+extern = (re.findall(r"(?i)(?:src|href|action)\s*=\s*[\"']?\s*(?:https?:)?//", html) + re.findall(r"(?i)url\(\s*[\"']?\s*(?:https?:)?//", html)
+          + re.findall(r"@import|fetch\(|XMLHttpRequest|WebSocket|sendBeacon", html))
+print("Datei:", seite_datei.name, "| Größe:", len(html.encode("utf-8")), "Byte | externe Verweise oder Netzaufrufe:", len(extern), "| Zeichenketten mit http:", len(re.findall(r"https?://", html)), "(XML-Namensraum der Uhr, kein Abruf) | Gedankenstriche:", html.count(chr(0x2013)) + html.count(chr(0x2014)))
+quelle = Path("mini_scheduler.py").read_text(encoding="utf-8")
+code_seite = re.search(r"const CODE = String\.raw`(.*?)`;", html, re.S).group(1)
+print("Der Code in der Seite ist gleich mini_scheduler.py:", code_seite.strip() == quelle.strip())
+
+# Die Schritte der Seite
+block = html[html.index("const S = ["):html.index("/* ---------- Programmtext anzeigen")]
+teile = re.split(r"(?m)^/\* (\d+) \*/ st\(", block)
+schritte = []
+for nummer, rest in zip(teile[1::2], teile[2::2]):
+    m = re.match(r"\[([\d,]*)\], \"(\w+)\", \"([\d:]+)\",\s*\"(.*?)\"\s*[,)]", rest, re.S)
+    zeilen_s = [int(x) for x in m.group(1).split(",") if x]
+    schritte.append({"nr": int(nummer), "zeilen": zeilen_s, "box": m.group(2), "zeit": m.group(3), "text": m.group(4), "skip": "skip:true" in rest})
+print("Schritte (und Sprechblasen) der Seite:", len(schritte), "| davon Schritte, in denen ein Teil übersprungen wird:", sum(s["skip"] for s in schritte))
+muster_zone = r"(?i)zeitzone|\b(?:UTC|MEZ|MESZ|CET|CEST)\b"
+print("Zeitzonenangabe in der Seite (Suche nach Zeitzone, UTC, MEZ, MESZ, CET, CEST): Positivprobe", len(re.findall(muster_zone, "Zeit in UTC")), "| Treffer in der Seite:", len(re.findall(muster_zone, html)))
+print("Schritte mit dem Kasten Fehlerfall:", sum(s["box"] == "fail" for s in schritte), "| davon übersprungen (nur erklärt, nicht gezeigt):", sum(s["box"] == "fail" and s["skip"] for s in schritte))
+
+# Der Beispiellauf (Job liefert 4, Wartezeit als Mock) wird nachgespielt, die ausgeführten Zeilen werden mitgeschrieben
+ausgefuehrt = []
+
+
+def verfolger(frame, ereignis, arg):
+    if frame.f_code.co_filename != "&lt;mini_scheduler&gt;":
+        return None
+
+    def lokal(fr, e, a):
+        if e == "line":
+            ausgefuehrt.append(fr.f_lineno)
+        return lokal
+    return lokal
+
+
+ns_lauf = {"__name__": "__main__"}
+with tempfile.TemporaryDirectory(prefix="seite_lauf_") as ordner, contextlib.chdir(ordner), mock.patch("time.sleep") as schlaf, contextlib.redirect_stdout(io.StringIO()):
+    sys.settrace(verfolger)
+    try:
+        exec(compile(quelle, "&lt;mini_scheduler&gt;", "exec"), ns_lauf)
+    finally:
+        sys.settrace(None)
+    schlaf_werte = [c.args[0] for c in schlaf.call_args_list]
+    job_ergebnis = ns_lauf["job"]()
+baum_s = ast.parse(quelle)
+beschreibung = set()
+for knoten in ast.walk(baum_s):
+    if isinstance(knoten, (ast.Module, ast.FunctionDef)) and knoten.body and isinstance(knoten.body[0], ast.Expr) and isinstance(getattr(knoten.body[0], "value", None), ast.Constant) and isinstance(knoten.body[0].value.value, str):
+        beschreibung |= set(range(knoten.body[0].lineno, knoten.body[0].end_lineno + 1))
+lauf_zeilen = set(ausgefuehrt)
+markiert = {z for s in schritte for z in s["zeilen"]}
+skip_zeilen = {z for s in schritte if s["skip"] for z in s["zeilen"]}
+erste_ausfuehrung = list(dict.fromkeys(ausgefuehrt))
+erste_markierung = [z for z in dict.fromkeys(z for s in schritte for z in s["zeilen"]) if z in lauf_zeilen]
+quellzeilen = quelle.splitlines()
+print("Zeilen im Beispiellauf ausgeführt:", len(lauf_zeilen), "verschiedene (", len(ausgefuehrt), "Ereignisse )")
+print("ausgeführt, aber in keinem Schritt markiert:", sorted(lauf_zeilen - markiert - beschreibung))
+print("markiert, aber weder ausgeführt noch Beschreibung noch übersprungener Teil:", sorted(markiert - lauf_zeilen - beschreibung - skip_zeilen))
+print("Reihenfolge der ersten Ausführung gleich der Reihenfolge der ersten Markierung:", erste_ausfuehrung == erste_markierung)
+schritte_ok = [s for s in schritte if set(s["zeilen"]) &lt;= (lauf_zeilen | beschreibung | (set(s["zeilen"]) if s["skip"] else set()))]
+print("Schritte, deren markierte Zeilen alle im Beispiellauf vorkommen (oder Beschreibung beziehungsweise übersprungener Teil sind):", len(schritte_ok), "von", len(schritte))
+# Zahlen mit Einheit in den Sprechblasen gegen die Rechnung des Beispiellaufs, alle Werte aus dem Code und dem nachgespielten Lauf
+anzahl_laeufe, pause = ns_lauf["ANZAHL_LAEUFE"], ns_lauf["PAUSE_SEKUNDEN"]
+oberste = baum_s.body
+erlaubt = {"Sekunden": set(schlaf_werte) | {sum(schlaf_werte)}, "Sekunde": {1}, "Zeilen": {0, job_ergebnis}, "Läufe": {anzahl_laeufe}, "Bestellungen": {job_ergebnis},
+           "Angaben": {ns_lauf["protokolliere"].__code__.co_argcount}, "Hilfsmittel": {sum(isinstance(n, (ast.Import, ast.ImportFrom)) for n in oberste)},
+           "Arbeitsanleitungen": {sum(isinstance(n, ast.FunctionDef) for n in oberste)}, "Protokollzeilen": {anzahl_laeufe}}
+print("Wartezeiten im nachgespielten Lauf (Sekunden):", schlaf_werte, "| Summe:", sum(schlaf_werte))
+zahlen_text = [(m.group(1), m.group(2)) for s in schritte for m in re.finditer(r"\b(\d+) (Sekunden|Sekunde|Zeilen|Läufe|Bestellungen|Angaben|Hilfsmittel|Arbeitsanleitungen|Protokollzeilen)\b", s["text"])]
+print("Zahlen mit Einheit in den Sprechblasen:", len(zahlen_text), "| davon gleich den Werten des Beispiellaufs:", sum(int(z) in erlaubt[e] for z, e in zahlen_text))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 84">Datei: mini-scheduler-durchklicken.html | Größe: 24754 Byte | externe Verweise oder Netzaufrufe: 0 | Zeichenketten mit http: 1 (XML-Namensraum der Uhr, kein Abruf) | Gedankenstriche: 0
+Der Code in der Seite ist gleich mini_scheduler.py: True
+Schritte (und Sprechblasen) der Seite: 34 | davon Schritte, in denen ein Teil übersprungen wird: 2
+Zeitzonenangabe in der Seite (Suche nach Zeitzone, UTC, MEZ, MESZ, CET, CEST): Positivprobe 1 | Treffer in der Seite: 0
+Schritte mit dem Kasten Fehlerfall: 1 | davon übersprungen (nur erklärt, nicht gezeigt): 1
+Zeilen im Beispiellauf ausgeführt: 31 verschiedene ( 69 Ereignisse )
+ausgeführt, aber in keinem Schritt markiert: []
+markiert, aber weder ausgeführt noch Beschreibung noch übersprungener Teil: []
+Reihenfolge der ersten Ausführung gleich der Reihenfolge der ersten Markierung: True
+Schritte, deren markierte Zeilen alle im Beispiellauf vorkommen (oder Beschreibung beziehungsweise übersprungener Teil sind): 34 von 34
+Wartezeiten im nachgespielten Lauf (Sekunden): [1, 5, 1, 5, 1] | Summe: 13
+Zahlen mit Einheit in den Sprechblasen: 19 | davon gleich den Werten des Beispiellaufs: 19</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 85</span>
+<p>Klarer macht die Seite die Pause: Im Schritt zu Lauf 3 zeigt sie, dass die Bedingung <code>lauf_id &lt; ANZAHL_LAEUFE</code> nicht mehr gilt und deshalb keine Pause folgt. Ungenau war die Sprechblase zu Lauf 2 (Zeilen 37 und 38): Sie sagte, der Merkzettel werde zurückgesetzt, obwohl der Code nur <code>start</code>, <code>status</code> und <code>zeilen</code> neu setzt und <code>ende</code> den Wert des vorigen Laufs behält. Sie ist berichtigt, ebenso die Anzeige der Endzeit. Außerdem nennt die Uhr auf der Seite keine Zeitzone, und was bei einem Fehler passiert, erklärt sie nur, sie zeigt es nicht.</p>
+</div>
+<figure><a href="../bilder/w03t03-seite.png"><img alt="Ausgeführte Notebook-Zelle 84 mit der Ausführungsnummer 31: die Seite mini-scheduler-durchklicken.html mit 0 externen Verweisen, der Code in der Seite gleich mini_scheduler.py True, 34 Schritte, davon 2 mit übersprungenem Teil, 0 Treffer für eine Zeitzonenangabe bei 1 Treffer in der Positivprobe, 1 Schritt mit dem Kasten Fehlerfall und 1 davon übersprungen, die Wartezeiten 1, 5, 1, 5, 1 mit der Summe 13 und 19 von 19 Zahlen mit Einheit gleich den Werten des Beispiellaufs" height="2590" src="../bilder/w03t03-seite.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 84 (im Bild In [31]): 34 Schritte, 19 von 19 Zahlen gleich dem Beispiellauf.</figcaption></figure>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Datenschutz, Grenzen und Abweichungen</h2><p class="klede">Was gemessen ist, was offen bleibt und was von der Aufgabe abweicht.</p></div></div>
+<p>Die Daten sind laut Aufgabe erfunden. Gemessen ist nur, dass die Datei 5 Spalten hat, dass in 4 Dateien kein Adressmuster steht und dass die Prüfsumme der CSV zum Wert in <code>PRUEFSUMMEN.sha256</code> passt. Die Messung zählt nur und gibt nie eine Adresse aus, vorher läuft die Positivprobe an einem erfundenen Beispiel.</p>
+<div class="notebook-zelle" id="zelle-86"><p class="kklein">Notebook Zelle 86, Ausführung 32: Datenschutz-Beleg: nur Zahlen</p><pre><code>muster_adresse = r"[A-Za-z0-9._%+-]+" + chr(64) + r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+print("Positivprobe: Das Muster findet in einem erfundenen Beispiel", len(re.findall(muster_adresse, "kunde01" + chr(64) + "example.org")), "Adresse")
+for name in ["lauf_protokoll.csv", "mini_scheduler.py", "mini-scheduler-durchklicken.html", "Woche3_Tag3.ipynb"]:
+    print(f"{name}: Adressmuster {len(re.findall(muster_adresse, Path(name).read_text(encoding='utf-8')))}")
+print("Spalten von lauf_protokoll.csv:", protokoll.columns.tolist()[:5], "(ohne die Spalten, die dieses Notebook selbst anlegt)")
+soll_summen = {}
+sollwerte = Path("PRUEFSUMMEN.sha256")
+if sollwerte.is_file():
+    for zeile in sollwerte.read_text(encoding="utf-8").splitlines():
+        if zeile.strip():
+            wert, name = zeile.split(maxsplit=1)
+            soll_summen[name.lstrip("*").strip()] = wert.lower()
+ist_summe = hashlib.sha256(Path("lauf_protokoll.csv").read_bytes()).hexdigest()
+print("lauf_protokoll.csv unverändert (SHA256 gleich dem Wert in PRUEFSUMMEN.sha256):", ist_summe == soll_summen.get("lauf_protokoll.csv"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 86">Positivprobe: Das Muster findet in einem erfundenen Beispiel 1 Adresse
+lauf_protokoll.csv: Adressmuster 0
+mini_scheduler.py: Adressmuster 0
+mini-scheduler-durchklicken.html: Adressmuster 0
+Woche3_Tag3.ipynb: Adressmuster 0
+Spalten von lauf_protokoll.csv: ['lauf_id', 'start', 'ende', 'status', 'zeilen'] (ohne die Spalten, die dieses Notebook selbst anlegt)
+lauf_protokoll.csv unverändert (SHA256 gleich dem Wert in PRUEFSUMMEN.sha256): True</pre></div>
+<figure><a href="../bilder/w03t03-datenschutz.png"><img alt="Ausgeführte Notebook-Zelle 86 mit der Ausführungsnummer 32: Positivprobe mit 1 Adresse in einem erfundenen Beispiel, Adressmuster 0 in lauf_protokoll.csv, mini_scheduler.py, mini-scheduler-durchklicken.html und Woche3_Tag3.ipynb, die 5 Spalten von lauf_protokoll.csv und lauf_protokoll.csv unverändert True" height="768" src="../bilder/w03t03-datenschutz.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 86 (im Bild In [32]): 0 Adressmuster in 4 Dateien, Prüfsumme der CSV gleich.</figcaption></figure>
+<h3>Grenzen</h3>
+<ul>
+<li>Die Prüfhilfe ist ein Nachbau und kein cron. Gemessen sind 5 Fälle (Zelle 32). Was über cron gesagt wird, steht im Quelltext von cronie (gelesen, nicht ausgeführt), andere cron-Varianten und ein echter cron-Lauf sind nicht geprüft. Wie ein cron auf einem Server in Berliner Zeit an den beiden Tagen der Zeitumstellung läuft, ist nicht gemessen, gemessen ist nur, dass 02:30 am 29.03.2026 nicht und am 25.10.2026 2 Mal vorkommt.</li>
+<li>Die Fehlerproben zu den Cron-Zeilen zeigen, dass der Vergleich die 5 eingebauten Fehler an den ersten 3 Läufen je Zeile erkennt und die 5 eigenen Zeilen annimmt (Zelle 29). Andere falsche Zeilen sind nicht geprüft, und 2 Schreibweisen mit denselben 3 Läufen unterscheidet der Vergleich nicht.</li>
+<li>Die Schwelle von 16 Minuten und die Toleranz von 60 Sekunden sind nur an diesem Protokoll gemessen (Zelle 45 und Zelle 44). Die 3 Funktionen sind an 5 Proben mit 1 Testtabelle und am echten Protokoll geprüft (Zelle 57), andere Tabellen und andere Fehlerarten nicht.</li>
+<li>Gemessen ist, was im Protokoll des Mini-Schedulers steht: Eine Ausnahme im Job steht als <code>fehler</code>, ein Abbruch des Programms im 2. Lauf (<code>KeyboardInterrupt</code>) hinterlässt nur Lauf 1 (Zelle 76). Das harte Beenden des Prozesses unter Windows wurde außerhalb des Notebooks mit demselben Ergebnis gemessen (3 von 3 Versuchen) und ist im Notebook nicht belegt. Ob das Schließen des Notebooks während des Laufs dasselbe bewirkt und ob jemand den Ausfall bemerkt, ist nicht gemessen.</li>
+<li>Die 2 echten Läufe haben dieselbe <code>lauf_id</code>, denselben <code>status</code> und dieselben <code>zeilen</code>, und die Prüfsumme über genau diese 3 Spalten ist gleich (Zelle 77). Die Uhrzeiten werden nicht verglichen. Der Abstand der Starts ist in ganzen Sekunden gemessen und kann in einem anderen Lauf auch 7 betragen. Für weitere Läufe ist das nicht belegt, gemessen sind nur diese 2.</li>
+<li>Die Aussagen des Copilot sind aufgezählt (19) und gemessen (18, alle 18 stimmen), 1 ist nicht gemessen, weil sie sein eigenes Vorgehen beschreibt. Die Gegenzählung zählt den Aufbau der Antwort und kommt auf dieselben 19 (Zelle 69): Das stützt, dass keine Aussage übersehen wurde, ist aber eine Lesung und keine Messung. Gemessen ist an Ersatz-Jobs, andere Fehlerarten sind nicht geprüft. Dass der Prompt 1 Mal gesendet wurde, ist eine Angabe zum Ablauf außerhalb des Notebooks.</li>
+<li>Die Seite zum Durchklicken ist gegen den Code geprüft (Zelle 84). Messungen im Browser (375 Pixel Breite, Knöpfe 44 Pixel hoch) und die Änderungen an der Seite sind außerhalb des Notebooks vorgenommen. Der Wortlaut der 34 Sprechblasen ist von Hand gelesen, eine Lesung und keine Messung.</li>
+<li>Gemessen mit Python 3.13.12 und pandas 3.1.1 unter Windows (Zelle 10). Google Colab, pandas 2.x und andere Betriebssysteme sind nicht gemessen.</li>
+<li>Der Ordner heißt im eigenen Repository <code>Aufgaben/Woche_3/Tag_03/</code> und gehört zum 13. Tag des Moduls. Der Ordnername <code>tag-13</code> der Aufgabenstellung wird nicht verwendet. Die Notizen auf dieser Seite folgen dem Notebook, Hinweise auf Unterrichtsmaterial sind an 2 Stellen weggelassen.</li>
+</ul>
+<h3>Abweichungen von der Aufgabenstellung, mit Grund</h3>
+<p>Ein Zellvergleich gegen die Aufgabe (außerhalb des Notebooks gerechnet) ergibt: 35 von 54 Zellen sind textgleich, 14 leere Übungs- und Notizzellen und Tabellen sind gefüllt, 5 sind geändert. Gefüllt sind die Vorlagenzellen 10, 14, 16, 18, 24, 31, 32, 35, 38, 39, 40, 48, 49, 51 der Aufgabe, geändert die Vorlagenzellen 26, 42, 46, 52, 53. Die Zellennummern in der Spalte „Stelle“ sind die der Aufgabe, alle anderen Zellennummern in diesem Notebook zählen die Zellen dieses Notebooks ab 1.</p>
+<div aria-label="Abweichungen von der Aufgabe mit Grund" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Stelle</th>
+<th scope="col">Aufgabe</th>
+<th scope="col">Hier</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Stelle" scope="row">Protokoll laden (Zelle 26)</th>
+<td data-label="Aufgabe"><code>pd.read_csv("lauf_protokoll.csv", ...)</code> mit dem Dateinamen im Aufruf</td>
+<td data-label="Hier">Der Pfad steht in der Variablen <code>PROTOKOLL_CSV</code>, geladen wird nur, wenn die Datei neben dem Notebook liegt, sonst kommt eine kurze Meldung</td>
+<td data-label="Grund">1 gemeinsamer Pfad, und eine fehlende Datei soll eine Meldung ergeben statt eines langen Fehlerberichts.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Nachweis (Zelle 46)</th>
+<td data-label="Aufgabe"><code>pd.read_csv("mein_lauf_protokoll.csv", ...)</code> mit dem Dateinamen im Aufruf, nach der Prüfung auf die Datei</td>
+<td data-label="Hier">gleicher Ablauf, der Pfad steht in der Variablen <code>MEIN_PROTOKOLL</code>, die beiden Zweige sind vertauscht</td>
+<td data-label="Grund">wie bei Vorlagenzelle 26</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Gerüst (Zelle 42)</th>
+<td data-label="Aufgabe">4 offene Stellen, jede mit einer Aufgabenmarke im Kommentar</td>
+<td data-label="Hier">die 4 Stellen sind ausgefüllt, in den 4 Kommentaren steht statt der Aufgabenmarke das Wort „Erledigt“</td>
+<td data-label="Grund">Aufgabenmarken sollen nach dem Ausfüllen nicht in der Abgabe stehen. Sonst ist das Gerüst bis auf die Warnung unverändert (Vergleich Zeile für Zeile außerhalb des Notebooks).</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Warnung (Zelle 42, in <code>main</code>)</th>
+<td data-label="Aufgabe">keine</td>
+<td data-label="Hier">Bei Status ok und 0 Zeilen gibt <code>main</code> eine Warnung auf der Konsole aus. Der Status im Protokoll bleibt ok, die 5 Spalten bleiben.</td>
+<td data-label="Grund">Zeigt am eigenen Skript den Unterschied zwischen gelaufen und gelungen. Sie steht nur auf der Konsole, niemand wird gerufen.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Abgabeordner (Zellen 52 und 53)</th>
+<td data-label="Aufgabe">Ordner <code>tag-13</code> im eigenen, privaten Repository</td>
+<td data-label="Hier"><code>Aufgaben/Woche_3/Tag_03/</code> im öffentlichen Abgabe-Repository</td>
+<td data-label="Grund">bestehende Ablage der anderen Tage</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Abgabedateien (Zellen 52 und 53)</th>
+<td data-label="Aufgabe">Notebook und <code>mini_scheduler.py</code>, die Protokolldateien gehören nicht zur Abgabe</td>
+<td data-label="Hier">Dazu liegen im Ordner <code>lauf_protokoll.csv</code> (erfundene Daten), <code>README.md</code>, <code>PRUEFSUMMEN.sha256</code>, die Seite und <code>versionen/</code>. Die Datei <code>mein_lauf_protokoll.csv</code> liegt nicht im Repository.</td>
+<td data-label="Grund">Die Daten sind erfunden und dürfen ins öffentliche Repository. Die Datei des Laufs entsteht bei jedem Lauf neu, ihre Belege stehen in den gespeicherten Ausgaben.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Checkliste (Zelle 53)</th>
+<td data-label="Aufgabe">Punkte zum Ankreuzen</td>
+<td data-label="Hier">angekreuzt, mit Beleg-Zellen, der letzte Punkt nennt den anderen Ordner</td>
+<td data-label="Grund">Die Belege stehen dort, wo sie nachzulesen sind.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Prüfhilfe und Hinweise (Zellen 6, 7 und 54)</th>
+<td data-label="Aufgabe">Die Prüfhilfe ist ein Nachbau, den man nicht verstehen muss, und versteht nur Zahlen und die Zeichen <code>*</code>, <code>/</code>, <code>-</code> und <code>,</code></td>
+<td data-label="Hier">unverändert</td>
+<td data-label="Grund">Die Grenzen der Prüfhilfe gegenüber cron sind in den Zellen 31 bis 33 gemessen.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Teil 2, Prüfzelle und Sollbild (Zellen 20 und 21)</th>
+<td data-label="Aufgabe">Die Läufe werden angezeigt, der Vergleich mit dem Sollbild geschieht von Hand</td>
+<td data-label="Hier">unverändert, dazu ein automatischer Vergleich und 5 absichtlich falsche Zeilen (Zellen 28 bis 30)</td>
+<td data-label="Grund">Eine Prüfung soll zeigen, dass sie Richtiges annimmt und Falsches abweist.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Dateien der Aufgabe (Zellen 2, 5 und 54)</th>
+<td data-label="Aufgabe">verweisen auf <code>00_jupyter_einfuehrung.ipynb</code> und <code>demo_tag3.ipynb</code></td>
+<td data-label="Hier">unverändert</td>
+<td data-label="Grund">Die Dateien gehören zur Aufgabe und liegen nicht in diesem Ordner.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Reflexion (Zelle 49)</th>
+<td data-label="Aufgabe">Tabelle der 4 Fallen und eine Notiz</td>
+<td data-label="Hier">Tabelle und Notiz sind gefüllt. Die Notiz nennt zusätzlich den Abstand der Starts von 6 statt 5 Sekunden.</td>
+<td data-label="Grund">Der Abstand von 6 Sekunden ist gemessen (Zellen 73 und 77) und der wichtigste Nachteil der Schleife.</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zusätzliche Zellen</th>
+<td data-label="Aufgabe">nicht vorhanden</td>
+<td data-label="Hier">„Zu diesem Notebook“ (Zelle 6), Umgebung (Zelle 10), Messung zu <code>30 2 * * 0</code> (Zelle 18), Fehlerproben zu den Cron-Zeilen (Zellen 28 bis 30), Grenzen der Prüfhilfe (Zellen 31 bis 33), zweiter Weg zur Lücke (Zellen 43 bis 46), 3 Belege als Funktionen mit Testprotokoll (Zellen 54 bis 58), Hilfsfunktionen (Zellen 62 und 63), Copilot-Loop (Zellen 64 bis 70), Proben und 2 Läufe des Mini-Schedulers (Zellen 75 bis 78), Messungen zu den Fallen (Zelle 79), Prompt und Messung der Seite (Zellen 83 und 84), Datenschutz-Beleg (Zelle 86), diese Tabelle (Zelle 87)</td>
+<td data-label="Grund">Sie belegen die Prüfungen mit Testtabellen, absichtlich eingebauten Fehlern und Messungen.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Zellennummern in der Spalte „Stelle“ sind die der Aufgabenstellung, alle anderen Zellennummern dieser Seite zählen die Zellen des Notebooks ab 1.</p>
+</section>
+<figure id="plan"><a href="../plan/plan-w03t03-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W03T03: Cron-Zeile in UTC mit 16 geplanten Läufen, 6 Ausdrücke gelesen, 5 Zeilen geschrieben, 6 Proben zu den Cron-Zeilen (5 falsche Zeilen, 1 Annahme-Probe), 5 Fälle der Prüfhilfe, Lauf-Protokoll mit 15 Läufen, Lücke bei Lauf 6, Überlappung bei Lauf 8, stiller Ausfall bei den Läufen 11 bis 15, 3 Belege als Funktionen mit 5 Proben, Mini-Scheduler mit Job, Protokollzeile und Pause, echter Lauf mit 3 ok und 6 Sekunden Abstand, 5 Proben ohne Wartezeit, Abbruch im 2. Lauf, 2 echte Läufe, Copilot Runde 1 mit 18 von 19 Aussagen gemessen, Fallen im eigenen Skript, Durchklick-Seite mit 34 Schritten, Datenschutz-Beleg, Inhalt von Repository und Moodle-Abgabe" height="1377" src="../plan/plan-w03t03-v01.png" width="2480"/></a><figcaption>Datenfluss W03T03, Endstand. <a href="../plan/plan-w03t03-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 3 Tag 3, 16.12.2026: Aufgabenstellung „Der Frühdienst“ mit den Daten <code>lauf_protokoll.csv</code> (15 Läufe, erfunden).</li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_03/README.md">README.md</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_03/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_03/versionen/VERSIONEN.md">VERSIONEN.md</a> des Tages.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t03/Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb">Notebook W03T03</a>, einschließlich des Prompts und der Antwort aus dem Copilot-Loop, und das Skript <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t03/Aufgaben/Woche_3/Tag_03/mini_scheduler.py">mini_scheduler.py</a>.</li>
+<li>Quelltext zu cron: <a href="https://github.com/cronie-crond/cronie/blob/57c29130afadfd43841d06f5fc88ab3b4c091128/src/entry.c">cronie, entry.c</a>, <a href="https://github.com/cronie-crond/cronie/blob/57c29130afadfd43841d06f5fc88ab3b4c091128/src/cron.c">cronie, cron.c</a> und <a href="https://github.com/cronie-crond/cronie/blob/57c29130afadfd43841d06f5fc88ab3b4c091128/man/crontab.5">cronie, crontab.5</a>.</li>
+<li>Dokumentation: <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.diff.html">pandas, Series.diff</a>, <a href="https://docs.python.org/3/library/zoneinfo.html">Python, zoneinfo</a> und <a href="https://docs.python.org/3/library/datetime.html">Python, datetime</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 3" class="blaettern">
+<a class="knopf zweit" href="w03t02.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 2</a>
+<span class="knopf aus">Weiter: Tag 4 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 3 Tag 3</span><a href="index.html">Woche 3</a><span>Stand 16.12.2026</span></footer>
+</div>
+</body>
+</html>
