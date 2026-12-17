@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#FAFAF8" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#121416" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<title>W03T04 Der Sechs-Uhr-Doppelstart</title>
+<meta content="Tagesseite W03T04: Eine Bestell-Pipeline wird idempotent umgebaut (Schlüssel, Upsert, Zustand, Lauf-ID, Protokollzeile). 104 Zeilen nach Lauf 1 und 208 Zeilen nach Lauf 2 bei der naiven Pipeline gegen je 52 Zeilen nach beiden Läufen mit Upsert, 6 Fehlerproben, Grenzen bei Reihenfolge, Abbruch und gleichzeitigem Start." name="description"/>
+<link href="../assets/fonts.css" rel="stylesheet"/>
+<link href="../assets/doku.css" rel="stylesheet"/>
+</head>
+<body class="zeichengenau">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<div class="huelle">
+<header class="leiste">
+<span>Modul 5 Tagesaufgaben, Woche 3</span>
+<nav aria-label="Seiten der Woche 3">
+<a href="index.html">Woche 3</a>
+<a href="w03t01.html">Tag 1</a>
+<a href="w03t02.html">Tag 2</a>
+<a href="w03t03.html">Tag 3</a>
+<a aria-current="page" href="w03t04.html">Tag 4</a>
+<span class="aus">Tag 5</span>
+<a href="../index.html">Modulübersicht</a>
+<a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a>
+</nav>
+</header>
+<div class="titelkopf">
+<div>
+<p class="oberzeile"><span aria-hidden="true" class="marke"></span>Tagesseite W03T04, Do 17.12.2026, Tag 14 des Moduls, abgegeben</p>
+<h1>Der Sechs-Uhr-Doppelstart</h1>
+<p class="untertitel">Eine Bestell-Pipeline läuft zweimal, ohne Schaden anzurichten. Die naive Pipeline ergibt nach Lauf 1 104 Zeilen und nach Lauf 2 208 Zeilen, die Pipeline mit Schlüssel und Upsert nach beiden Läufen je 52 Zeilen. Mit Zustand, Lauf-ID und Protokollzeile bleibt die Tabelle auch nach einem gelöschten Zustand bei 52 Zeilen, die Nachlieferung ergibt 54 Zeilen und 6171.0 Euro. Proben mit vorab notierter Erwartung messen die Grenzen: Reihenfolge der Dateien, Abbruch, gleichzeitiger Start. In Moodle liegen das PDF und die 5 Datendateien.</p>
+</div>
+</div>
+<dl aria-label="Kennzahlen W03T04" class="messleiste">
+<div><dt>Naiv gegen Upsert</dt><dd>208 gegen 52<small>Zeilen nach Lauf 2: naive Pipeline 208 (nach Lauf 1: 104), Pipeline mit Upsert 52 (nach Lauf 1 ebenfalls 52)</small></dd></div>
+<div><dt>Fehlerproben</dt><dd>6 von 6<small>wie erwartet: 1 Annahme-Probe und 5 mit eingebautem Fehler</small></dd></div>
+<div><dt>Nachlieferung</dt><dd>54 Zeilen<small>Umsatz 6171.0 Euro, 2 Korrekturen</small></dd></div>
+<div><dt>Copilot</dt><dd>27 aufgezählt<small>24 gemessen und richtig, 3 nicht gemessen</small></dd></div>
+</dl>
+<main class="inhalt" id="inhalt">
+<div class="merksatz einminute" id="in-1-minute"><span class="ktag">In 1 Minute</span>
+<ul>
+<li>Die naive Pipeline hängt an: 104 Zeilen nach Lauf 1 und 208 nach Lauf 2, Umsatz 11222.3 Euro nach Lauf 1 und 22444.6 Euro nach Lauf 2, keine Fehlermeldung. Der Kontrollwert sind 52 Bestellungen und 6042.3 Euro. Mit <code>PRIMARY KEY</code> und <code>INSERT OR REPLACE</code> sind es nach beiden Läufen 52 Zeilen und 6042.3 Euro.</li>
+<li>6 Fehlerproben zum Upsert treffen ihre vorab notierte Erwartung: 1 Annahme-Probe ohne Fehler und 5 mit absichtlich eingebautem Fehler. Probe 6 (vertauschte Spalten) ändert Zeilenzahl und Umsatz nicht, nur der Inhalt verrät sie.</li>
+<li>Mit Zustand liest Lauf 2 0 neue Dateien. Nach einem gelöschten Zustand liest Lauf 3 wieder 4 Dateien, und die Tabelle bleibt bei 52 Zeilen, 3 gleiche Prüfsummen. Die Nachlieferung ergibt 54 Zeilen und 6171.0 Euro: Bestellung 6001 kostet 169.0 statt 189.0, Bestellung 6028 kostet 44.0 statt 59.0.</li>
+<li>Die Grenzen sind gemessen: Kommt die Korrektur unter einem älteren Dateinamen an, ergibt der Lauf ohne Zustand 6221.0 statt 6171.0. Beim Abbruch in Datei 3 bleiben je nach Reihenfolge 35 oder 0 Zeilen stehen (4 Fälle, 3 mit Abbruch, 1 ohne Abbruch und ohne <code>commit</code>). Beim gleichzeitigen Start stimmten Zeilenzahl und Umsatz in 20 von 20 Versuchen mit den Sollwerten überein (52 Zeilen, 6042.3 Euro), die Lauf-ID kam in 11 von 20 doppelt vor (Messwert dieses Laufs).</li>
+<li><code>REPLACE</code> gegen <code>DO UPDATE</code>: Bei der Wiederholung der Datei 1 meldet <code>REPLACE</code> 27 Änderungen, <code>DO UPDATE</code> 0. Der Endstand beider Wege ist 54 Zeilen und 6171.0 Euro.</li>
+<li>Der Copilot füllte die 6 Lücken des Gerüsts. 27 Aussagen sind aufgezählt: 24 gemessen und richtig, 3 nicht gemessen. Seine Vorhersage zu den Zeilen ohne Schlüssel (32) stimmt in 1 Versuch.</li>
+</ul></div>
+<div class="abgabelinks" id="links"><span class="ktag">Links zur Abgabe W03T04</span>
+<ol>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository m5-tagesaufgaben</a></li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb">Notebook des Tages, fester Stand w03t04</a></li>
+<li><a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html">Tagesseite W03T04</a></li>
+</ol></div>
+<h2 class="inhaltstitel">Inhalt</h2>
+<ol>
+<li><a href="#k1"><span class="nr">01</span>Aufgabe und Lage</a></li>
+<li><a href="#k2"><span class="nr">02</span>Schritt 1: die naive Pipeline</a></li>
+<li><a href="#k3"><span class="nr">03</span>Schritt 2: Upsert und Fehlerproben</a></li>
+<li><a href="#k4"><span class="nr">04</span>Schritt 3: Zustand und pipeline.py</a></li>
+<li><a href="#k5"><span class="nr">05</span>Schritt 4: 3 Läufe, 52 Zeilen</a></li>
+<li><a href="#k6"><span class="nr">06</span>Schritt 5: die Nachlieferung</a></li>
+<li><a href="#k7"><span class="nr">07</span>Grenzen: Reihenfolge und Abbruch</a></li>
+<li><a href="#k8"><span class="nr">08</span>Gleichzeitiger Start und Zustandsdatei</a></li>
+<li><a href="#k9"><span class="nr">09</span>REPLACE, DO UPDATE, Fälle C und D</a></li>
+<li><a href="#k10"><span class="nr">10</span>Reflexion</a></li>
+<li><a href="#k11"><span class="nr">11</span>Copilot, Runde 1 und 2</a></li>
+<li><a href="#k12"><span class="nr">12</span>Zusatz: Euer Code zum Durchklicken</a></li>
+<li><a href="#k13"><span class="nr">13</span>Datenschutz, Grenzen und Abweichungen</a></li>
+<li><a href="#plan"><span class="nr">P</span>Datenfluss-Plan</a></li>
+<li><a href="#k14"><span class="nr">14</span>Quellen</a></li>
+</ol>
+</main>
+<section aria-labelledby="k1-t" class="kapitel" id="k1"><div class="kkopf"><div aria-hidden="true" class="knum">01</div><div><p class="kklein">Kapitel 1</p><h2 id="k1-t">Aufgabe und Lage</h2><p class="klede">Die 4 überlappenden Lieferungen, die Nachlieferung und die Dateien des Tages.</p></div></div>
+<p>Eine Bestell-Pipeline lädt Tages-Lieferungen eines erfundenen Onlineshops in eine SQLite-Datenbank. Die Lieferungen überlappen sich, und der Job startet zweimal, um 6:00 und um 6:04. Die Aufgabe hat 5 Schritte: die naive Pipeline und ihren Schaden messen, die Pipeline mit Schlüssel und Upsert idempotent umbauen (ein 2. Lauf soll die Tabelle nicht mehr verändern), ihr mit <code>state.json</code> ein Gedächtnis geben, mit 3 Läufen beweisen, dass die Tabelle gleich bleibt, und eine Nachlieferung mit Korrekturen verarbeiten.</p>
+<p>4 CSV-Lieferungen haben zusammen 104 Zeilen, aber nur 52 verschiedene Bestellnummern, und der Umsatz bei nur 1 Zählung je Bestellung ist 6042.3 Euro (Zelle 7). Dazu kommt 1 Nachlieferung im JSON-Format mit 6 Zeilen. Alle 5 Datendateien tragen die Spalte <code>kunde_email</code> (110 Adresswerte, 24 verschiedene Adressen, gemessen in Zelle 95). Deshalb liegen sie nicht im öffentlichen Repository, in Moodle liegen das PDF und diese 5 Dateien. Im Repository stehen ihre Prüfsummen, und die gespeicherten Ausgaben zeigen keine Adresse.</p>
+<div aria-label="Dateien des Tages" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Datei</th>
+<th scope="col">Inhalt</th>
+<th scope="col">SHA256</th>
+<th scope="col">Ablage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Datei" scope="row"><code>lieferung_2026-04-04.csv</code></th>
+<td data-label="Inhalt">27 Zeilen, 7 Spalten</td>
+<td data-label="SHA256"><code>453544a2f2f8</code></td>
+<td data-label="Ablage">Moodle, nicht im Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>lieferung_2026-04-05.csv</code></th>
+<td data-label="Inhalt">26 Zeilen, 7 Spalten</td>
+<td data-label="SHA256"><code>6be853d05215</code></td>
+<td data-label="Ablage">Moodle, nicht im Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>lieferung_2026-04-06.csv</code></th>
+<td data-label="Inhalt">26 Zeilen, 7 Spalten</td>
+<td data-label="SHA256"><code>2a8338b5c5be</code></td>
+<td data-label="Ablage">Moodle, nicht im Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>lieferung_2026-04-07.csv</code></th>
+<td data-label="Inhalt">25 Zeilen, 7 Spalten</td>
+<td data-label="SHA256"><code>98a2dd79b0ec</code></td>
+<td data-label="Ablage">Moodle, nicht im Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>nachlieferung_2026-04-08.json</code></th>
+<td data-label="Inhalt">6 Zeilen, 7 Spalten</td>
+<td data-label="SHA256"><code>28decd099fa5</code></td>
+<td data-label="Ablage">Moodle, nicht im Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>pipeline.py</code></th>
+<td data-label="Inhalt">Skript der Pipeline, vom Notebook angelegt</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>lauf_protokoll.txt</code></th>
+<td data-label="Inhalt">Protokoll des letzten Laufs, 3 Zeilen, keine Adresse</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>pipeline-durchklicken.html</code></th>
+<td data-label="Inhalt">Seite zum Durchklicken des Skripts, 33 Schritte</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository, Kopie unter <code>docs/assets/durchklick/</code></td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>Woche3_Tag4.ipynb</code></th>
+<td data-label="Inhalt">ausgeführtes Notebook mit allen Belegen</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>README.md</code>, <code>PRUEFSUMMEN.sha256</code>, <code>proben/</code>, <code>versionen/</code></th>
+<td data-label="Inhalt">Startanleitung, Prüfsummen der 5 Datendateien, gehärtete Fassung nur für 1 Probe, abgelöste Fassungen</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">Repository</td>
+</tr>
+<tr>
+<th data-label="Datei" scope="row"><code>shop.db</code>, <code>naiv.db</code>, <code>state.json</code></th>
+<td data-label="Inhalt">entstehen bei jedem Lauf neu</td>
+<td data-label="SHA256"></td>
+<td data-label="Ablage">lokal, nicht im Repository</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-5"><p class="kklein">Notebook Zelle 5, Ausführung 1: Vorbereitung: liegen die 5 Dateien neben dem Notebook?</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+import os
+
+DATEIEN = ['lieferung_2026-04-04.csv', 'lieferung_2026-04-05.csv', 'lieferung_2026-04-06.csv', 'lieferung_2026-04-07.csv', 'nachlieferung_2026-04-08.json']
+fehlt = [d for d in DATEIEN if not os.path.exists(d)]
+if fehlt:
+    try:
+        from google.colab import files  # nur in Colab vorhanden
+        print("Bitte hochladen:", ", ".join(fehlt))
+        files.upload()
+    except ImportError:
+        print("Fehlt im Ordner des Notebooks:", ", ".join(fehlt))
+else:
+    print("Alle Dateien der Aufgabe sind da:", ", ".join(DATEIEN))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 5">Alle Dateien der Aufgabe sind da: lieferung_2026-04-04.csv, lieferung_2026-04-05.csv, lieferung_2026-04-06.csv, lieferung_2026-04-07.csv, nachlieferung_2026-04-08.json</pre></div>
+<div class="notebook-zelle" id="zelle-7"><p class="kklein">Notebook Zelle 7, Ausführung 2: Die 4 Lieferungen zählen: 104 Zeilen, 52 Bestellungen, Kontrollwert</p><pre><code>import glob
+import json
+import os
+import shutil
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+lieferungen = sorted(glob.glob("lieferung_*.csv"))
+for pfad in lieferungen:
+    print(pfad, "|", len(pd.read_csv(pfad)), "Zeilen")
+alle = pd.concat([pd.read_csv(pfad) for pfad in lieferungen], ignore_index=True)
+echt = alle.drop_duplicates()
+print("Zeilen zusammen:", len(alle))
+print("Verschiedene Bestellungen (bestell_id):", alle["bestell_id"].nunique())
+print("Kontrollwert Umsatz, jede Bestellung einmal:", round((echt["menge"] * echt["preis_eur"]).sum(), 2))
+
+
+def aufraeumen(dateien):
+    """Löscht die genannten Dateien, falls es sie gibt."""
+    for datei in dateien:
+        if os.path.exists(datei):
+            os.remove(datei)
+            print("gelöscht:", datei)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 7">lieferung_2026-04-04.csv | 27 Zeilen
+lieferung_2026-04-05.csv | 26 Zeilen
+lieferung_2026-04-06.csv | 26 Zeilen
+lieferung_2026-04-07.csv | 25 Zeilen
+Zeilen zusammen: 104
+Verschiedene Bestellungen (bestell_id): 52
+Kontrollwert Umsatz, jede Bestellung einmal: 6042.3</pre></div>
+<div class="notebook-zelle" id="zelle-10"><p class="kklein">Notebook Zelle 10, Ausführung 3: Werkzeuge, Abfrage und Schema der Tabelle</p><pre><code>
+import difflib
+import hashlib
+import re
+import subprocess
+import sys
+import tempfile
+
+ABFRAGE = "SELECT COUNT(*), ROUND(SUM(menge * preis_eur), 2) FROM bestellungen"
+SCHEMA_TABELLE = """CREATE TABLE IF NOT EXISTS bestellungen (
+    bestell_id INTEGER PRIMARY KEY,
+    datum TEXT, kunde_email TEXT, land TEXT,
+    produkt TEXT, menge INTEGER, preis_eur REAL)"""
+
+
+tabellen = {}
+for csv_pfad in sorted(glob.glob("lieferung_*.csv")):
+    tabellen[csv_pfad] = pd.read_csv(csv_pfad)
+
+
+def lade_csv(name):
+    """Gibt eine Kopie der schon gelesenen CSV-Lieferung zurück; fehlt sie, nennt die Meldung den Dateinamen."""
+    if name not in tabellen:
+        raise FileNotFoundError(f"Lieferung fehlt: {name}")
+    return tabellen[name].copy()
+
+
+print("Lieferungen gelesen:", {name: len(df) for name, df in tabellen.items()})
+print("Werkzeuge geladen, SQLite", sqlite3.sqlite_version, "| pandas", pd.__version__)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 10">Lieferungen gelesen: {'lieferung_2026-04-04.csv': 27, 'lieferung_2026-04-05.csv': 26, 'lieferung_2026-04-06.csv': 26, 'lieferung_2026-04-07.csv': 25}
+Werkzeuge geladen, SQLite 3.50.4 | pandas 3.1.1</pre></div>
+</section>
+<section aria-labelledby="k2-t" class="kapitel" id="k2"><div class="kkopf"><div aria-hidden="true" class="knum">02</div><div><p class="kklein">Kapitel 2</p><h2 id="k2-t">Schritt 1: die naive Pipeline</h2><p class="klede">Anhängen ergibt 104 Zeilen nach Lauf 1 und 208 Zeilen nach Lauf 2 statt 52.</p></div></div>
+<p>Die naive Pipeline hängt jede Lieferung mit <code>to_sql</code> und <code>if_exists="append"</code> an die Tabelle an. Die Datenbank <code>naiv.db</code> wird 1 Mal geleert, danach läuft die Pipeline 2 Mal hintereinander, und Lauf 2 hängt seine Zeilen an die 104 vorhandenen an. Nach Lauf 1 stehen 104 Zeilen in der Tabelle, nach Lauf 2 stehen 208 Zeilen darin, der Umsatz ist 11222.3 Euro nach Lauf 1 und 22444.6 Euro nach Lauf 2, und keine Fehlermeldung erscheint. Schon nach Lauf 1 ist der Umsatz zu hoch, denn die Lieferungen überschneiden sich.</p>
+<div class="notebook-zelle" id="zelle-12"><p class="kklein">Notebook Zelle 12, Ausführung 4: Die naive Pipeline</p><pre><code>aufraeumen(["naiv.db"])
+
+
+def lauf_naiv():
+    """Naive Pipeline: jede Lieferung hinten an die Tabelle anhängen."""
+    con = sqlite3.connect("naiv.db")
+    for pfad in lieferungen:
+        pd.read_csv(pfad).to_sql("bestellungen", con, if_exists="append", index=False)
+    zeilen, umsatz = con.execute(ABFRAGE).fetchone()
+    con.close()
+    print("Naiver Lauf fertig. Tabelle:", zeilen, "Zeilen | Umsatz:", umsatz)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 12">gelöscht: naiv.db</pre></div>
+<div class="notebook-zelle" id="zelle-13"><p class="kklein">Notebook Zelle 13, Ausführung 5: Lauf 1</p><pre><code># Lauf 1
+lauf_naiv()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 13">Naiver Lauf fertig. Tabelle: 104 Zeilen | Umsatz: 11222.3</pre></div>
+<div class="notebook-zelle" id="zelle-14"><p class="kklein">Notebook Zelle 14, Ausführung 6: Lauf 2, der Doppelstart</p><pre><code># Lauf 2, der Doppelstart: derselbe Lauf noch einmal.
+lauf_naiv()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 14">Naiver Lauf fertig. Tabelle: 208 Zeilen | Umsatz: 22444.6</pre></div>
+<div aria-label="Naive Pipeline: Zeilen, Umsatz und Fehlermeldung je Lauf" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Naive Pipeline</th>
+<th scope="col">Zeilen in der Tabelle</th>
+<th scope="col">Umsatz</th>
+<th scope="col">Fehlermeldung?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Naive Pipeline" scope="row">Lauf 1</th>
+<td data-label="Zeilen in der Tabelle"><code>104</code></td>
+<td data-label="Umsatz"><code>11222.3</code></td>
+<td data-label="Fehlermeldung?">nein</td>
+</tr>
+<tr>
+<th data-label="Naive Pipeline" scope="row">Lauf 2 (Doppelstart)</th>
+<td data-label="Zeilen in der Tabelle"><code>208</code></td>
+<td data-label="Umsatz"><code>22444.6</code></td>
+<td data-label="Fehlermeldung?">nein</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="../bilder/w03t04-naiv.png"><img alt="Ausgeführte Notebook-Zellen 13 und 14 mit den Ausführungsnummern 5 und 6: Naiver Lauf fertig. Tabelle 104 Zeilen und Umsatz 11222.3, danach Tabelle 208 Zeilen und Umsatz 22444.6" height="312" src="../bilder/w03t04-naiv.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 13 und 14 (im Bild In [5] und In [6]): 104 Zeilen nach Lauf 1, 208 Zeilen nach Lauf 2.</figcaption></figure>
+</section>
+<section aria-labelledby="k3-t" class="kapitel" id="k3"><div class="kkopf"><div aria-hidden="true" class="knum">03</div><div><p class="kklein">Kapitel 3</p><h2 id="k3-t">Schritt 2: Upsert und Fehlerproben</h2><p class="klede">52 Zeilen nach Lauf 1 und 52 Zeilen nach Lauf 2, Testzeilen und 6 Fehlerproben (1 Annahme-Probe, 5 mit eingebautem Fehler).</p></div></div>
+<p>Dieselbe Pipeline bekommt <code>bestell_id INTEGER PRIMARY KEY</code> und schreibt mit <code>INSERT OR REPLACE</code> in <code>shop.db</code>: Eine neue Nummer legt eine Zeile an, eine bekannte Nummer überschreibt die vorhandene Zeile. Lauf 1 und Lauf 2 ergeben beide 52 Zeilen und 6042.3 Euro, genau den Kontrollwert.</p>
+<div class="notebook-zelle" id="zelle-17"><p class="kklein">Notebook Zelle 17, Ausführung 7: Die Funktionen lade_lieferung und upsert</p><pre><code>spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    con.executemany(
+        "INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+        df[spalten].itertuples(index=False, name=None))
+    con.commit()</code></pre></div>
+<div class="notebook-zelle" id="zelle-18"><p class="kklein">Notebook Zelle 18, Ausführung 8: Die idempotente Pipeline</p><pre><code>aufraeumen(["shop.db"])
+
+
+def lauf_idempotent():
+    """Idempotente Pipeline: jede Bestellung über ihren Schlüssel einfügen oder ersetzen."""
+    con = sqlite3.connect("shop.db")
+    con.execute(SCHEMA_TABELLE)
+    for pfad in lieferungen:
+        upsert(lade_lieferung(pfad), con)
+    zeilen, umsatz = con.execute(ABFRAGE).fetchone()
+    con.close()
+    print("Idempotenter Lauf fertig. Tabelle:", zeilen, "Zeilen | Umsatz:", umsatz)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 18">gelöscht: shop.db</pre></div>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 9: Lauf 1</p><pre><code># Lauf 1
+lauf_idempotent()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 19">Idempotenter Lauf fertig. Tabelle: 52 Zeilen | Umsatz: 6042.3</pre></div>
+<div class="notebook-zelle" id="zelle-20"><p class="kklein">Notebook Zelle 20, Ausführung 10: Lauf 2, der Doppelstart</p><pre><code># Lauf 2, der Doppelstart: derselbe Lauf noch einmal.
+lauf_idempotent()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 20">Idempotenter Lauf fertig. Tabelle: 52 Zeilen | Umsatz: 6042.3</pre></div>
+<div aria-label="Idempotente Pipeline: Zeilen und Umsatz je Lauf" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Idempotente Pipeline</th>
+<th scope="col">Zeilen in der Tabelle</th>
+<th scope="col">Umsatz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Idempotente Pipeline" scope="row">Lauf 1</th>
+<td data-label="Zeilen in der Tabelle"><code>52</code></td>
+<td data-label="Umsatz"><code>6042.3</code></td>
+</tr>
+<tr>
+<th data-label="Idempotente Pipeline" scope="row">Lauf 2 (Doppelstart)</th>
+<td data-label="Zeilen in der Tabelle"><code>52</code></td>
+<td data-label="Umsatz"><code>6042.3</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Testzeilen mit vorab gerechnetem Ergebnis</h3>
+<p><strong>Was:</strong> <code>upsert</code> und <code>aufraeumen</code> werden an eigenen kleinen Testzeilen geprüft, deren Ergebnis vorab von Hand gerechnet wurde. Die Prüfsummen in den Schritten 4 und 5 belegen Gleichheit (2 Läufe liefern dasselbe), die Testzeilen belegen Richtigkeit: Eine fehlerhafte Funktion liefert 2 Mal dasselbe Falsche.</p>
+<p><strong>Handwahrheit, vor dem Lauf gerechnet:</strong> Die Testtabelle <code>T0</code> hat 3 Zeilen: Bestellung 1 Maus (Menge 2, Preis <code>10.0</code> Euro), Bestellung 2 Tastatur (Menge 1, Preis <code>25.5</code> Euro), Bestellung 3 Monitor (Menge 1, Preis <code>100.0</code> Euro). Der Umsatz von <code>T0</code> ist 2 mal <code>10.0</code> plus <code>25.5</code> plus <code>100.0</code>, also <code>145.5</code> Euro.</p>
+<div aria-label="Testzeilen: erwartet, vor dem Lauf gerechnet" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Schritt</th>
+<th scope="col">erwartet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Schritt" scope="row"><code>T0</code> schreiben</th>
+<td data-label="erwartet">3 Zeilen, Umsatz <code>145.5</code></td>
+</tr>
+<tr>
+<th data-label="Schritt" scope="row"><code>T0</code> noch einmal schreiben</th>
+<td data-label="erwartet">3 Zeilen, Umsatz <code>145.5</code></td>
+</tr>
+<tr>
+<th data-label="Schritt" scope="row">Korrektur: Bestellung 2 mit Preis <code>30.0</code></th>
+<td data-label="erwartet">3 Zeilen, Umsatz <code>150.0</code></td>
+</tr>
+<tr>
+<th data-label="Schritt" scope="row">neue Bestellung 4 (Kabel, Menge 3, Preis <code>4.0</code>)</th>
+<td data-label="erwartet">4 Zeilen, Umsatz <code>162.0</code></td>
+</tr>
+<tr>
+<th data-label="Schritt" scope="row">Bestellung 5 2 Mal in 1 Lieferung (Menge 1, Preis <code>1.0</code> dann <code>2.0</code>)</th>
+<td data-label="erwartet">5 Zeilen, Umsatz <code>164.0</code>, die letzte Zeile gewinnt</td>
+</tr>
+<tr>
+<th data-label="Schritt" scope="row"><code>aufraeumen</code> mit <code>a.tmp</code> (vorhanden) und <code>c.tmp</code> (fehlt), <code>b.tmp</code> bleibt unberührt</th>
+<td data-label="erwartet"><code>a.tmp</code> weg, <code>b.tmp</code> da, kein Fehler</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Testzeilen tragen statt einer Adresse den Text <code>ohne Adresse</code> in <code>kunde_email</code>.</p>
+<div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 11: Testtabelle T0 und 5 Schritte</p><pre><code>
+t0 = pd.DataFrame({
+    "bestell_id": [1, 2, 3],
+    "datum": ["2026-04-01"] * 3,
+    "kunde_email": ["ohne Adresse"] * 3,
+    "land": ["DE"] * 3,
+    "produkt": ["Maus", "Tastatur", "Monitor"],
+    "menge": [2, 1, 1],
+    "preis_eur": [10.0, 25.5, 100.0],
+})
+korrektur = t0.iloc[[1]].assign(preis_eur=[30.0])
+neu_4 = pd.DataFrame({"bestell_id": [4], "datum": ["2026-04-02"], "kunde_email": ["ohne Adresse"], "land": ["AT"],
+                      "produkt": ["Kabel"], "menge": [3], "preis_eur": [4.0]})
+doppelt_5 = pd.DataFrame({"bestell_id": [5, 5], "datum": ["2026-04-02"] * 2, "kunde_email": ["ohne Adresse"] * 2,
+                          "land": ["CH"] * 2, "produkt": ["Hülle"] * 2, "menge": [1, 1], "preis_eur": [1.0, 2.0]})
+print("Testtabelle T0 (ohne kunde_email):")
+print(t0[["bestell_id", "produkt", "menge", "preis_eur"]].to_string(index=False))
+
+# erwartet (vorab gerechnet, siehe Text darüber): (Zeilen, Umsatz) nach jedem Schritt
+schritte_t = [
+    ("T0 schreiben", t0, (3, 145.5)),
+    ("T0 noch einmal schreiben", t0, (3, 145.5)),
+    ("Korrektur Bestellung 2", korrektur, (3, 150.0)),
+    ("neue Bestellung 4", neu_4, (4, 162.0)),
+    ("Bestellung 5 2 Mal in 1 Lieferung", doppelt_5, (5, 164.0)),
+]
+verbindung_t = sqlite3.connect(":memory:")
+verbindung_t.execute(SCHEMA_TABELLE)
+ergebnis_t = []
+for name_t, df_t, soll_t in schritte_t:
+    upsert(df_t, verbindung_t)
+    ist_t = verbindung_t.execute(ABFRAGE).fetchone()
+    ergebnis_t.append({"Schritt": name_t, "erwartet": soll_t, "eingetroffen": ist_t, "gleich": ist_t == soll_t})
+verbindung_t.close()
+tabelle_t = pd.DataFrame(ergebnis_t)
+print("Schritte mit gleichem Ergebnis:", int(tabelle_t["gleich"].sum()), "von", len(tabelle_t))
+tabelle_t</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">Testtabelle T0 (ohne kunde_email):
+ bestell_id  produkt  menge  preis_eur
+          1     Maus      2       10.0
+          2 Tastatur      1       25.5
+          3  Monitor      1      100.0
+Schritte mit gleichem Ergebnis: 5 von 5</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 23">                             Schritt    erwartet eingetroffen  gleich
+0                       T0 schreiben  (3, 145.5)   (3, 145.5)    True
+1           T0 noch einmal schreiben  (3, 145.5)   (3, 145.5)    True
+2             Korrektur Bestellung 2  (3, 150.0)   (3, 150.0)    True
+3                  neue Bestellung 4  (4, 162.0)   (4, 162.0)    True
+4  Bestellung 5 2 Mal in 1 Lieferung  (5, 164.0)   (5, 164.0)    True</pre></div>
+<div class="notebook-zelle" id="zelle-24"><p class="kklein">Notebook Zelle 24, Ausführung 12: Testzeilen für aufraeumen</p><pre><code>
+# Testzeilen für aufraeumen, in einem Wegwerf-Ordner (relative Namen, nichts im Tagesordner)
+with tempfile.TemporaryDirectory() as ordner_a:
+    arbeitsordner = os.getcwd()
+    os.chdir(ordner_a)
+    try:
+        for name_a in ("a.tmp", "b.tmp"):
+            Path(name_a).write_text("x")
+        aufraeumen(["a.tmp", "c.tmp"])
+        ist_a = (not os.path.exists("a.tmp"), os.path.exists("b.tmp"))
+    finally:
+        os.chdir(arbeitsordner)
+print("erwartet (a.tmp weg, b.tmp da):", (True, True), "| eingetroffen:", ist_a, "| gleich:", ist_a == (True, True))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 24">gelöscht: a.tmp
+erwartet (a.tmp weg, b.tmp da): (True, True) | eingetroffen: (True, True) | gleich: True</pre></div>
+<h3>Fehlerproben zum Upsert</h3>
+<p>6 Proben mit vorab notierter Erwartung: 1 Annahme-Probe ohne Fehler (sie darf nichts melden) und 5 Proben mit absichtlich eingebautem Fehler (sie müssen etwas melden). Alle 6 treffen ihre Erwartung. Probe 6 (vertauschte Spalten) ist der leise Fehler: Zeilen und Umsatz stimmen, erst der Inhalt verrät ihn.</p>
+<p><strong>Was:</strong> Die Prüfung <code>pruefe_stand</code> meldet mit <code>assert</code>, wenn Zeilen oder Umsatz vom Soll abweichen. Dazu gehören 6 Proben: 1 Annahme-Probe, die nichts melden darf, und 5 Proben mit absichtlich eingebautem Fehler, von denen jede eine Meldung auslösen muss. In den Proben 2 bis 4 meldet <code>pruefe_stand</code>, in Probe 5 die Datenbank selbst, in Probe 6 ein zusätzlicher Blick auf den Inhalt. Die Proben 4 bis 6 zeigen, wo <code>INSERT OR REPLACE</code> mit Schlüssel nicht schützt oder wo sein Ersatz laut scheitert. Die Fehler stecken nur in einer frischen Kopie der Probe (Datenbank im Speicher oder in einem Wegwerf-Ordner), nicht in <code>shop.db</code>. Die Meldung wird gefangen und gedruckt, damit das Notebook von oben nach unten durchläuft.</p>
+<p><strong>Erwartung, vor dem Lauf notiert:</strong></p>
+<div aria-label="Fehlerproben: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">absichtlicher Fehler</th>
+<th scope="col">erwartet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">1</th>
+<td data-label="absichtlicher Fehler">keiner (Annahme)</td>
+<td data-label="erwartet">keine Meldung</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">2</th>
+<td data-label="absichtlicher Fehler">bei <code>bestell_id</code> fehlt <code>PRIMARY KEY</code>, <code>T0</code> wird 2 Mal geschrieben</td>
+<td data-label="erwartet">Meldung <code>Zeilen 6 statt 3</code></td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">3</th>
+<td data-label="absichtlicher Fehler">in <code>upsert</code> fehlt <code>con.commit()</code>, die Zeilen werden nach dem Schließen mit neuer Verbindung gezählt</td>
+<td data-label="erwartet">Meldung <code>Zeilen 0 statt 3</code></td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">4</th>
+<td data-label="absichtlicher Fehler">1 zusätzliche Zeile ohne <code>bestell_id</code> (leer), die 4 Zeilen werden 2 Mal geschrieben</td>
+<td data-label="erwartet">Meldung <code>Zeilen 5 statt 4</code></td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">5</th>
+<td data-label="absichtlicher Fehler">einfaches <code>INSERT</code> statt <code>INSERT OR REPLACE</code>, <code>T0</code> wird 2 Mal geschrieben</td>
+<td data-label="erwartet">Meldung <code>UNIQUE constraint failed: bestellungen.bestell_id</code></td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">6</th>
+<td data-label="absichtlicher Fehler">die Spalten <code>land</code> und <code>produkt</code> sind vertauscht</td>
+<td data-label="erwartet">Zeilen und Umsatz stimmen, erst der Blick auf den Inhalt meldet <code>Land Maus statt DE</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Was daraus folgt:</strong> Ein Upsert erkennt nur Zeilen mit Schlüssel wieder. Fehlt die <code>bestell_id</code>, vergibt SQLite bei <code>INTEGER PRIMARY KEY</code> jedes Mal eine neue Nummer, und dieselbe Bestellung steht 2 Mal da (Probe 4). Ein einfaches <code>INSERT</code> verdoppelt mit Schlüssel nichts, bricht aber beim 2. Lauf ab (Probe 5). Probe 6 ist der leise Fehler: Zeilenzahl und Umsatz reichen als Prüfung nicht, weil <code>INSERT</code> ohne Spaltenliste nur nach der Reihenfolge einträgt.</p>
+<p><strong>Grenze der Aussage:</strong> gemessen mit SQLite an diesen Testzeilen. In den 5 Datendateien der Aufgabe hat jede Zeile eine <code>bestell_id</code>.</p>
+<div class="notebook-zelle" id="zelle-26"><p class="kklein">Notebook Zelle 26, Ausführung 13: 6 Proben: 1 Annahme-Probe und 5 mit eingebautem Fehler</p><pre><code>
+def pruefe_stand(verbindung, soll_zeilen, soll_umsatz):
+    zeilen_ist, umsatz_ist = verbindung.execute(ABFRAGE).fetchone()
+    assert zeilen_ist == soll_zeilen, f"Zeilen {zeilen_ist} statt {soll_zeilen}"
+    assert umsatz_ist == soll_umsatz, f"Umsatz {umsatz_ist} statt {soll_umsatz}"
+
+
+def upsert_ohne_commit(df, con):
+    """Wie upsert, nur ohne con.commit(): der absichtlich eingebaute Fehler von Probe 3."""
+    con.executemany(
+        "INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+        df[spalten].itertuples(index=False, name=None))
+
+
+def aktion_annahme():
+    v = sqlite3.connect(":memory:")
+    v.execute(SCHEMA_TABELLE)
+    upsert(t0, v)
+    pruefe_stand(v, 3, 145.5)
+    v.close()
+
+
+def aktion_ohne_schluessel():
+    v = sqlite3.connect(":memory:")
+    v.execute(SCHEMA_TABELLE.replace("bestell_id INTEGER PRIMARY KEY", "bestell_id INTEGER"))
+    upsert(t0, v)
+    upsert(t0, v)
+    pruefe_stand(v, 3, 145.5)
+
+
+def aktion_ohne_commit():
+    with tempfile.TemporaryDirectory() as ordner_p:
+        db_p = os.path.join(ordner_p, "probe.db")
+        v = sqlite3.connect(db_p)
+        v.execute(SCHEMA_TABELLE)
+        v.commit()
+        upsert_ohne_commit(t0, v)
+        v.close()
+        v2 = sqlite3.connect(db_p)
+        try:
+            pruefe_stand(v2, 3, 145.5)
+        finally:
+            v2.close()
+
+
+def aktion_leerer_schluessel():
+    v = sqlite3.connect(":memory:")
+    v.execute(SCHEMA_TABELLE)
+    ohne_id = t0.iloc[[0]].assign(bestell_id=None, produkt="Kabel", menge=1, preis_eur=1.0)
+    t0_plus = pd.concat([t0.astype({"bestell_id": object}), ohne_id])
+    upsert(t0_plus, v)
+    upsert(t0_plus, v)
+    pruefe_stand(v, 4, 146.5)
+
+
+def aktion_einfaches_insert():
+    v = sqlite3.connect(":memory:")
+    v.execute(SCHEMA_TABELLE)
+    for _ in range(2):
+        v.executemany("INSERT INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+                      t0[spalten].itertuples(index=False, name=None))
+
+
+def aktion_vertauschte_spalten():
+    v = sqlite3.connect(":memory:")
+    v.execute(SCHEMA_TABELLE)
+    vertauscht = ["bestell_id", "datum", "kunde_email", "produkt", "land", "menge", "preis_eur"]
+    v.executemany("INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+                  t0[vertauscht].itertuples(index=False, name=None))
+    pruefe_stand(v, 3, 145.5)  # meldet nichts: Zeilen und Umsatz stimmen
+    land_ist = v.execute("SELECT land FROM bestellungen WHERE bestell_id = 1").fetchone()[0]
+    assert land_ist == "DE", f"Land {land_ist} statt DE"
+
+
+def probe(nr, fehler, erwartet, aktion):
+    try:
+        aktion()
+        eingetroffen = "keine Meldung"
+    except (AssertionError, sqlite3.IntegrityError) as meldung:
+        eingetroffen = f"Meldung {meldung}"
+    return {"Probe": nr, "absichtlicher Fehler": fehler, "erwartet": erwartet, "eingetroffen": eingetroffen, "gleich": eingetroffen == erwartet}
+
+
+tabelle_p = pd.DataFrame([
+    probe(1, "keiner (Annahme)", "keine Meldung", aktion_annahme),
+    probe(2, "kein PRIMARY KEY", "Meldung Zeilen 6 statt 3", aktion_ohne_schluessel),
+    probe(3, "kein commit", "Meldung Zeilen 0 statt 3", aktion_ohne_commit),
+    probe(4, "leere bestell_id", "Meldung Zeilen 5 statt 4", aktion_leerer_schluessel),
+    probe(5, "einfaches INSERT", "Meldung UNIQUE constraint failed: bestellungen.bestell_id", aktion_einfaches_insert),
+    probe(6, "land und produkt vertauscht", "Meldung Land Maus statt DE", aktion_vertauschte_spalten),
+])
+print("Proben mit gleichem Ergebnis:", int(tabelle_p["gleich"].sum()), "von", len(tabelle_p))
+tabelle_p</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 26">Proben mit gleichem Ergebnis: 6 von 6</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 26">   Probe         absichtlicher Fehler  \
+0      1             keiner (Annahme)   
+1      2             kein PRIMARY KEY   
+2      3                  kein commit   
+3      4             leere bestell_id   
+4      5             einfaches INSERT   
+5      6  land und produkt vertauscht   
+
+                                            erwartet  \
+0                                      keine Meldung   
+1                           Meldung Zeilen 6 statt 3   
+2                           Meldung Zeilen 0 statt 3   
+3                           Meldung Zeilen 5 statt 4   
+4  Meldung UNIQUE constraint failed: bestellungen...   
+5                         Meldung Land Maus statt DE   
+
+                                        eingetroffen  gleich  
+0                                      keine Meldung    True  
+1                           Meldung Zeilen 6 statt 3    True  
+2                           Meldung Zeilen 0 statt 3    True  
+3                           Meldung Zeilen 5 statt 4    True  
+4  Meldung UNIQUE constraint failed: bestellungen...    True  
+5                         Meldung Land Maus statt DE    True  </pre></div>
+<figure><a href="../bilder/w03t04-fehlerproben.png"><img alt="Ausgeführte Notebook-Zelle 26 mit der Ausführungsnummer 13: die Tabelle der 6 Proben mit Annahme-Probe, ohne PRIMARY KEY, ohne commit, leerer bestell_id, einfachem INSERT und vertauschten Spalten, in jeder Zeile erwartet gleich eingetroffen True, dazu Proben mit gleichem Ergebnis 6 von 6" height="2947" src="../bilder/w03t04-fehlerproben.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 26 (im Bild In [13]): 6 von 6 Proben wie erwartet (1 Annahme-Probe, 5 mit eingebautem Fehler).</figcaption></figure>
+</section>
+<section aria-labelledby="k4-t" class="kapitel" id="k4"><div class="kkopf"><div aria-hidden="true" class="knum">04</div><div><p class="kklein">Kapitel 4</p><h2 id="k4-t">Schritt 3: Zustand und pipeline.py</h2><p class="klede">state.json, Lauf-ID und Protokollzeile, 6 Lücken gefüllt.</p></div></div>
+<p>Die Pipeline wird das Skript <code>pipeline.py</code> und bekommt ein Gedächtnis: In <code>state.json</code> stehen die schon verarbeiteten Lieferungen (<code>verarbeitet</code>) und die Zahl der bisherigen Läufe (<code>lauf_id</code>). Ein Lauf nimmt nur Lieferungen, die dort fehlen, und schreibt 1 Zeile ins Protokoll <code>lauf_protokoll.txt</code>. Das Gerüst hat 6 Lücken, sie sind gefüllt. Lauf 1 liest 4 neue Dateien und verarbeitet 104 Zeilen, die Tabelle hat danach 52 Bestellungen.</p>
+<div class="notebook-zelle" id="zelle-28"><p class="kklein">Notebook Zelle 28, Ausführung 14: pipeline.py anlegen, 6 Lücken gefüllt</p><pre><code>%%writefile pipeline.py
+"""pipeline.py: die Bestell-Pipeline mit Gedächtnis.
+
+Ein Lauf lädt nur neue Lieferungen, schreibt jede Bestellung per Upsert
+und hält Zustand und Protokoll fest. Start im Notebook: %run pipeline.py
+"""
+import glob
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DB = "shop.db"
+STATE = Path("state.json")
+PROTOKOLL = Path("lauf_protokoll.txt")
+MUSTER = "lieferung_*"
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    if pfad.endswith(".json"):
+        return pd.read_json(pfad)
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    con.executemany(
+        "INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+        df[spalten].itertuples(index=False, name=None))
+    con.commit()
+
+
+def lauf():
+    """Ein Lauf der Pipeline."""
+    con = sqlite3.connect(DB)
+    con.execute("""CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id INTEGER PRIMARY KEY,
+        datum TEXT, kunde_email TEXT, land TEXT,
+        produkt TEXT, menge INTEGER, preis_eur REAL)""")
+
+    state = json.loads(STATE.read_text()) if STATE.exists() \
+        else {"verarbeitet": [], "lauf_id": 0}
+    state["lauf_id"] += 1
+
+    neue = [d for d in sorted(glob.glob(MUSTER))
+            if d not in state["verarbeitet"]]
+
+    zeilen = 0
+    for pfad in neue:
+        df = lade_lieferung(pfad)
+        upsert(df, con)
+        zeilen += len(df)
+        state["verarbeitet"].append(pfad)
+
+    STATE.write_text(json.dumps(state, indent=2))
+
+    bestand = con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0]
+    con.close()
+
+    zeile = (f"Lauf {state['lauf_id']}: {len(neue)} neue Dateien, "
+             f"{zeilen} Zeilen verarbeitet, Tabelle: {bestand} Bestellungen")
+    print(zeile)
+    with PROTOKOLL.open("a", encoding="utf-8") as f:
+        f.write(zeile + "\n")
+
+
+lauf()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 28">Overwriting pipeline.py</pre></div>
+<div class="notebook-zelle" id="zelle-30"><p class="kklein">Notebook Zelle 30, Ausführung 15: Von vorn beginnen: Datenbank, Zustand und Protokoll löschen</p><pre><code>NEUSTART = ["shop.db", "state.json", "lauf_protokoll.txt", "lieferung_2026-04-08.json"]
+aufraeumen(NEUSTART)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 30">gelöscht: shop.db
+gelöscht: state.json
+gelöscht: lauf_protokoll.txt
+gelöscht: lieferung_2026-04-08.json</pre></div>
+<div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 16: Lauf 1 von pipeline.py</p><pre><code>%run pipeline.py</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 31">Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen</pre></div>
+<div class="notebook-zelle" id="zelle-33"><p class="kklein">Notebook Zelle 33, Ausführung 17: Der Zustand nach Lauf 1</p><pre><code>print(Path("state.json").read_text())</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 33">{
+  "verarbeitet": [
+    "lieferung_2026-04-04.csv",
+    "lieferung_2026-04-05.csv",
+    "lieferung_2026-04-06.csv",
+    "lieferung_2026-04-07.csv"
+  ],
+  "lauf_id": 1
+}</pre></div>
+<h3>pipeline.py gegen das Gerüst</h3>
+<p><strong>Was:</strong> Die nächste Zelle legt das Gerüst der Aufgabe als Text ab (aus der Kurszelle übernommen, die 6 Marker <code>LÜCKE</code> darin sind das Original) und vergleicht <code>pipeline.py</code> zeilenweise damit. <strong>Erwartung, vor dem Lauf notiert:</strong> 6 Stellen, an denen eine Lücke gefüllt ist, 2 Stellen aus Schritt 5 (<code>MUSTER</code> und <code>lade_lieferung</code>), sonst keine Abweichung. Die Aussage gilt für <code>pipeline.py</code> in dem Stand, den Zelle 28 geschrieben hat.</p>
+<div class="notebook-zelle" id="zelle-35"><p class="kklein">Notebook Zelle 35, Ausführung 18: Zeilenvergleich mit dem Gerüst: 6 gefüllte Lücken, 2 Stellen aus Schritt 5</p><pre><code>GERUEST = r'''"""pipeline.py: die Bestell-Pipeline mit Gedächtnis.
+
+Ein Lauf lädt nur neue Lieferungen, schreibt jede Bestellung per Upsert
+und hält Zustand und Protokoll fest. Start im Notebook: %run pipeline.py
+"""
+import glob
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DB = "shop.db"
+STATE = Path("state.json")
+PROTOKOLL = Path("lauf_protokoll.txt")
+MUSTER = "lieferung_*.csv"
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    # LÜCKE 1: executemany mit INSERT OR REPLACE, danach con.commit(), wie in Schritt 2
+    ...
+
+
+def lauf():
+    """Ein Lauf der Pipeline."""
+    con = sqlite3.connect(DB)
+    con.execute("""CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id INTEGER PRIMARY KEY,
+        datum TEXT, kunde_email TEXT, land TEXT,
+        produkt TEXT, menge INTEGER, preis_eur REAL)""")
+
+    # LÜCKE 2: Zustand lesen. Gibt es die Datei STATE, dann ihren Inhalt laden,
+    # sonst neu anfangen mit {"verarbeitet": [], "lauf_id": 0}.
+    # Danach die Lauf-ID um eins erhöhen.
+    state = ...
+
+    # LÜCKE 3: die neuen Lieferungen: alle Dateien zum MUSTER, sortiert,
+    # ohne die, die schon in state["verarbeitet"] stehen.
+    neue = ...
+
+    zeilen = 0
+    for pfad in neue:
+        df = lade_lieferung(pfad)
+        upsert(df, con)
+        zeilen += len(df)
+        # LÜCKE 4: den Pfad in state["verarbeitet"] eintragen
+
+    # LÜCKE 5: den Zustand als JSON-Text in die Datei STATE schreiben
+
+    bestand = con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0]
+    con.close()
+
+    # LÜCKE 6: die Protokollzeile bauen, mit print ausgeben und an die Datei PROTOKOLL anhängen.
+    # So soll sie aussehen: Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+
+
+lauf()'''
+
+zeilen_geruest = GERUEST.splitlines()
+zeilen_ist = Path("pipeline.py").read_text(encoding="utf-8").splitlines()
+abgleich = difflib.SequenceMatcher(a=zeilen_geruest, b=zeilen_ist, autojunk=False)
+stellen = [op for op in abgleich.get_opcodes() if op[0] != "equal"]
+anzahl_luecken = anzahl_schritt5 = anzahl_weitere = 0
+for art_op, a1, a2, b1, b2 in stellen:
+    alt_text = "\n".join(zeilen_geruest[a1:a2])
+    neu_text = "\n".join(zeilen_ist[b1:b2])
+    nummern = re.findall(r"LÜCKE (\d)", alt_text)
+    if nummern:
+        herkunft = "Lücke " + ", ".join(nummern)
+        anzahl_luecken += len(nummern)
+    elif "MUSTER" in alt_text or "json" in neu_text:
+        herkunft = "Schritt 5 des Kursmaterials"
+        anzahl_schritt5 += 1
+    else:
+        herkunft = "weitere Stelle"
+        anzahl_weitere += 1
+    if art_op == "insert":
+        print(f"vor Gerüst Zeile {a1 + 1}: {b2 - b1} Zeilen eingefügt ({herkunft})")
+    else:
+        print(f"Gerüst Zeile {a1 + 1} bis {a2}: {a2 - a1} Zeilen ersetzt durch {b2 - b1} Zeilen ({herkunft})")
+print("gefüllte Lücken:", anzahl_luecken, "| Stellen aus Schritt 5:", anzahl_schritt5, "| weitere Stellen:", anzahl_weitere)
+print("Marker LÜCKE in pipeline.py:", "\n".join(zeilen_ist).count("LÜCKE"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 35">Gerüst Zeile 16 bis 16: 1 Zeilen ersetzt durch 1 Zeilen (Schritt 5 des Kursmaterials)
+vor Gerüst Zeile 22: 2 Zeilen eingefügt (Schritt 5 des Kursmaterials)
+Gerüst Zeile 27 bis 28: 2 Zeilen ersetzt durch 4 Zeilen (Lücke 1)
+Gerüst Zeile 39 bis 42: 4 Zeilen ersetzt durch 3 Zeilen (Lücke 2)
+Gerüst Zeile 44 bis 46: 3 Zeilen ersetzt durch 2 Zeilen (Lücke 3)
+Gerüst Zeile 53 bis 53: 1 Zeilen ersetzt durch 1 Zeilen (Lücke 4)
+Gerüst Zeile 55 bis 55: 1 Zeilen ersetzt durch 1 Zeilen (Lücke 5)
+Gerüst Zeile 60 bis 61: 2 Zeilen ersetzt durch 5 Zeilen (Lücke 6)
+gefüllte Lücken: 6 | Stellen aus Schritt 5: 2 | weitere Stellen: 0
+Marker LÜCKE in pipeline.py: 0</pre></div>
+</section>
+<section aria-labelledby="k5-t" class="kapitel" id="k5"><div class="kkopf"><div aria-hidden="true" class="knum">05</div><div><p class="kklein">Kapitel 5</p><h2 id="k5-t">Schritt 4: 3 Läufe, 52 Zeilen</h2><p class="klede">Auch nach gelöschtem Zustand bleibt die Tabelle bei 52 Zeilen.</p></div></div>
+<p>3 Läufe von <code>pipeline.py</code>: Lauf 1 liest 4 neue Dateien, Lauf 2 liest 0 neue Dateien, danach wird der Zustand gelöscht, und Lauf 3 liest wieder 4 neue Dateien. Nach jedem der 3 Läufe hat die Tabelle 52 Zeilen. Belegt wird das mit der Abfrage und mit der Prüfsumme über den Tabelleninhalt.</p>
+<p><strong>Was:</strong> Die Funktion <code>tabellen_pruefsumme</code> bildet den SHA256 über einen sortierten Export der Tabelle <code>bestellungen</code>: <code>ORDER BY bestell_id</code>, Zeilenende LF, die 7 Spalten, <code>preis_eur</code> mit 2 Nachkommastellen. Der Export bleibt im Speicher, nichts davon wird angezeigt oder gespeichert. Verglichen wird nicht die Datei <code>shop.db</code>, denn ihre interne Seitenbelegung hängt vom Weg ab, auf dem die Tabelle entstanden ist (Messung in Zelle 57).</p>
+<p><strong>Grenze der Aussage:</strong> Ein gleicher Wert heißt: gleiche 7 Spalten in gleicher Sortierung, <code>preis_eur</code> gerundet auf 2 Nachkommastellen. Preise, die auf denselben gerundeten Wert fallen, bleiben verborgen (Probe in Zelle 57). Die Prüfsumme belegt Gleichheit, nicht Richtigkeit, und gilt nur für die gemessenen Läufe.</p>
+<div class="notebook-zelle" id="zelle-38"><p class="kklein">Notebook Zelle 38, Ausführung 19: Prüfsumme über den sortierten Export der Tabelle</p><pre><code>
+def tabellen_pruefsumme(datenbank):
+    """SHA256 über den sortierten Export der Tabelle bestellungen (im Speicher, nichts wird angezeigt)."""
+    verbindung = sqlite3.connect(datenbank)
+    try:
+        zeilen_export = verbindung.execute(
+            "SELECT bestell_id, datum, kunde_email, land, produkt, menge, preis_eur "
+            "FROM bestellungen ORDER BY bestell_id").fetchall()
+    finally:
+        verbindung.close()
+    text_export = "".join(f"{a}|{b}|{c}|{d}|{e}|{f}|{g:.2f}\n" for a, b, c, d, e, f, g in zeilen_export)
+    return hashlib.sha256(text_export.encode("utf-8")).hexdigest()
+
+
+pruefsummen_schritt4 = []</code></pre></div>
+<p><strong>Erwartung zur Prüfsumme nach Schritt 4 (vor dem Lauf notiert):</strong> 3 gleiche Werte; der Anfang des Werts ist <code>d946294f9f9e</code> (Wert aus einer früheren Messung außerhalb des Notebooks). Das gilt für diese 3 Läufe an diesen 4 Lieferungen.</p>
+<div class="notebook-zelle" id="zelle-40"><p class="kklein">Notebook Zelle 40, Ausführung 21: Lauf 1 mit Prüfsumme</p><pre><code>%run pipeline.py
+pruefsummen_schritt4.append(tabellen_pruefsumme("shop.db"))
+print("Prüfsumme der Tabelle nach Lauf 1:", pruefsummen_schritt4[-1])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 40">Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Prüfsumme der Tabelle nach Lauf 1: d946294f9f9e4b88acf2a71562c5c196800de5a643f331556e921152e9b2d384</pre></div>
+<div class="notebook-zelle" id="zelle-41"><p class="kklein">Notebook Zelle 41, Ausführung 22: Lauf 2 mit Prüfsumme</p><pre><code>%run pipeline.py
+pruefsummen_schritt4.append(tabellen_pruefsumme("shop.db"))
+print("Prüfsumme der Tabelle nach Lauf 2:", pruefsummen_schritt4[-1])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 41">Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Prüfsumme der Tabelle nach Lauf 2: d946294f9f9e4b88acf2a71562c5c196800de5a643f331556e921152e9b2d384</pre></div>
+<div class="notebook-zelle" id="zelle-42"><p class="kklein">Notebook Zelle 42, Ausführung 23: Zustand gelöscht, Lauf 3 mit Prüfsumme</p><pre><code>aufraeumen(["state.json"])
+%run pipeline.py
+pruefsummen_schritt4.append(tabellen_pruefsumme("shop.db"))
+print("Prüfsumme der Tabelle nach Lauf 3:", pruefsummen_schritt4[-1])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 42">gelöscht: state.json
+Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Prüfsumme der Tabelle nach Lauf 3: d946294f9f9e4b88acf2a71562c5c196800de5a643f331556e921152e9b2d384</pre></div>
+<div class="notebook-zelle" id="zelle-43"><p class="kklein">Notebook Zelle 43, Ausführung 24: Zeilen, Umsatz und Protokoll aus der Datenbank</p><pre><code>con = sqlite3.connect("shop.db")
+print("Zeilen und Umsatz in der Datenbank:", con.execute(ABFRAGE).fetchone())
+con.close()
+print(Path("lauf_protokoll.txt").read_text(encoding="utf-8"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 43">Zeilen und Umsatz in der Datenbank: (52, 6042.3)
+Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen</pre></div>
+<div class="notebook-zelle" id="zelle-47"><p class="kklein">Notebook Zelle 47, Ausführung 25: Die 3 Prüfsummen verglichen</p><pre><code>
+print("Prüfsummen nach den 3 Läufen (Anfang):", [p[:12] for p in pruefsummen_schritt4])
+print("3 Werte, alle gleich:", len(pruefsummen_schritt4) == 3 and len(set(pruefsummen_schritt4)) == 1)
+print("Anfang gleich dem Wert einer früheren Messung außerhalb des Notebooks (d946294f9f9e):", pruefsummen_schritt4[0].startswith("d946294f9f9e"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 47">Prüfsummen nach den 3 Läufen (Anfang): ['d946294f9f9e', 'd946294f9f9e', 'd946294f9f9e']
+3 Werte, alle gleich: True
+Anfang gleich dem Wert einer früheren Messung außerhalb des Notebooks (d946294f9f9e): True</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 45</span>
+<p>Die 3 Läufe liefern dieselbe Tabelle: 3 gleiche Prüfsummen (Zelle 47), nach jedem Lauf <code>Tabelle: 52 Bestellungen</code> im Protokoll und am Ende 52 Zeilen und der Umsatz <code>6042.3</code> Euro (Zelle 43). Beim 3. Lauf fehlte der Zustand, deshalb las die Pipeline die 4 Lieferungen noch einmal (Protokollzeile <code>Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet</code>). Die Tabelle hat in diesem Lauf der Upsert über <code>bestell_id</code> geschützt, denn der Zustand lag nicht mehr vor. Der Zustand hat in der Reihenfolge der 3 Läufe nur den 2. Lauf abgekürzt (<code>0 neue Dateien</code>). Gemessen ist das an diesen 4 Lieferungen in dieser Reihenfolge, andere Reihenfolgen zeigt die Probe in Zelle 59.</p>
+</div>
+<figure><a href="../bilder/w03t04-schritt4.png"><img alt="Ausgeführte Notebook-Zellen 40, 41, 42 und 43 mit den Ausführungsnummern 21, 22, 23 und 24: Lauf 1 mit 4 neuen Dateien, Lauf 2 mit 0 neuen Dateien, nach gelöschtem Zustand Lauf 1 mit 4 neuen Dateien, jedes Mal Tabelle mit 52 Bestellungen, dieselbe Prüfsumme der Tabelle, danach 52 Zeilen mit Umsatz 6042.3 und das Protokoll mit 3 Zeilen" height="979" src="../bilder/w03t04-schritt4.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zellen 40, 41, 42 und 43 (im Bild In [21], In [22], In [23] und In [24]): 3 Läufe, 3 gleiche Prüfsummen.</figcaption></figure>
+</section>
+<section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Schritt 5: die Nachlieferung</h2><p class="klede">54 Zeilen, 6171.0 Euro und 2 Korrekturen.</p></div></div>
+<p>Die Nachlieferung kommt als JSON-Datei mit 6 Zeilen: 2 neue Bestellungen, 2 schon vorhandene und 2 Preis-Korrekturen. <code>pipeline.py</code> verarbeitet sie als weitere Lieferung. Lauf 3 dieser Reihe liest 1 neue Datei mit 6 Zeilen, die Tabelle hat danach 54 Zeilen und 6171.0 Euro Umsatz. Bestellung 6001 kostet jetzt 169.0 statt 189.0, Bestellung 6028 kostet 44.0 statt 59.0. Die Abfrage nennt ihre Spalten und lässt <code>kunde_email</code> weg.</p>
+<div class="notebook-zelle" id="zelle-50"><p class="kklein">Notebook Zelle 50, Ausführung 27: Lauf 1 und 2 hintereinander, Datenbank vorher in Zelle 49 geleert</p><pre><code>%run pipeline.py
+%run pipeline.py</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 50">Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen</pre></div>
+<div class="notebook-zelle" id="zelle-51"><p class="kklein">Notebook Zelle 51, Ausführung 28: Die Nachlieferung kommt an</p><pre><code># Die Nachlieferung kommt an: Sie liegt jetzt im Eingang neben den anderen Lieferungen.
+shutil.copy("nachlieferung_2026-04-08.json", "lieferung_2026-04-08.json")
+print("Angekommen:", sorted(glob.glob("lieferung_*")))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 51">Angekommen: ['lieferung_2026-04-04.csv', 'lieferung_2026-04-05.csv', 'lieferung_2026-04-06.csv', 'lieferung_2026-04-07.csv', 'lieferung_2026-04-08.json']</pre></div>
+<div class="notebook-zelle" id="zelle-52"><p class="kklein">Notebook Zelle 52, Ausführung 29: Lauf 3 mit der Nachlieferung</p><pre><code>%run pipeline.py</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 52">Lauf 3: 1 neue Dateien, 6 Zeilen verarbeitet, Tabelle: 54 Bestellungen</pre></div>
+<div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 30: Die Korrekturen, Spaltenliste ohne kunde_email</p><pre><code># Abweichung vom Kursmaterial: Spaltenliste ohne kunde_email statt SELECT *, und die Verbindung wird geschlossen
+con = sqlite3.connect("shop.db")
+korrekturen = pd.read_sql(
+    "SELECT bestell_id, datum, land, produkt, menge, preis_eur FROM bestellungen WHERE bestell_id IN (6001, 6028)", con)
+con.close()
+print("Bestellungen 6001 und 6028 in der Tabelle (ohne kunde_email):")
+print(korrekturen.to_string(index=False))
+for bestell_nr in (6001, 6028):
+    for pfad in lieferungen:
+        erste = lade_csv(pfad)
+        erste = erste[erste["bestell_id"] == bestell_nr]
+        if len(erste):
+            preis_vorher = erste["preis_eur"].iloc[0]
+            preis_jetzt = korrekturen.loc[korrekturen["bestell_id"] == bestell_nr, "preis_eur"].iloc[0]
+            print(f"Bestellung {bestell_nr}: erste Lieferung {pfad}, Preis dort {preis_vorher}, in der Tabelle jetzt {preis_jetzt}")
+            break</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 53">Bestellungen 6001 und 6028 in der Tabelle (ohne kunde_email):
+ bestell_id      datum land produkt  menge  preis_eur
+       6001 2026-04-01   CH Monitor      1      169.0
+       6028 2026-04-04   AT Headset      2       44.0
+Bestellung 6001: erste Lieferung lieferung_2026-04-04.csv, Preis dort 189.0, in der Tabelle jetzt 169.0
+Bestellung 6028: erste Lieferung lieferung_2026-04-05.csv, Preis dort 59.0, in der Tabelle jetzt 44.0</pre></div>
+<div class="notebook-zelle" id="zelle-54"><p class="kklein">Notebook Zelle 54, Ausführung 31: Zeilen, Umsatz und Protokoll nach Lauf 3</p><pre><code># Abweichung vom Kursmaterial: nur Zeilen und Umsatz, die Verbindung wird geschlossen
+con = sqlite3.connect("shop.db")
+print("Zeilen und Umsatz nach Lauf 3:", con.execute(ABFRAGE).fetchone())
+con.close()
+print(Path("lauf_protokoll.txt").read_text(encoding="utf-8"))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 54">Zeilen und Umsatz nach Lauf 3: (54, 6171.0)
+Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+Lauf 3: 1 neue Dateien, 6 Zeilen verarbeitet, Tabelle: 54 Bestellungen</pre></div>
+<div aria-label="Belege nach Lauf 3" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Beleg</th>
+<th scope="col">Euer Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Beleg" scope="row">Zeilen in der Tabelle nach Lauf 3</th>
+<td data-label="Euer Ergebnis"><code>54</code></td>
+</tr>
+<tr>
+<th data-label="Beleg" scope="row">Umsatz nach Lauf 3</th>
+<td data-label="Euer Ergebnis"><code>6171.0</code></td>
+</tr>
+<tr>
+<th data-label="Beleg" scope="row">Preis von 6001 vorher und nachher</th>
+<td data-label="Euer Ergebnis"><code>189.0</code> und <code>169.0</code></td>
+</tr>
+<tr>
+<th data-label="Beleg" scope="row">Preis von 6028 vorher und nachher</th>
+<td data-label="Euer Ergebnis"><code>59.0</code> und <code>44.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Prüfsumme nach Schritt 5, Hash der Datei und Grenze der Prüfsumme</h3>
+<p><strong>Erwartung, vor dem Lauf notiert:</strong> Der Wert nach Schritt 5 beginnt mit <code>f9afb1b97077</code> (Wert aus einer früheren Messung außerhalb des Notebooks) und ist ungleich dem Wert nach Schritt 4. Ein Direktlauf mit den 5 Dateien auf einmal liefert dieselbe Tabelle und damit denselben Wert. Der Hash der Datei <code>shop.db</code> wird nur berichtet und nicht als Beleg benutzt, denn dieselbe Tabelle kann in verschiedenen Dateien stehen: Eine Kopie mit anderer Seitengröße (<code>PRAGMA page_size = 8192</code> und <code>VACUUM</code>) hat dieselbe Tabellen-Prüfsumme, aber einen anderen Dateihash. Zur Grenze: Eine Preisänderung bei Bestellung 6028 um <code>0.001</code> ist im Export nicht sichtbar (gleicher Wert), eine um <code>0.01</code> schon (anderer Wert).</p>
+<div aria-label="Prüfsumme nach Schritt 5: erwartet, vor dem Lauf notiert" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Probe</th>
+<th scope="col">erwartet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Probe" scope="row">Wert nach Schritt 5 beginnt mit <code>f9afb1b97077</code></th>
+<td data-label="erwartet">ja</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Wert nach Schritt 5 ungleich Wert nach Schritt 4</th>
+<td data-label="erwartet">ja</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Direktlauf mit 5 Dateien, gleicher Wert</th>
+<td data-label="erwartet">ja</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Kopie mit Seitengröße <code>8192</code>, Tabellen-Prüfsumme gleich</th>
+<td data-label="erwartet">ja</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Kopie mit Seitengröße <code>8192</code>, Dateihash anders</th>
+<td data-label="erwartet">ja (der Dateihash taugt nicht als Beleg)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Preis von 6028 plus <code>0.001</code>, gleicher Wert</th>
+<td data-label="erwartet">ja (Grenze der Prüfsumme)</td>
+</tr>
+<tr>
+<th data-label="Probe" scope="row">Preis von 6028 plus <code>0.01</code>, anderer Wert</th>
+<td data-label="erwartet">ja</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-57"><p class="kklein">Notebook Zelle 57, Ausführung 32: 7 Proben zur Prüfsumme</p><pre><code>
+pruefsumme_schritt5 = tabellen_pruefsumme("shop.db")
+hash_datei_schritt5 = hashlib.sha256(Path("shop.db").read_bytes()).hexdigest()
+print("Prüfsumme der Tabelle nach Schritt 5 (Anfang):", pruefsumme_schritt5[:12])
+
+# Direktlauf: alle 5 Dateien auf einmal in einem Wegwerf-Ordner, derselbe Skriptstand
+with tempfile.TemporaryDirectory() as ordner_5:
+    for datei_5 in lieferungen + ["lieferung_2026-04-08.json", "pipeline.py"]:
+        shutil.copy(datei_5, ordner_5)
+    lauf_5 = subprocess.run([sys.executable, "-X", "utf8", "-I", "pipeline.py"], cwd=ordner_5, capture_output=True, text=True, encoding="utf-8")
+    pruefsumme_direkt = tabellen_pruefsumme(os.path.join(ordner_5, "shop.db"))
+    hash_datei_direkt = hashlib.sha256(Path(ordner_5, "shop.db").read_bytes()).hexdigest()
+
+# Grenze: Preis von Bestellung 6028 in einer Kopie der Tabelle ändern
+def pruefsumme_mit_preisaenderung(aenderung):
+    with tempfile.TemporaryDirectory() as ordner_g:
+        kopie = os.path.join(ordner_g, "kopie.db")
+        shutil.copy("shop.db", kopie)
+        verbindung_g = sqlite3.connect(kopie)
+        verbindung_g.execute("UPDATE bestellungen SET preis_eur = preis_eur + ? WHERE bestell_id = 6028", (aenderung,))
+        verbindung_g.commit()
+        verbindung_g.close()
+        return tabellen_pruefsumme(kopie)
+
+def pruefsumme_und_hash_bei_seitengroesse(seitengroesse):
+    with tempfile.TemporaryDirectory() as ordner_k:
+        kopie = os.path.join(ordner_k, "kopie.db")
+        shutil.copy("shop.db", kopie)
+        verbindung_k = sqlite3.connect(kopie)
+        verbindung_k.execute(f"PRAGMA page_size = {seitengroesse}")
+        verbindung_k.execute("VACUUM")
+        verbindung_k.close()
+        return tabellen_pruefsumme(kopie), hashlib.sha256(Path(kopie).read_bytes()).hexdigest()
+
+summe_8k, hash_8k = pruefsumme_und_hash_bei_seitengroesse(8192)
+proben_h = [
+    ("Wert nach Schritt 5 beginnt mit f9afb1b97077", True, pruefsumme_schritt5.startswith("f9afb1b97077")),
+    ("Wert nach Schritt 5 ungleich Wert nach Schritt 4", True, pruefsumme_schritt5 != pruefsummen_schritt4[0]),
+    ("Direktlauf mit 5 Dateien, gleicher Wert (Exitcode %d)" % lauf_5.returncode, True, pruefsumme_direkt == pruefsumme_schritt5),
+    ("Kopie mit Seitengröße 8192, Tabellen-Prüfsumme gleich", True, summe_8k == pruefsumme_schritt5),
+    ("Kopie mit Seitengröße 8192, Dateihash anders", True, hash_8k != hash_datei_schritt5),
+    ("Preis von 6028 plus 0.001, gleicher Wert", True, pruefsumme_mit_preisaenderung(0.001) == pruefsumme_schritt5),
+    ("Preis von 6028 plus 0.01, anderer Wert", True, pruefsumme_mit_preisaenderung(0.01) != pruefsumme_schritt5),
+]
+tabelle_h = pd.DataFrame([{"Probe": p, "erwartet": e, "eingetroffen": i, "gleich": e == i} for p, e, i in proben_h])
+print("Hash der Datei shop.db nach Schritt 5 (nur berichtet, kein Beleg):", hash_datei_schritt5[:12])
+print("Hash der Datei shop.db nach dem Direktlauf (nur berichtet, kein Beleg):", hash_datei_direkt[:12], "| gleich:", hash_datei_direkt == hash_datei_schritt5)
+print("Hash der Kopie mit Seitengröße 8192 (nur berichtet, kein Beleg):", hash_8k[:12])
+print("Proben mit gleichem Ergebnis:", int(tabelle_h["gleich"].sum()), "von", len(tabelle_h))
+tabelle_h</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 57">Prüfsumme der Tabelle nach Schritt 5 (Anfang): f9afb1b97077
+Hash der Datei shop.db nach Schritt 5 (nur berichtet, kein Beleg): e5a08b9a7d7d
+Hash der Datei shop.db nach dem Direktlauf (nur berichtet, kein Beleg): e5a08b9a7d7d | gleich: True
+Hash der Kopie mit Seitengröße 8192 (nur berichtet, kein Beleg): 695049405c3a
+Proben mit gleichem Ergebnis: 7 von 7</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 57">                                               Probe  erwartet  eingetroffen  \
+0       Wert nach Schritt 5 beginnt mit f9afb1b97077      True          True   
+1   Wert nach Schritt 5 ungleich Wert nach Schritt 4      True          True   
+2  Direktlauf mit 5 Dateien, gleicher Wert (Exitc...      True          True   
+3  Kopie mit Seitengröße 8192, Tabellen-Prüfsumme...      True          True   
+4       Kopie mit Seitengröße 8192, Dateihash anders      True          True   
+5           Preis von 6028 plus 0.001, gleicher Wert      True          True   
+6             Preis von 6028 plus 0.01, anderer Wert      True          True   
+
+   gleich  
+0    True  
+1    True  
+2    True  
+3    True  
+4    True  
+5    True  
+6    True  </pre></div>
+<figure><a href="../bilder/w03t04-nachlieferung.png"><img alt="Ausgeführte Notebook-Zellen 52, 53 und 54 mit den Ausführungsnummern 29, 30 und 31: Lauf 3 mit 1 neuen Datei und 6 Zeilen, Tabelle 54 Bestellungen, die Bestellungen 6001 mit Preis 169.0 statt 189.0 und 6028 mit 44.0 statt 59.0, danach 54 Zeilen und Umsatz 6171.0 und das Protokoll mit 3 Zeilen" height="1190" src="../bilder/w03t04-nachlieferung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 52, 53 und 54 (im Bild In [29], In [30] und In [31]): 54 Zeilen, Umsatz 6171.0 Euro, beide Korrekturen.</figcaption></figure>
+</section>
+<section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Grenzen: Reihenfolge und Abbruch</h2><p class="klede">Eine Korrektur mit älterem Namen und 4 Fälle zum Abbruch.</p></div></div>
+<p>Die Aussage „zweimal laufen ist gleich einmal laufen“ ist hier an 2 Grenzen gemessen: an der Reihenfolge, in der die Dateien ankommen, und am Abbruch mitten im Schreiben. Beide Proben laufen in Kopien in einem Wegwerf-Ordner, <code>pipeline.py</code> bleibt unverändert.</p>
+<h3>Welche Fassung gewinnt? Die Reihenfolge der Dateien</h3>
+<p><strong>Was:</strong> Die Aussage „zweimal laufen = einmal laufen“ gilt für diese 5 Dateien, wenn die Eingaben in derselben Reihenfolge ankommen. Die Probe lässt dieselbe Korrektur unter einem älteren Dateinamen ankommen (<code>lieferung_2026-04-01.json</code>, sie wird nach dem Namen vor den CSV-Dateien einsortiert), einmal ohne Zustand (die 5 Dateien frisch) und einmal mit Zustand (die 4 CSV-Dateien sind schon verarbeitet, die Korrektur kommt danach). Die Proben laufen mit dem echten <code>pipeline.py</code> in Kopien in einem Wegwerf-Ordner.</p>
+<p><strong>Handwahrheit, vor dem Lauf gerechnet:</strong> Die Korrektur ändert den Preis von Bestellung 6001 von <code>189.0</code> Euro auf <code>169.0</code> Euro (Menge 1, also 20 Euro weniger Umsatz) und den von Bestellung 6028 von <code>59.0</code> Euro auf <code>44.0</code> Euro (Menge 2, also 30 Euro weniger). Ohne Zustand kommt die Korrekturdatei zuerst und wird von den CSV-Dateien überschrieben: 54 Zeilen, Umsatz <code>6171.0</code> Euro plus 50 Euro, also <code>6221.0</code> Euro, und der Preis von 6001 bleibt bei <code>189.0</code> Euro. Mit Zustand kommt sie zuletzt: 54 Zeilen, Umsatz <code>6171.0</code> Euro, Preis von 6001 <code>169.0</code> Euro.</p>
+<div aria-label="Reihenfolge der Dateien: erwartet, vor dem Lauf gerechnet" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Fall</th>
+<th scope="col">erwartet (Zeilen, Umsatz in Euro, Preis von 6001 in Euro)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Fall" scope="row">ohne Zustand</th>
+<td data-label="erwartet (Zeilen, Umsatz, Preis von 6001)">54, <code>6221.0</code>, <code>189.0</code></td>
+</tr>
+<tr>
+<th data-label="Fall" scope="row">mit Zustand</th>
+<td data-label="erwartet (Zeilen, Umsatz, Preis von 6001)">54, <code>6171.0</code>, <code>169.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Die zuletzt verarbeitete Fassung gewinnt, die Reihenfolge bestimmt der Dateiname. Gemessen ist das an diesen 2 Fällen und diesem Dateinamen; andere Namensschemata sind nicht gemessen.</p>
+<div class="notebook-zelle" id="zelle-59"><p class="kklein">Notebook Zelle 59, Ausführung 33: 2 Fälle: ohne und mit Zustand</p><pre><code>
+def lauf_in(ordner, skript="pipeline.py"):
+    r = subprocess.run([sys.executable, "-X", "utf8", "-I", skript], cwd=ordner, capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "Exitcode " + str(r.returncode)
+    return r.stdout.strip()
+
+
+def stand_und_preis(ordner):
+    v = sqlite3.connect(os.path.join(ordner, "shop.db"))
+    try:
+        zeilen_r, umsatz_r = v.execute(ABFRAGE).fetchone()
+        preis_6001 = v.execute("SELECT preis_eur FROM bestellungen WHERE bestell_id = 6001").fetchone()[0]
+    finally:
+        v.close()
+    return (zeilen_r, umsatz_r, preis_6001)
+
+
+def probe_reihenfolge(mit_zustand):
+    with tempfile.TemporaryDirectory() as ordner_r:
+        shutil.copy("pipeline.py", ordner_r)
+        for datei_r in lieferungen:
+            shutil.copy(datei_r, ordner_r)
+        if mit_zustand:
+            lauf_in(ordner_r)    # die 4 CSV zuerst verarbeiten, der Zustand merkt sie sich
+        shutil.copy("nachlieferung_2026-04-08.json", os.path.join(ordner_r, "lieferung_2026-04-01.json"))
+        lauf_in(ordner_r)
+        return stand_und_preis(ordner_r)
+
+
+erwartet_r = {"ohne Zustand": (54, 6221.0, 189.0), "mit Zustand": (54, 6171.0, 169.0)}
+eingetroffen_r = {"ohne Zustand": probe_reihenfolge(False), "mit Zustand": probe_reihenfolge(True)}
+tabelle_r = pd.DataFrame([{"Fall": f, "erwartet": erwartet_r[f], "eingetroffen": eingetroffen_r[f],
+                           "gleich": erwartet_r[f] == eingetroffen_r[f]} for f in erwartet_r])
+print("Fälle mit gleichem Ergebnis:", int(tabelle_r["gleich"].sum()), "von", len(tabelle_r))
+tabelle_r</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">Fälle mit gleichem Ergebnis: 2 von 2</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">           Fall             erwartet         eingetroffen  gleich
+0  ohne Zustand  (54, 6221.0, 189.0)  (54, 6221.0, 189.0)    True
+1   mit Zustand  (54, 6171.0, 169.0)  (54, 6171.0, 169.0)    True</pre></div>
+<figure><a href="../bilder/w03t04-reihenfolge.png"><img alt="Ausgeführte Notebook-Zelle 59 mit der Ausführungsnummer 33: 2 Fälle, ohne Zustand 54 Zeilen, Umsatz 6221.0 und Preis von 6001 gleich 189.0, mit Zustand 54 Zeilen, Umsatz 6171.0 und Preis 169.0, in beiden Zeilen erwartet gleich eingetroffen True" height="1203" src="../bilder/w03t04-reihenfolge.png" width="2054"/></a><figcaption>Ausgeführtes Notebook, Zelle 59 (im Bild In [33]): 2 von 2 Fällen wie erwartet, ohne Zustand 6221.0 statt 6171.0.</figcaption></figure>
+<h3>Abbruch mitten im Schreiben</h3>
+<p><strong>Was:</strong> Die Aufgabe zeigt nur den Erfolgsfall. Die Probe baut für <code>upsert</code> einen Ersatz, der in der 3. Datei nach 5 Zeilen abbricht (nur in der Probe, <code>pipeline.py</code> bleibt unverändert), und legt eine eigene Datenbank in einem frischen Ordner an. Die Meldung des Abbruchs wird gefangen und gedruckt. Gemessen wird in 3 Fällen, danach folgt jeweils ein Neustart ohne Abbruch. Ein 4. Fall läuft ohne Abbruch durch, vergisst aber das Festschreiben mit <code>commit</code>; sein Neustart schreibt wieder richtig fest.</p>
+<p><strong>Handwahrheit, vor dem Lauf gerechnet:</strong> Die Dateien 1 und 2 haben zusammen 35 verschiedene Bestellungen (27 aus Datei 1 und 8 neue aus Datei 2) mit dem Umsatz <code>3727.8</code> Euro.</p>
+<div aria-label="Abbruch in Datei 3: erwartet, vor dem Lauf gerechnet" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Fall</th>
+<th scope="col">Reihenfolge</th>
+<th scope="col">erwartet nach dem Abbruch (Fall 4: nach Lauf 1)</th>
+<th scope="col">erwartet nach dem Neustart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Fall" scope="row">1</th>
+<td data-label="Reihenfolge">Daten zuerst (<code>commit</code> je Datei), Zustand danach</td>
+<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">35 Zeilen, <code>3727.8</code></td>
+<td data-label="erwartet nach dem Neustart">52 Zeilen, <code>6042.3</code> (die 4 Dateien noch einmal, der Upsert fängt die Wiederholung ab)</td>
+</tr>
+<tr>
+<th data-label="Fall" scope="row">2</th>
+<td data-label="Reihenfolge">Zustand zuerst, Daten danach</td>
+<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">35 Zeilen, <code>3727.8</code></td>
+<td data-label="erwartet nach dem Neustart">bleibt bei 35 Zeilen und <code>3727.8</code> (der Neustart überspringt die Dateien)</td>
+</tr>
+<tr>
+<th data-label="Fall" scope="row">3</th>
+<td data-label="Reihenfolge">1 Transaktion für die 4 Dateien</td>
+<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">0 Zeilen</td>
+<td data-label="erwartet nach dem Neustart">52 Zeilen, <code>6042.3</code></td>
+</tr>
+<tr>
+<th data-label="Fall" scope="row">4</th>
+<td data-label="Reihenfolge">kein <code>commit</code>, Zustand danach</td>
+<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">0 Zeilen, obwohl der Lauf selbst 52 Zeilen zählt</td>
+<td data-label="erwartet nach dem Neustart">bleibt bei 0 Zeilen (der Zustand nennt alle 4 Dateien als verarbeitet)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Zustand am Ende oder je Datei:</strong> <code>pipeline.py</code> schreibt den Zustand 1 Mal am Ende, nach allen Dateien. Deshalb liest der Neustart in Fall 1 alle 4 Dateien noch einmal, auch die 2 schon gespeicherten. Würde der Zustand nach jeder Datei geschrieben, müsste er nur die Dateien 3 und 4 lesen; diese Variante ist hier nicht gemessen.</p>
+<p><strong>Grenze der Aussage:</strong> Gemessen ist 1 Abbruchstelle (Datei 3, nach 5 Zeilen) mit SQLite und 1 Prozess; andere Abbruchstellen und ein hart beendeter Prozess sind nicht gemessen.</p>
+<p>4 Fälle: In 3 Fällen bricht der Schreibvorgang der 3. Datei nach 5 Zeilen ab (Daten zuerst, Zustand zuerst, 1 Transaktion). Der 4. Fall hat keinen Abbruch, vergisst aber das <code>commit</code>. Alle 4 Fälle treffen ihre Erwartung.</p>
+<div class="notebook-zelle" id="zelle-61"><p class="kklein">Notebook Zelle 61, Ausführung 34: 4 Fälle: 3 mit Abbruch, 1 ohne Abbruch und ohne commit</p><pre><code>
+class Abbruch(Exception):
+    """Absichtlicher Abbruch der Probe."""
+
+
+def zeilen_mit_abbruch(df, nach):
+    for i, zeile in enumerate(df[spalten].itertuples(index=False, name=None)):
+        if i == nach:
+            raise Abbruch(f"Abbruch in Zeile {i}")
+        yield zeile
+
+
+SQL_UPSERT = "INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)"
+
+
+def lauf_probe(ordner, modus, abbrechen):
+    """Ein Lauf wie pipeline.py, aber nur in der Probe bricht der Schreibvorgang der 3. Datei nach 5 Zeilen ab."""
+    zustand_datei = Path(ordner) / "zustand.json"
+    con_a = sqlite3.connect(os.path.join(ordner, "probe.db"))
+    con_a.execute(SCHEMA_TABELLE)
+    zustand_a = json.loads(zustand_datei.read_text()) if zustand_datei.exists() else {"verarbeitet": []}
+    neue_a = [d for d in lieferungen if d not in zustand_a["verarbeitet"]]
+    meldung_a = "kein Abbruch"
+    try:
+        if modus == "zustand_zuerst":
+            zustand_a["verarbeitet"] += neue_a
+            zustand_datei.write_text(json.dumps(zustand_a))
+        for nr_a, datei_a in enumerate(neue_a, start=1):
+            df_a = lade_csv(datei_a)
+            if abbrechen and nr_a == 3:
+                con_a.executemany(SQL_UPSERT, zeilen_mit_abbruch(df_a, 5))
+            else:
+                con_a.executemany(SQL_UPSERT, df_a[spalten].itertuples(index=False, name=None))
+                if modus not in ("eine_transaktion", "ohne_commit"):
+                    con_a.commit()
+        if modus == "ohne_commit":
+            meldung_a = f"kein Abbruch, der Lauf zählt {con_a.execute(ABFRAGE).fetchone()[0]} Zeilen"
+        else:
+            con_a.commit()
+        if modus in ("daten_zuerst", "ohne_commit"):
+            zustand_a["verarbeitet"] += neue_a
+            zustand_datei.write_text(json.dumps(zustand_a))
+    except Abbruch as fehler_a:
+        meldung_a = str(fehler_a)
+        con_a.rollback()
+    finally:
+        con_a.close()
+    v = sqlite3.connect(os.path.join(ordner, "probe.db"))
+    try:
+        return v.execute(ABFRAGE).fetchone(), meldung_a
+    finally:
+        v.close()
+
+
+soll_abbruch = {"daten_zuerst": (35, 3727.8), "zustand_zuerst": (35, 3727.8), "eine_transaktion": (0, None),
+                "ohne_commit": (0, None)}
+soll_neustart = {"daten_zuerst": (52, 6042.3), "zustand_zuerst": (35, 3727.8), "eine_transaktion": (52, 6042.3),
+                 "ohne_commit": (0, None)}
+zeilen_a = []
+for nr_fall, modus_a in enumerate(("daten_zuerst", "zustand_zuerst", "eine_transaktion", "ohne_commit"), start=1):
+    with tempfile.TemporaryDirectory() as ordner_a:
+        stand_abbruch, meldung_abbruch = lauf_probe(ordner_a, modus_a, abbrechen=modus_a != "ohne_commit")
+        # Fall 4: der Neustart läuft mit commit, also mit dem reparierten Skript
+        modus_neu = "daten_zuerst" if modus_a == "ohne_commit" else modus_a
+        stand_neustart, _ = lauf_probe(ordner_a, modus_neu, abbrechen=False)
+    zeilen_a.append({"Fall": nr_fall, "Reihenfolge": modus_a, "Meldung": meldung_abbruch,
+                     "erwartet nach Abbruch": soll_abbruch[modus_a], "eingetroffen (Abbruch)": stand_abbruch,
+                     "erwartet nach Neustart": soll_neustart[modus_a], "eingetroffen (Neustart)": stand_neustart,
+                     "gleich": stand_abbruch == soll_abbruch[modus_a] and stand_neustart == soll_neustart[modus_a]})
+tabelle_a = pd.DataFrame(zeilen_a)
+print("Fälle mit gleichem Ergebnis:", int(tabelle_a["gleich"].sum()), "von", len(tabelle_a))
+tabelle_a</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 61">Fälle mit gleichem Ergebnis: 4 von 4</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 61">   Fall       Reihenfolge                                 Meldung  \
+0     1      daten_zuerst                      Abbruch in Zeile 5   
+1     2    zustand_zuerst                      Abbruch in Zeile 5   
+2     3  eine_transaktion                      Abbruch in Zeile 5   
+3     4       ohne_commit  kein Abbruch, der Lauf zählt 52 Zeilen   
+
+  erwartet nach Abbruch eingetroffen (Abbruch) erwartet nach Neustart  \
+0          (35, 3727.8)           (35, 3727.8)           (52, 6042.3)   
+1          (35, 3727.8)           (35, 3727.8)           (35, 3727.8)   
+2             (0, None)              (0, None)           (52, 6042.3)   
+3             (0, None)              (0, None)              (0, None)   
+
+  eingetroffen (Neustart)  gleich  
+0            (52, 6042.3)    True  
+1            (35, 3727.8)    True  
+2            (52, 6042.3)    True  
+3               (0, None)    True  </pre></div>
+<figure><a href="../bilder/w03t04-abbruch.png"><img alt="Ausgeführte Notebook-Zelle 61 mit der Ausführungsnummer 34: 4 Fälle, Daten zuerst mit 35 Zeilen nach dem Abbruch und 52 nach dem Neustart, Zustand zuerst mit 35 und 35 Zeilen, 1 Transaktion mit 0 und 52 Zeilen, ohne commit mit 0 und 0 Zeilen, in jeder Zeile erwartet gleich eingetroffen True" height="2293" src="../bilder/w03t04-abbruch.png" width="2694"/></a><figcaption>Ausgeführtes Notebook, Zelle 61 (im Bild In [34]): 4 von 4 Fällen wie erwartet (3 mit Abbruch, 1 ohne Abbruch und ohne commit).</figcaption></figure>
+</section>
+<section aria-labelledby="k8-t" class="kapitel" id="k8"><div class="kkopf"><div aria-hidden="true" class="knum">08</div><div><p class="kklein">Kapitel 8</p><h2 id="k8-t">Gleichzeitiger Start und Zustandsdatei</h2><p class="klede">20 Versuche je Fall und eine halb geschriebene Zustandsdatei.</p></div></div>
+<p>„Doppelstart“ heißt in der Aufgabe 2 Starts nacheinander (6:00 und 6:04). Hier ist zusätzlich der gleichzeitige Start gemessen, ebenfalls an <code>pipeline.py</code> in Kopien. Die Zahl der Versuche mit doppelter Lauf-ID ist ein Messwert dieses Laufs (11 von 20 in der gespeicherten Ausgabe) und kann in einem anderen Lauf anders ausfallen. Zeilenzahl und Umsatz stimmten in 20 von 20 Versuchen mit den Sollwerten überein (52 Zeilen, 6042.3 Euro).</p>
+<p><strong>Was:</strong> „Doppelstart“ heißt in diesem Notebook 2 Starts nacheinander (6:00 und 6:04, wie in der Aufgabe). Wo der gleichzeitige Start gemeint ist, steht „gleichzeitig“. Hier wird der gleichzeitige Start gemessen: 2 Prozesse, die so kurz nacheinander starten, wie <code>subprocess.Popen</code> sie starten kann, jeweils 20 Versuche in frischen Kopien. Fall 1 ist die abgegebene <code>pipeline.py</code>. Fall 2 ist <code>proben/pipeline_gehaertet.py</code>, ein Zusatz nur für diese Probe und nicht die Abgabedatei: Der Zustand steht in der Datenbank und wird zusammen mit den Daten in 1 Transaktion geschrieben, <code>BEGIN IMMEDIATE</code> lässt nur 1 Lauf gleichzeitig schreiben.</p>
+<p><strong>Erwartung, vor dem Lauf notiert:</strong> Zeilenzahl und Umsatz stimmen in beiden Fällen in den 20 Versuchen mit den Sollwerten überein (52 Zeilen, <code>6042.3</code> Euro). Bei der abgegebenen Datei kann dieselbe Lauf-ID in beiden Prozessen vorkommen (Zahl hängt vom Rechner ab, Messwert, kein Sollwert). Bei der gehärteten Fassung gibt es 0 doppelte Lauf-IDs. Geprüft wird nur, was sicher gelten muss; der Rest wird als Messwert gedruckt.</p>
+<p><strong>Grenze der Aussage:</strong> gemessen mit 2 Prozessen, Windows 11, dieser Maschine und diesen 20 Versuchen je Fall. Mehr als 2 Prozesse und andere Rechner sind nicht gemessen. Verglichen werden nur Zeilenzahl und Umsatz mit den Sollwerten, der vollständige Inhalt der Tabelle ist dabei nicht verglichen.</p>
+<div class="notebook-zelle" id="zelle-63"><p class="kklein">Notebook Zelle 63, Ausführung 35: Fall 1: die abgegebene pipeline.py, 20 Versuche</p><pre><code>
+def starte_zwei(ordner, skript):
+    """Startet 2 Prozesse so kurz nacheinander wie möglich und wartet auf beide."""
+    prozesse = [subprocess.Popen([sys.executable, "-X", "utf8", "-I", skript], cwd=ordner, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True, encoding="utf-8") for _ in range(2)]
+    ausgaben_s = [p.communicate() for p in prozesse]
+    return [p.returncode for p in prozesse], ausgaben_s
+
+
+def versuche_gleichzeitig(quelle, skriptname, anzahl):
+    richtig = doppelt = mit_fehler = 0
+    for _ in range(anzahl):
+        with tempfile.TemporaryDirectory() as ordner_s:
+            for datei_s in lieferungen:
+                shutil.copy(datei_s, ordner_s)
+            shutil.copy(quelle, os.path.join(ordner_s, skriptname))
+            codes_s, ausgaben_s = starte_zwei(ordner_s, skriptname)
+            mit_fehler += sum(1 for c in codes_s if c != 0)
+            lauf_ids = re.findall(r"^Lauf (\d+):", "".join(o for o, _ in ausgaben_s), re.M)
+            if len(lauf_ids) != len(set(lauf_ids)):
+                doppelt += 1
+            try:
+                v = sqlite3.connect(os.path.join(ordner_s, "shop.db"))
+                try:
+                    stand_s = v.execute(ABFRAGE).fetchone()
+                finally:
+                    v.close()
+            except sqlite3.OperationalError:
+                stand_s = None
+            if stand_s == (52, 6042.3):
+                richtig += 1
+    return {"Versuche": anzahl, "Tabelle richtig (52 und 6042.3)": richtig,
+            "Versuche mit doppelter Lauf-ID": doppelt, "Prozesse mit Fehler": mit_fehler}
+
+
+VERSUCHE = 20
+fall_1 = versuche_gleichzeitig("pipeline.py", "pipeline.py", VERSUCHE)
+print("Fall 1, abgegebene pipeline.py:", fall_1)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 63">Fall 1, abgegebene pipeline.py: {'Versuche': 20, 'Tabelle richtig (52 und 6042.3)': 20, 'Versuche mit doppelter Lauf-ID': 11, 'Prozesse mit Fehler': 0}</pre></div>
+<div class="notebook-zelle" id="zelle-64"><p class="kklein">Notebook Zelle 64, Ausführung 36: Fall 2: gehärtete Fassung als Zusatz, 20 Versuche</p><pre><code>
+fall_2 = versuche_gleichzeitig(os.path.join("proben", "pipeline_gehaertet.py"), "pipeline_gehaertet.py", VERSUCHE)
+print("Fall 2, gehärtete Fassung (Zusatz):", fall_2)
+tabelle_s = pd.DataFrame([{"Fall": "1 abgegebene pipeline.py", **fall_1}, {"Fall": "2 gehärtet (Zusatz)", **fall_2}])
+assert fall_1["Tabelle richtig (52 und 6042.3)"] == VERSUCHE and fall_2["Tabelle richtig (52 und 6042.3)"] == VERSUCHE
+assert fall_2["Versuche mit doppelter Lauf-ID"] == 0
+tabelle_s</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 64">Fall 2, gehärtete Fassung (Zusatz): {'Versuche': 20, 'Tabelle richtig (52 und 6042.3)': 20, 'Versuche mit doppelter Lauf-ID': 0, 'Prozesse mit Fehler': 0}</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 64">                       Fall  Versuche  Tabelle richtig (52 und 6042.3)  \
+0  1 abgegebene pipeline.py        20                               20   
+1       2 gehärtet (Zusatz)        20                               20   
+
+   Versuche mit doppelter Lauf-ID  Prozesse mit Fehler  
+0                              11                    0  
+1                               0                    0  </pre></div>
+<p><strong>Halb geschriebene Zustandsdatei, Problem und Lösung:</strong> Die Probe schreibt eine <code>state.json</code>, die mitten im Text endet, und startet das echte <code>pipeline.py</code> in einer Kopie. <strong>Erwartung, vor dem Lauf notiert:</strong> Das Lesen bricht laut ab (Exitcode ungleich 0, Fehlerklasse <code>JSONDecodeError</code>). Als Lösung schreibt <code>schreibe_zustand_atomar</code> in eine temporäre Datei und ersetzt die alte mit <code>os.replace</code>. <strong>Erwartung:</strong> Bei einem Abbruch vor dem Ersetzen bleibt der alte Zustand lesbar (<code>lauf_id</code> 7), nach dem Ersetzen steht <code>lauf_id</code> 8 da und die temporäre Datei ist weg. <strong>Grenze:</strong> Der Abbruch vor dem Ersetzen wird nachgestellt (eine halb geschriebene temporäre Datei liegt da); ein Prozess, der mitten im Schreiben hart beendet wird, ist nicht gemessen.</p>
+<div class="notebook-zelle" id="zelle-66"><p class="kklein">Notebook Zelle 66, Ausführung 37: Halb geschriebene Zustandsdatei und atomares Schreiben</p><pre><code>
+with tempfile.TemporaryDirectory() as ordner_z:
+    for datei_z in lieferungen + ["pipeline.py"]:
+        shutil.copy(datei_z, ordner_z)
+    Path(ordner_z, "state.json").write_text('{"verarbeitet": ["lieferung_2026-04-04.csv", "lie')
+    r_z = subprocess.run([sys.executable, "-X", "utf8", "-I", "pipeline.py"], cwd=ordner_z, capture_output=True, text=True, encoding="utf-8")
+    fehlertext = re.sub(r"\x1b\[[0-9;]*m", "", r_z.stderr).strip()    # Farbzeichen entfernen, Python färbt Fehlermeldungen je nach Umgebung
+    letzte_zeile = fehlertext.splitlines()[-1].split(":")[0] if fehlertext else "keine Fehlerausgabe"
+problem_z = (r_z.returncode != 0, letzte_zeile.endswith("JSONDecodeError"))
+
+
+def schreibe_zustand_atomar(zustand, ziel):
+    """Schreibt erst in eine temporäre Datei und ersetzt dann die alte in 1 Schritt."""
+    temporaer = ziel + ".tmp"
+    with open(temporaer, "w", encoding="utf-8") as f:
+        f.write(json.dumps(zustand, indent=2))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(temporaer, ziel)
+
+
+with tempfile.TemporaryDirectory() as ordner_y:
+    ziel_y = os.path.join(ordner_y, "state.json")
+    schreibe_zustand_atomar({"verarbeitet": [], "lauf_id": 7}, ziel_y)
+    Path(ziel_y + ".tmp").write_text('{"verarbeitet": ["x"], "lauf_id": 8')    # Abbruch vor dem Ersetzen, nachgestellt
+    vorher_y = json.loads(Path(ziel_y).read_text())["lauf_id"]
+    schreibe_zustand_atomar({"verarbeitet": [], "lauf_id": 8}, ziel_y)
+    nachher_y = (json.loads(Path(ziel_y).read_text())["lauf_id"], not os.path.exists(ziel_y + ".tmp"))
+tabelle_z = pd.DataFrame([
+    {"Probe": "halb geschriebene state.json lesen", "erwartet": (True, True), "eingetroffen": problem_z, "gleich": problem_z == (True, True)},
+    {"Probe": "atomar, Abbruch vor dem Ersetzen: lauf_id", "erwartet": 7, "eingetroffen": vorher_y, "gleich": vorher_y == 7},
+    {"Probe": "atomar, nach dem Ersetzen: (lauf_id, tmp weg)", "erwartet": (8, True), "eingetroffen": nachher_y, "gleich": nachher_y == (8, True)},
+])
+print("Fehlerklasse beim Lesen der halben Datei:", letzte_zeile)
+print("Proben mit gleichem Ergebnis:", int(tabelle_z["gleich"].sum()), "von", len(tabelle_z))
+tabelle_z</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 66">Fehlerklasse beim Lesen der halben Datei: json.decoder.JSONDecodeError
+Proben mit gleichem Ergebnis: 3 von 3</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 66">                                           Probe      erwartet  eingetroffen  \
+0             halb geschriebene state.json lesen  (True, True)  (True, True)   
+1      atomar, Abbruch vor dem Ersetzen: lauf_id             7             7   
+2  atomar, nach dem Ersetzen: (lauf_id, tmp weg)     (8, True)     (8, True)   
+
+   gleich  
+0    True  
+1    True  
+2    True  </pre></div>
+<figure><a href="../bilder/w03t04-gleichzeitig.png"><img alt="Ausgeführte Notebook-Zellen 63 und 64 mit den Ausführungsnummern 35 und 36: Fall 1 mit 20 Versuchen, Spalte „Tabelle richtig (52 und 6042.3)“ mit 20, das heißt Zeilenzahl und Umsatz stimmen in 20 Versuchen mit den Sollwerten 52 Zeilen und 6042.3 Euro überein, doppelte Lauf-ID in 11 Versuchen und 0 Prozessen mit Fehler, Fall 2 mit 20 Versuchen, dieselbe Spalte mit 20 und 0 Versuchen mit doppelter Lauf-ID" height="1536" src="../bilder/w03t04-gleichzeitig.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zellen 63 und 64 (im Bild In [35] und In [36]): doppelte Lauf-ID in 11 von 20 Versuchen (Messwert dieses Laufs) und in 0 von 20 mit der gehärteten Fassung.</figcaption></figure>
+</section>
+<section aria-labelledby="k9-t" class="kapitel" id="k9"><div class="kkopf"><div aria-hidden="true" class="knum">09</div><div><p class="kklein">Kapitel 9</p><h2 id="k9-t">REPLACE, DO UPDATE, Fälle C und D</h2><p class="klede">4 Messungen an Kopien und der Zusatz zum Datums-Wasserzeichen.</p></div></div>
+<p>Drei weitere Messungen an Kopien: <code>INSERT OR REPLACE</code> gegen <code>ON CONFLICT ... DO UPDATE</code> an einer Tabelle mit Zusatzspalte und Kindtabelle, die Fälle C und D der Übung und der Zusatz zum Datums-Wasserzeichen. <code>pipeline.py</code> bleibt bei <code>INSERT OR REPLACE</code>.</p>
+<h3>INSERT OR REPLACE gegen DO UPDATE</h3>
+<p><strong>Quellen, am 16.12.2026 im Original gelesen:</strong> https://www.sqlite.org/lang_conflict.html (Abschnitt 2, Algorithmus <code>REPLACE</code>) und https://www.sqlite.org/lang_upsert.html (Abschnitte 2 und 3). Daraus gelten hier 4 Punkte. <code>REPLACE</code> „deletes pre-existing rows that are causing the constraint violation“ und fügt danach die neue Zeile ein; der Änderungszähler zählt die gelöschte Zeile laut Dokumentation nicht mit. Der Upsert (<code>ON CONFLICT ... DO UPDATE</code>) wirkt nur auf die eine Zeile mit dem Konflikt, und ein <code>WHERE</code> am Ende macht ihn bei gleichen Werten zu einem Nichtstun. Mit <code>excluded.</code> greift man auf die neu einzufügenden Werte zu. Den Upsert gibt es seit SQLite 3.24.0. Einen Befehl mit dem Namen <code>UPSERT</code> gibt es nicht: Das Wort steht für das Vorgehen „einfügen oder aktualisieren“, und die Dokumentation nennt so die Klausel <code>ON CONFLICT ... DO UPDATE</code>.</p>
+<p><strong>Was:</strong> 1 Messzelle in Kopien, 3 Fälle. Die Tabelle bekommt eine Zusatzspalte <code>erstmals_geladen</code> mit dem Vorgabewert <code>nie</code>, die in den Lieferungen nicht vorkommt, und eine Kindtabelle <code>positionen</code> mit <code>ON DELETE CASCADE</code>. „Änderungen“ ist die Differenz von <code>con.total_changes</code> vor und nach dem Schreiben der Datei. <code>pipeline.py</code> bleibt bei <code>INSERT OR REPLACE</code>.</p>
+<p><strong>Handwahrheit, vor dem Lauf gerechnet:</strong> Beim Wiederholen der Datei 1 (27 Zeilen, schon vorhanden) ersetzt <code>REPLACE</code> die 27 Zeilen (27 Änderungen, die Zusatzspalte fällt in 27 Zeilen auf <code>nie</code> zurück), der Upsert mit <code>WHERE</code> ändert keine (0, Zusatzspalte bleibt). Die Nachlieferung hat 6 Zeilen: 2 neu, 2 geändert, 2 unverändert, also 6 Änderungen bei <code>REPLACE</code> und 4 beim Upsert. Von 3 Kindzeilen bleiben bei <code>REPLACE</code> 0 (die Elternzeile wird gelöscht und neu eingefügt), beim Upsert 3. Die Endtabelle ist bei beiden gleich.</p>
+<p><strong>Grenze der Aussage:</strong> SQLite 3.50.4 (der Lauf druckt die Version), die 7 Spalten der Aufgabe plus die Zusatzspalten der Probe; andere Datenbanken und die Dauer sind nicht gemessen.</p>
+<div class="notebook-zelle" id="zelle-68"><p class="kklein">Notebook Zelle 68, Ausführung 38: 3 Fälle, 4 Messungen je Weg</p><pre><code>
+print("SQLite-Version:", sqlite3.sqlite_version, "| UPSERT ab 3.24.0:", sqlite3.sqlite_version_info &gt;= (3, 24, 0))
+SPALTENLISTE = "bestell_id, datum, kunde_email, land, produkt, menge, preis_eur"
+SQL_REPLACE = f"INSERT OR REPLACE INTO bestellungen ({SPALTENLISTE}) VALUES (?,?,?,?,?,?,?)"
+SQL_UPDATE = f"""INSERT INTO bestellungen ({SPALTENLISTE}) VALUES (?,?,?,?,?,?,?)
+    ON CONFLICT(bestell_id) DO UPDATE SET datum=excluded.datum, kunde_email=excluded.kunde_email, land=excluded.land,
+        produkt=excluded.produkt, menge=excluded.menge, preis_eur=excluded.preis_eur
+    WHERE datum IS NOT excluded.datum OR kunde_email IS NOT excluded.kunde_email OR land IS NOT excluded.land
+       OR produkt IS NOT excluded.produkt OR menge IS NOT excluded.menge OR preis_eur IS NOT excluded.preis_eur"""
+SCHEMA_ZUSATZ = SCHEMA_TABELLE.replace("preis_eur REAL)", "preis_eur REAL, erstmals_geladen TEXT DEFAULT 'nie')")
+
+
+def lade_beliebig(pfad):
+    return pd.read_json(pfad) if pfad.endswith(".json") else lade_csv(pfad)
+
+
+def schreibe_zaehle(con_u, sql, pfad):
+    vorher = con_u.total_changes
+    con_u.executemany(sql, lade_beliebig(pfad)[spalten].itertuples(index=False, name=None))
+    con_u.commit()
+    return con_u.total_changes - vorher
+
+
+gemessen_u = {}
+with tempfile.TemporaryDirectory() as ordner_u:
+    for name_u, sql_u in (("REPLACE", SQL_REPLACE), ("DO UPDATE", SQL_UPDATE)):
+        datei_u = os.path.join(ordner_u, name_u.split()[0] + ".db")
+        con_u = sqlite3.connect(datei_u)
+        con_u.execute(SCHEMA_ZUSATZ)
+        for pfad_u in lieferungen:
+            schreibe_zaehle(con_u, sql_u, pfad_u)
+        con_u.execute("UPDATE bestellungen SET erstmals_geladen = '2026-04-04 06:00'")
+        con_u.commit()
+        aenderungen_wdh = schreibe_zaehle(con_u, sql_u, lieferungen[0])
+        zurueckgesetzt = con_u.execute("SELECT COUNT(*) FROM bestellungen WHERE erstmals_geladen = 'nie'").fetchone()[0]
+        aenderungen_nach = schreibe_zaehle(con_u, sql_u, "nachlieferung_2026-04-08.json")
+        endstand = con_u.execute(ABFRAGE).fetchone()
+        con_u.close()
+        pruefsumme_u = tabellen_pruefsumme(datei_u)
+        kind = sqlite3.connect(":memory:")
+        kind.execute("PRAGMA foreign_keys = ON")
+        kind.execute(SCHEMA_TABELLE)
+        kind.execute("CREATE TABLE positionen (pos_id INTEGER PRIMARY KEY, bestell_id INTEGER REFERENCES bestellungen(bestell_id) ON DELETE CASCADE)")
+        schreibe_zaehle(kind, sql_u, lieferungen[0])
+        kind.executemany("INSERT INTO positionen (bestell_id) VALUES (?)", [(6001,), (6002,), (6003,)])
+        kind.commit()
+        schreibe_zaehle(kind, sql_u, lieferungen[0])
+        kindzeilen = kind.execute("SELECT COUNT(*) FROM positionen").fetchone()[0]
+        kind.close()
+        gemessen_u[name_u] = {"zurückgesetzt": zurueckgesetzt, "Wiederholung": aenderungen_wdh, "Nachlieferung": aenderungen_nach,
+                              "Kindzeilen": kindzeilen, "Endstand": endstand, "Prüfsumme": pruefsumme_u}
+
+zeilen_u = [
+    ("1 Zusatzspalte zurückgesetzt (Zeilen)", "zurückgesetzt", 27, 0),
+    ("2 Änderungen bei Wiederholung der Datei 1", "Wiederholung", 27, 0),
+    ("2 Änderungen bei der Nachlieferung", "Nachlieferung", 6, 4),
+    ("3 Kindzeilen nach Wiederholung (vorher 3)", "Kindzeilen", 0, 3),
+]
+tabelle_u = pd.DataFrame([
+    {"Messung": text_u, "REPLACE erwartet": e_r, "REPLACE gemessen": gemessen_u["REPLACE"][k], "DO UPDATE erwartet": e_u,
+     "DO UPDATE gemessen": gemessen_u["DO UPDATE"][k],
+     "gleich": gemessen_u["REPLACE"][k] == e_r and gemessen_u["DO UPDATE"][k] == e_u}
+    for text_u, k, e_r, e_u in zeilen_u])
+endstand_gleich = (gemessen_u["REPLACE"]["Endstand"] == gemessen_u["DO UPDATE"]["Endstand"] == (54, 6171.0)
+                   and gemessen_u["REPLACE"]["Prüfsumme"] == gemessen_u["DO UPDATE"]["Prüfsumme"])
+print("Endstand beider Wege:", gemessen_u["REPLACE"]["Endstand"], gemessen_u["DO UPDATE"]["Endstand"], "| gleiche Prüfsumme:", gemessen_u["REPLACE"]["Prüfsumme"] == gemessen_u["DO UPDATE"]["Prüfsumme"])
+print("Messungen mit gleichem Ergebnis:", int(tabelle_u["gleich"].sum()), "von", len(tabelle_u), "| Endstand gleich 54 und 6171.0:", endstand_gleich)
+tabelle_u</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">SQLite-Version: 3.50.4 | UPSERT ab 3.24.0: True
+Endstand beider Wege: (54, 6171.0) (54, 6171.0) | gleiche Prüfsumme: True
+Messungen mit gleichem Ergebnis: 4 von 4 | Endstand gleich 54 und 6171.0: True</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 68">                                     Messung  REPLACE erwartet  \
+0      1 Zusatzspalte zurückgesetzt (Zeilen)                27   
+1  2 Änderungen bei Wiederholung der Datei 1                27   
+2         2 Änderungen bei der Nachlieferung                 6   
+3  3 Kindzeilen nach Wiederholung (vorher 3)                 0   
+
+   REPLACE gemessen  DO UPDATE erwartet  DO UPDATE gemessen  gleich  
+0                27                   0                   0    True  
+1                27                   0                   0    True  
+2                 6                   4                   4    True  
+3                 0                   3                   3    True  </pre></div>
+<figure><a href="../bilder/w03t04-upsert.png"><img alt="Ausgeführte Notebook-Zelle 68 mit der Ausführungsnummer 38: SQLite 3.50.4, beide Wege mit Endstand 54 Zeilen und 6171.0 Euro und gleicher Prüfsumme, 4 Messungen, jeweils REPLACE gegen DO UPDATE: Zusatzspalte zurückgesetzt in 27 Zeilen bei REPLACE gegen 0 Zeilen bei DO UPDATE, Änderungen bei Wiederholung der Datei 1 27 bei REPLACE gegen 0 bei DO UPDATE, Änderungen bei der Nachlieferung 6 bei REPLACE gegen 4 bei DO UPDATE, Kindzeilen danach 0 bei REPLACE gegen 3 bei DO UPDATE, alle mit erwartet gleich gemessen True" height="2266" src="../bilder/w03t04-upsert.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 68 (im Bild In [38]): 4 von 4 Messungen wie erwartet, gleicher Endstand.</figcaption></figure>
+<h3>Die Fälle C und D der Übung</h3>
+<p><strong>Was:</strong> Die Übung in der Aufgabe fragt für 4 Fälle, ob die Pipeline gefahrlos 2 Mal laufen darf. Fall A (<code>df.to_sql(&quot;bestellungen&quot;, con, if_exists=&quot;append&quot;)</code>) ist Schritt 1 (Zelle 13: 104 Zeilen nach Lauf 1, Zelle 14: 208 Zeilen nach Lauf 2, dieselbe Beobachtung an den 4 Lieferungen). Fall B (<code>INSERT OR REPLACE</code> in eine Tabelle mit <code>PRIMARY KEY</code>) ist Schritt 2 (Zelle 19: 52 Zeilen nach Lauf 1, Zelle 20: 52 Zeilen nach Lauf 2). Gemessen werden hier die Fälle C und D, mit der Lieferung vom 07.04. (25 Zeilen, Umsatz <code>3388.1</code> Euro).</p>
+<p><strong>Handwahrheit, vor dem Lauf gerechnet:</strong> Fall C (<code>df.to_parquet(&quot;bestellungen_2026-04-07.parquet&quot;)</code> mit festem Pfad, überschreibt): 2 Läufe schreiben dieselbe Datei, gleicher Dateihash, 25 Zeilen. Fall D (<code>state[&quot;umsatz&quot;] += tages_umsatz</code>): 2 Läufe ergeben 2 mal <code>3388.1</code> Euro, also <code>6776.2</code> Euro statt <code>3388.1</code> Euro.</p>
+<p><strong>Grenze der Aussage:</strong> Fall C gilt für <code>to_parquet</code> mit pandas 3.1.1 und pyarrow; ein gleicher Hash bei gleichem Inhalt ist für andere Versionen nicht gemessen.</p>
+<div class="notebook-zelle" id="zelle-70"><p class="kklein">Notebook Zelle 70, Ausführung 39: Fall C: überschreibende Datei, Fall D: mitzählender Zustand</p><pre><code>
+tages_df = lade_csv(lieferungen[-1])
+tages_umsatz = float(round((tages_df["menge"] * tages_df["preis_eur"]).sum(), 1))
+with tempfile.TemporaryDirectory() as ordner_c:
+    pfad_parquet = os.path.join(ordner_c, "bestellungen_2026-04-07.parquet")
+    hashes_c = []
+    for _ in range(2):
+        tages_df.to_parquet(pfad_parquet)
+        hashes_c.append(hashlib.sha256(Path(pfad_parquet).read_bytes()).hexdigest())
+    zeilen_c = len(pd.read_parquet(pfad_parquet))
+zustand_d = {"umsatz": 0.0}
+for _ in range(2):
+    zustand_d["umsatz"] += tages_umsatz
+umsatz_d = float(round(zustand_d["umsatz"], 2))
+print("Lieferung vom 07.04.: Zeilen", len(tages_df), "| Umsatz", tages_umsatz)
+print("Fall C: Dateihash nach Lauf 1 und 2 gleich:", hashes_c[0] == hashes_c[1], "| Zeilen in der Datei:", zeilen_c)
+print("Fall D: Umsatz im Zustand nach 2 Läufen:", umsatz_d, "statt", tages_umsatz)
+print("erwartet (gleicher Hash, 25 Zeilen, 6776.2):", (True, 25, 6776.2), "| eingetroffen:", (hashes_c[0] == hashes_c[1], zeilen_c, umsatz_d),
+      "| gleich:", (hashes_c[0] == hashes_c[1], zeilen_c, umsatz_d) == (True, 25, 6776.2))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 70">Lieferung vom 07.04.: Zeilen 25 | Umsatz 3388.1
+Fall C: Dateihash nach Lauf 1 und 2 gleich: True | Zeilen in der Datei: 25
+Fall D: Umsatz im Zustand nach 2 Läufen: 6776.2 statt 3388.1
+erwartet (gleicher Hash, 25 Zeilen, 6776.2): (True, 25, 6776.2) | eingetroffen: (True, 25, 6776.2) | gleich: True</pre></div>
+<h3>Zusatz: Was ein Datums-Wasserzeichen getan hätte</h3>
+<p>Dieser Teil ist freiwillig. Ein Wasserzeichen nach Datum merkt sich das neueste Datum, das schon geladen ist, hier der 06.04., und holt beim nächsten Lauf nur Zeilen mit einem späteren Datum.</p>
+<ol>
+<li>Lest die Nachlieferung mit <code>pd.read_json</code> und behaltet nur die Zeilen mit <code>datum</code> nach <code>&quot;2026-04-06&quot;</code>. Ein Datum in der Form <code>2026-04-07</code> lässt sich als Text vergleichen.</li>
+<li>Rechnet den Umsatz dieser Zeilen aus und zählt ihn zum Umsatz vor der Nachlieferung dazu, 6042.3.</li>
+</ol>
+<p><strong>Abweichung in dieser Abgabe:</strong> Die Nachlieferung wird nicht angezeigt, weil sie <code>kunde_email</code> trägt. Die Zelle 72 zeigt nur Zeilenzahl, Bestellnummern und Umsätze.</p>
+<div class="notebook-zelle" id="zelle-72"><p class="kklein">Notebook Zelle 72, Ausführung 40: Umsatz mit Wasserzeichen gegen die Tabelle</p><pre><code># Abweichung vom Kursmaterial: die Nachlieferung wird nicht angezeigt (sie trägt kunde_email)
+nachlieferung_df = pd.read_json("nachlieferung_2026-04-08.json")
+nach_wasserzeichen = nachlieferung_df[nachlieferung_df["datum"] &gt; "2026-04-06"]
+umsatz_neue_zeilen = round((nach_wasserzeichen["menge"] * nach_wasserzeichen["preis_eur"]).sum(), 1)
+umsatz_vor_nachlieferung = round((echt["menge"] * echt["preis_eur"]).sum(), 1)
+con = sqlite3.connect("shop.db")
+umsatz_richtig = con.execute(ABFRAGE).fetchone()[1]
+con.close()
+print("Zeilen nach dem Wasserzeichen:", len(nach_wasserzeichen), "| Bestellungen:", nach_wasserzeichen["bestell_id"].tolist(), "| Umsatz dieser Zeilen:", umsatz_neue_zeilen)
+print("Umsatz mit Datums-Wasserzeichen:", round(umsatz_vor_nachlieferung + umsatz_neue_zeilen, 1), "| richtig laut Tabelle:", umsatz_richtig)</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 72">Zeilen nach dem Wasserzeichen: 2 | Bestellungen: [6053, 6054] | Umsatz dieser Zeilen: 178.7
+Umsatz mit Datums-Wasserzeichen: 6221.0 | richtig laut Tabelle: 6171.0</pre></div>
+</section>
+<section aria-labelledby="k10-t" class="kapitel" id="k10"><div class="kkopf"><div aria-hidden="true" class="knum">10</div><div><p class="kklein">Kapitel 10</p><h2 id="k10-t">Reflexion</h2><p class="klede">Welches Werkzeug wovor schützt und was der Copilot lieferte.</p></div></div>
+<p>Zwei kurze Texte. Der erste fragt, wovor der Zustand schützt, wovor der Upsert schützt und welcher von beiden die Korrekturen der Nachlieferung gerettet hat. Der zweite fragt, wo der Copilot geholfen hat und was geprüft werden musste.</p>
+<h3>Gürtel und Hosenträger</h3>
+<blockquote>Der Zustand in der Datei state.json spart Arbeit: Lauf 2 hat 0 neue Dateien gelesen und die Tabelle bei 52 Zeilen gelassen. Der Upsert über bestell_id schützt dagegen die Daten selbst, denn als der Zustand gelöscht war, hat Lauf 3 alle 4 Lieferungen noch einmal gelesen und es standen wieder nur 52 Zeilen in der Tabelle. Die Korrekturen aus der Nachlieferung hat der Upsert gerettet, weil er die alten Preise von Bestellung 6001 und 6028 ersetzt hat. Überrascht hat mich, dass der Zustand allein sogar Daten verlieren kann: Wird er vor den Daten geschrieben und der Lauf bricht ab, überspringt der Neustart die fehlenden Dateien.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 75, 4 Sätze.</p>
+<h3>Copilot</h3>
+<blockquote>Der Copilot hat die 6 Lücken in 1 Versuch gefüllt, und sein Skript lieferte dieselbe Tabelle wie meins. Prüfen musste ich vor allem Lücke 1: Er wandelt die Werte vor dem Schreiben um, weil SQLite numpy-Zahlen sonst falsch speichern kann. Das stimmt laut Messung, beim Weg aus der Aufgabe tritt das Problem aber gar nicht auf.</blockquote><p class="kklein">Reflexion wörtlich aus dem Notebook, Zelle 77, 3 Sätze.</p>
+</section>
+<section aria-labelledby="k11-t" class="kapitel" id="k11"><div class="kkopf"><div aria-hidden="true" class="knum">11</div><div><p class="kklein">Kapitel 11</p><h2 id="k11-t">Copilot, Runde 1 und 2</h2><p class="klede">27 Aussagen aufgezählt, 24 gemessen und richtig, 3 nicht gemessen; Vorhersage 32 Zeilen.</p></div></div>
+<p>Der Copilot ist Claude, ein frischer Aufruf ohne Werkzeuge und ohne Dateizugriff. Runde 1 gab ihm das Gerüst von <code>pipeline.py</code> mit den 6 Lücken und eine kurze Beschreibung, nie eine Datenzeile. Runde 2 gab ihm die beiden Prompts der Aufgabe und prüft seine Vorhersage zu den Zeilen ohne Schlüssel.</p>
+<h3>Runde 1: das Gerüst von pipeline.py</h3>
+<p>Der Copilot ist Claude, ein frischer Aufruf ohne Dateizugriff und ohne Werkzeuge (Modell <code>sonnet</code>, Aufruf <code>claude -p</code> mit abgeschalteten Werkzeugen und ohne gespeicherte Sitzung, aus einem leeren Arbeitsverzeichnis). Im Prompt standen eine kurze Beschreibung der Pipeline mit den Spaltennamen und das Gerüst mit den 6 Lücken, keine Datenzeile. Der Prompt wurde 1 Mal gesendet (Angabe zum Ablauf, außerhalb des Notebooks, keine gespeicherte Ausgabe). Die Aufgabe nennt für diese Stelle keinen fertigen Prompt, sondern die Anweisung, dem Copilot das Gerüst mit den Lücken zu geben und nicht die Daten (Zelle 29); der Wortlaut des Prompts stammt von dieser Abgabe.</p>
+<p><strong>Reihenfolge:</strong> Die Antwort lag vor, als die Lücken in Zelle 28 gefüllt wurden. Die Lücken dort folgen den Hinweisen der Aufgabe und sind nicht aus der Antwort übernommen; die Zelle 86 vergleicht die Antwort mit dem Gerüst und mit den Läufen.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Runde 1, wörtlich (Notebook Zelle 83)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Runde 1"><span class="frage">Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.
+Ich arbeite in Python 3.13 an einer kleinen Pipeline für Shop-Bestellungen (SQLite und pandas). Sie lädt Tages-Lieferungen als CSV-Dateien mit den Spalten bestell_id, datum, kunde_email, land, produkt, menge, preis_eur und schreibt jede Bestellung über ihren Schlüssel bestell_id in die Tabelle bestellungen. In einer JSON-Datei merkt sie sich, welche Lieferungen schon verarbeitet sind, und zählt ihre Läufe mit einer Lauf-ID. Pro Lauf kommt eine Zeile ins Protokoll.
+Unten steht mein Gerüst mit 6 Lücken (LÜCKE 1 bis LÜCKE 6). Fülle nur die Lücken aus, verändere sonst nichts.
+Kennzeichne Aussagen über deinen Code als Thesen und gib mir Prüfbefehle mit Erwartungswert.
+Gib mir die ganze Datei, mit einem kurzen Text davor (höchstens 6 Sätze).
+
+"""pipeline.py: die Bestell-Pipeline mit Gedächtnis.
+
+Ein Lauf lädt nur neue Lieferungen, schreibt jede Bestellung per Upsert
+und hält Zustand und Protokoll fest. Start im Notebook: %run pipeline.py
+"""
+import glob
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DB = "shop.db"
+STATE = Path("state.json")
+PROTOKOLL = Path("lauf_protokoll.txt")
+MUSTER = "lieferung_*.csv"
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    # LÜCKE 1: executemany mit INSERT OR REPLACE, danach con.commit(), wie in Schritt 2
+    ...
+
+
+def lauf():
+    """Ein Lauf der Pipeline."""
+    con = sqlite3.connect(DB)
+    con.execute("""CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id INTEGER PRIMARY KEY,
+        datum TEXT, kunde_email TEXT, land TEXT,
+        produkt TEXT, menge INTEGER, preis_eur REAL)""")
+
+    # LÜCKE 2: Zustand lesen. Gibt es die Datei STATE, dann ihren Inhalt laden,
+    # sonst neu anfangen mit {"verarbeitet": [], "lauf_id": 0}.
+    # Danach die Lauf-ID um eins erhöhen.
+    state = ...
+
+    # LÜCKE 3: die neuen Lieferungen: alle Dateien zum MUSTER, sortiert,
+    # ohne die, die schon in state["verarbeitet"] stehen.
+    neue = ...
+
+    zeilen = 0
+    for pfad in neue:
+        df = lade_lieferung(pfad)
+        upsert(df, con)
+        zeilen += len(df)
+        # LÜCKE 4: den Pfad in state["verarbeitet"] eintragen
+
+    # LÜCKE 5: den Zustand als JSON-Text in die Datei STATE schreiben
+
+    bestand = con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0]
+    con.close()
+
+    # LÜCKE 6: die Protokollzeile bauen, mit print ausgeben und an die Datei PROTOKOLL anhängen.
+    # So soll sie aussehen: Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+
+
+lauf()</span></pre></div>
+<div class="notebook-zelle"><p class="kklein">Antwort des Copilot Runde 1, wörtlich, noch ungeprüft (Notebook Zelle 84)</p><pre class="ausgabe tab" tabindex="0" aria-label="Antwort des Copilot Runde 1">Ich habe nur die sechs Lücken gefüllt und nichts ausgeführt, die Aussagen unten sind daher Thesen, keine Testergebnisse. Eine Besonderheit in Lücke 1: Ich wandle die Werte in native Python-Typen um, weil SQLite numpy-Zahlen sonst als BLOB speichern könnte. Fehlende Werte (NaN) werden dabei zu NULL.
+
+```python
+"""pipeline.py: die Bestell-Pipeline mit Gedächtnis.
+
+Ein Lauf lädt nur neue Lieferungen, schreibt jede Bestellung per Upsert
+und hält Zustand und Protokoll fest. Start im Notebook: %run pipeline.py
+"""
+import glob
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DB = "shop.db"
+STATE = Path("state.json")
+PROTOKOLL = Path("lauf_protokoll.txt")
+MUSTER = "lieferung_*.csv"
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    # LÜCKE 1: executemany mit INSERT OR REPLACE, danach con.commit(), wie in Schritt 2
+    teil = df[spalten]
+    daten = teil.astype(object).where(teil.notna(), None).values.tolist()
+    sql = (f"INSERT OR REPLACE INTO bestellungen ({', '.join(spalten)}) "
+           f"VALUES ({', '.join('?' * len(spalten))})")
+    con.executemany(sql, daten)
+    con.commit()
+
+
+def lauf():
+    """Ein Lauf der Pipeline."""
+    con = sqlite3.connect(DB)
+    con.execute("""CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id INTEGER PRIMARY KEY,
+        datum TEXT, kunde_email TEXT, land TEXT,
+        produkt TEXT, menge INTEGER, preis_eur REAL)""")
+
+    # LÜCKE 2: Zustand lesen. Gibt es die Datei STATE, dann ihren Inhalt laden,
+    # sonst neu anfangen mit {"verarbeitet": [], "lauf_id": 0}.
+    # Danach die Lauf-ID um eins erhöhen.
+    if STATE.exists():
+        state = json.loads(STATE.read_text(encoding="utf-8"))
+    else:
+        state = {"verarbeitet": [], "lauf_id": 0}
+    state["lauf_id"] += 1
+
+    # LÜCKE 3: die neuen Lieferungen: alle Dateien zum MUSTER, sortiert,
+    # ohne die, die schon in state["verarbeitet"] stehen.
+    neue = [p for p in sorted(glob.glob(MUSTER)) if p not in state["verarbeitet"]]
+
+    zeilen = 0
+    for pfad in neue:
+        df = lade_lieferung(pfad)
+        upsert(df, con)
+        zeilen += len(df)
+        # LÜCKE 4: den Pfad in state["verarbeitet"] eintragen
+        state["verarbeitet"].append(pfad)
+
+    # LÜCKE 5: den Zustand als JSON-Text in die Datei STATE schreiben
+    STATE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+    bestand = con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0]
+    con.close()
+
+    # LÜCKE 6: die Protokollzeile bauen, mit print ausgeben und an die Datei PROTOKOLL anhängen.
+    # So soll sie aussehen: Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+    zeile = (f"Lauf {state['lauf_id']}: {len(neue)} neue Dateien, "
+             f"{zeilen} Zeilen verarbeitet, Tabelle: {bestand} Bestellungen")
+    print(zeile)
+    with PROTOKOLL.open("a", encoding="utf-8") as f:
+        f.write(zeile + "\n")
+
+
+lauf()
+```
+
+## Thesen und Prüfbefehle (PowerShell)
+
+**These 1: Der erste Lauf verarbeitet alle Lieferungen und schreibt eine Protokollzeile im vorgegebenen Format.**
+```powershell
+python pipeline.py
+```
+Erwartung (bei Ihren 4 Beispieldateien mit 104 Zeilen, davon 52 verschiedene `bestell_id`): `Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen`. Die Zahlen hängen von Ihren Daten ab, das Format nicht.
+
+**These 2: Der zweite Lauf ohne neue Dateien überspringt alles und lässt die Tabelle unverändert.**
+```powershell
+python pipeline.py
+```
+Erwartung: `Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen`
+
+**These 3: Zustand und Protokoll werden mitgeführt.**
+```powershell
+python -c "import json; s=json.load(open('state.json')); print(s['lauf_id'], len(s['verarbeitet']))"
+(Get-Content lauf_protokoll.txt).Count
+```
+Erwartung nach zwei Läufen: `2 4` und `2`.
+
+**These 4: Der Upsert erzeugt keine Dubletten, und die Typen landen korrekt in SQLite (kein BLOB).**
+```powershell
+python -c "import sqlite3; c=sqlite3.connect('shop.db'); print(c.execute('select count(*), count(distinct bestell_id) from bestellungen').fetchone()); print(c.execute('select typeof(menge), typeof(preis_eur) from bestellungen limit 1').fetchone())"
+```
+Erwartung: `(52, 52)` und `('integer', 'real')`.
+
+**These 5: Eine neue Datei wird beim nächsten Lauf genau einmal aufgenommen.** Legen Sie eine weitere `lieferung_*.csv` ab und starten Sie erneut. Erwartung: `Lauf 3: 1 neue Dateien, …`, danach `lauf_id` = 3 in `state.json`.</pre></div>
+<p><strong>Aussagen des Copilot, aufgezählt (vor der Messung):</strong> Die Aussagen der Antwort stehen je in 1 prüfbaren Satz. Zählregel: Eine Zeile enthält höchstens 1 Behauptung. Verbindet ein Satz 2 Behauptungen (mit „und“ oder als Gegenüberstellung wie „X, Y nicht“), zählt er je Behauptung. Bedingte Aussagen zählen mit. Der Wert einer Erwartung ist die Ausgabe eines Befehls, eine Erwartung zählt je Befehl 1 Mal; die Bedingung einer Erwartung („bei 4 Beispieldateien …“) gehört zur Erwartung und wird in deren Messung mitgeprüft. Überschriften zählen, wenn sie etwas behaupten, der Code selbst zählt nicht. Befehle der Antwort sind keine Aussagen, ihre Erwartungswerte schon. Zu jeder Zeile der Tabelle hat Zelle 86 1 Zeile mit der Messung oder dem Vermerk „nicht gemessen“: Die Zelle zählt die Zeilen dieser Tabelle im gespeicherten Notebook und vergleicht ihre Nummern mit denen der Messung.</p>
+<div aria-label="Aussagen des Copilot in Runde 1, aufgezählt vor der Messung" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nr</th>
+<th scope="col">Aussage des Copilot (nah am Wortlaut)</th>
+<th scope="col">Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Nr" scope="row">1</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">„Ich habe nur die sechs Lücken gefüllt“</td>
+<td data-label="Prüfung">Gerüstzeilen (ohne die 3 offenen Zeilen) stehen in der Antwort unverändert und in gleicher Reihenfolge</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">2</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">„und nichts ausgeführt“</td>
+<td data-label="Prüfung">nicht messbar (Aussage über sein Vorgehen)</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">3</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Zu „die Aussagen unten sind daher Thesen, keine Testergebnisse“, 1. Behauptung: die Aussagen sind Thesen</td>
+<td data-label="Prüfung">nicht messbar (Selbstbeschreibung, Folge aus Aussage 2)</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">4</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Zu „die Aussagen unten sind daher Thesen, keine Testergebnisse“, 2. Behauptung: die Aussagen sind keine Testergebnisse</td>
+<td data-label="Prüfung">nicht messbar (Selbstbeschreibung, Folge aus Aussage 2)</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">5</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">„Ich wandle die Werte in native Python-Typen um“ (Lücke 1)</td>
+<td data-label="Prüfung">Typen der Werte, die seine Umwandlung an <code>executemany</code> übergibt</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">6</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">„weil SQLite numpy-Zahlen sonst als BLOB speichern könnte“</td>
+<td data-label="Prüfung">numpy-Zahl direkt an SQLite binden und <code>typeof</code> lesen; Typen der Werte im Weg der Aufgabe (<code>itertuples</code>)</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">7</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">„Fehlende Werte (NaN) werden dabei zu NULL“</td>
+<td data-label="Prüfung">Zeile mit NaN durch seine <code>upsert</code> schreiben, <code>typeof</code> lesen</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">8</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Überschrift „Thesen und Prüfbefehle (PowerShell)“: die Prüfbefehle laufen in PowerShell</td>
+<td data-label="Prüfung">alle 4 Befehlsblöcke der Antwort unverändert in <code>powershell.exe</code> ausführen, Exitcode lesen</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">9</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 1, 1. Behauptung: „Der erste Lauf verarbeitet alle Lieferungen“</td>
+<td data-label="Prüfung">Lauf 1 in einer Kopie: Zahl der neuen Dateien gegen die Zahl der Lieferungen im Ordner (4), Zeilen verarbeitet gegen die Zeilen der Dateien (104)</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">10</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 1, 2. Behauptung: „und schreibt eine Protokollzeile im vorgegebenen Format“</td>
+<td data-label="Prüfung">Ausgabe von Lauf 1 genau 1 Zeile und gleich dem Format <code>Lauf N: N neue Dateien, N Zeilen verarbeitet, Tabelle: N Bestellungen</code></td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">11</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 1: bei 4 Beispieldateien mit 104 Zeilen, davon 52 verschiedene <code>bestell_id</code>, die Zeile <code>Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen</code></td>
+<td data-label="Prüfung">Ausgabe gegen den Wortlaut; Zeilen und verschiedene Bestellnummern aus Zelle 7</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">12</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Zu „Die Zahlen hängen von Ihren Daten ab, das Format nicht“, 1. Behauptung: die Zahlen hängen von den Daten ab</td>
+<td data-label="Prüfung">Lauf mit 1 anderen Datensatz (Testtabelle <code>T0</code>, 3 Zeilen): Ausgabe anders als bei den 4 Lieferungen</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">13</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Zu „Die Zahlen hängen von Ihren Daten ab, das Format nicht“, 2. Behauptung: das Format hängt nicht von den Daten ab</td>
+<td data-label="Prüfung">derselbe Lauf mit <code>T0</code>: Ausgabe gleich dem Format</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">14</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 2, 1. Behauptung: „Der zweite Lauf ohne neue Dateien überspringt alles“</td>
+<td data-label="Prüfung">Protokollzeile von Lauf 2 beginnt mit <code>Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet</code></td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">15</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 2, 2. Behauptung: „und lässt die Tabelle unverändert“</td>
+<td data-label="Prüfung">Zeilen, Umsatz und Prüfsumme der Tabelle vor und nach Lauf 2</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">16</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 2: <code>Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen</code></td>
+<td data-label="Prüfung">Ausgabe gegen den Wortlaut</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">17</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 3, 1. Behauptung: der Zustand wird mitgeführt (aus „Zustand und Protokoll werden mitgeführt“)</td>
+<td data-label="Prüfung"><code>state.json</code> nach 2 Läufen lesen: <code>lauf_id</code> und Zahl der verarbeiteten Dateien</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">18</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 3, 2. Behauptung: das Protokoll wird mitgeführt (aus „Zustand und Protokoll werden mitgeführt“)</td>
+<td data-label="Prüfung"><code>lauf_protokoll.txt</code> nach 2 Läufen lesen: Zahl der Zeilen</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">19</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 3, 1. Wert: nach 2 Läufen <code>2 4</code></td>
+<td data-label="Prüfung">Ausgabe seines 1. Befehls</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">20</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 3, 2. Wert: nach 2 Läufen <code>2</code></td>
+<td data-label="Prüfung">Ausgabe seines 2. Befehls</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">21</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 4, 1. Teil: „Der Upsert erzeugt keine Dubletten“</td>
+<td data-label="Prüfung">Zahl der Zeilen gegen Zahl der verschiedenen <code>bestell_id</code> in der Tabelle</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">22</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 4, 2. Teil: „die Typen landen korrekt in SQLite (kein BLOB)“</td>
+<td data-label="Prüfung">in jeder der 7 Spalten Zeilen mit <code>typeof</code> gleich <code>blob</code> zählen</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">23</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 4, 1. Wert: <code>(52, 52)</code></td>
+<td data-label="Prüfung">Ausgabe seines Befehls</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">24</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 4, 2. Wert: <code>('integer', 'real')</code></td>
+<td data-label="Prüfung">Ausgabe seines Befehls (er liest nur die 1. Zeile)</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">25</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">These 5: „Eine neue Datei wird beim nächsten Lauf genau einmal aufgenommen“</td>
+<td data-label="Prüfung">neue CSV-Datei mit 6 Zeilen ablegen, 2 Starts: Lauf 3 nimmt sie auf, Lauf 4 nicht noch einmal</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">26</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 5, 1. Wert: <code>Lauf 3: 1 neue Dateien, …</code></td>
+<td data-label="Prüfung">Ausgabe von Lauf 3</td>
+</tr>
+<tr>
+<th data-label="Nr" scope="row">27</th>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 5, 2. Wert: danach <code>lauf_id</code> gleich 3 in <code>state.json</code></td>
+<td data-label="Prüfung">Zustand nach Lauf 3 lesen</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Messung der Aussagen steht in Zelle 86. Sie zählt 27 Aussagen auf: 24 gemessen und richtig, 3 nicht gemessen (Aussagen über sein eigenes Vorgehen). Von den 24 gemessenen Aussagen war keine falsch.</p>
+<div class="notebook-zelle" id="zelle-86"><p class="kklein">Notebook Zelle 86, Ausführung 42: Jede Aussage der Antwort messen</p><pre><code>ANTWORT = r'''Ich habe nur die sechs Lücken gefüllt und nichts ausgeführt, die Aussagen unten sind daher Thesen, keine Testergebnisse. Eine Besonderheit in Lücke 1: Ich wandle die Werte in native Python-Typen um, weil SQLite numpy-Zahlen sonst als BLOB speichern könnte. Fehlende Werte (NaN) werden dabei zu NULL.
+
+```python
+"""pipeline.py: die Bestell-Pipeline mit Gedächtnis.
+
+Ein Lauf lädt nur neue Lieferungen, schreibt jede Bestellung per Upsert
+und hält Zustand und Protokoll fest. Start im Notebook: %run pipeline.py
+"""
+import glob
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DB = "shop.db"
+STATE = Path("state.json")
+PROTOKOLL = Path("lauf_protokoll.txt")
+MUSTER = "lieferung_*.csv"
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    # LÜCKE 1: executemany mit INSERT OR REPLACE, danach con.commit(), wie in Schritt 2
+    teil = df[spalten]
+    daten = teil.astype(object).where(teil.notna(), None).values.tolist()
+    sql = (f"INSERT OR REPLACE INTO bestellungen ({', '.join(spalten)}) "
+           f"VALUES ({', '.join('?' * len(spalten))})")
+    con.executemany(sql, daten)
+    con.commit()
+
+
+def lauf():
+    """Ein Lauf der Pipeline."""
+    con = sqlite3.connect(DB)
+    con.execute("""CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id INTEGER PRIMARY KEY,
+        datum TEXT, kunde_email TEXT, land TEXT,
+        produkt TEXT, menge INTEGER, preis_eur REAL)""")
+
+    # LÜCKE 2: Zustand lesen. Gibt es die Datei STATE, dann ihren Inhalt laden,
+    # sonst neu anfangen mit {"verarbeitet": [], "lauf_id": 0}.
+    # Danach die Lauf-ID um eins erhöhen.
+    if STATE.exists():
+        state = json.loads(STATE.read_text(encoding="utf-8"))
+    else:
+        state = {"verarbeitet": [], "lauf_id": 0}
+    state["lauf_id"] += 1
+
+    # LÜCKE 3: die neuen Lieferungen: alle Dateien zum MUSTER, sortiert,
+    # ohne die, die schon in state["verarbeitet"] stehen.
+    neue = [p for p in sorted(glob.glob(MUSTER)) if p not in state["verarbeitet"]]
+
+    zeilen = 0
+    for pfad in neue:
+        df = lade_lieferung(pfad)
+        upsert(df, con)
+        zeilen += len(df)
+        # LÜCKE 4: den Pfad in state["verarbeitet"] eintragen
+        state["verarbeitet"].append(pfad)
+
+    # LÜCKE 5: den Zustand als JSON-Text in die Datei STATE schreiben
+    STATE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+    bestand = con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0]
+    con.close()
+
+    # LÜCKE 6: die Protokollzeile bauen, mit print ausgeben und an die Datei PROTOKOLL anhängen.
+    # So soll sie aussehen: Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
+    zeile = (f"Lauf {state['lauf_id']}: {len(neue)} neue Dateien, "
+             f"{zeilen} Zeilen verarbeitet, Tabelle: {bestand} Bestellungen")
+    print(zeile)
+    with PROTOKOLL.open("a", encoding="utf-8") as f:
+        f.write(zeile + "\n")
+
+
+lauf()
+```
+
+## Thesen und Prüfbefehle (PowerShell)
+
+**These 1: Der erste Lauf verarbeitet alle Lieferungen und schreibt eine Protokollzeile im vorgegebenen Format.**
+```powershell
+python pipeline.py
+```
+Erwartung (bei Ihren 4 Beispieldateien mit 104 Zeilen, davon 52 verschiedene `bestell_id`): `Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen`. Die Zahlen hängen von Ihren Daten ab, das Format nicht.
+
+**These 2: Der zweite Lauf ohne neue Dateien überspringt alles und lässt die Tabelle unverändert.**
+```powershell
+python pipeline.py
+```
+Erwartung: `Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen`
+
+**These 3: Zustand und Protokoll werden mitgeführt.**
+```powershell
+python -c "import json; s=json.load(open('state.json')); print(s['lauf_id'], len(s['verarbeitet']))"
+(Get-Content lauf_protokoll.txt).Count
+```
+Erwartung nach zwei Läufen: `2 4` und `2`.
+
+**These 4: Der Upsert erzeugt keine Dubletten, und die Typen landen korrekt in SQLite (kein BLOB).**
+```powershell
+python -c "import sqlite3; c=sqlite3.connect('shop.db'); print(c.execute('select count(*), count(distinct bestell_id) from bestellungen').fetchone()); print(c.execute('select typeof(menge), typeof(preis_eur) from bestellungen limit 1').fetchone())"
+```
+Erwartung: `(52, 52)` und `('integer', 'real')`.
+
+**These 5: Eine neue Datei wird beim nächsten Lauf genau einmal aufgenommen.** Legen Sie eine weitere `lieferung_*.csv` ab und starten Sie erneut. Erwartung: `Lauf 3: 1 neue Dateien, …`, danach `lauf_id` = 3 in `state.json`.'''
+
+import numpy as np
+
+code_copilot = re.search(r"```python\n(.*?)\n```", ANTWORT, re.S).group(1)
+befehle = re.findall(r"```powershell\n(.*?)\n```", ANTWORT, re.S)
+print("Code der Antwort:", len(code_copilot.splitlines()), "Zeilen | Befehlsblöcke:", len(befehle))
+bilanz = {}   # Nr: (Ergebnis, Beleg); Ergebnis ist "stimmt", "stimmt nicht" oder "nicht gemessen"
+
+
+def ergebnis(ok):
+    return "stimmt" if ok else "stimmt nicht"
+
+
+# Nr 1: nur die Lücken gefüllt
+offen = ("...", "state = ...", "neue = ...")
+geruest_fest = [z for z in GERUEST.splitlines() if z.strip() not in offen]
+
+
+def ist_teilfolge(klein, gross):
+    es = iter(gross)
+    return all(z in es for z in klein)
+
+
+ok_1 = ist_teilfolge(geruest_fest, code_copilot.splitlines())
+bilanz[1] = (ergebnis(ok_1), f"{len(geruest_fest)} Gerüstzeilen in der Antwort in gleicher Reihenfolge: {ok_1}; {len(code_copilot.splitlines()) - len(geruest_fest)} Zeilen kamen dazu")
+bilanz[2] = ("nicht gemessen", "Aussage über sein Vorgehen")
+bilanz[3] = ("nicht gemessen", "Selbstbeschreibung, Folge aus Nr 2")
+bilanz[4] = ("nicht gemessen", "Selbstbeschreibung, Folge aus Nr 2")
+
+# Nr 5 bis 7: die Umwandlung in Lücke 1
+df_probe = lade_csv(lieferungen[0])[spalten]
+nativ = df_probe.astype(object).where(df_probe.notna(), None).values.tolist()[0]
+typen_nativ = sorted({type(x).__name__ for x in nativ})
+bilanz[5] = (ergebnis(set(typen_nativ) &lt;= {"int", "float", "str", "NoneType"}), f"Typen der Werte nach seiner Umwandlung: {typen_nativ}")
+v_np = sqlite3.connect(":memory:")
+v_np.execute("CREATE TABLE x (a)")
+try:
+    v_np.execute("INSERT INTO x VALUES (?)", (np.int64(7),))
+    typ_np = v_np.execute("SELECT typeof(a) FROM x").fetchone()[0]
+except Exception as fehler_np:
+    typ_np = type(fehler_np).__name__
+v_np.close()
+typen_kurs = sorted({type(x).__name__ for x in next(df_probe.itertuples(index=False, name=None))})
+bilanz[6] = (ergebnis(typ_np == "blob"), f"numpy.int64 direkt gebunden: {typ_np}; Werte im Weg des Kursmaterials (itertuples): {typen_kurs}")
+ns = {"__name__": "pruefung"}
+exec(code_copilot[:code_copilot.rindex("lauf()")], ns)
+df_nan = df_probe.iloc[[0]].copy()
+df_nan["land"] = np.nan
+v_nan = sqlite3.connect(":memory:")
+v_nan.execute(SCHEMA_TABELLE)
+ns["upsert"](df_nan, v_nan)
+typ_nan = v_nan.execute("SELECT typeof(land) FROM bestellungen").fetchone()[0]
+v_nan.close()
+bilanz[7] = (ergebnis(typ_nan == "null"), f"NaN in land, danach typeof: {typ_nan}")
+
+
+# Nr 8 bis 27: seine Befehle unverändert in PowerShell, in einer Kopie
+def ps(befehl, ordner):
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", befehl], cwd=ordner, capture_output=True, text=True, encoding="utf-8")
+    return [z.rstrip() for z in r.stdout.strip().splitlines()], r.returncode
+
+
+def stand_von(ordner):
+    v = sqlite3.connect(os.path.join(ordner, "shop.db"))
+    try:
+        return v.execute(ABFRAGE).fetchone()
+    finally:
+        v.close()
+
+
+format_protokoll = re.compile(r"Lauf \d+: \d+ neue Dateien, \d+ Zeilen verarbeitet, Tabelle: \d+ Bestellungen")
+with tempfile.TemporaryDirectory() as ordner_k:
+    for datei_k in lieferungen:
+        shutil.copy(datei_k, ordner_k)
+    Path(ordner_k, "pipeline.py").write_text(code_copilot, encoding="utf-8")
+    a1, rc1 = ps(befehle[0], ordner_k)
+    stand1, summe1 = stand_von(ordner_k), tabellen_pruefsumme(os.path.join(ordner_k, "shop.db"))
+    a2, rc2 = ps(befehle[1], ordner_k)
+    stand2, summe2 = stand_von(ordner_k), tabellen_pruefsumme(os.path.join(ordner_k, "shop.db"))
+    zustand2 = json.loads(Path(ordner_k, "state.json").read_text(encoding="utf-8"))
+    protokoll2 = Path(ordner_k, "lauf_protokoll.txt").read_text(encoding="utf-8").splitlines()
+    a3, rc3 = ps(befehle[2], ordner_k)
+    a4, rc4 = ps(befehle[3], ordner_k)
+    v_k = sqlite3.connect(os.path.join(ordner_k, "shop.db"))
+    try:
+        blob_je_spalte = {s: v_k.execute(f"SELECT COUNT(*) FROM bestellungen WHERE typeof({s}) = 'blob'").fetchone()[0] for s in spalten}
+        zeilen_k, verschieden_k = v_k.execute("SELECT COUNT(*), COUNT(DISTINCT bestell_id) FROM bestellungen").fetchone()
+    finally:
+        v_k.close()
+    pd.read_json("nachlieferung_2026-04-08.json").to_csv(os.path.join(ordner_k, "lieferung_2026-04-08.csv"), index=False)
+    a5, rc5 = ps(befehle[0], ordner_k)
+    zustand5 = json.loads(Path(ordner_k, "state.json").read_text(encoding="utf-8"))
+    a6, rc6 = ps(befehle[0], ordner_k)
+with tempfile.TemporaryDirectory() as ordner_t:
+    t0.to_csv(os.path.join(ordner_t, "lieferung_test.csv"), index=False)
+    Path(ordner_t, "pipeline.py").write_text(code_copilot, encoding="utf-8")
+    a10, rc10 = ps(befehle[0], ordner_t)
+
+codes_ps = [rc1, rc2, rc3, rc4]
+bilanz[8] = (ergebnis(all(c == 0 for c in codes_ps)), f"{len(befehle)} Befehlsblöcke in powershell.exe, Exitcodes {codes_ps}")
+ok_9 = " 4 neue Dateien," in a1[0] and len(tabellen) == 4 and " 104 Zeilen verarbeitet" in a1[0] and len(alle) == 104
+bilanz[9] = (ergebnis(ok_9), f"Ausgabe von Lauf 1: {a1}; Lieferungen im Ordner {len(tabellen)}, Zeilen der Dateien {len(alle)}")
+ok_10 = len(a1) == 1 and bool(format_protokoll.fullmatch(a1[0]))
+bilanz[10] = (ergebnis(ok_10), f"Ausgabe: {len(a1)} Zeile, passt zum Format: {bool(format_protokoll.fullmatch(a1[0]))}")
+ok_11 = a1 == ["Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen"] and len(alle) == 104 and alle["bestell_id"].nunique() == 52
+bilanz[11] = (ergebnis(ok_11), f"Ausgabe gleich dem Wortlaut; Zeilen {len(alle)}, verschiedene bestell_id {alle['bestell_id'].nunique()}")
+ok_12 = len(a10) == 1 and a10 != a1
+bilanz[12] = (ergebnis(ok_12), f"anderer Datensatz (3 Zeilen): {a10} gegen {a1}; gemessen an 1 weiteren Datensatz")
+ok_13 = len(a10) == 1 and bool(format_protokoll.fullmatch(a10[0]))
+bilanz[13] = (ergebnis(ok_13), f"anderer Datensatz (3 Zeilen): {a10}, passt zum Format: {ok_13}")
+ok_14 = len(a2) == 1 and a2[0].startswith("Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet")
+bilanz[14] = (ergebnis(ok_14), f"Ausgabe von Lauf 2: {a2}")
+ok_15 = stand2 == stand1 and summe2 == summe1
+bilanz[15] = (ergebnis(ok_15), f"Tabelle vor und nach Lauf 2: {stand1} und {stand2}, Prüfsumme gleich: {summe1 == summe2}")
+bilanz[16] = (ergebnis(a2 == ["Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen"]), f"Ausgabe: {a2}")
+ok_17 = zustand2["lauf_id"] == 2 and len(zustand2["verarbeitet"]) == 4
+bilanz[17] = (ergebnis(ok_17), f"state.json nach 2 Läufen: lauf_id {zustand2['lauf_id']}, {len(zustand2['verarbeitet'])} Dateien im Zustand")
+bilanz[18] = (ergebnis(len(protokoll2) == 2), f"lauf_protokoll.txt nach 2 Läufen: {len(protokoll2)} Zeilen")
+bilanz[19] = (ergebnis(a3[0] == "2 4"), f"Ausgabe: {a3[0]}")
+bilanz[20] = (ergebnis(a3[1] == "2"), f"Ausgabe: {a3[1]}")
+bilanz[21] = (ergebnis(zeilen_k == verschieden_k), f"Zeilen {zeilen_k}, verschiedene bestell_id {verschieden_k}")
+bilanz[22] = (ergebnis(sum(blob_je_spalte.values()) == 0), f"Zeilen mit blob in 7 Spalten: {sum(blob_je_spalte.values())} (an {zeilen_k} Zeilen gezählt)")
+bilanz[23] = (ergebnis(a4[0] == "(52, 52)"), f"Ausgabe: {a4[0]}")
+bilanz[24] = (ergebnis(a4[1] == "('integer', 'real')"), f"Ausgabe: {a4[1]}")
+ok_25 = len(a5) == 1 and a5[0].startswith("Lauf 3: 1 neue Dateien, 6 Zeilen") and a6[0].startswith("Lauf 4: 0 neue Dateien")
+bilanz[25] = (ergebnis(ok_25), f"Lauf 3: {a5}; Lauf 4: {a6}")
+bilanz[26] = (ergebnis(a5[0].startswith("Lauf 3: 1 neue Dateien")), f"Ausgabe: {a5}")
+bilanz[27] = (ergebnis(zustand5["lauf_id"] == 3), f"lauf_id nach Lauf 3: {zustand5['lauf_id']}")
+
+# die Zeilen der Aussagen-Tabelle (Markdown-Zelle) aus dem gespeicherten Notebook zählen und mit den Nummern der Messung vergleichen
+nb_gespeichert = json.loads(Path("Woche3_Tag4.ipynb").read_text(encoding="utf-8"))
+text_tabelle = next("".join(c["source"]) for c in nb_gespeichert["cells"] if c["cell_type"] == "markdown" and "Aussagen des Copilot, aufgezählt" in "".join(c["source"]))
+nummern_tabelle = [int(n) for n in re.findall(r"^\| (\d+) \|", text_tabelle, re.M)]
+print("Zeilen der Aussagen-Tabelle im gespeicherten Notebook:", len(nummern_tabelle), "| Nummern gleich denen der Messung:", nummern_tabelle == sorted(bilanz))
+tabelle_c = pd.DataFrame([{"Nr": n, "Ergebnis": bilanz[n][0], "Beleg": bilanz[n][1]} for n in sorted(bilanz)])
+anzahl_gemessen = sum(1 for n in bilanz if bilanz[n][0] != "nicht gemessen")
+print(f"Bilanz: aufgezählt {len(bilanz)}, gemessen {anzahl_gemessen}, davon stimmen {sum(1 for n in bilanz if bilanz[n][0] == 'stimmt')}, "
+      f"stimmen nicht {sum(1 for n in bilanz if bilanz[n][0] == 'stimmt nicht')}, nicht gemessen {len(bilanz) - anzahl_gemessen}")
+print("Tabelle des Skripts der Antwort gleich der von pipeline.py nach Lauf 1 (Prüfsumme):", summe1 == pruefsummen_schritt4[0])
+print("Zeilen der Antwort, die nicht wörtlich in pipeline.py stehen:", len([z for z in code_copilot.splitlines() if z not in Path("pipeline.py").read_text(encoding="utf-8").splitlines()]))
+print(tabelle_c.to_string(index=False, max_colwidth=130))</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 86">Code der Antwort: 80 Zeilen | Befehlsblöcke: 4
+Zeilen der Aussagen-Tabelle im gespeicherten Notebook: 27 | Nummern gleich denen der Messung: True
+Bilanz: aufgezählt 27, gemessen 24, davon stimmen 24, stimmen nicht 0, nicht gemessen 3
+Tabelle des Skripts der Antwort gleich der von pipeline.py nach Lauf 1 (Prüfsumme): True
+Zeilen der Antwort, die nicht wörtlich in pipeline.py stehen: 22
+ Nr       Ergebnis                                                                                                                              Beleg
+  1         stimmt                                                 61 Gerüstzeilen in der Antwort in gleicher Reihenfolge: True; 19 Zeilen kamen dazu
+  2 nicht gemessen                                                                                                         Aussage über sein Vorgehen
+  3 nicht gemessen                                                                                                 Selbstbeschreibung, Folge aus Nr 2
+  4 nicht gemessen                                                                                                 Selbstbeschreibung, Folge aus Nr 2
+  5         stimmt                                                                    Typen der Werte nach seiner Umwandlung: ['float', 'int', 'str']
+  6         stimmt                            numpy.int64 direkt gebunden: blob; Werte im Weg des Kursmaterials (itertuples): ['float', 'int', 'str']
+  7         stimmt                                                                                                   NaN in land, danach typeof: null
+  8         stimmt                                                                          4 Befehlsblöcke in powershell.exe, Exitcodes [0, 0, 0, 0]
+  9         stimmt Ausgabe von Lauf 1: ['Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen']; Lieferungen im Ordner 4, Zeil...
+ 10         stimmt                                                                                           Ausgabe: 1 Zeile, passt zum Format: True
+ 11         stimmt                                                                Ausgabe gleich dem Wortlaut; Zeilen 104, verschiedene bestell_id 52
+ 12         stimmt anderer Datensatz (3 Zeilen): ['Lauf 1: 1 neue Dateien, 3 Zeilen verarbeitet, Tabelle: 3 Bestellungen'] gegen ['Lauf 1: 4 neue ...
+ 13         stimmt    anderer Datensatz (3 Zeilen): ['Lauf 1: 1 neue Dateien, 3 Zeilen verarbeitet, Tabelle: 3 Bestellungen'], passt zum Format: True
+ 14         stimmt                                     Ausgabe von Lauf 2: ['Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen']
+ 15         stimmt                                                 Tabelle vor und nach Lauf 2: (52, 6042.3) und (52, 6042.3), Prüfsumme gleich: True
+ 16         stimmt                                                Ausgabe: ['Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen']
+ 17         stimmt                                                                          state.json nach 2 Läufen: lauf_id 2, 4 Dateien im Zustand
+ 18         stimmt                                                                                         lauf_protokoll.txt nach 2 Läufen: 2 Zeilen
+ 19         stimmt                                                                                                                       Ausgabe: 2 4
+ 20         stimmt                                                                                                                         Ausgabe: 2
+ 21         stimmt                                                                                              Zeilen 52, verschiedene bestell_id 52
+ 22         stimmt                                                                             Zeilen mit blob in 7 Spalten: 0 (an 52 Zeilen gezählt)
+ 23         stimmt                                                                                                                  Ausgabe: (52, 52)
+ 24         stimmt                                                                                                       Ausgabe: ('integer', 'real')
+ 25         stimmt Lauf 3: ['Lauf 3: 1 neue Dateien, 6 Zeilen verarbeitet, Tabelle: 54 Bestellungen']; Lauf 4: ['Lauf 4: 0 neue Dateien, 0 Zeilen ...
+ 26         stimmt                                                Ausgabe: ['Lauf 3: 1 neue Dateien, 6 Zeilen verarbeitet, Tabelle: 54 Bestellungen']
+ 27         stimmt                                                                                                             lauf_id nach Lauf 3: 3</pre></div>
+<p><strong>Gegenzählung (2. Durchgang):</strong> Ein frischer Aufruf des Copilot (Claude ohne Werkzeuge und ohne Dateizugriff, Angabe zum Ablauf außerhalb des Notebooks), der die Zahl der 1. Zählung nicht kannte, bekam die Antwort mit Regeln der Zählung ohne die Teilung bei „und“ und bei Gegenüberstellungen und zählte 20 Aussagen. Die 1. Zählung (Tabelle oben, mit dieser Teilung) kommt auf 27. Die Zahlen sind nicht gleich, deshalb steht die Aufzählung hier nicht als vollständig da. Der Unterschied von 7 liegt in 3 Zuschnitten (außerhalb des Notebooks gegen die Antwort des 2. Durchgangs gelesen): Er zählte die Überschrift „Thesen und Prüfbefehle (PowerShell)“ (Nr 8) nicht als Aussage (1), fasste die 2 Teile von These 4 (Nr 21 und 22) zu 1 Aussage zusammen (1) und zählte die 5 Sätze, die je 2 Behauptungen verbinden (Nr 3 und 4, Nr 9 und 10, Nr 12 und 13, Nr 14 und 15, Nr 17 und 18), je als 1 Aussage (5). Die übrigen 14 Aussagen stehen in beiden Zählungen gleich. Gemessen wurden die Aussagen der 1. Zählung (Zelle 86).</p>
+<p><em>Antwort des 2. Durchgangs (wörtlich):</em></p>
+<pre><code class="language-text">1. &quot;Ich habe nur die sechs Lücken gefüllt&quot;
+2. &quot;und nichts ausgeführt&quot;
+3. &quot;die Aussagen unten sind daher Thesen, keine Testergebnisse&quot;
+4. &quot;Ich wandle die Werte in native Python-Typen um&quot; (Lücke 1)
+5. &quot;weil SQLite numpy-Zahlen sonst als BLOB speichern könnte&quot;
+6. &quot;Fehlende Werte (NaN) werden dabei zu NULL&quot;
+7. These 1: &quot;Der erste Lauf verarbeitet alle Lieferungen und schreibt eine Protokollzeile im vorgegebenen Format&quot;
+8. Erwartung These 1: `Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen`
+9. &quot;Die Zahlen hängen von Ihren Daten ab, das Format nicht&quot;
+10. These 2: &quot;Der zweite Lauf ohne neue Dateien überspringt alles und lässt die Tabelle unverändert&quot;
+11. Erwartung These 2: `Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen`
+12. These 3: &quot;Zustand und Protokoll werden mitgeführt&quot;
+13. Erwartung These 3: `2 4` (lauf_id und Anzahl verarbeitet)
+14. Erwartung These 3: `2` (Zeilen im Protokoll)
+15. These 4: &quot;Der Upsert erzeugt keine Dubletten, und die Typen landen korrekt in SQLite (kein BLOB)&quot;
+16. Erwartung These 4: `(52, 52)`
+17. Erwartung These 4: `('integer', 'real')`
+18. These 5: &quot;Eine neue Datei wird beim nächsten Lauf genau einmal aufgenommen&quot;
+19. Erwartung These 5: `Lauf 3: 1 neue Dateien, …`
+20. Erwartung These 5: `lauf_id` = 3 in `state.json`
+
+ANZAHL: 20
+</code></pre>
+<h3>Runde 2: die Vorhersage zu Prompt 2 der Aufgabe</h3>
+<p><strong>Was:</strong> In der Aufgabe fragt Prompt 2 den Copilot, bevor eine Zelle läuft, wie viele Zeilen nach 2 Läufen ohne Schlüssel in der Tabelle stehen. Hier gingen Prompt 1 und Prompt 2 der Aufgabe wörtlich an den Copilot (Claude, ohne Werkzeuge und ohne Dateizugriff, wie in Runde 1). Prompt und Antwort stehen in den nächsten 4 Zellen wörtlich. In den Prompts stehen Spaltennamen und in Prompt 1 eine Codezeile, keine Datenzeile. Vor beiden Prompts stand derselbe Satz wie in Runde 1 („Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.“). Prompt 2 baut auf der Antwort zu Prompt 1 auf („Nimm deinen Code von eben“), und der Aufruf hat keine gespeicherte Sitzung: Der 2. Aufruf bekam deshalb Prompt 1, die Antwort darauf (wörtlich) und danach Prompt 2. Beide Prompts wurden je 1 Mal gesendet (Angabe zum Ablauf, außerhalb des Notebooks, keine gespeicherte Ausgabe).</p>
+<p><strong>Handwahrheit, vor den Aufrufen notiert (Angabe zum Ablauf, außerhalb des Notebooks):</strong> Die 3 Beispiel-Lieferungen der Aufgabe haben 6, 5 und 5 Zeilen, zusammen 16, darunter 11 verschiedene <code>bestell_id</code> (8101 bis 8111). Ohne Schlüssel hängt <code>INSERT OR REPLACE</code> nur an: nach Lauf 1 stehen 16 Zeilen in der Tabelle (Umsatz <code>2718.9</code> Euro), nach Lauf 2 32 Zeilen (Umsatz <code>5437.8</code> Euro). Mit <code>PRIMARY KEY</code> sind es nach Lauf 1 11 Zeilen und nach Lauf 2 11 Zeilen (Umsatz jeweils <code>1796.5</code> Euro).</p>
+<p><strong>Messzelle:</strong> Die Beispiel-Dateien der Aufgabe liegen nicht im Paket und tragen <code>kunde_email</code>. Die nächste Zelle nach den 4 Textzellen (Zelle 93) enthält deshalb nur die Werte <code>bestell_id</code>, <code>menge</code> und <code>preis_eur</code> der 16 Zeilen; sie wurden vorher gegen diese Beispiel-Dateien verglichen (außerhalb des Notebooks, 16 von 16 Zeilen gleich). Statt der Adresse steht der Platzhalter <code>ohne Adresse</code>, die übrigen Spalten sind nicht übernommen. Grund: Adressen gehören nicht in ein öffentliches Repository. Die Datenbank liegt im Arbeitsspeicher, das Paket bekommt keine neue Datei. Gerechnet wird mit dem Schema der Aufgabe (<code>bestell_id INTEGER</code>, einmal mit und einmal ohne <code>PRIMARY KEY</code>) und <code>INSERT OR REPLACE</code>, nicht mit dem Code aus der Antwort des Copilot.</p>
+<p><strong>Grenze der Aussage:</strong> Die Messung sagt nur, ob die Vorhersage zu Prompt 2 der Aufgabe in diesem 1 Versuch stimmte. Ein Schluss auf andere Antworten oder andere Aufrufe ist nicht möglich. Der Code der beiden Antworten wurde nicht ausgeführt; er legt <code>bestell_id</code> als <code>TEXT</code> an, die Aufgabe als <code>INTEGER</code> (das ist nicht gemessen).</p>
+<div class="notebook-zelle"><p class="kklein">Prompt 1 der Aufgabe, wörtlich (Notebook Zelle 89)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt 1 der Aufgabe"><span class="frage">Meine Pipeline lädt Tages-Lieferungen mit Bestellungen in eine SQLite-Tabelle bestellungen. Die Lieferungen überlappen sich: Jede bringt die Bestellungen der letzten zwei Tage mit.
+Spalten: bestell_id, datum, kunde_email, land, produkt, menge, preis_eur. Jede Bestellung hat eine eigene bestell_id.
+So schreibe ich bisher jede Lieferung in die Tabelle:
+pd.read_csv(pfad).to_sql("bestellungen", con, if_exists="append", index=False)
+Läuft die Pipeline zweimal, steht jede Bestellung doppelt in der Tabelle.
+Erwartet: Python-Code mit sqlite3, der die Tabelle mit CREATE TABLE IF NOT EXISTS anlegt, bestell_id als PRIMARY KEY, und jede Lieferung mit INSERT OR REPLACE schreibt. Ein zweiter Lauf soll nichts mehr ändern.
+Gib mir nur diesen Code. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notebook-zelle"><p class="kklein">Antwort des Copilot auf Prompt 1 der Aufgabe, wörtlich, noch ungeprüft (Notebook Zelle 90)</p><pre class="ausgabe tab" tabindex="0" aria-label="Antwort des Copilot auf Prompt 1 der Aufgabe">```python
+import csv
+import sqlite3
+
+DB_PFAD = "pipeline.db"          # anpassen
+SPALTEN = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad, con):
+    with open(pfad, newline="", encoding="utf-8") as f:
+        zeilen = [
+            tuple(z[s] if z[s] != "" else None for s in SPALTEN)
+            for z in csv.DictReader(f)
+        ]
+
+    with con:  # eine Transaktion pro Lieferung
+        con.executemany(
+            f"INSERT OR REPLACE INTO bestellungen ({', '.join(SPALTEN)}) "
+            f"VALUES ({', '.join('?' * len(SPALTEN))})",
+            zeilen,
+        )
+
+
+con = sqlite3.connect(DB_PFAD)
+con.execute("""
+    CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id  TEXT PRIMARY KEY,
+        datum       TEXT,
+        kunde_email TEXT,
+        land        TEXT,
+        produkt     TEXT,
+        menge       INTEGER,
+        preis_eur   REAL
+    )
+""")
+
+# Pro Lieferung aufrufen:
+# lade_lieferung(pfad, con)
+
+con.close()
+```</pre></div>
+<div class="notebook-zelle"><p class="kklein">Prompt 2 der Aufgabe, wörtlich (Notebook Zelle 91)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt 2 der Aufgabe"><span class="frage">Zum Vergleich will ich sehen, was der Schlüssel bewirkt.
+Nimm deinen Code von eben und lass bei bestell_id nur PRIMARY KEY weg. Alles andere bleibt gleich, auch INSERT OR REPLACE.
+Sag mir vorher in einem Satz: Wie viele Zeilen stehen nach zwei Läufen in der Tabelle, wenn alle Lieferungen zusammen 16 Zeilen haben?
+Gib mir danach nur den geänderten Code. Verändere sonst nichts an den Daten.</span></pre></div>
+<div class="notebook-zelle"><p class="kklein">Antwort des Copilot auf Prompt 2 der Aufgabe, wörtlich, noch ungeprüft (Notebook Zelle 92)</p><pre class="ausgabe tab" tabindex="0" aria-label="Antwort des Copilot auf Prompt 2 der Aufgabe">Ohne PRIMARY KEY gibt es keinen Konflikt, den INSERT OR REPLACE auflösen könnte, also wird jede Zeile einfach angehängt und nach zwei Läufen stehen 32 Zeilen in der Tabelle (2 × 16).
+
+```python
+import csv
+import sqlite3
+
+DB_PFAD = "pipeline.db"          # anpassen
+SPALTEN = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad, con):
+    with open(pfad, newline="", encoding="utf-8") as f:
+        zeilen = [
+            tuple(z[s] if z[s] != "" else None for s in SPALTEN)
+            for z in csv.DictReader(f)
+        ]
+
+    with con:  # eine Transaktion pro Lieferung
+        con.executemany(
+            f"INSERT OR REPLACE INTO bestellungen ({', '.join(SPALTEN)}) "
+            f"VALUES ({', '.join('?' * len(SPALTEN))})",
+            zeilen,
+        )
+
+
+con = sqlite3.connect(DB_PFAD)
+con.execute("""
+    CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id  TEXT,
+        datum       TEXT,
+        kunde_email TEXT,
+        land        TEXT,
+        produkt     TEXT,
+        menge       INTEGER,
+        preis_eur   REAL
+    )
+""")
+
+# Pro Lieferung aufrufen:
+# lade_lieferung(pfad, con)
+
+con.close()
+```</pre></div>
+<div class="notebook-zelle" id="zelle-93"><p class="kklein">Notebook Zelle 93, Ausführung 43: Messzelle zur Vorhersage: 32 Zeilen nach 2 Läufen ohne Schlüssel</p><pre><code># Messzelle zur Vorhersage des Copilot (Prompt 2 des Kursmaterials): die 3 Beispiel-Lieferungen als Werte (bestell_id, menge, preis_eur)
+BEISPIEL_LIEFERUNGEN = [
+    [(8101, 2, 189.0), (8102, 2, 59.0), (8103, 2, 29.9), (8104, 1, 189.0), (8105, 2, 59.0), (8106, 2, 49.7)],
+    [(8104, 1, 189.0), (8105, 2, 59.0), (8106, 2, 49.7), (8107, 2, 189.0), (8108, 2, 69.0)],
+    [(8107, 2, 189.0), (8108, 2, 69.0), (8109, 2, 49.7), (8110, 1, 189.0), (8111, 1, 29.9)],
+]
+# 1. Satz der Antwort auf Prompt 2 des Kursmaterials, wörtlich aus der Textzelle darüber
+VORHERSAGE = "Ohne PRIMARY KEY gibt es keinen Konflikt, den INSERT OR REPLACE auflösen könnte, also wird jede Zeile einfach angehängt und nach zwei Läufen stehen 32 Zeilen in der Tabelle (2 × 16)."
+
+
+def beispiel_lauf(verbindung):
+    """1 Lauf der Beispiel-Pipeline: jede der 3 Lieferungen mit INSERT OR REPLACE schreiben und festschreiben."""
+    for lieferung_beispiel in BEISPIEL_LIEFERUNGEN:
+        verbindung.executemany(
+            "INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+            [(nr, "nicht übernommen", "ohne Adresse", "nicht übernommen", "nicht übernommen", menge, preis)
+             for nr, menge, preis in lieferung_beispiel])
+        verbindung.commit()
+    return verbindung.execute(ABFRAGE).fetchone()
+
+
+vorhersage_zeilen = int(re.search(r"stehen (\d+) Zeilen", VORHERSAGE).group(1))
+erwartet_beispiel = {("ohne Schlüssel", 1): (16, 2718.9), ("ohne Schlüssel", 2): (32, 5437.8),
+                 ("mit Schlüssel", 1): (11, 1796.5), ("mit Schlüssel", 2): (11, 1796.5)}
+zeilen_beispiel = []
+for fall_beispiel, schema_beispiel in (("ohne Schlüssel", SCHEMA_TABELLE.replace("bestell_id INTEGER PRIMARY KEY", "bestell_id INTEGER")),
+                               ("mit Schlüssel", SCHEMA_TABELLE)):
+    verbindung_beispiel = sqlite3.connect(":memory:")
+    verbindung_beispiel.execute(schema_beispiel)
+    for lauf_nr in (1, 2):
+        ist_beispiel = beispiel_lauf(verbindung_beispiel)
+        zeilen_beispiel.append({"Fall": fall_beispiel, "Lauf": lauf_nr, "erwartet": erwartet_beispiel[(fall_beispiel, lauf_nr)],
+                            "eingetroffen": ist_beispiel, "gleich": ist_beispiel == erwartet_beispiel[(fall_beispiel, lauf_nr)]})
+    verbindung_beispiel.close()
+tabelle_beispiel = pd.DataFrame(zeilen_beispiel)
+eingabezeilen = sum(len(l) for l in BEISPIEL_LIEFERUNGEN)
+gemessen_ohne = tabelle_beispiel[(tabelle_beispiel["Fall"] == "ohne Schlüssel") &amp; (tabelle_beispiel["Lauf"] == 2)]["eingetroffen"].iloc[0][0]
+print("Eingabezeilen der 3 Beispiel-Lieferungen:", eingabezeilen, "(erwartet 16)")
+print("Messungen mit gleichem Ergebnis:", int(tabelle_beispiel["gleich"].sum()), "von", len(tabelle_beispiel))
+print("Vorhersage des Copilot (Zeilen nach 2 Läufen ohne Schlüssel):", vorhersage_zeilen, "| gemessen:", gemessen_ohne,
+      "| Vorhersage stimmt:", vorhersage_zeilen == gemessen_ohne, "(1 Versuch)")
+tabelle_beispiel</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 93">Eingabezeilen der 3 Beispiel-Lieferungen: 16 (erwartet 16)
+Messungen mit gleichem Ergebnis: 4 von 4
+Vorhersage des Copilot (Zeilen nach 2 Läufen ohne Schlüssel): 32 | gemessen: 32 | Vorhersage stimmt: True (1 Versuch)</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 93">             Fall  Lauf      erwartet  eingetroffen  gleich
+0  ohne Schlüssel     1  (16, 2718.9)  (16, 2718.9)    True
+1  ohne Schlüssel     2  (32, 5437.8)  (32, 5437.8)    True
+2   mit Schlüssel     1  (11, 1796.5)  (11, 1796.5)    True
+3   mit Schlüssel     2  (11, 1796.5)  (11, 1796.5)    True</pre></div>
+</section>
+<section aria-labelledby="k12-t" class="kapitel" id="k12"><div class="kkopf"><div aria-hidden="true" class="knum">12</div><div><p class="kklein">Kapitel 12</p><h2 id="k12-t">Zusatz: Euer Code zum Durchklicken</h2><p class="klede">Eine Seite mit 33 Schritten zum Skript, selbst geprüft.</p></div></div>
+<p>Dieser Teil ist freiwillig. Eine KI baut aus dem Code von <code>pipeline.py</code> eine einzige HTML-Seite, auf der man den Ablauf Schritt für Schritt durchklickt. In den Chat ging nur der Code, keine Daten, keine Datei, keine Adresse. Die Seite <a href="../assets/durchklick/pipeline-durchklicken.html"><code>pipeline-durchklicken.html</code></a> läuft ohne Server und ohne Internet und lässt sich hier direkt öffnen (als Kopie der Datei im Tagesordner, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/pipeline-durchklicken.html">Quelltext auf GitHub</a>). Sie hat 33 Schritte.</p>
+<div class="notebook-zelle"><p class="kklein">Prompt Durchklick-Seite, Weg 1, wörtlich (Notebook Zelle 78)</p><pre class="ausgabe tab" tabindex="0" aria-label="Prompt Durchklick-Seite, Weg 1"><span class="frage">Ich lerne gerade Python und programmiere sonst nicht. Unten steht meine pipeline.py, die sich in einer State-Datei merkt, welche Lieferungen sie schon verarbeitet hat, und per Upsert nichts doppelt in die Datenbank schreibt.
+Baue mir daraus eine einzige HTML-Datei, auf der man den Code Schritt für Schritt durchklickt, für Menschen, die nicht programmieren:
+- links der Code, die gerade laufende Zeile hervorgehoben
+- rechts ein einfaches Ablaufdiagramm, der aktive Kasten leuchtet
+- dazu eine Sprechblase mit ein bis zwei einfachen Sätzen: Was passiert hier, und warum?
+- Knöpfe „Zurück“ und „Weiter“, die Pfeiltasten gehen auch
+Spiel zwei Läufe hintereinander durch, den zweiten mit denselben Lieferungen. Zeig dabei mit, was in der State-Datei steht, wie viele Zeilen in der Tabelle sind und warum beim zweiten Lauf nichts doppelt ankommt.
+Zeigst du Daten, dann nur erfundene Beispielwerte.
+Alles in einer Datei, ohne Server. Schreib auf Deutsch, ohne Fachwörter, oder erkläre jedes Fachwort in einem halben Satz.
+Hier ist der Code:</span></pre></div>
+<p><strong>Was:</strong> Die Seite entstand mit dem Prompt „Weg 1“ aus der Zelle 78 und dem Code von <code>pipeline.py</code> als einzigem Inhalt (kein Datensatz, keine Adresse); vor dem Prompt steht der Satz „Du hast keine Werkzeuge und kannst nichts ausführen. Antworte ausschließlich mit Text.“, damit der Aufruf ohne Werkzeuge nur Text liefert. Ein frischer Aufruf des Copilot (Claude, ohne Werkzeuge und ohne Dateizugriff) lieferte die Seite; der Prompt wurde 1 Mal gesendet (Angabe zum Ablauf, außerhalb des Notebooks). Gegenüber der Antwort sind 13 Zeilen der Seite geändert (außerhalb des Notebooks verglichen): 11 Gedankenstriche ersetzt, 2 Zeilen der Gestaltung für schmale Fenster. Die nächste Zelle liest die Seite und misst: Netzabrufe, Zahl der Schritte, Zahl der Sprechblasen, und für die Sprechblasen (Ergebnis in Zelle 81), ob die genannten Codezeilen in <code>pipeline.py</code> stehen und das Kennwort der Prüfung enthalten. Die Zelle prüft nur Zeilenbezug und Kennwort, nicht, ob die Erklärung stimmt: Das wurde zusätzlich von Hand an den 33 Sprechblasen gelesen, die Notiz in Zelle 79 nennt, was dabei auffiel. Die Bedienung bei 375 Pixel Breite wurde außerhalb des Notebooks mit echten Mausklicks im Browser gemessen (Notiz in Zelle 79).</p>
+<div class="notebook-zelle" id="zelle-81"><p class="kklein">Notebook Zelle 81, Ausführung 41: Die Seite selbst prüfen: Netzverweise, Code, Schritte, Zeilenbezug</p><pre><code>seite = Path("pipeline-durchklicken.html").read_text(encoding="utf-8")
+code_seite = re.search(r"const CODE = String\.raw`(.*?)`;", seite, re.S).group(1)
+zeilen_code = Path("pipeline.py").read_text(encoding="utf-8").splitlines()
+print("Code auf der Seite gleich pipeline.py, Zeile für Zeile:", code_seite.splitlines() == zeilen_code, "|", len(zeilen_code), "Zeilen")
+netz = re.findall(r"https?://|&lt;script[^&gt;]+src=|&lt;link[^&gt;]+href=|@import|url\(", seite)
+print("Netzabrufe auf der Seite (http, externe Skripte, Stylesheets, @import, url):", len(netz))
+print("Adressmuster auf der Seite:", len(re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", seite)))
+
+
+def zeilen_von(text):
+    teile = re.findall(r"\.\.\.R\(\d+,\d+\)|R\(\d+,\d+\)|\d+", text)
+    zeilen_liste = []
+    for t in teile:
+        zahlen = [int(z) for z in re.findall(r"\d+", t)]
+        zeilen_liste += list(range(zahlen[0], zahlen[1] + 1)) if len(zahlen) == 2 else zahlen
+    return zeilen_liste
+
+
+schritte = []
+for zeile_s in seite.split("\n"):
+    m = re.match(r'^\s*\{run:(\d),lines:(\[[^\]]*\]|R\(\d+,\d+\)),box:"(\w+)",(?:skip[:]\[[^\]]*\],)?t:"(.*?)"(?=,d:|,tag:|\}\s*,?$)', zeile_s)
+    if m:
+        schritte.append({"lauf": int(m.group(1)), "zeilen": zeilen_von(m.group(2)), "kasten": m.group(3), "text": m.group(4)})
+anzahl_eintraege = len(re.findall(r"^\s*\{run:", seite, re.M))
+assert anzahl_eintraege == len(schritte), f"Schritte gelesen {len(schritte)} von {anzahl_eintraege}"
+# Kennwort je Schritt: muss in einer der genannten Codezeilen stehen
+kennwoerter = [
+    "import glob", "MUSTER", "def upsert", "lauf()", "sqlite3.connect", "PRIMARY KEY", "STATE.exists()", "lauf_id",
+    "glob.glob(MUSTER)", "zeilen = 0", "for pfad in neue", "upsert(df, con)", "INSERT OR REPLACE", "append(pfad)",
+    "lade_lieferung", "upsert", "zeilen += len(df)", "STATE.write_text", "con.close()", "print(zeile)", "PROTOKOLL.open",
+    "lauf()", "CREATE TABLE IF NOT EXISTS", "json.loads", 'lauf_id"] += 1', 'not in state', "zeilen = 0", "for pfad in neue",
+    "json.dumps", "SELECT COUNT", "Bestellungen", 'state["verarbeitet"]', "INSERT OR REPLACE",
+]
+geprueft = 0
+fehlende = []
+for nr_s, (schritt, kennwort) in enumerate(zip(schritte, kennwoerter), start=1):
+    texte = [zeilen_code[z - 1] for z in schritt["zeilen"] if 1 &lt;= z &lt;= len(zeilen_code)]
+    if len(texte) == len(schritt["zeilen"]) and any(kennwort in t for t in texte):
+        geprueft += 1
+    else:
+        fehlende.append(nr_s)
+print("Schritte auf der Seite:", len(schritte), "von", anzahl_eintraege, "Einträgen gelesen | Sprechblasen:", len([s for s in schritte if s["text"]]), "| Kennwörter in der Liste:", len(kennwoerter))
+print("Sprechblasen, deren Codezeilen in pipeline.py stehen und das Kennwort der Prüfung enthalten:", geprueft, "von", len(schritte), "| nicht bestanden:", fehlende)
+print("Schritte je Lauf (1, 2, Warum):", [sum(1 for s in schritte if s["lauf"] == k) for k in (1, 2, 3)])</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 81">Code auf der Seite gleich pipeline.py, Zeile für Zeile: True | 69 Zeilen
+Netzabrufe auf der Seite (http, externe Skripte, Stylesheets, @import, url): 0
+Adressmuster auf der Seite: 0
+Schritte auf der Seite: 33 von 33 Einträgen gelesen | Sprechblasen: 33 | Kennwörter in der Liste: 33
+Sprechblasen, deren Codezeilen in pipeline.py stehen und das Kennwort der Prüfung enthalten: 33 von 33 | nicht bestanden: []
+Schritte je Lauf (1, 2, Warum): [21, 10, 2]</pre></div>
+<div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 79</span>
+<p>Klarer wird die Seite an der Stelle, an der der 2. Lauf nichts mehr verarbeitet: Die Seitenschritte 28 und 29 zeigen, dass die Schleife ohne neue Dateien übersprungen wird und <code>state.json</code> trotzdem neu geschrieben wird, nur mit höherer Lauf-Nummer. Ungenau ist sie bei den Funktionen: Seitenschritt 3 nennt 2 Arbeitsschritte, die nur beschrieben werden, die Datei definiert aber 3 Funktionen, und <code>lauf</code> (Zeile 35 bis 66) kommt auf der Seite nicht als Beschreibung vor, sondern erst mit dem Aufruf in Zeile 69 und in den Schritten danach. Es fehlt auch etwas: Erst <code>commit</code> schreibt die Zeilen dauerhaft fest. Die Seite zeigt den Befehl im Code, erklärt ihn aber nicht.</p>
+</div>
+<p>Messung außerhalb des Notebooks für diese Abgabe, in Chromium mit echten Mausklicks und mitgeschriebenen Netzanfragen: 32 Klicks auf „Weiter“ führen von Schritt 1 bis Schritt 33 von 33, ein Klick auf „Zurück“ und die Pfeiltaste funktionieren, die Konsole zeigt 0 Fehler, es gab 0 Netzanfragen (außer dem Laden der Datei selbst) und kein waagerechtes Scrollen, geprüft bei 1280 und bei 375 Pixel Breite, hell und dunkel.</p>
+<figure><a href="../bilder/w03t04-seite.png"><img alt="Ausgeführte Notebook-Zelle 81 mit der Ausführungsnummer 41: Code auf der Seite gleich pipeline.py mit 69 Zeilen, 0 Netzabrufe, 0 Adressmuster, 33 von 33 Einträgen gelesen, 33 Sprechblasen, 33 von 33 Sprechblasen mit Zeilenbezug und Kennwort, Schritte je Lauf 21, 10 und 2" height="1475" src="../bilder/w03t04-seite.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zelle 81 (im Bild In [41]): 33 von 33 Sprechblasen mit Zeilenbezug und Kennwort.</figcaption></figure>
+</section>
+<section aria-labelledby="k13-t" class="kapitel" id="k13"><div class="kkopf"><div aria-hidden="true" class="knum">13</div><div><p class="kklein">Kapitel 13</p><h2 id="k13-t">Datenschutz, Grenzen und Abweichungen</h2><p class="klede">Was gemessen ist, was offen bleibt und was von der Aufgabe abweicht.</p></div></div>
+<p>Die 5 Datendateien tragen Adressen und liegen deshalb nicht im Repository. Die Messung zählt nur und gibt nie eine Adresse aus, vorher läuft die Positivprobe an einem erfundenen Beispiel. Die Aussage lautet „0 Treffer für dieses Muster in diesen 9 Dateien“, nicht „keine Adresse“.</p>
+<p><strong>Was:</strong> Die nächste Zelle vergleicht die SHA256 der 5 Datendateien mit <code>PRUEFSUMMEN.sha256</code> (Format je Zeile: Hashwert, Leerraum, Dateiname), zählt Zeilen, Spalten und Adresswerte, ohne eine Adresse anzuzeigen, und sucht dann mit einem Muster nach Adressen in dem Notebook (in dem Stand, den es beim Start dieses Laufs hatte, bei einem erneuten Lauf also mit den gespeicherten Ausgaben des vorigen Laufs), in <code>pipeline.py</code>, <code>lauf_protokoll.txt</code>, der gehärteten Fassung und den weiteren Textdateien des Ordners. Das Muster wird vorher an einem selbst gebauten Beispiel erprobt (Positivprobe). Die Aussage lautet „0 Treffer für dieses Muster in diesen Dateien“, nicht „keine Adresse im Notebook“: Andere Schreibweisen von Adressen findet das Muster nicht.</p>
+<div class="notebook-zelle" id="zelle-95"><p class="kklein">Notebook Zelle 95, Ausführung 44: Rohdateien, Zahlen zum Personenbezug und Suche nach Adressmustern</p><pre><code>
+soll_summen = {}
+for zeile in Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").splitlines():
+    if zeile.strip():
+        wert, name_s = zeile.split(maxsplit=1)
+        soll_summen[name_s.lstrip("*").strip()] = wert.lower()
+adressen_alle = []
+for datei in DATEIEN:
+    ist_summe = hashlib.sha256(Path(datei).read_bytes()).hexdigest()
+    df_roh = pd.read_json(datei) if datei.endswith(".json") else lade_csv(datei)
+    werte = df_roh["kunde_email"].dropna().tolist()
+    adressen_alle += werte
+    print(f"{datei} | Zeilen {len(df_roh)} | Spalten {df_roh.shape[1]} | Prüfsumme gleich PRUEFSUMMEN.sha256: {ist_summe == soll_summen.get(datei)} | Adresswerte {len(werte)}")
+domains = pd.Series([a.split("@")[1] for a in adressen_alle]).value_counts().to_dict()
+print("Adresswerte zusammen:", len(adressen_alle), "| verschiedene Adressen:", len(set(adressen_alle)), "| Domains (Zahl der Werte):", domains)
+
+MUSTER_ADRESSE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+beispiel = "x" + "@" + "y.de"     # Positivprobe, erst zur Laufzeit zusammengesetzt, damit hier keine Adresse im Quelltext steht
+print("Positivprobe, Treffer im Beispiel:", len(MUSTER_ADRESSE.findall(beispiel)), "(erwartet 1)")
+dateien_suche = ["Woche3_Tag4.ipynb", "pipeline.py", "lauf_protokoll.txt", "state.json", "PRUEFSUMMEN.sha256", "README.md",
+                 "pipeline-durchklicken.html", os.path.join("proben", "pipeline_gehaertet.py"), os.path.join("versionen", "VERSIONEN.md")]
+treffer = {}
+for name_t in dateien_suche:
+    if os.path.exists(name_t):
+        treffer[name_t] = len(MUSTER_ADRESSE.findall(Path(name_t).read_text(encoding="utf-8")))
+print("durchsuchte Dateien:", len(treffer), "| Treffer je Datei:", treffer)
+print("Treffer zusammen:", sum(treffer.values()), "(erwartet 0)")</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 95">lieferung_2026-04-04.csv | Zeilen 27 | Spalten 7 | Prüfsumme gleich PRUEFSUMMEN.sha256: True | Adresswerte 27
+lieferung_2026-04-05.csv | Zeilen 26 | Spalten 7 | Prüfsumme gleich PRUEFSUMMEN.sha256: True | Adresswerte 26
+lieferung_2026-04-06.csv | Zeilen 26 | Spalten 7 | Prüfsumme gleich PRUEFSUMMEN.sha256: True | Adresswerte 26
+lieferung_2026-04-07.csv | Zeilen 25 | Spalten 7 | Prüfsumme gleich PRUEFSUMMEN.sha256: True | Adresswerte 25
+nachlieferung_2026-04-08.json | Zeilen 6 | Spalten 7 | Prüfsumme gleich PRUEFSUMMEN.sha256: True | Adresswerte 6
+Adresswerte zusammen: 110 | verschiedene Adressen: 24 | Domains (Zahl der Werte): {'example.de': 48, 'example.at': 44, 'example.ch': 18}
+Positivprobe, Treffer im Beispiel: 1 (erwartet 1)
+durchsuchte Dateien: 9 | Treffer je Datei: {'Woche3_Tag4.ipynb': 0, 'pipeline.py': 0, 'lauf_protokoll.txt': 0, 'state.json': 0, 'PRUEFSUMMEN.sha256': 0, 'README.md': 0, 'pipeline-durchklicken.html': 0, 'proben\\pipeline_gehaertet.py': 0, 'versionen\\VERSIONEN.md': 0}
+Treffer zusammen: 0 (erwartet 0)</pre></div>
+<figure><a href="../bilder/w03t04-datenschutz.png"><img alt="Ausgeführte Notebook-Zelle 95 mit der Ausführungsnummer 44: die 5 Datendateien mit Zeilen und Spalten, jeweils Prüfsumme gleich PRUEFSUMMEN.sha256 True, 110 Adresswerte, 24 verschiedene Adressen, Positivprobe mit 1 Treffer, 9 durchsuchte Dateien und 0 Treffer zusammen" height="1285" src="../bilder/w03t04-datenschutz.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zelle 95 (im Bild In [44]): 5 von 5 Prüfsummen stimmen mit <code>PRUEFSUMMEN.sha256</code> überein, 0 Treffer in 9 Dateien.</figcaption></figure>
+<h3>Grenzen</h3>
+<ul>
+<li>Alle Messungen laufen mit SQLite 3.50.4, pandas 3.1.1 und Python 3.13 unter Windows (Zelle 10). Andere Versionen, Google Colab und andere Betriebssysteme sind nicht gemessen.</li>
+<li>„Dreimal 52“ und „zweimal laufen ist gleich einmal laufen“ sind an diesen 4 CSV-Lieferungen gemessen, in der Reihenfolge ihrer Dateinamen und mit der Nachlieferung zuletzt. Wie die Probe zur Reihenfolge zeigt (Zelle 59), kann dasselbe Skript bei denselben Dateien einen anderen Umsatz liefern, wenn die Korrektur unter einem älteren Namen ankommt (6221.0 statt 6171.0 ohne Zustand). Andere Namensschemata sind nicht gemessen.</li>
+<li>Der Abbruch ist an 1 Stelle gemessen (Datei 3, nach 5 Zeilen), mit SQLite und 1 Prozess (Zelle 61). Andere Abbruchstellen und ein hart beendeter Prozess sind nicht gemessen, ebenso ein Zustand, der nach jeder Datei geschrieben wird.</li>
+<li>Der gleichzeitige Start ist mit 2 Prozessen und 20 Versuchen je Fall auf 1 Maschine gemessen (Zellen 63 und 64). Die Zahl der Versuche mit doppelter Lauf-ID (11) ist ein Messwert dieses Laufs und kein Sollwert. Die gehärtete Fassung ist ein Zusatz in <code>proben/</code> und keine Abgabedatei. Mehr als 2 Prozesse sind nicht gemessen.</li>
+<li>Beim Zustandsdatei-Test ist der Abbruch vor dem Ersetzen nachgestellt, ein Prozess, der mitten im Schreiben hart beendet wird, ist nicht gemessen (Zelle 66).</li>
+<li><code>REPLACE</code> gegen <code>DO UPDATE</code> ist an den 7 Spalten der Aufgabe plus Zusatzspalte und Kindtabelle der Probe gemessen (Zelle 68). Andere Datenbanken und die Dauer sind nicht gemessen. Die Fälle C und D (Zelle 70) gelten für <code>to_parquet</code> mit pandas 3.1.1.</li>
+<li>Die Prüfsumme belegt Gleichheit der 7 Spalten in gleicher Sortierung mit <code>preis_eur</code> auf 2 Nachkommastellen gerundet, nicht Richtigkeit. Preise, die auf denselben gerundeten Wert fallen, bleiben verborgen (Zelle 57). Der Hash der Datei <code>shop.db</code> hängt vom Weg ab und ist kein Beleg.</li>
+<li>Von den 27 aufgezählten Aussagen des Copilot sind 24 gemessen und richtig, 3 nicht gemessen (Zelle 86). Die Gegenzählung kommt auf 20 und nicht auf 27, deshalb steht die Aufzählung nicht als vollständig da. Die Vorhersage der Runde 2 (32 Zeilen) ist an 1 Versuch gemessen, ein Schluss auf andere Antworten ist nicht möglich. Dass die Prompts je 1 Mal gesendet wurden, ist eine Angabe zum Ablauf außerhalb des Notebooks.</li>
+<li>Die Seite zum Durchklicken ist gegen den Code geprüft (Zelle 81): Zeilenbezug und Kennwort je Sprechblase. Ob jede Erklärung stimmt, ist von Hand gelesen und nicht gemessen. Die Messungen im Browser stehen außerhalb des Notebooks.</li>
+<li>Der Ordner heißt im eigenen Repository <code>Aufgaben/Woche_3/Tag_04/</code> und gehört zum 14. Tag des Moduls. Der Ordnername <code>tag-14</code> der Aufgabenstellung wird nicht verwendet.</li>
+</ul>
+<h3>Abweichungen von der Aufgabenstellung, mit Grund</h3>
+<p>Die Zeilen nennen die Stelle, was die Aufgabe vorsieht, was hier steht und den Grund. Die Zellnummern sind die dieses Notebooks.</p>
+<div aria-label="Abweichungen von der Aufgabe mit Grund" class="tabelle" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Stelle</th>
+<th scope="col">Aufgabe</th>
+<th scope="col">Hier</th>
+<th scope="col">Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 97 und 98</th>
+<td data-label="Aufgabe">Ordner <code>tag-14</code>, privates Repository, 3 Dateien</td>
+<td data-label="Hier">Ordner <code>Aufgaben/Woche_3/Tag_04/</code>, öffentliches Repository, dazu <code>README.md</code>, <code>PRUEFSUMMEN.sha256</code>, die Seite, <code>proben/</code> und <code>versionen/</code></td>
+<td data-label="Grund">Ablage nach Wochen und Tagen im eigenen Repository, das öffentlich ist</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 48 (Schritt 5, Punkt 5) und 53</th>
+<td data-label="Aufgabe">Abfrage mit <code>SELECT *</code>, Verbindung bleibt offen</td>
+<td data-label="Hier">Spaltenliste ohne <code>kunde_email</code>, <code>con.close()</code> nach der Abfrage</td>
+<td data-label="Grund">Adressen gehören nicht in gespeicherte Ausgaben; eine offene Verbindung verhindert unter Windows das Löschen von <code>shop.db</code></td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zelle 54</th>
+<td data-label="Aufgabe">Zeilen, Umsatz und Protokoll mit offener Verbindung</td>
+<td data-label="Hier">dasselbe, Verbindung wird geschlossen</td>
+<td data-label="Grund">wie oben</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 71 und 72 (Zusatz)</th>
+<td data-label="Aufgabe">Nachlieferung mit <code>pd.read_json</code> lesen</td>
+<td data-label="Hier">gleiche Rechnung, die Nachlieferung wird nicht angezeigt</td>
+<td data-label="Grund"><code>kunde_email</code> steht in der Datei</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 28 und 29</th>
+<td data-label="Aufgabe">in Schritt 5 <code>MUSTER</code> und <code>lade_lieferung</code> in derselben Zelle ändern</td>
+<td data-label="Hier">beide Änderungen stehen schon in der Zelle</td>
+<td data-label="Grund">ein Notebook läuft von oben nach unten; Vergleich in Zelle 35</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 40 bis 42</th>
+<td data-label="Aufgabe"><code>%run pipeline.py</code></td>
+<td data-label="Hier">zusätzlich die Prüfsumme der Tabelle nach dem Lauf</td>
+<td data-label="Grund">Gleichheit der Tabelle belegen, nicht die Datei vergleichen</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 45 und 79</th>
+<td data-label="Aufgabe">„Eure Notiz“ als Platzhalter</td>
+<td data-label="Hier">Notiz geschrieben</td>
+<td data-label="Grund">die Notizen gehören zur Abgabe</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 75 und 77</th>
+<td data-label="Aufgabe">„Eure Notiz“ als Platzhalter</td>
+<td data-label="Hier">Reflexion geschrieben</td>
+<td data-label="Grund">die beiden Texte gehören zur Abgabe</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Zellen 15, 21, 55</th>
+<td data-label="Aufgabe">Tabellen zum Ausfüllen</td>
+<td data-label="Hier">ausgefüllt</td>
+<td data-label="Grund">gemessene Werte aus den Zellen darüber</td>
+</tr>
+<tr>
+<th data-label="Stelle" scope="row">Ergänzungen</th>
+<td data-label="Aufgabe">keine</td>
+<td data-label="Hier">46 Zellen: 3, 9 und 10, 22 bis 26, 34 und 35, 37 und 38, 46 und 47, 56 bis 70, 80 bis 96</td>
+<td data-label="Grund">Testzeilen, Fehlerproben, Prüfsummen, Proben zu den Grenzen der Idempotenz, Copilot-Loop, Seite zum Durchklicken, Suche nach Adressmustern</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Zellennummern dieser Seite zählen die Zellen des Notebooks ab 1.</p>
+</section>
+<figure id="plan"><a href="../plan/plan-w03t04-v01.png" title="Plan in voller Auflösung öffnen"><img alt="Datenfluss W03T04: 4 überlappende Lieferungen mit 104 Zeilen und 52 Bestellungen, naive Pipeline mit 104 Zeilen nach Lauf 1 und 208 Zeilen nach Lauf 2, Upsert mit je 52 Zeilen nach beiden Läufen, 6 Fehlerproben (1 Annahme-Probe, 5 mit eingebautem Fehler), Zustand mit Lauf-ID und Protokollzeile, 3 Läufe mit gelöschtem Zustand vor dem 3. Lauf und je 52 Zeilen, Tabellen-Prüfsumme, Nachlieferung mit 54 Zeilen und 6171.0 Euro, Reihenfolge der Dateien mit 6221.0 Euro, Abbruch in Datei 3 mit 4 Fällen, gleichzeitiger Start mit 20 Versuchen je Fall, Zustandsdatei, REPLACE gegen DO UPDATE, Fälle C und D, Reflexion, Copilot Runde 1 mit 27 Aussagen aufgezählt, 24 gemessen und richtig, 3 nicht gemessen, Runde 2, Durchklick-Seite mit 33 Schritten, Datenschutz, Inhalt von Repository und Moodle-Abgabe" height="1377" src="../plan/plan-w03t04-v01.png" width="2480"/></a><figcaption>Datenfluss W03T04, Endstand. <a href="../plan/plan-w03t04-v01.excalidraw">Bearbeitbare Excalidraw-Datei</a>. Die Druckfassung zeigt den Plan auf einer eigenen Querseite.</figcaption></figure>
+<section aria-labelledby="k14-t" class="kapitel" id="k14"><div class="kkopf"><div aria-hidden="true" class="knum">14</div><div><p class="kklein">Kapitel 14</p><h2 id="k14-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
+<ul>
+<li>Syntax Institut, Modul 5, Woche 3 Tag 4, 17.12.2026: Aufgabenstellung „Der Sechs-Uhr-Doppelstart“ mit den Daten <code>lieferung_2026-04-04.csv</code> bis <code>lieferung_2026-04-07.csv</code> und <code>nachlieferung_2026-04-08.json</code> (erfunden, mit Adressen).</li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_04/README.md">README.md</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_04/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md">VERSIONEN.md</a> des Tages.</li>
+<li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb">Notebook W03T04</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop, und das Skript <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/pipeline.py">pipeline.py</a>.</li>
+<li>Dokumentation von SQLite: <a href="https://www.sqlite.org/lang_conflict.html">ON CONFLICT, Algorithmus REPLACE</a> und <a href="https://www.sqlite.org/lang_upsert.html">UPSERT</a>.</li>
+<li>Dokumentation von Python: <a href="https://docs.python.org/3/library/sqlite3.html">sqlite3</a>, <a href="https://docs.python.org/3/library/os.html#os.replace">os.replace</a> und <a href="https://docs.python.org/3/library/subprocess.html">subprocess</a>.</li>
+</ul>
+</section>
+<div class="druckzeile"><button class="knopf" onclick="window.print()" type="button">Als PDF speichern</button><p>Helle Druckfassung mit Plan auf eigener Querseite.</p></div>
+<nav aria-label="Blättern in Woche 3" class="blaettern">
+<a class="knopf zweit" href="w03t03.html"><span aria-hidden="true" class="pfeil">←</span> Zurück: Tag 3</a>
+<span class="knopf aus">Weiter: Tag 5 folgt</span>
+</nav>
+<footer class="fuss"><span>m5-tagesaufgaben, Woche 3 Tag 4</span><a href="index.html">Woche 3</a><span>Stand 17.12.2026</span></footer>
+</div>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung & Governance“, Syntax Institut, Kurs KI_DPG_26-02. Je Kurstag ein ausgeführtes Notebook und eine Tagesseite, je Woche eine Wochenseite. Die Aufgabendaten sind erfunden.
 
-**Stand 16.12.2026: Woche 1 Tag 1 bis Tag 5, Woche 2 Tag 1 bis Tag 5 und Woche 3 Tag 1 bis Tag 3 abgegeben.**
+**Stand 17.12.2026: Woche 1 Tag 1 bis Tag 5, Woche 2 Tag 1 bis Tag 5 und Woche 3 Tag 1 bis Tag 4 abgegeben.**
 
 ## In 2 Minuten
 
@@ -12,7 +12,8 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 4. [Woche 3 Tag 1: Notebook](Aufgaben/Woche_3/Tag_01/Woche3_Tag1.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t01.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_01/versionen/VERSIONEN.md)
 5. [Woche 3 Tag 2: Notebook](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_02/versionen/VERSIONEN.md)
 6. [Woche 3 Tag 3: Notebook](Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t03.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_03/versionen/VERSIONEN.md)
-7. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
+7. [Woche 3 Tag 4: Notebook](Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html) und [Versionen v01 bis v07](Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md)
+8. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Wochen
 
@@ -20,7 +21,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 |---|---|---|---|---|
 | 1 | Einrichtung, Datenformate, Copilot-Loop, Profiling und Bereinigung | ✅ abgegeben | [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/) | [w01](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w01) |
 | 2 | Bereinigung, Joins, PII, Reproduzierbarkeit und Datenbank | ✅ abgegeben | [Woche 2](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/) | [w02](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w02) |
-| 3 | Pipeline mit ingest, clean und store | 🧪 in Arbeit, Tag 1 bis 3 abgegeben | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | folgt nach Wochenabschluss |
+| 3 | Pipeline mit ingest, clean und store | 🧪 in Arbeit, Tag 1 bis 4 abgegeben | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | folgt nach Wochenabschluss |
 
 <details><summary>Woche 1: Einrichtung und Datenaufbereitung</summary>
 
@@ -53,12 +54,12 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 | 3 | 1 | Mo 14.12.2026 | ✅ abgegeben | Pipeline: Eure erste Pipeline | [Woche3_Tag1.ipynb](Aufgaben/Woche_3/Tag_01/Woche3_Tag1.ipynb) | [W03T01](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t01.html) |
 | 3 | 2 | Di 15.12.2026 | ✅ abgegeben | Ingest: Der April-Abzug | [Woche3_Tag2.ipynb](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb) | [W03T02](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) |
 | 3 | 3 | Mi 16.12.2026 | ✅ abgegeben | Scheduling: Der Frühdienst | [Woche3_Tag3.ipynb](Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb) | [W03T03](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t03.html) |
-| 3 | 4 | Do 17.12.2026 | ⏳ folgt | folgt | folgt | folgt |
+| 3 | 4 | Do 17.12.2026 | ✅ abgegeben | Idempotenz: Der Sechs-Uhr-Doppelstart | [Woche3_Tag4.ipynb](Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb) | [W03T04](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html) |
 | 3 | 5 | Fr 18.12.2026 | ⏳ folgt | folgt | folgt | folgt |
 
 </details>
 
-Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6, Tag 2 ist Tag 7, Tag 3 ist Tag 8, Tag 4 ist Tag 9 und Tag 5 ist Tag 10 des Moduls. Woche 3 Tag 1 ist Tag 11, Tag 2 ist Tag 12 und Tag 3 ist Tag 13 des Moduls.
+Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6, Tag 2 ist Tag 7, Tag 3 ist Tag 8, Tag 4 ist Tag 9 und Tag 5 ist Tag 10 des Moduls. Woche 3 Tag 1 ist Tag 11, Tag 2 ist Tag 12, Tag 3 ist Tag 13 und Tag 4 ist Tag 14 des Moduls.
 
 ## Aufbau
 
@@ -85,6 +86,10 @@ Aufgaben/
       versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
     Tag_02/     Notebook, Durchklick-Seite, Protokoll des Abzugs, README, PRUEFSUMMEN.sha256
       versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
+    Tag_03/     Notebook, mini_scheduler.py, Durchklick-Seite, lauf_protokoll.csv, README, PRUEFSUMMEN.sha256
+      versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
+    Tag_04/     Notebook, pipeline.py, lauf_protokoll.txt, Durchklick-Seite, proben/, README, PRUEFSUMMEN.sha256 (die 5 Datendateien liegen nicht im Repository)
+      versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v07)
 docs/
   index.html    Modulseite
   woche1/
@@ -106,8 +111,9 @@ docs/
     w03t01.html Tagesseite Woche 3 Tag 1
     w03t02.html Tagesseite Woche 3 Tag 2
     w03t03.html Tagesseite Woche 3 Tag 3
+    w03t04.html Tagesseite Woche 3 Tag 4
   assets/       Gestaltung und lokale Schriften
-    durchklick/  Kopien der Durchklick-Seiten von Woche 3 Tag 2 und Tag 3
+    durchklick/  Kopien der Durchklick-Seiten von Woche 3 Tag 2 bis Tag 4
   bilder/       Abbildungen aus den ausgeführten Notebooks
   plan/         Datenfluss je Tag, Excalidraw und PNG
   versionsmatrix.md
@@ -115,7 +121,7 @@ docs/
 
 Weitere Wochen verwenden `Aufgaben/Woche_N/Tag_MM/` und `docs/wocheN/`. Die bisherigen Pages-Adressen von Tag 1 und Woche 1 leiten weiter. Historische Links über den Git-Tag `w01t01` zeigen weiterhin auf den abgegebenen Stand vom 30.11.2026.
 
-Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08, Tag 3: v01 bis v08). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
+Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08, Tag 3: v01 bis v08, Tag 4: v01 bis v07). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
 
 Je Kurstag markiert ein Git-Tag `wNNtMM` den abgegebenen Stand. Der Wochen-Tag `wNN` und sein Release bündeln die Tages-PDFs. Die PDFs liegen nicht im Repo; jede Tagesseite bietet „Als PDF speichern“.
 
@@ -130,7 +136,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen Tagesordner öffnen und alle Zellen der Reihe nach ausführen. Die Pfadzelle sucht zuerst neben dem Notebook; der Rückfall `../Daten/` in Tag 1 bis 3 unterstützt ältere Ablagen. Ab Tag 4 muss die CSV neben dem Notebook liegen. Tag 5 braucht zusätzlich `kunden_clean.csv` neben dem Notebook (siehe unten). In Tag 2 ist der UTF-8-Ladefehler in Zelle 6 absichtlich, danach mit der nächsten Zelle fortfahren. Im Einrichtungs-Notebook gibt es ebenfalls einen absichtlichen Fehler. In Woche 3 Tag 1 zeigt die Probe „ein Artefakt fehlt“ ihren roten Kasten mit Absicht. Woche 3 Tag 1 braucht zusätzlich `bestellungen_april_roh.csv` neben dem Notebook (siehe unten), den Ordner `artefakte/` legt der Lauf selbst an. Die Pipeline startet mit `python -X utf8 pipeline.py all`. Woche 3 Tag 2 braucht zusätzlich `api_bestand_april.csv` neben dem Notebook (siehe unten), startet die Übungs-API selbst (nur auf diesem Rechner) und beendet sie am Ende; zu installieren sind pandas, pyarrow und requests. Jeder Abzug wartet 1 Sekunde auf die 429.
+Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen Tagesordner öffnen und alle Zellen der Reihe nach ausführen. Die Pfadzelle sucht zuerst neben dem Notebook; der Rückfall `../Daten/` in Tag 1 bis 3 unterstützt ältere Ablagen. Ab Tag 4 muss die CSV neben dem Notebook liegen. Tag 5 braucht zusätzlich `kunden_clean.csv` neben dem Notebook (siehe unten). In Tag 2 ist der UTF-8-Ladefehler in Zelle 6 absichtlich, danach mit der nächsten Zelle fortfahren. Im Einrichtungs-Notebook gibt es ebenfalls einen absichtlichen Fehler. In Woche 3 Tag 1 zeigt die Probe „ein Artefakt fehlt“ ihren roten Kasten mit Absicht. Woche 3 Tag 1 braucht zusätzlich `bestellungen_april_roh.csv` neben dem Notebook (siehe unten), den Ordner `artefakte/` legt der Lauf selbst an. Die Pipeline startet mit `python -X utf8 pipeline.py all`. Woche 3 Tag 2 braucht zusätzlich `api_bestand_april.csv` neben dem Notebook (siehe unten), startet die Übungs-API selbst (nur auf diesem Rechner) und beendet sie am Ende; zu installieren sind pandas, pyarrow und requests. Jeder Abzug wartet 1 Sekunde auf die 429. Woche 3 Tag 4 braucht zusätzlich `lieferung_2026-04-04.csv` bis `lieferung_2026-04-07.csv` und `nachlieferung_2026-04-08.json` neben dem Notebook (siehe unten) und legt `shop.db`, `naiv.db` und `state.json` selbst an.
 
 ## Daten und Arbeitsweise
 
@@ -140,6 +146,7 @@ Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen 
 - `bestellungen_april_roh.csv` (Woche 3 Tag 1, 80 Zeilen, Spalte `kunde_email` mit E-Mail-Adressen) liegt nicht im Repository, sondern in der Moodle-Abgabe. Im Repository stehen ihre Prüfsumme und in `Aufgaben/Woche_3/Tag_01/README.md` der Weg, sie neben `pipeline.py` zu legen. Der Ordner `artefakte/` entsteht bei jedem Lauf neu und gehört nicht ins Repository.
 - Woche 3 Tag 2: Das Roh-Artefakt `Aufgaben/Woche_3/Tag_02/artefakte/01_ingest.parquet` (111 Zeilen, Spalte `kunde_email` mit E-Mail-Adressen) liegt nicht im Repository, sondern nur in der Moodle-Abgabe. Die Übungsdaten `api_bestand_april.csv` gehören zur Aufgabe und liegen ebenfalls nicht im Repository, im Repository steht ihre Prüfsumme. Im Repository stehen das Protokoll `Aufgaben/Woche_3/Tag_02/artefakte/01_ingest_protokoll.json` (16 Felder, ohne Adresse), das Notebook, die Zeilenzahl und die Prüfsumme des Exports, in `Aufgaben/Woche_3/Tag_02/README.md` der Weg, die Dateien an ihren Platz zu legen. Gemessen ist, dass alle 35 Adressen auf den reservierten Beispieldomains `example.org` und `example.net` liegen.
 - Woche 3 Tag 3: Die Daten `Aufgaben/Woche_3/Tag_03/lauf_protokoll.csv` (15 Läufe, 5 Spalten) sind laut Aufgabe erfunden und gemessen ohne Adressmuster (0 Treffer in 4 Dateien), sie liegen deshalb im Repository, in Moodle liegt nur das PDF. `mein_lauf_protokoll.csv` entsteht bei jedem Lauf des Notebooks neu und liegt nicht im Repository, ihre Belege stehen in den gespeicherten Ausgaben.
+- Woche 3 Tag 4: Die 5 Datendateien `Aufgaben/Woche_3/Tag_04/lieferung_2026-04-04.csv` bis `lieferung_2026-04-07.csv` (27, 26, 26 und 25 Zeilen) und `nachlieferung_2026-04-08.json` (6 Zeilen) haben je 7 Spalten und tragen die Spalte `kunde_email` (gemessen: 110 Adresswerte, 24 verschiedene Adressen, davon 48 Werte auf `example.de`, 44 auf `example.at` und 18 auf `example.ch`). Sie liegen nicht im Repository, sondern in der Moodle-Abgabe. Im Repository stehen ihre Prüfsummen in `PRUEFSUMMEN.sha256`, `pipeline.py`, `lauf_protokoll.txt` (3 Zeilen, ohne Adresse) und das Notebook ohne Adressen in den Ausgaben; in `Aufgaben/Woche_3/Tag_04/README.md` steht der Weg, die Dateien neben das Notebook zu legen. `shop.db`, `naiv.db` und `state.json` entstehen bei jedem Lauf neu und liegen nicht im Repository.
 - Rohdaten bleiben unverändert. Die SHA256-Werte je Tagesordner dokumentieren CSV, JSON und Ergebnisdateien. Parquet-Dateien erzeugt das Notebook; `beispiel.csv` stammt aus der Einrichtung.
 - CSV nie in Excel bearbeiten und speichern, da sich dabei Format und Kodierung ändern können.
 - Der Copilot erhält kleine Ausschnitte. Die Vorschläge werden mit ihrem jeweiligen Prüfumfang und Ergebnis im Notebook eingeordnet. Prompt, Antwort, Code, Ausgaben und Reflexion stehen im Notebook.

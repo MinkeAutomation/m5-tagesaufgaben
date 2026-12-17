@@ -36,3 +36,8 @@ Aufgaben/Woche_3/Tag_02/laufreste/
 Aufgaben/Woche_3/Tag_02/von_null/
 # Woche 3 Tag 3: mein_lauf_protokoll.csv entsteht bei jedem Lauf des Notebooks neu (mit den Uhrzeiten des Laufs), die Belege stehen in den gespeicherten Ausgaben, nicht im Repository
 Aufgaben/Woche_3/Tag_03/mein_lauf_protokoll.csv
+# Woche 3 Tag 4: die 5 Datendateien (Spalte kunde_email, 110 Adresswerte) und jede Kopie davon liegen nur in der Moodle-Abgabe, nie im oeffentlichen Repo; die Datenbanken naiv.db und shop.db enthalten dieselben Adressen und bleiben lokal; state.json entsteht bei jedem Lauf neu
+Aufgaben/Woche_3/Tag_04/lieferung_*
+Aufgaben/Woche_3/Tag_04/nachlieferung_*
+Aufgaben/Woche_3/Tag_04/*.db
+Aufgaben/Woche_3/Tag_04/state.json

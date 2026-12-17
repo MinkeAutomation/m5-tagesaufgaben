@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Die Bestell-Pipeline Schritt für Schritt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+  header{background:#1e293b;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:18px;margin:0}
+  .ctrl{display:flex;gap:10px;align-items:center}
+  button{font-size:16px;padding:8px 18px;border:0;border-radius:8px;background:#f59e0b;color:#1e293b;font-weight:600;cursor:pointer}
+  button:disabled{background:#64748b;color:#cbd5e1;cursor:default}
+  #count{font-size:14px;min-width:110px;text-align:center}
+  #runbadge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#38bdf8;color:#0c4a6e}
+  #runbadge.r2{background:#a78bfa;color:#2e1065}
+  #runbadge.r3{background:#34d399;color:#064e3b}
+  .bubblewrap{padding:16px 20px 4px}
+  #bubble{position:relative;background:#fff;border:2px solid #f59e0b;border-radius:16px;padding:14px 18px;font-size:18px;line-height:1.45;max-width:1100px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  #bubble:after{content:"";position:absolute;left:40px;bottom:-14px;width:24px;height:24px;background:#fff;border-right:2px solid #f59e0b;border-bottom:2px solid #f59e0b;transform:rotate(45deg)}
+  main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1fr);gap:20px;padding:24px 20px}
+  @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:0 0 8px}
+  #code{position:relative;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 0;height:calc(100vh - 190px);min-height:360px;overflow:auto;font:13px/1.55 Consolas,Menlo,monospace}
+  .line{display:flex;white-space:pre;border-left:4px solid transparent;opacity:.55;transition:background .2s}
+  .line .no{width:38px;flex:none;text-align:right;padding-right:12px;color:#64748b;user-select:none}
+  .line.on{background:#854d0e;border-left-color:#fbbf24;opacity:1;color:#fff}
+  .right{display:flex;flex-direction:column;gap:16px}
+  .panel{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #e2e8f0}
+  .flash{animation:fl .9s}
+  @keyframes fl{0%{box-shadow:0 0 0 4px #34d399;background:#ecfdf5}100%{box-shadow:none}}
+  .flow{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .box{width:300px;max-width:100%;border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:7px 12px;text-align:center;font-weight:600;position:relative;transition:all .25s}
+  .box small{display:block;font-weight:400;color:#64748b;font-size:12px}
+  .box.on{border-color:#f59e0b;background:#fff7d6;box-shadow:0 0 0 4px rgba(245,158,11,.35),0 0 18px rgba(245,158,11,.7)}
+  .box.skip{border-style:dashed;opacity:.6}
+  .box.skip:after{content:"übersprungen";position:absolute;right:8px;top:6px;font-size:11px;color:#b45309}
+  .arr{color:#94a3b8;line-height:1}
+  .loop{border:2px dashed #94a3b8;border-radius:14px;padding:6px 14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;margin:4px 0}
+  .loop .lbl{font-size:12px;color:#475569;background:#fff;padding:0 6px;margin-top:-16px;margin-bottom:4px}
+  .file{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-family:Consolas,monospace;font-size:13px;border-bottom:1px solid #f1f5f9}
+  .tag{font-family:system-ui;font-size:12px;border-radius:999px;padding:1px 10px;background:#e2e8f0}
+  .tag.g{background:#bbf7d0;color:#14532d}.tag.y{background:#fde68a;color:#78350f}.tag.b{background:#bae6fd;color:#0c4a6e}
+  pre{margin:0;font:13px/1.5 Consolas,monospace;white-space:pre-wrap}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border-bottom:1px solid #e2e8f0;padding:3px 6px;text-align:left}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:1200px){.cols{grid-template-columns:1fr}}
+  .muted{color:#94a3b8;font-style:italic}
+  .small{font-size:12px;color:#64748b;margin-top:6px}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}
+  .kv b{font-family:Consolas,monospace;font-weight:600;text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Die Bestell-Pipeline: Schritt für Schritt <span id="runbadge"></span></h1>
+  <div class="ctrl">
+    <button id="back">← Zurück</button>
+    <span id="count"></span>
+    <button id="next">Weiter →</button>
+  </div>
+</header>
+
+<div class="bubblewrap"><div id="bubble"></div></div>
+
+<main>
+  <section>
+    <h2>Das Programm (die gelb markierte Zeile läuft gerade)</h2>
+    <div id="code"></div>
+  </section>
+  <section class="right">
+    <div class="panel"><h2>Ablaufdiagramm</h2><div class="flow" id="flow"></div></div>
+    <div class="cols">
+      <div class="panel" id="p-files"><h2>Ordner mit Lieferungen</h2><div id="v-files"></div></div>
+      <div class="panel" id="p-note"><h2>Notizzettel im Programm</h2><div id="v-note"></div></div>
+    </div>
+    <div class="cols">
+      <div class="panel" id="p-disk"><h2>Gedächtnis-Datei state.json</h2><div id="v-disk"></div></div>
+      <div class="panel" id="p-tab"><h2>Tabelle „bestellungen“</h2><div id="v-tab"></div></div>
+    </div>
+    <div class="panel" id="p-log"><h2>Bildschirm &amp; Protokoll-Datei</h2><div id="v-log"></div></div>
+  </section>
+</main>
+
+<script>
+const CODE = String.raw`"""pipeline.py: die Bestell-Pipeline mit Gedächtnis.
+
+Ein Lauf lädt nur neue Lieferungen, schreibt jede Bestellung per Upsert
+und hält Zustand und Protokoll fest. Start im Notebook: %run pipeline.py
+"""
+import glob
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DB = "shop.db"
+STATE = Path("state.json")
+PROTOKOLL = Path("lauf_protokoll.txt")
+MUSTER = "lieferung_*"
+spalten = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+
+
+def lade_lieferung(pfad):
+    """Liest eine Lieferung als Tabelle."""
+    if pfad.endswith(".json"):
+        return pd.read_json(pfad)
+    return pd.read_csv(pfad)
+
+
+def upsert(df, con):
+    """Schreibt jede Bestellung über ihren Schlüssel: einfügen oder ersetzen."""
+    con.executemany(
+        "INSERT OR REPLACE INTO bestellungen VALUES (?,?,?,?,?,?,?)",
+        df[spalten].itertuples(index=False, name=None))
+    con.commit()
+
+
+def lauf():
+    """Ein Lauf der Pipeline."""
+    con = sqlite3.connect(DB)
+    con.execute("""CREATE TABLE IF NOT EXISTS bestellungen (
+        bestell_id INTEGER PRIMARY KEY,
+        datum TEXT, kunde_email TEXT, land TEXT,
+        produkt TEXT, menge INTEGER, preis_eur REAL)""")
+
+    state = json.loads(STATE.read_text()) if STATE.exists() \
+        else {"verarbeitet": [], "lauf_id": 0}
+    state["lauf_id"] += 1
+
+    neue = [d for d in sorted(glob.glob(MUSTER))
+            if d not in state["verarbeitet"]]
+
+    zeilen = 0
+    for pfad in neue:
+        df = lade_lieferung(pfad)
+        upsert(df, con)
+        zeilen += len(df)
+        state["verarbeitet"].append(pfad)
+
+    STATE.write_text(json.dumps(state, indent=2))
+
+    bestand = con.execute("SELECT COUNT(*) FROM bestellungen").fetchone()[0]
+    con.close()
+
+    zeile = (f"Lauf {state['lauf_id']}: {len(neue)} neue Dateien, "
+             f"{zeilen} Zeilen verarbeitet, Tabelle: {bestand} Bestellungen")
+    print(zeile)
+    with PROTOKOLL.open("a", encoding="utf-8") as f:
+        f.write(zeile + "\n")
+
+
+lauf()`;
+
+// ---------- erfundene Beispieldaten ----------
+const F1 = "lieferung_01.csv", F2 = "lieferung_02.json";
+const ORD = {1001:["Kaffee",2],1002:["Tee",1],1003:["Kakao",3],1004:["Honig",1],1005:["Tee",4]};
+const L1 = "Lauf 1: 2 neue Dateien, 5 Zeilen verarbeitet, Tabelle: 5 Bestellungen";
+const L2 = "Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 5 Bestellungen";
+const R = (a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const N = (o)=>Object.assign({verarbeitet:[],neue:null,lauf_id:0,zeilen:null,bestand:null,gerade:null},o);
+
+// ---------- Diagramm ----------
+const BOXES = [
+  ["prep","Vorbereitung","Werkzeuge holen, Namen festlegen"],
+  ["start","Lauf starten","die Funktion „lauf“ wird aufgerufen"],
+  ["db","Ablage öffnen","Datenbank + Tabelle bereitstellen"],
+  ["mem","Gedächtnis lesen","state.json: Was ist schon erledigt?"],
+  ["find","Neue Lieferungen suchen","nur, was noch nicht erledigt ist"],
+  ["LOOP"],
+  ["note","Gedächtnis aufschreiben","state.json wird gespeichert"],
+  ["count","Nachzählen &amp; Protokoll","Tabelle zählen, Satz ins Protokoll"]
+];
+const BOXHTML = {
+  read:["read","Lieferung lesen","Datei → kleine Tabelle"],
+  save:["save","Bestellungen speichern","„Upsert“: einfügen oder ersetzen"]
+};
+(function buildFlow(){
+  const fl=document.getElementById("flow");
+  const mk=b=>`<div class="box" id="b-${b[0]}">${b[1]}<small>${b[2]}</small></div>`;
+  let h="";
+  BOXES.forEach((b,i)=>{
+    if(i>0)h+='<div class="arr">▼</div>';
+    if(b[0]==="LOOP"){
+      h+=`<div class="loop"><span class="lbl">Wiederholung: für jede neue Lieferung</span>${mk(BOXHTML.read)}<div class="arr">▼</div>${mk(BOXHTML.save)}</div>`;
+    } else h+=mk(b);
+  });
+  fl.innerHTML=h;
+})();
+
+// ---------- Schritte ----------
+const S = [
+ {run:1,lines:R(6,11),box:"prep",t:"Zuerst holt sich das Programm <b>Werkzeugkästen</b>: fertige Hilfen zum Dateien-Suchen, Daten-Lesen und Speichern. Ohne sie könnte es das alles nicht."},
+ {run:1,lines:R(13,17),box:"prep",t:"Hier stehen Namen, die später gebraucht werden: die Ablage, die Gedächtnis-Datei, das Protokoll und das Suchmuster „lieferung_*“ (= alles, was so anfängt). So muss man sie nur an einer Stelle ändern."},
+ {run:1,lines:R(20,32),box:"prep",t:"Hier werden zwei Arbeitsschritte (<b>Funktionen</b>) nur <i>beschrieben</i>, noch nicht ausgeführt, wie Rezepte, die man erst später kocht."},
+ {run:1,lines:[69],box:"start",t:"Jetzt geht es los: Die letzte Zeile ruft den Hauptablauf „lauf“ auf. Das ist <b>Lauf 1</b>, und im Ordner liegen zwei Lieferungen."},
+ {run:1,lines:[37],box:"db",t:"Das Programm öffnet die <b>Datenbank</b>, eine Datei, in der Tabellen ordentlich abgelegt werden. Gibt es sie noch nicht, wird sie dabei angelegt."},
+ {run:1,lines:R(38,41),box:"db",t:"Es legt die Tabelle „bestellungen“ an, falls es sie noch nicht gibt. Die Bestellnummer ist der <b>Schlüssel</b>: Jede Nummer darf nur einmal vorkommen.",d:{tab:true}},
+ {run:1,lines:[43,44],box:"mem",t:"Das Programm sucht seine <b>Gedächtnis-Datei</b> state.json („State“ = Zustand). Beim ersten Lauf gibt es sie nicht, also startet es mit einem leeren Zettel.",d:{note:N({})}},
+ {run:1,lines:[45],box:"mem",t:"Die Lauf-Nummer wird um 1 erhöht. Es ist jetzt Lauf Nummer 1.",d:{note:N({lauf_id:1})}},
+ {run:1,lines:[47,48],box:"find",t:"Das Programm sucht im Ordner alle Dateien, die zu „lieferung_*“ passen, und behält nur die, die <i>nicht</i> im Gedächtnis stehen. Hier sind beide neu.",d:{note:N({lauf_id:1,neue:[F1,F2]})}},
+ {run:1,lines:[50],box:"find",t:"Ein Zähler für „verarbeitete Zeilen“ startet bei 0.",d:{note:N({lauf_id:1,neue:[F1,F2],zeilen:0})}},
+ {run:1,lines:[51,52],box:"read",t:"Jetzt beginnt eine <b>Schleife</b> (= dieselbe Arbeit für jede Lieferung). Zuerst wird lieferung_01.csv gelesen: 3 Bestellungen.",d:{note:N({lauf_id:1,neue:[F1,F2],zeilen:0,gerade:F1+" (3 Zeilen)"})}},
+ {run:1,lines:[53],box:"save",t:"Die gelesenen Bestellungen werden an den Arbeitsschritt „upsert“ weitergereicht, der sie speichert."},
+ {run:1,lines:R(29,32),box:"save",t:"<b>Upsert</b> heißt „einfügen oder ersetzen“: Ist die Bestellnummer neu, kommt eine Zeile dazu; gibt es sie schon, wird die alte überschrieben. Hier sind alle 3 neu.",d:{rows:[1001,1002,1003]},tag:{1001:"neu",1002:"neu",1003:"neu"}},
+ {run:1,lines:[54,55],box:"save",t:"Der Zähler wächst um 3, und die Lieferung wird auf dem Zettel als erledigt vermerkt. Das steht aber noch <i>nur im Kopf des Programms</i>, nicht auf der Festplatte.",d:{note:N({lauf_id:1,neue:[F1,F2],zeilen:3,verarbeitet:[F1]})}},
+ {run:1,lines:[51,52],box:"read",t:"Die Schleife läuft ein zweites Mal: lieferung_02.json wird gelesen (andere Dateiart, aber auch eine Tabelle). Darin stehen 2 Bestellungen.",d:{note:N({lauf_id:1,neue:[F1,F2],zeilen:3,verarbeitet:[F1],gerade:F2+" (2 Zeilen)"})}},
+ {run:1,lines:[53,...R(29,32)],box:"save",t:"Wieder wird gespeichert: Die Nummern 1004 und 1005 sind neu und kommen dazu. Jetzt sind <b>5 Zeilen</b> in der Tabelle.",d:{rows:[1001,1002,1003,1004,1005]},tag:{1004:"neu",1005:"neu"}},
+ {run:1,lines:[54,55],box:"save",t:"Der Zähler steht bei 5, beide Lieferungen sind auf dem Zettel vermerkt. Die Schleife ist fertig, weil keine neue Lieferung mehr übrig ist.",d:{note:N({lauf_id:1,neue:[F1,F2],zeilen:5,verarbeitet:[F1,F2]})}},
+ {run:1,lines:[57],box:"note",t:"Jetzt wird der Zettel in state.json auf die Festplatte geschrieben. Das ist das <b>Gedächtnis</b>, das auch nach dem Ende des Programms bleibt.",d:{disk:{verarbeitet:[F1,F2],lauf_id:1}}},
+ {run:1,lines:[59,60],box:"count",t:"Das Programm zählt in der Tabelle nach: 5 Bestellungen. Danach schließt es die Ablage.",d:{note:N({lauf_id:1,neue:[F1,F2],zeilen:5,verarbeitet:[F1,F2],bestand:5})}},
+ {run:1,lines:R(62,64),box:"count",t:"Es baut einen Satz zusammen und zeigt ihn auf dem Bildschirm: Lauf 1, 2 neue Dateien, 5 Zeilen, 5 in der Tabelle.",d:{screen:L1}},
+ {run:1,lines:[65,66],box:"count",t:"Derselbe Satz wird hinten an die Protokoll-Datei angehängt: ein Tagebuch aller Läufe. Damit ist Lauf 1 zu Ende.",d:{log:[L1]}},
+
+ {run:2,lines:[69],box:"start",t:"<b>Lauf 2</b> beginnt, mit denselben zwei Lieferungen im Ordner. Das Programm weiß von selbst nichts mehr; erinnern kann es sich nur über die Dateien auf der Festplatte.",d:{note:null,screen:null}},
+ {run:2,lines:R(37,41),box:"db",t:"Die Ablage wird geöffnet. Die Tabelle gibt es schon, deshalb passiert beim Anlegen nichts, und die 5 Zeilen bleiben, wie sie sind."},
+ {run:2,lines:[43,44],box:"mem",t:"Diesmal gibt es state.json. Das Programm liest sie: Beide Lieferungen stehen als erledigt darin, die letzte Lauf-Nummer war 1.",d:{note:N({verarbeitet:[F1,F2],lauf_id:1})}},
+ {run:2,lines:[45],box:"mem",t:"Die Lauf-Nummer wird um 1 erhöht: Es ist jetzt Lauf Nummer 2.",d:{note:N({verarbeitet:[F1,F2],lauf_id:2})}},
+ {run:2,lines:[47,48],box:"find",t:"Die Suche findet wieder beide Dateien, aber beide stehen schon im Gedächtnis. Darum bleibt die Liste der neuen Lieferungen <b>leer</b>.",d:{note:N({verarbeitet:[F1,F2],lauf_id:2,neue:[]})}},
+ {run:2,lines:[50],box:"find",t:"Der Zähler startet wieder bei 0.",d:{note:N({verarbeitet:[F1,F2],lauf_id:2,neue:[],zeilen:0})}},
+ {run:2,lines:[51],box:"read",skip:["read","save"],t:"Die Schleife hat nichts zu tun, weil die Liste leer ist. Lesen und Speichern werden <b>übersprungen</b>: keine einzige Zeile wird angefasst."},
+ {run:2,lines:[57],box:"note",t:"Der Zettel wird trotzdem wieder geschrieben, aber nur die Lauf-Nummer hat sich geändert (jetzt 2). Die Liste der erledigten Dateien ist gleich geblieben.",d:{disk:{verarbeitet:[F1,F2],lauf_id:2}}},
+ {run:2,lines:[59,60],box:"count",t:"Nachzählen ergibt wieder 5 Bestellungen, es ist nichts dazugekommen.",d:{note:N({verarbeitet:[F1,F2],lauf_id:2,neue:[],zeilen:0,bestand:5})}},
+ {run:2,lines:R(62,66),box:"count",t:"Der Satz sagt: Lauf 2, 0 neue Dateien, 0 Zeilen, Tabelle bleibt bei 5. Er wird unter den ersten Satz ins Protokoll geschrieben.",d:{screen:L2,log:[L1,L2]}},
+
+ {run:3,lines:[47,48],box:"find",t:"<b>Warum kommt nichts doppelt an? Erste Sicherung, das Gedächtnis:</b> Was schon erledigt ist, wird gar nicht erst gelesen."},
+ {run:3,lines:[30],box:"save",t:"<b>Zweite Sicherung, Upsert</b> (Gedankenspiel): Würde man eine Lieferung doch nochmal einspielen, etwa weil state.json gelöscht wurde, ersetzt Bestellung 1001 ihre alte Zeile, statt eine zweite anzulegen. Die Tabelle bliebe bei 5.",tag:{1001:"ersetzt",1002:"ersetzt",1003:"ersetzt",1004:"ersetzt",1005:"ersetzt"}}
+];
+
+// ---------- Zustand je Schritt vorberechnen ----------
+const BASE={disk:null,rows:[],log:[],note:null,tab:false,screen:null};
+const ST=[]; let cur=BASE;
+S.forEach(s=>{
+  const prev=cur; cur=Object.assign({},cur,s.d||{});
+  ST.push({c:cur,ch:Object.keys(cur).filter(k=>JSON.stringify(cur[k])!==JSON.stringify(prev[k]))});
+});
+
+// ---------- Code aufbauen ----------
+const codeEl=document.getElementById("code");
+CODE.split("\n").forEach((l,i)=>{
+  const d=document.createElement("div"); d.className="line";
+  const n=document.createElement("span"); n.className="no"; n.textContent=i+1;
+  const t=document.createElement("span"); t.textContent=l||" ";
+  d.append(n,t); codeEl.appendChild(d);
+});
+const LINES=[...codeEl.children];
+
+// ---------- Anzeige ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const flash=id=>{const e=$(id);e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash");};
+let i=0;
+
+function render(){
+  const s=S[i], {c,ch}=ST[i];
+  LINES.forEach((e,k)=>e.classList.toggle("on",s.lines.includes(k+1)));
+  const first=Math.min(...s.lines)-1;
+  codeEl.scrollTo({top:Math.max(0,LINES[first].offsetTop-codeEl.clientHeight/3),behavior:"smooth"});
+
+  document.querySelectorAll(".box").forEach(b=>{
+    const id=b.id.slice(2);
+    b.classList.toggle("on",id===s.box);
+    b.classList.toggle("skip",(s.skip||[]).includes(id));
+  });
+
+  $("bubble").innerHTML=s.t;
+  const rb=$("runbadge");
+  rb.textContent=["","Lauf 1","Lauf 2","Warum nichts doppelt?"][s.run];
+  rb.className=s.run===2?"r2":s.run===3?"r3":"";
+  $("count").textContent="Schritt "+(i+1)+" von "+S.length;
+  $("back").disabled=i===0; $("next").disabled=i===S.length-1;
+
+  // Ordner
+  $("v-files").innerHTML=[F1,F2].map(f=>{
+    let tag="";
+    if(c.disk&&c.disk.verarbeitet.includes(f)) tag='<span class="tag g">✔ im Gedächtnis</span>';
+    else if(c.note&&c.note.verarbeitet.includes(f)) tag='<span class="tag y">vermerkt (nur im Kopf)</span>';
+    else if(c.note&&c.note.neue&&c.note.neue.includes(f)) tag='<span class="tag b">neu</span>';
+    return `<div class="file"><span>${f}</span>${tag}</div>`;
+  }).join("")+'<div class="small">Lauf 2 findet dieselben Dateien wieder.</div>';
+
+  // Notizzettel
+  if(!c.note) $("v-note").innerHTML='<span class="muted">leer, das Programm läuft gerade nicht</span>';
+  else{
+    const n=c.note, v=x=>x===null||x===undefined?"-":(Array.isArray(x)?(x.length?x.join(", "):"[ ] (leer)"):x);
+    $("v-note").innerHTML=
+      `<div class="kv">Lauf-Nummer<b>${v(n.lauf_id)}</b></div>`+
+      `<div class="kv">Erledigt (Zettel)<b>${esc(v(n.verarbeitet))}</b></div>`+
+      `<div class="kv">Neue Lieferungen<b>${esc(v(n.neue))}</b></div>`+
+      `<div class="kv">Gerade in Arbeit<b>${esc(v(n.gerade))}</b></div>`+
+      `<div class="kv">Zeilen verarbeitet<b>${v(n.zeilen)}</b></div>`+
+      `<div class="kv">Zeilen in Tabelle<b>${v(n.bestand)}</b></div>`;
+  }
+
+  // state.json
+  $("v-disk").innerHTML=c.disk?`<pre>${esc(JSON.stringify(c.disk,null,2))}</pre>`:'<span class="muted">gibt es noch nicht</span>';
+
+  // Tabelle
+  if(!c.tab) $("v-tab").innerHTML='<span class="muted">gibt es noch nicht</span>';
+  else{
+    const tg=s.tag||{};
+    $("v-tab").innerHTML=
+      "<table><tr><th>Nr.</th><th>Produkt</th><th>Menge</th><th></th></tr>"+
+      c.rows.map(id=>`<tr><td>${id}</td><td>${ORD[id][0]}</td><td>${ORD[id][1]}</td><td>${tg[id]?`<span class="tag ${tg[id]==="neu"?"b":"y"}">${tg[id]}</span>`:""}</td></tr>`).join("")+
+      `</table><div class="small"><b>${c.rows.length} Zeilen</b> in der Tabelle. Weitere Spalten (Datum, Land, Preis …) sind hier weggelassen; alle Werte sind erfunden.</div>`;
+  }
+
+  // Bildschirm & Protokoll
+  $("v-log").innerHTML=
+    `<div class="kv"><span>Bildschirm:</span><b>${c.screen?esc(c.screen):"-"}</b></div>`+
+    `<div style="margin-top:6px"><b style="font-size:13px">lauf_protokoll.txt:</b>`+
+    (c.log.length?`<pre>${c.log.map(esc).join("\n")}</pre>`:'<div class="muted">noch leer</div>')+"</div>";
+
+  // Aufblitzen, was sich geändert hat
+  const map={disk:["p-disk","p-files"],rows:["p-tab"],tab:["p-tab"],log:["p-log"],screen:["p-log"],note:["p-note","p-files"]};
+  ch.forEach(k=>(map[k]||[]).forEach(flash));
+}
+
+$("next").onclick=()=>{if(i<S.length-1){i++;render();}};
+$("back").onclick=()=>{if(i>0){i--;render();}};
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){e.preventDefault();$("next").click();}
+  if(e.key==="ArrowLeft"){e.preventDefault();$("back").click();}
+});
+render();
+</script>
+</body>
+</html>
