@@ -44,8 +44,8 @@
 <ul>
 <li>Die naive Pipeline hängt an: 104 Zeilen nach Lauf 1 und 208 nach Lauf 2, Umsatz 11222.3 Euro nach Lauf 1 und 22444.6 Euro nach Lauf 2, keine Fehlermeldung. Der Kontrollwert sind 52 Bestellungen und 6042.3 Euro. Mit <code>PRIMARY KEY</code> und <code>INSERT OR REPLACE</code> sind es nach beiden Läufen 52 Zeilen und 6042.3 Euro.</li>
 <li>6 Fehlerproben zum Upsert treffen ihre vorab notierte Erwartung: 1 Annahme-Probe ohne Fehler und 5 mit absichtlich eingebautem Fehler. Probe 6 (vertauschte Spalten) ändert Zeilenzahl und Umsatz nicht, nur der Inhalt verrät sie.</li>
-<li>Mit Zustand liest Lauf 2 0 neue Dateien. Nach einem gelöschten Zustand liest Lauf 3 wieder 4 Dateien, und die Tabelle bleibt bei 52 Zeilen, 3 gleiche Prüfsummen. Die Nachlieferung ergibt 54 Zeilen und 6171.0 Euro: Bestellung 6001 kostet 169.0 statt 189.0, Bestellung 6028 kostet 44.0 statt 59.0.</li>
-<li>Die Grenzen sind gemessen: Kommt die Korrektur unter einem älteren Dateinamen an, ergibt der Lauf ohne Zustand 6221.0 statt 6171.0. Beim Abbruch in Datei 3 bleiben je nach Reihenfolge 35 oder 0 Zeilen stehen (4 Fälle, 3 mit Abbruch, 1 ohne Abbruch und ohne <code>commit</code>). Beim gleichzeitigen Start stimmten Zeilenzahl und Umsatz in 20 von 20 Versuchen mit den Sollwerten überein (52 Zeilen, 6042.3 Euro), die Lauf-ID kam in 11 von 20 doppelt vor (Messwert dieses Laufs).</li>
+<li>Mit Zustand liest Lauf 2 0 neue Dateien. Nach einem gelöschten Zustand liest Lauf 3 wieder 4 Dateien, und die Tabelle bleibt bei 52 Zeilen, 3 gleiche Prüfsummen. Die Nachlieferung ergibt 54 Zeilen und 6171.0 Euro: Bestellung 6001 kostet 169.0 Euro statt 189.0 Euro, Bestellung 6028 kostet 44.0 Euro statt 59.0 Euro.</li>
+<li>Die Grenzen sind gemessen: Kommt die Korrektur unter einem älteren Dateinamen an, ergibt der Lauf ohne Zustand 6221.0 Euro statt 6171.0 Euro. Beim Abbruch in Datei 3 bleiben je nach Reihenfolge 35 oder 0 Zeilen stehen (4 Fälle, 3 mit Abbruch, 1 ohne Abbruch und ohne <code>commit</code>). Beim gleichzeitigen Start stimmten Zeilenzahl und Umsatz in 20 von 20 Versuchen mit den Sollwerten überein (52 Zeilen, 6042.3 Euro), die Lauf-ID kam in 11 von 20 doppelt vor (Messwert dieses Laufs).</li>
 <li><code>REPLACE</code> gegen <code>DO UPDATE</code>: Bei der Wiederholung der Datei 1 meldet <code>REPLACE</code> 27 Änderungen, <code>DO UPDATE</code> 0. Der Endstand beider Wege ist 54 Zeilen und 6171.0 Euro.</li>
 <li>Der Copilot füllte die 6 Lücken des Gerüsts. 27 Aussagen sind aufgezählt: 24 gemessen und richtig, 3 nicht gemessen. Seine Vorhersage zu den Zeilen ohne Schlüssel (32) stimmt in 1 Versuch.</li>
 </ul></div>
@@ -340,23 +340,23 @@ lauf_idempotent()</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="
 <tbody>
 <tr>
 <th data-label="Schritt" scope="row"><code>T0</code> schreiben</th>
-<td data-label="erwartet">3 Zeilen, Umsatz <code>145.5</code></td>
+<td data-label="erwartet">3 Zeilen, Umsatz <code>145.5</code> Euro</td>
 </tr>
 <tr>
 <th data-label="Schritt" scope="row"><code>T0</code> noch einmal schreiben</th>
-<td data-label="erwartet">3 Zeilen, Umsatz <code>145.5</code></td>
+<td data-label="erwartet">3 Zeilen, Umsatz <code>145.5</code> Euro</td>
 </tr>
 <tr>
-<th data-label="Schritt" scope="row">Korrektur: Bestellung 2 mit Preis <code>30.0</code></th>
-<td data-label="erwartet">3 Zeilen, Umsatz <code>150.0</code></td>
+<th data-label="Schritt" scope="row">Korrektur: Bestellung 2 mit Preis <code>30.0</code> Euro</th>
+<td data-label="erwartet">3 Zeilen, Umsatz <code>150.0</code> Euro</td>
 </tr>
 <tr>
-<th data-label="Schritt" scope="row">neue Bestellung 4 (Kabel, Menge 3, Preis <code>4.0</code>)</th>
-<td data-label="erwartet">4 Zeilen, Umsatz <code>162.0</code></td>
+<th data-label="Schritt" scope="row">neue Bestellung 4 (Kabel, Menge 3, Preis <code>4.0</code> Euro)</th>
+<td data-label="erwartet">4 Zeilen, Umsatz <code>162.0</code> Euro</td>
 </tr>
 <tr>
-<th data-label="Schritt" scope="row">Bestellung 5 2 Mal in 1 Lieferung (Menge 1, Preis <code>1.0</code> dann <code>2.0</code>)</th>
-<td data-label="erwartet">5 Zeilen, Umsatz <code>164.0</code>, die letzte Zeile gewinnt</td>
+<th data-label="Schritt" scope="row">Bestellung 5 2 Mal in 1 Lieferung (Menge 1, Preis <code>1.0</code> Euro, dann <code>2.0</code> Euro)</th>
+<td data-label="erwartet">5 Zeilen, Umsatz <code>164.0</code> Euro, die letzte Zeile gewinnt</td>
 </tr>
 <tr>
 <th data-label="Schritt" scope="row"><code>aufraeumen</code> mit <code>a.tmp</code> (vorhanden) und <code>c.tmp</code> (fehlt), <code>b.tmp</code> bleibt unberührt</th>
@@ -828,10 +828,10 @@ Anfang gleich dem Wert einer früheren Messung außerhalb des Notebooks (d946294
 <div class="notiz"><span class="ktag">Notiz aus dem Notebook, Zelle 45</span>
 <p>Die 3 Läufe liefern dieselbe Tabelle: 3 gleiche Prüfsummen (Zelle 47), nach jedem Lauf <code>Tabelle: 52 Bestellungen</code> im Protokoll und am Ende 52 Zeilen und der Umsatz <code>6042.3</code> Euro (Zelle 43). Beim 3. Lauf fehlte der Zustand, deshalb las die Pipeline die 4 Lieferungen noch einmal (Protokollzeile <code>Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet</code>). Die Tabelle hat in diesem Lauf der Upsert über <code>bestell_id</code> geschützt, denn der Zustand lag nicht mehr vor. Der Zustand hat in der Reihenfolge der 3 Läufe nur den 2. Lauf abgekürzt (<code>0 neue Dateien</code>). Gemessen ist das an diesen 4 Lieferungen in dieser Reihenfolge, andere Reihenfolgen zeigt die Probe in Zelle 59.</p>
 </div>
-<figure><a href="../bilder/w03t04-schritt4.png"><img alt="Ausgeführte Notebook-Zellen 40, 41, 42 und 43 mit den Ausführungsnummern 21, 22, 23 und 24: Lauf 1 mit 4 neuen Dateien, Lauf 2 mit 0 neuen Dateien, nach gelöschtem Zustand Lauf 1 mit 4 neuen Dateien, jedes Mal Tabelle mit 52 Bestellungen, dieselbe Prüfsumme der Tabelle, danach 52 Zeilen mit Umsatz 6042.3 und das Protokoll mit 3 Zeilen" height="979" src="../bilder/w03t04-schritt4.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zellen 40, 41, 42 und 43 (im Bild In [21], In [22], In [23] und In [24]): 3 Läufe, 3 gleiche Prüfsummen.</figcaption></figure>
+<figure><a href="../bilder/w03t04-schritt4.png"><img alt="Ausgeführte Notebook-Zellen 40, 41, 42 und 43 mit den Ausführungsnummern 21, 22, 23 und 24: Lauf 1 mit 4 neuen Dateien, Lauf 2 mit 0 neuen Dateien, nach gelöschtem Zustand Lauf 1 mit 4 neuen Dateien, jedes Mal Tabelle mit 52 Bestellungen, dieselbe Prüfsumme der Tabelle, danach 52 Zeilen mit Umsatz 6042.3 Euro und das Protokoll mit 3 Zeilen" height="979" src="../bilder/w03t04-schritt4.png" width="2374"/></a><figcaption>Ausgeführtes Notebook, Zellen 40, 41, 42 und 43 (im Bild In [21], In [22], In [23] und In [24]): 3 Läufe, 3 gleiche Prüfsummen.</figcaption></figure>
 </section>
 <section aria-labelledby="k6-t" class="kapitel" id="k6"><div class="kkopf"><div aria-hidden="true" class="knum">06</div><div><p class="kklein">Kapitel 6</p><h2 id="k6-t">Schritt 5: die Nachlieferung</h2><p class="klede">54 Zeilen, 6171.0 Euro und 2 Korrekturen.</p></div></div>
-<p>Die Nachlieferung kommt als JSON-Datei mit 6 Zeilen: 2 neue Bestellungen, 2 schon vorhandene und 2 Preis-Korrekturen. <code>pipeline.py</code> verarbeitet sie als weitere Lieferung. Lauf 3 dieser Reihe liest 1 neue Datei mit 6 Zeilen, die Tabelle hat danach 54 Zeilen und 6171.0 Euro Umsatz. Bestellung 6001 kostet jetzt 169.0 statt 189.0, Bestellung 6028 kostet 44.0 statt 59.0. Die Abfrage nennt ihre Spalten und lässt <code>kunde_email</code> weg.</p>
+<p>Die Nachlieferung kommt als JSON-Datei mit 6 Zeilen: 2 neue Bestellungen, 2 schon vorhandene und 2 Preis-Korrekturen. <code>pipeline.py</code> verarbeitet sie als weitere Lieferung. Lauf 3 dieser Reihe liest 1 neue Datei mit 6 Zeilen, die Tabelle hat danach 54 Zeilen und 6171.0 Euro Umsatz. Bestellung 6001 kostet jetzt 169.0 Euro statt 189.0 Euro, Bestellung 6028 kostet 44.0 Euro statt 59.0 Euro. Die Abfrage nennt ihre Spalten und lässt <code>kunde_email</code> weg.</p>
 <div class="notebook-zelle" id="zelle-50"><p class="kklein">Notebook Zelle 50, Ausführung 27: Lauf 1 und 2 hintereinander, Datenbank vorher in Zelle 49 geleert</p><pre><code>%run pipeline.py
 %run pipeline.py</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 50">Lauf 1: 4 neue Dateien, 104 Zeilen verarbeitet, Tabelle: 52 Bestellungen
 Lauf 2: 0 neue Dateien, 0 Zeilen verarbeitet, Tabelle: 52 Bestellungen</pre></div>
@@ -1004,7 +1004,7 @@ Proben mit gleichem Ergebnis: 7 von 7</pre><pre class="ausgabe tab" tabindex="0"
 4    True  
 5    True  
 6    True  </pre></div>
-<figure><a href="../bilder/w03t04-nachlieferung.png"><img alt="Ausgeführte Notebook-Zellen 52, 53 und 54 mit den Ausführungsnummern 29, 30 und 31: Lauf 3 mit 1 neuen Datei und 6 Zeilen, Tabelle 54 Bestellungen, die Bestellungen 6001 mit Preis 169.0 statt 189.0 und 6028 mit 44.0 statt 59.0, danach 54 Zeilen und Umsatz 6171.0 und das Protokoll mit 3 Zeilen" height="1190" src="../bilder/w03t04-nachlieferung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 52, 53 und 54 (im Bild In [29], In [30] und In [31]): 54 Zeilen, Umsatz 6171.0 Euro, beide Korrekturen.</figcaption></figure>
+<figure><a href="../bilder/w03t04-nachlieferung.png"><img alt="Ausgeführte Notebook-Zellen 52, 53 und 54 mit den Ausführungsnummern 29, 30 und 31: Lauf 3 mit 1 neuen Datei und 6 Zeilen, Tabelle 54 Bestellungen, die Bestellungen 6001 mit Preis 169.0 Euro statt 189.0 Euro und 6028 mit 44.0 Euro statt 59.0 Euro, danach 54 Zeilen und Umsatz 6171.0 Euro und das Protokoll mit 3 Zeilen" height="1190" src="../bilder/w03t04-nachlieferung.png" width="1574"/></a><figcaption>Ausgeführtes Notebook, Zellen 52, 53 und 54 (im Bild In [29], In [30] und In [31]): 54 Zeilen, Umsatz 6171.0 Euro, beide Korrekturen.</figcaption></figure>
 </section>
 <section aria-labelledby="k7-t" class="kapitel" id="k7"><div class="kkopf"><div aria-hidden="true" class="knum">07</div><div><p class="kklein">Kapitel 7</p><h2 id="k7-t">Grenzen: Reihenfolge und Abbruch</h2><p class="klede">Eine Korrektur mit älterem Namen und 4 Fälle zum Abbruch.</p></div></div>
 <p>Die Aussage „zweimal laufen ist gleich einmal laufen“ ist hier an 2 Grenzen gemessen: an der Reihenfolge, in der die Dateien ankommen, und am Abbruch mitten im Schreiben. Beide Proben laufen in Kopien in einem Wegwerf-Ordner, <code>pipeline.py</code> bleibt unverändert.</p>
@@ -1021,11 +1021,11 @@ Proben mit gleichem Ergebnis: 7 von 7</pre><pre class="ausgabe tab" tabindex="0"
 <tbody>
 <tr>
 <th data-label="Fall" scope="row">ohne Zustand</th>
-<td data-label="erwartet (Zeilen, Umsatz, Preis von 6001)">54, <code>6221.0</code>, <code>189.0</code></td>
+<td data-label="erwartet (Zeilen, Umsatz, Preis von 6001)">54 Zeilen, <code>6221.0</code> Euro, <code>189.0</code> Euro</td>
 </tr>
 <tr>
 <th data-label="Fall" scope="row">mit Zustand</th>
-<td data-label="erwartet (Zeilen, Umsatz, Preis von 6001)">54, <code>6171.0</code>, <code>169.0</code></td>
+<td data-label="erwartet (Zeilen, Umsatz, Preis von 6001)">54 Zeilen, <code>6171.0</code> Euro, <code>169.0</code> Euro</td>
 </tr>
 </tbody>
 </table></div>
@@ -1067,7 +1067,7 @@ print("Fälle mit gleichem Ergebnis:", int(tabelle_r["gleich"].sum()), "von", le
 tabelle_r</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">Fälle mit gleichem Ergebnis: 2 von 2</pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe Zelle 59">           Fall             erwartet         eingetroffen  gleich
 0  ohne Zustand  (54, 6221.0, 189.0)  (54, 6221.0, 189.0)    True
 1   mit Zustand  (54, 6171.0, 169.0)  (54, 6171.0, 169.0)    True</pre></div>
-<figure><a href="../bilder/w03t04-reihenfolge.png"><img alt="Ausgeführte Notebook-Zelle 59 mit der Ausführungsnummer 33: 2 Fälle, ohne Zustand 54 Zeilen, Umsatz 6221.0 und Preis von 6001 gleich 189.0, mit Zustand 54 Zeilen, Umsatz 6171.0 und Preis 169.0, in beiden Zeilen erwartet gleich eingetroffen True" height="1203" src="../bilder/w03t04-reihenfolge.png" width="2054"/></a><figcaption>Ausgeführtes Notebook, Zelle 59 (im Bild In [33]): 2 von 2 Fällen wie erwartet, ohne Zustand 6221.0 statt 6171.0.</figcaption></figure>
+<figure><a href="../bilder/w03t04-reihenfolge.png"><img alt="Ausgeführte Notebook-Zelle 59 mit der Ausführungsnummer 33: 2 Fälle, ohne Zustand 54 Zeilen, Umsatz 6221.0 Euro und Preis von 6001 gleich 189.0 Euro, mit Zustand 54 Zeilen, Umsatz 6171.0 Euro und Preis 169.0 Euro, in beiden Zeilen erwartet gleich eingetroffen True" height="1203" src="../bilder/w03t04-reihenfolge.png" width="2054"/></a><figcaption>Ausgeführtes Notebook, Zelle 59 (im Bild In [33]): 2 von 2 Fällen wie erwartet, ohne Zustand 6221.0 Euro statt 6171.0 Euro.</figcaption></figure>
 <h3>Abbruch mitten im Schreiben</h3>
 <p><strong>Was:</strong> Die Aufgabe zeigt nur den Erfolgsfall. Die Probe baut für <code>upsert</code> einen Ersatz, der in der 3. Datei nach 5 Zeilen abbricht (nur in der Probe, <code>pipeline.py</code> bleibt unverändert), und legt eine eigene Datenbank in einem frischen Ordner an. Die Meldung des Abbruchs wird gefangen und gedruckt. Gemessen wird in 3 Fällen, danach folgt jeweils ein Neustart ohne Abbruch. Ein 4. Fall läuft ohne Abbruch durch, vergisst aber das Festschreiben mit <code>commit</code>; sein Neustart schreibt wieder richtig fest.</p>
 <p><strong>Handwahrheit, vor dem Lauf gerechnet:</strong> Die Dateien 1 und 2 haben zusammen 35 verschiedene Bestellungen (27 aus Datei 1 und 8 neue aus Datei 2) mit dem Umsatz <code>3727.8</code> Euro.</p>
@@ -1084,20 +1084,20 @@ tabelle_r</code></pre><pre class="ausgabe tab" tabindex="0" aria-label="Ausgabe 
 <tr>
 <th data-label="Fall" scope="row">1</th>
 <td data-label="Reihenfolge">Daten zuerst (<code>commit</code> je Datei), Zustand danach</td>
-<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">35 Zeilen, <code>3727.8</code></td>
-<td data-label="erwartet nach dem Neustart">52 Zeilen, <code>6042.3</code> (die 4 Dateien noch einmal, der Upsert fängt die Wiederholung ab)</td>
+<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">35 Zeilen, <code>3727.8</code> Euro</td>
+<td data-label="erwartet nach dem Neustart">52 Zeilen, <code>6042.3</code> Euro (die 4 Dateien noch einmal, der Upsert fängt die Wiederholung ab)</td>
 </tr>
 <tr>
 <th data-label="Fall" scope="row">2</th>
 <td data-label="Reihenfolge">Zustand zuerst, Daten danach</td>
-<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">35 Zeilen, <code>3727.8</code></td>
-<td data-label="erwartet nach dem Neustart">bleibt bei 35 Zeilen und <code>3727.8</code> (der Neustart überspringt die Dateien)</td>
+<td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">35 Zeilen, <code>3727.8</code> Euro</td>
+<td data-label="erwartet nach dem Neustart">bleibt bei 35 Zeilen und <code>3727.8</code> Euro (der Neustart überspringt die Dateien)</td>
 </tr>
 <tr>
 <th data-label="Fall" scope="row">3</th>
 <td data-label="Reihenfolge">1 Transaktion für die 4 Dateien</td>
 <td data-label="erwartet nach dem Abbruch (Fall 4: nach Lauf 1)">0 Zeilen</td>
-<td data-label="erwartet nach dem Neustart">52 Zeilen, <code>6042.3</code></td>
+<td data-label="erwartet nach dem Neustart">52 Zeilen, <code>6042.3</code> Euro</td>
 </tr>
 <tr>
 <th data-label="Fall" scope="row">4</th>
@@ -1734,12 +1734,12 @@ Erwartung: `(52, 52)` und `('integer', 'real')`.
 </tr>
 <tr>
 <th data-label="Nr" scope="row">19</th>
-<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 3, 1. Wert: nach 2 Läufen <code>2 4</code></td>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 3, 1. Wert: nach 2 Läufen <code>2 4</code> (Lauf-ID 2 und 4 verarbeitete Dateien)</td>
 <td data-label="Prüfung">Ausgabe seines 1. Befehls</td>
 </tr>
 <tr>
 <th data-label="Nr" scope="row">20</th>
-<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 3, 2. Wert: nach 2 Läufen <code>2</code></td>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 3, 2. Wert: nach 2 Läufen <code>2</code> (2 Protokollzeilen)</td>
 <td data-label="Prüfung">Ausgabe seines 2. Befehls</td>
 </tr>
 <tr>
@@ -1754,7 +1754,7 @@ Erwartung: `(52, 52)` und `('integer', 'real')`.
 </tr>
 <tr>
 <th data-label="Nr" scope="row">23</th>
-<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 4, 1. Wert: <code>(52, 52)</code></td>
+<td data-label="Aussage des Copilot (nah am Wortlaut)">Erwartung zu These 4, 1. Wert: <code>(52, 52)</code> (52 Zeilen und 52 verschiedene <code>bestell_id</code>)</td>
 <td data-label="Prüfung">Ausgabe seines Befehls</td>
 </tr>
 <tr>
@@ -2440,7 +2440,7 @@ Treffer zusammen: 0 (erwartet 0)</pre></div>
 <section aria-labelledby="k14-t" class="kapitel" id="k14"><div class="kkopf"><div aria-hidden="true" class="knum">14</div><div><p class="kklein">Kapitel 14</p><h2 id="k14-t">Quellen</h2><p class="klede">Grundlagen dieser Seite.</p></div></div>
 <ul>
 <li>Syntax Institut, Modul 5, Woche 3 Tag 4, 17.12.2026: Aufgabenstellung „Der Sechs-Uhr-Doppelstart“ mit den Daten <code>lieferung_2026-04-04.csv</code> bis <code>lieferung_2026-04-07.csv</code> und <code>nachlieferung_2026-04-08.json</code> (erfunden, mit Adressen).</li>
-<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_04/README.md">README.md</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_04/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md">VERSIONEN.md</a> des Tages.</li>
+<li><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/README.md">README.md</a>, <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/PRUEFSUMMEN.sha256">PRUEFSUMMEN.sha256</a> und <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md">VERSIONEN.md</a> des Tages.</li>
 <li>Eigenes ausgeführtes <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb">Notebook W03T04</a>, einschließlich der Prompts und Antworten aus dem Copilot-Loop, und das Skript <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t04/Aufgaben/Woche_3/Tag_04/pipeline.py">pipeline.py</a>.</li>
 <li>Dokumentation von SQLite: <a href="https://www.sqlite.org/lang_conflict.html">ON CONFLICT, Algorithmus REPLACE</a> und <a href="https://www.sqlite.org/lang_upsert.html">UPSERT</a>.</li>
 <li>Dokumentation von Python: <a href="https://docs.python.org/3/library/sqlite3.html">sqlite3</a>, <a href="https://docs.python.org/3/library/os.html#os.replace">os.replace</a> und <a href="https://docs.python.org/3/library/subprocess.html">subprocess</a>.</li>
