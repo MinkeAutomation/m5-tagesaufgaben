@@ -41,3 +41,8 @@ Aufgaben/Woche_3/Tag_04/lieferung_*
 Aufgaben/Woche_3/Tag_04/nachlieferung_*
 Aufgaben/Woche_3/Tag_04/*.db
 Aufgaben/Woche_3/Tag_04/state.json
+# Woche 3 Tag 5: der Patient (pipeline_verwachsen.py), das ZIP und die Ordner ausgabe/ entstehen bei jedem Lauf des Notebooks neu und gehoeren nicht zur Abgabe; die 3 Tagesdateien (mit kunde_id, ohne Namen und Adressen) liegen im Repository
+Aufgaben/Woche_3/Tag_05/pipeline_verwachsen.py
+Aufgaben/Woche_3/Tag_05/tag-15.zip
+Aufgaben/Woche_3/Tag_05/ausgabe/
+Aufgaben/Woche_3/Tag_05/pipeline-projekt/ausgabe/

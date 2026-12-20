@@ -2,3 +2,4 @@
 Aufgaben/Woche_*/Tag_*/*.csv -text
 Aufgaben/Woche_*/Tag_*/*.json -text
 Aufgaben/Woche_*/Tag_*/*.parquet -text
+Aufgaben/Woche_*/Tag_*/**/*.csv -text

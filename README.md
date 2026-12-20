@@ -2,7 +2,7 @@
 
 Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung & Governance“, Syntax Institut, Kurs KI_DPG_26-02. Je Kurstag ein ausgeführtes Notebook und eine Tagesseite, je Woche eine Wochenseite. Die Aufgabendaten sind erfunden.
 
-**Stand 17.12.2026: Woche 1 Tag 1 bis Tag 5, Woche 2 Tag 1 bis Tag 5 und Woche 3 Tag 1 bis Tag 4 abgegeben.**
+**Stand 18.12.2026: Woche 1 Tag 1 bis Tag 5, Woche 2 Tag 1 bis Tag 5 und Woche 3 Tag 1 bis Tag 5 abgegeben.**
 
 ## In 2 Minuten
 
@@ -13,7 +13,8 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 5. [Woche 3 Tag 2: Notebook](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_02/versionen/VERSIONEN.md)
 6. [Woche 3 Tag 3: Notebook](Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t03.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_03/versionen/VERSIONEN.md)
 7. [Woche 3 Tag 4: Notebook](Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md)
-8. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
+8. [Woche 3 Tag 5: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html) und [Versionen v01 bis v10](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md)
+9. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Wochen
 
@@ -21,7 +22,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 |---|---|---|---|---|
 | 1 | Einrichtung, Datenformate, Copilot-Loop, Profiling und Bereinigung | ✅ abgegeben | [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/) | [w01](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w01) |
 | 2 | Bereinigung, Joins, PII, Reproduzierbarkeit und Datenbank | ✅ abgegeben | [Woche 2](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/) | [w02](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w02) |
-| 3 | Pipeline mit ingest, clean und store | 🧪 in Arbeit, Tag 1 bis 4 abgegeben | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | folgt nach Wochenabschluss |
+| 3 | Pipeline mit ingest, clean und store | ✅ abgegeben, Tag 1 bis 5 | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | folgt nach Wochenabschluss |
 
 <details><summary>Woche 1: Einrichtung und Datenaufbereitung</summary>
 
@@ -55,11 +56,11 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 | 3 | 2 | Di 15.12.2026 | ✅ abgegeben | Ingest: Der April-Abzug | [Woche3_Tag2.ipynb](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb) | [W03T02](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) |
 | 3 | 3 | Mi 16.12.2026 | ✅ abgegeben | Scheduling: Der Frühdienst | [Woche3_Tag3.ipynb](Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb) | [W03T03](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t03.html) |
 | 3 | 4 | Do 17.12.2026 | ✅ abgegeben | Idempotenz: Der Sechs-Uhr-Doppelstart | [Woche3_Tag4.ipynb](Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb) | [W03T04](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html) |
-| 3 | 5 | Fr 18.12.2026 | ⏳ folgt | folgt | folgt | folgt |
+| 3 | 5 | Fr 18.12.2026 | ✅ abgegeben | Die Übergabe | [Woche3_Tag5.ipynb](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb) | [W03T05](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html) |
 
 </details>
 
-Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6, Tag 2 ist Tag 7, Tag 3 ist Tag 8, Tag 4 ist Tag 9 und Tag 5 ist Tag 10 des Moduls. Woche 3 Tag 1 ist Tag 11, Tag 2 ist Tag 12, Tag 3 ist Tag 13 und Tag 4 ist Tag 14 des Moduls.
+Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6, Tag 2 ist Tag 7, Tag 3 ist Tag 8, Tag 4 ist Tag 9 und Tag 5 ist Tag 10 des Moduls. Woche 3 Tag 1 ist Tag 11, Tag 2 ist Tag 12, Tag 3 ist Tag 13, Tag 4 ist Tag 14 und Tag 5 ist Tag 15 des Moduls.
 
 ## Aufbau
 
@@ -90,6 +91,8 @@ Aufgaben/
       versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
     Tag_04/     Notebook, pipeline.py, lauf_protokoll.txt, Durchklick-Seite, proben/, README, PRUEFSUMMEN.sha256 (die 5 Datendateien liegen nicht im Repository)
       versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v08)
+    Tag_05/     Notebook, 3 CSV, pipeline-projekt/, warnung/, Durchklick-Seite, README, PRUEFSUMMEN.sha256
+      versionen/  Dateifassungen v01 bis v10 mit VERSIONEN.md
 docs/
   index.html    Modulseite
   woche1/
@@ -112,8 +115,9 @@ docs/
     w03t02.html Tagesseite Woche 3 Tag 2
     w03t03.html Tagesseite Woche 3 Tag 3
     w03t04.html Tagesseite Woche 3 Tag 4
+    w03t05.html Tagesseite Woche 3 Tag 5
   assets/       Gestaltung und lokale Schriften
-    durchklick/  Kopien der Durchklick-Seiten von Woche 3 Tag 2 bis Tag 4
+    durchklick/  Kopien der Durchklick-Seiten von Woche 3 Tag 2 bis Tag 5
   bilder/       Abbildungen aus den ausgeführten Notebooks
   plan/         Datenfluss je Tag, Excalidraw und PNG
   versionsmatrix.md
@@ -154,3 +158,9 @@ Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen 
 ## Lizenz
 
 Öffentlich zum Lesen und Lernen, andere Nutzung nach Absprache. Aufgabenstellungen, Notebook-Vorlagen und Datendateien des Kurses sind ausgenommen. Einzelheiten in [LICENSE](LICENSE).
+
+## Woche 3 Tag 5: Die Übergabe
+
+Die Übergabe: 126 Ergebniszeilen und gleiche Prüfsummen auf den gemessenen Daten, 7 Hygiene-Befundgruppen, 5 Module mit Runbook und Übergabeprobe. Der eigene Warnungszusatz prüft Prozessstatus, 0 Ergebniszeilen und das Alter des letzten Erfolgs. Ein unabhängiger Prüftakt ist noch einzurichten. Getrennt davon sind die Ausgabekanäle geprüft: 12 von 12 Kanalprüfungen treffen ihren Sollwert, 3 von 3 Gegenproben werden abgewiesen. Die 3 Tagesdateien enthalten erfundene Bestellungen mit Kundennummern und liegen unverändert im Repository. Der Wert des Übungsschlüssels ist durch ??? ersetzt.
+
+Dateifassungen v01 bis v10 sind in der [Versionstabelle](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md) beschrieben. Die aktuelle Paketfassung v10 vom 20.12.2026 (berichtigte Codezellen und Textkorrekturen nach v09) ist dort als Entwurf gekennzeichnet; der Repo-Status abgegeben bezeichnet die vorbereitete Abgabefassung. Das Projekt startet nach dem Notebook-Lauf im Projektordner mit `python -X utf8 run_pipeline.py`.

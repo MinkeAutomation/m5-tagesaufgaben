@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Pipeline Schritt für Schritt</title>
+<style>
+  :root{
+    --bg:#f3f5fa; --card:#fff; --ink:#1f2433; --muted:#6a7287; --line:#dde2ee;
+    --accent:#f08c00; --accent-soft:#fff3bf; --green:#2b8a3e; --code-bg:#1d2130;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 20px 0}
+  .toprow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .toprow .title{flex:1;min-width:260px}
+  h1{font-size:19px;margin:0}
+  .sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;border:2px solid #c9d0e0;background:#fff;color:var(--ink);padding:8px 16px;border-radius:10px;cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover:not(:disabled){background:#d97d00}
+  button.ghost{border-color:transparent;color:var(--muted);font-weight:500;padding:8px 8px;text-decoration:underline}
+  button:disabled{opacity:.4;cursor:default}
+  #count{font-size:14px;color:var(--muted);min-width:120px;text-align:center}
+  .bar{height:5px;background:#e8ebf4;margin:10px -20px 0}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  .hint{font-size:12px;color:var(--muted)}
+
+  main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;padding:18px 20px 40px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+  /* Code */
+  .code{position:sticky;top:96px;height:calc(100vh - 116px);display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--code-bg);border-color:var(--code-bg)}
+  .tabs{display:flex;flex-wrap:wrap;gap:2px;padding:8px 8px 0;background:#141724}
+  .tab{font:13px ui-monospace,Consolas,monospace;color:#8b93aa;padding:7px 12px;border-radius:8px 8px 0 0}
+  .tab.on{background:var(--code-bg);color:#ffd43b;font-weight:700}
+  .codewrap{position:relative;flex:1;overflow:auto;padding:10px 0}
+  .ln{display:flex;font:14px/1.7 ui-monospace,Consolas,"Courier New",monospace;color:#e6e9f2;border-left:5px solid transparent;transition:background .15s}
+  .ln .no{flex:none;width:3em;text-align:right;padding-right:1em;color:#5d667f;user-select:none}
+  .ln .tx{white-space:pre;padding-right:20px}
+  .ln.doc .tx{color:#86b98a}
+  .ln.hl{background:rgba(255,212,59,.2);border-left-color:#ffd43b}
+  .ln.hl .no{color:#ffd43b}
+
+  /* rechte Seite */
+  .right{display:flex;flex-direction:column;gap:14px;min-width:0}
+  svg{width:100%;height:auto;display:block}
+  .node rect{fill:#fff;stroke:#b8c0d2;stroke-width:2;transition:fill .2s,stroke .2s}
+  .node text{text-anchor:middle;fill:#2a3045;pointer-events:none}
+  .node .t1{font:700 14px ui-monospace,Consolas,monospace}
+  .node .t2{font:12px system-ui,sans-serif;fill:#5b6379}
+  .node.also rect{fill:#fff9db;stroke:#fcc419}
+  .node.active rect{fill:#ffe066;stroke:#f08c00;stroke-width:4;filter:drop-shadow(0 0 9px rgba(240,140,0,.95))}
+  .node.active .t2{fill:#2a3045}
+  .edge{stroke:#b8c0d2;stroke-width:2;fill:none;marker-end:url(#ah)}
+  .edge.dash{stroke-dasharray:5 4}
+  .edge.on{stroke:#f08c00;stroke-width:3;marker-end:url(#ahOn)}
+
+  .bubble{position:relative;margin-left:16px;background:var(--accent-soft);border:2px solid #fcc419;border-radius:18px;padding:14px 18px}
+  .bubble::before{content:"";position:absolute;left:-16px;top:26px;border:11px solid transparent;border-right:14px solid #fcc419;border-left:0}
+  .bubble::after{content:"";position:absolute;left:-11px;top:28px;border:9px solid transparent;border-right:12px solid var(--accent-soft);border-left:0}
+  .bubble .where{font:12px ui-monospace,Consolas,monospace;color:#8a5a00;margin-bottom:4px}
+  .bubble p{margin:0;font-size:17px;line-height:1.5}
+  .bubble.pop{animation:pop .25s ease-out}
+  @keyframes pop{from{transform:translateY(5px);opacity:.4}to{transform:none;opacity:1}}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .chip{display:inline-block;font:700 15px ui-monospace,Consolas,monospace;background:#ffe066;border:2px solid var(--accent);border-radius:8px;padding:2px 10px}
+  .small{font-size:13px;color:var(--muted);margin-top:6px}
+  .cfgname{font:700 14px ui-monospace,Consolas,monospace;background:#e7f5ff;border-radius:6px;padding:1px 6px}
+  .cfgval{font:14px ui-monospace,Consolas,monospace;word-break:break-word}
+  .muted{color:var(--muted);font-size:14px}
+  ul.files{list-style:none;margin:0;padding:0;font:13px ui-monospace,Consolas,monospace}
+  ul.files li{padding:3px 0}
+  ul.files li.new{color:var(--green);font-weight:700}
+  .badge{font:700 10px system-ui,sans-serif;background:var(--green);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .log{background:#14171f;color:#c9d1e6;border-radius:10px;padding:10px 12px;font:12px/1.55 ui-monospace,Consolas,monospace;min-height:110px;max-height:210px;overflow:auto}
+  .log div{white-space:pre-wrap;word-break:break-word}
+  .log .new{color:#69db7c;font-weight:700}
+  .log .lvl{color:#74c0fc}
+
+  table{border-collapse:collapse;width:100%;font:13px ui-monospace,Consolas,monospace}
+  th,td{padding:4px 10px;text-align:right;border-bottom:1px solid #edf0f7;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;background:#f7f8fc}
+  td.chg{background:#fff3bf}
+  tr.newday td{border-top:2px solid #b8c0d2}
+  tr.gone td{text-decoration:line-through;color:#b0b6c6;background:#fff0f0}
+  .tablewrap{overflow:auto}
+
+  .folder{border:2px dashed #b8c0d2;border-radius:10px;padding:8px 10px}
+  .folder.neu{border:2px solid var(--green)}
+  .folder.da{border:2px solid #b8c0d2}
+  .folder .state{font:700 14px ui-monospace,Consolas,monospace}
+  .folder.fehlt .state{color:var(--muted)}
+  .folder.neu .state{color:var(--green)}
+  .err{background:#fff0f0;color:#a61e1e;border-radius:10px;padding:8px 10px;margin-top:8px;font:12px/1.5 ui-monospace,Consolas,monospace;word-break:break-word}
+  .err[hidden]{display:none}
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .code{position:relative;top:0;height:420px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="title">
+      <h1>Eine Daten-Pipeline, Schritt für Schritt</h1>
+      <p class="sub">Alle Namen, Zahlen und Tabellen hier sind erfundene Beispielwerte; nur die Fehlermeldung in den letzten Schritten stammt aus einem echten Lauf. Bedienung: Knöpfe oder Tasten. Pfeil rechts und Leertaste gehen weiter, Pfeil links geht zurück, Pos1 springt an den Anfang.</p>
+    </div>
+    <div class="ctrl">
+      <button id="prev">← Zurück</button>
+      <span id="count"></span>
+      <button id="next" class="primary">Weiter →</button>
+      <button id="restart" class="ghost" title="Zurück zum Anfang (Taste Pos1)" aria-keyshortcuts="Home">Von vorn</button>
+    </div>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+</header>
+
+<main>
+  <section class="card code" aria-label="Programmcode">
+    <div class="tabs" id="tabs"></div>
+    <div class="codewrap" id="codewrap"><div id="codeview"></div></div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h3>Ablaufdiagramm &ndash; der leuchtende Kasten ist gerade dran</h3>
+      <svg viewBox="0 0 540 300" role="img" aria-label="Ablaufdiagramm der Pipeline">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8c0d2"/></marker>
+          <marker id="ahOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f08c00"/></marker>
+        </defs>
+        <path class="edge" id="e-ingest" d="M225 66 L90 117"/>
+        <path class="edge" id="e-clean"  d="M270 66 L270 117"/>
+        <path class="edge" id="e-store"  d="M315 66 L450 117"/>
+        <path class="edge dash" id="e-cfg" d="M355 38 L388 38"/>
+        <path class="edge" id="e-f1" d="M160 152 L193 152"/>
+        <path class="edge" id="e-f2" d="M345 152 L378 152"/>
+        <path class="edge" id="e-log" d="M85 184 L85 232"/>
+        <path class="edge" id="e-out" d="M455 184 L455 232"/>
+
+        <g class="node" id="n-run"><rect x="165" y="10" width="190" height="56" rx="12"/><text class="t1" x="260" y="34">run_pipeline.py</text><text class="t2" x="260" y="53">Chef: ruft alles der Reihe nach auf</text></g>
+        <g class="node" id="n-config"><rect x="390" y="10" width="140" height="56" rx="12"/><text class="t1" x="460" y="34">config.py</text><text class="t2" x="460" y="53">Einstellungs-Zettel</text></g>
+        <g class="node" id="n-ingest"><rect x="10" y="120" width="150" height="64" rx="12"/><text class="t1" x="85" y="147">ingest.py</text><text class="t2" x="85" y="167">1 · Abholen</text></g>
+        <g class="node" id="n-clean"><rect x="195" y="120" width="150" height="64" rx="12"/><text class="t1" x="270" y="147">clean.py</text><text class="t2" x="270" y="167">2 · Putzen &amp; Rechnen</text></g>
+        <g class="node" id="n-store"><rect x="380" y="120" width="150" height="64" rx="12"/><text class="t1" x="455" y="147">store.py</text><text class="t2" x="455" y="167">3 · Speichern</text></g>
+        <g class="node" id="n-log"><rect x="10" y="235" width="250" height="52" rx="12"/><text class="t1" x="135" y="258">Protokoll (Log)</text><text class="t2" x="135" y="276">das Tagebuch des Programms</text></g>
+        <g class="node" id="n-out"><rect x="290" y="235" width="240" height="52" rx="12"/><text class="t1" x="410" y="258">Ordner ausgabe/</text><text class="t2" x="410" y="276">hier landen die fertigen Dateien</text></g>
+      </svg>
+    </div>
+
+    <div class="bubble" id="bubble">
+      <div class="where" id="where"></div>
+      <p id="text"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Diese Datei läuft gerade</h3>
+        <div id="running"></div>
+      </div>
+      <div class="card">
+        <h3>Einstellung aus config.py</h3>
+        <div id="cfg"></div>
+      </div>
+      <div class="card">
+        <h3>Ordner ausgabe/</h3>
+        <div id="files"></div>
+      </div>
+      <div class="card">
+        <h3>Ins Protokoll geschrieben</h3>
+        <div class="log" id="log"></div>
+        <div class="small">Uhrzeiten sind erfunden.</div>
+        <div class="err" id="err" hidden></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Die Daten (erfundene Beispielwerte)</h3>
+      <div id="datacap" class="small" style="margin:0 0 8px"></div>
+      <div class="tablewrap"><table id="tbl"></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Daten und Ablauf (ohne Bildschirm-Zugriff) ============ -->
+<script>
+const CODE_TEXT = {
+"run_pipeline.py": `"""Einstiegspunkt der Pipeline. Start: python run_pipeline.py"""
+import logging
+
+import clean
+import config
+import ingest
+import store
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("pipeline")
+
+
+def main():
+    """Ein Lauf: abholen, bereinigen, speichern, Prüfsumme melden."""
+    roh = ingest.lade_tagesexporte(config.EINGANGS_DATEIEN)
+    df = clean.bereinige(roh)
+    je_land = clean.umsatz_je_land(df)
+    log.info("Alle drei Tage: %d Zeilen", len(df))
+    log.info("Umsatz brutto gesamt: %.2f", df["umsatz_brutto"].sum())
+    log.info("Umsatz netto gesamt: %.2f", df["umsatz_netto"].sum())
+    summe = store.speichere(df, je_land)
+    log.info("Prüfsumme bestellungen_clean.csv: %s", summe)
+
+
+if __name__ == "__main__":
+    main()`,
+
+"config.py": `"""Alle Pfade und Parameter der Pipeline an einem Ort."""
+import os
+from pathlib import Path
+
+DATEN_ORDNER = Path("daten")
+EINGANGS_DATEIEN = [
+    DATEN_ORDNER / "bestellungen_2026-03-16.csv",
+    DATEN_ORDNER / "bestellungen_2026-03-17.csv",
+    DATEN_ORDNER / "bestellungen_2026-03-18.csv",
+]
+
+AUSGABE_ORDNER = Path("ausgabe")
+CLEAN_CSV = AUSGABE_ORDNER / "bestellungen_clean.csv"
+CLEAN_PARQUET = AUSGABE_ORDNER / "bestellungen_clean.parquet"
+REPORT_JE_LAND = AUSGABE_ORDNER / "umsatz_je_land.csv"
+
+MWST_SATZ = 0.19
+
+API_KEY = os.environ.get("SHOP_API_KEY", "")`,
+
+"ingest.py": `"""Station 1: die Tagesexporte abholen."""
+import logging
+
+import pandas as pd
+
+log = logging.getLogger("pipeline")
+
+
+def lade_tagesexporte(pfade):
+    """Liest alle Tagesexport-CSVs und hängt sie aneinander."""
+    tabellen = []
+    for nr, pfad in enumerate(pfade, start=1):
+        df = pd.read_csv(pfad)
+        log.info("Tag %d gelesen: %d Zeilen", nr, len(df))
+        tabellen.append(df)
+    return pd.concat(tabellen, ignore_index=True)`,
+
+"clean.py": `"""Station 2: die Bestellungen bereinigen und den Umsatz rechnen."""
+from config import MWST_SATZ
+
+
+def repariere_preis(df):
+    """Macht aus dem Preis mit Dezimalkomma eine Zahl."""
+    df["preis_eur"] = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    return df
+
+
+def vereinheitliche_land(df):
+    """Entfernt Leerzeichen und schreibt das Land groß."""
+    df["land"] = df["land"].str.strip().str.upper()
+    return df
+
+
+def rechne_umsatz(df):
+    """Rechnet brutto und netto je Bestellung, netto auf 2 Stellen gerundet."""
+    df["umsatz_brutto"] = df["menge"] * df["preis_eur"]
+    df["umsatz_netto"] = (df["umsatz_brutto"] / (1 + MWST_SATZ)).round(2)
+    return df
+
+
+def bereinige(roh):
+    """Repariert Preise, entfernt Dubletten, vereinheitlicht das Land, rechnet den Umsatz und sortiert nach bestell_id."""
+    df = repariere_preis(roh.copy())
+    df = df.drop_duplicates()
+    df = vereinheitliche_land(df)
+    df = rechne_umsatz(df)
+    return df.sort_values("bestell_id")
+
+
+def umsatz_je_land(df):
+    """Summiert den Nettoumsatz je Land und rechnet die Mehrwertsteuer je Land."""
+    je_land = df.groupby("land")["umsatz_netto"].sum().round(2).reset_index()
+    je_land["mwst_eur"] = (je_land["umsatz_netto"] * MWST_SATZ).round(2)
+    return je_land`,
+
+"store.py": `"""Station 3: die Ergebnisse speichern und belegen."""
+import hashlib
+
+import config
+
+
+def pruefsumme(pfad):
+    """SHA-256 einer Datei: gleiche Prüfsumme heißt gleiche Bytes."""
+    return hashlib.sha256(pfad.read_bytes()).hexdigest()
+
+
+def speichere(df, je_land):
+    """Schreibt Bestellungen (CSV, Parquet) und Report je Land und gibt die Prüfsumme der CSV zurück."""
+    config.AUSGABE_ORDNER.mkdir(exist_ok=True)
+    df.to_csv(config.CLEAN_CSV, index=False)
+    df.to_parquet(config.CLEAN_PARQUET, index=False)
+    je_land.to_csv(config.REPORT_JE_LAND, index=False)
+    return pruefsumme(config.CLEAN_CSV)`
+};
+const FILES = Object.keys(CODE_TEXT);
+const CODE = {};
+FILES.forEach(f => CODE[f] = CODE_TEXT[f].split("\n"));
+
+/* ---------- erfundene Beispieldaten ---------- */
+const MWST = 0.19;
+const SUM = "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b"; // erfunden
+const ROWS = [
+  {id:1001, land:" de ", menge:2, preis:"19,90",  tag:1},
+  {id:1003, land:"de",   menge:3, preis:"5,50",   tag:1},
+  {id:1002, land:"AT",   menge:1, preis:"49,00",  tag:1},
+  {id:1004, land:"CH",   menge:1, preis:"120,00", tag:1},
+  {id:1005, land:"DE",   menge:1, preis:"19,90",  tag:2},
+  {id:1004, land:"CH",   menge:1, preis:"120,00", tag:2, dup:true},
+  {id:1006, land:" at",  menge:2, preis:"12,25",  tag:2},
+  {id:1007, land:"DE",   menge:4, preis:"7,25",   tag:3},
+  {id:1008, land:"CH",   menge:2, preis:"33,40",  tag:3},
+  {id:1009, land:"at",   menge:1, preis:"8,90",   tag:3}
+];
+const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+const f2 = x => x.toFixed(2);
+const fmtF = n => Number.isInteger(n) ? n.toFixed(1) : String(n);
+const ALL = ROWS.map(r => {
+  const o = Object.assign({}, r);
+  o.p = parseFloat(r.preis.replace(",", "."));
+  o.l = r.land.trim().toUpperCase();
+  o.b = o.menge * o.p;
+  o.n = r2(o.b / (1 + MWST));
+  return o;
+});
+const CLEAN = ALL.filter(r => !r.dup);
+const SORTED = CLEAN.slice().sort((a, b) => a.id - b.id);
+const SUM_B = CLEAN.reduce((s, r) => s + r.b, 0);
+const SUM_N = CLEAN.reduce((s, r) => s + r.n, 0);
+const LANDS = Array.from(new Set(CLEAN.map(r => r.l))).sort().map(l => {
+  const n = r2(CLEAN.filter(r => r.l === l).reduce((s, r) => s + r.n, 0));
+  return {l, n, m: r2(n * MWST)};
+});
+
+/* Tabellen für die Daten-Karte */
+function tableAt(d) {
+  const q = s => '"' + s + '"';
+  const H4 = ["bestell_id", "land", "menge", "preis_eur"];
+  const H6 = H4.concat(["umsatz_brutto", "umsatz_netto"]);
+  const withDays = rs => rs.map((r, i) => ({c: null, r, cls: (i > 0 && r.tag !== rs[i-1].tag) ? "newday" : ""}));
+  switch (d.stage) {
+    case "tag": {
+      const rs = ALL.filter(r => r.tag === d.day);
+      return {cap: `Tabelle von Tag ${d.day}: ${rs.length} Zeilen. Die Anführungszeichen zeigen: Der Preis ist noch Text, und im Land stecken manchmal Leerzeichen.`,
+        cols: H4, chg: [], rows: rs.map(r => ({c: [r.id, q(r.land), r.menge, q(r.preis)]}))};
+    }
+    case "raw":
+      return {cap: `Alle drei Tage zusammen: ${ALL.length} Zeilen (die Linien zeigen, wo ein neuer Tag beginnt). Noch ungeputzt.`,
+        cols: H4, chg: [], rows: withDays(ALL).map(x => ({c: [x.r.id, q(x.r.land), x.r.menge, q(x.r.preis)], cls: x.cls}))};
+    case "preis":
+      return {cap: "Die Preise sind jetzt echte Zahlen (keine Anführungszeichen mehr, Punkt statt Komma).",
+        cols: H4, chg: [3], rows: withDays(ALL).map(x => ({c: [x.r.id, q(x.r.land), x.r.menge, fmtF(x.r.p)], cls: x.cls}))};
+    case "dedup":
+      return {cap: `Die durchgestrichene Zeile ist die doppelte Bestellung 1004. Es bleiben ${CLEAN.length} Zeilen.`,
+        cols: H4, chg: [], rows: withDays(ALL).map(x => ({c: [x.r.id, q(x.r.land), x.r.menge, fmtF(x.r.p)], cls: x.cls + (x.r.dup ? " gone" : "")}))};
+    case "land":
+      return {cap: "Das Land ist jetzt einheitlich: keine Leerzeichen mehr, alles in Großbuchstaben.",
+        cols: H4, chg: [1], rows: CLEAN.map(r => ({c: [r.id, r.l, r.menge, fmtF(r.p)]}))};
+    case "umsatz":
+      return {cap: "Zwei neue Spalten: Brutto (Menge mal Preis) und Netto (ohne Mehrwertsteuer, auf 2 Stellen gerundet).",
+        cols: H6, chg: [4, 5], rows: CLEAN.map(r => ({c: [r.id, r.l, r.menge, fmtF(r.p), f2(r.b), f2(r.n)]}))};
+    case "sorted":
+      return {cap: "Jetzt nach Bestellnummer sortiert. Das ist die fertige, saubere Tabelle.",
+        cols: H6, chg: [0], rows: SORTED.map(r => ({c: [r.id, r.l, r.menge, fmtF(r.p), f2(r.b), f2(r.n)]}))};
+    case "jeNetto":
+      return {cap: "Zweite Tabelle: der Nettoumsatz je Land.",
+        cols: ["land", "umsatz_netto"], chg: [], rows: LANDS.map(x => ({c: [x.l, f2(x.n)]}))};
+    case "jeMwst":
+      return {cap: "Dazu die Mehrwertsteuer je Land (Netto mal 0.19).",
+        cols: ["land", "umsatz_netto", "mwst_eur"], chg: [2], rows: LANDS.map(x => ({c: [x.l, f2(x.n), f2(x.m)]}))};
+  }
+}
+
+/* ---------- die Schritte ---------- */
+const RUN = "run_pipeline.py", CFG = "config.py", ING = "ingest.py", CLN = "clean.py", STO = "store.py";
+const WHO = {
+  "run_pipeline.py": "Der Chef: steuert den ganzen Ablauf",
+  "config.py": "Der Einstellungs-Zettel",
+  "ingest.py": "Station 1: Abholen",
+  "clean.py": "Station 2: Putzen und Rechnen",
+  "store.py": "Station 3: Speichern"
+};
+const steps = [];
+function S(file, match, node, text, o) { steps.push(Object.assign({file, match, node, text}, o || {})); }
+const nDay = d => ALL.filter(r => r.tag === d).length;
+
+S(RUN, '"""Einstiegspunkt', "run", `Du startest das Programm mit dem Befehl „python run_pipeline.py“. Python liest die Datei jetzt von oben nach unten, Zeile für Zeile, wie ein Rezept.`);
+S(RUN, "import logging", "run", `„import“ holt ein fertiges Werkzeug dazu. „logging“ ist das Werkzeug, mit dem das Programm ein Protokoll führt, also eine Art Tagebuch (auf Englisch „Log“).`);
+S(RUN, "import clean", "run", `Jetzt holt das Programm eine eigene Datei dazu: clean.py, die Putz-Station. Python springt kurz dorthin und liest sie einmal durch.`);
+S(CLN, "from config import", "clean", `clean.py braucht den Mehrwertsteuer-Satz. Der steht im Einstellungs-Zettel config.py, also wird zuerst dieser gelesen.`);
+S(CFG, "EINGANGS_DATEIEN = [", "config", `Hier steht, welche drei Dateien mit Tagesbestellungen gelesen werden sollen. „CSV“ heißt: eine einfache Textdatei, in der eine Tabelle steckt.`,
+  {cfg: {name: "EINGANGS_DATEIEN", value: "daten/bestellungen_2026-03-16.csv, …-17.csv, …-18.csv", note: "wird hier festgelegt"}});
+S(CFG, "AUSGABE_ORDNER = Path", "config", `Hier steht, wohin die Ergebnisse sollen: in den Ordner „ausgabe“. Darunter folgen die Namen der drei Ergebnisdateien.`,
+  {cfg: {name: "AUSGABE_ORDNER", value: "ausgabe/", note: "wird hier festgelegt"}});
+S(CFG, "MWST_SATZ = 0.19", "config", `Die Mehrwertsteuer beträgt 19 Prozent, geschrieben als 0.19 (Python nutzt einen Punkt statt eines Kommas). Weil der Wert nur hier steht, muss man ihn später nur an einer Stelle ändern.`,
+  {cfg: {name: "MWST_SATZ", value: "0.19", note: "wird hier festgelegt"}});
+S(CFG, "API_KEY =", "config", `Hier wird der geheime Zugangsschlüssel (API_KEY) festgelegt. Er steht nicht im Code, sondern wird aus der Umgebung des Rechners geholt (die Umgebungsvariable heißt „SHOP_API_KEY“). Ist sie nicht gesetzt, ist der Schlüssel leer. In diesem Lauf braucht ihn niemand.`,
+  {cfg: {name: "API_KEY", value: "(leer, solange SHOP_API_KEY in der Umgebung nicht gesetzt ist)", note: "wird hier festgelegt"}});
+S(CLN, "from config import", "clean", `config.py ist jetzt fertig gelesen. clean.py nimmt sich den Wert 0.19 und merkt ihn sich unter dem Namen MWST_SATZ.`,
+  {cfg: {name: "MWST_SATZ", value: "0.19", note: "wird von clean.py übernommen"}});
+S(RUN, "import config", "run", `Auch run_pipeline.py möchte auf die Einstellungen zugreifen. config.py wurde schon gelesen, deshalb passiert hier nichts Neues.`);
+S(RUN, "import ingest", "run", `Als Nächstes kommt die Abhol-Station ingest.py dazu. Python springt wieder kurz dorthin.`);
+S(ING, "import pandas as pd", "ingest", `ingest.py holt „pandas“, ein bekanntes Werkzeug für Tabellen (ähnlich wie Excel, nur per Programm). „pd“ ist dafür nur ein Kurzname.`);
+S(RUN, "import store", "run", `Zuletzt kommt die Speicher-Station store.py dazu.`);
+S(STO, "import hashlib", "store", `store.py holt „hashlib“, ein Werkzeug, das aus einer Datei einen kurzen Fingerabdruck (eine „Prüfsumme“) berechnet. Auch config.py wird hier eingebunden, aber nicht nochmal gelesen.`);
+S(RUN, "logging.basicConfig", "run", `Das Protokoll wird eingerichtet: Normale Hinweise („INFO“) werden mit Uhrzeit und Stufe aufgeschrieben. So sieht später jede Zeile im Protokoll aus.`);
+S(RUN, "log = logging.getLogger", "run", `Das Programm holt sich einen „Stift“ namens log, mit dem es später ins Protokoll schreibt. Er trägt den Namen „pipeline“. In diesem Projekt schreiben run_pipeline.py und ingest.py mit diesem Stift ins Protokoll, deshalb landet beides im selben Protokoll; clean.py und store.py melden nichts.`);
+S(RUN, "def main", "run", `„def“ beschreibt nur, was die Funktion main tut (eine Funktion ist ein Rezept mit eigenem Namen). Ausgeführt wird sie erst, wenn sie aufgerufen wird.`);
+S(RUN, "if __name__", "run", `Diese Zeile fragt: Wurde diese Datei direkt gestartet? Ja, also geht es weiter. Würde eine andere Datei sie nur einbinden, bliebe der Lauf aus.`);
+S(RUN, "    main()", "run", `Jetzt wird das Rezept „main“ aufgerufen. Der eigentliche Lauf beginnt, und Python springt hoch in die Funktion.`);
+S(RUN, "roh = ingest.lade_tagesexporte", "run", `Station 1 beginnt: Der Chef gibt der Abhol-Station die Liste der drei Dateinamen aus config.py mit. Was zurückkommt, heißt „roh“, also noch ungeputzt.`,
+  {cfg: {name: "EINGANGS_DATEIEN", value: "die Liste mit den 3 Dateien", note: "wird an ingest.py weitergegeben"}});
+
+for (let d = 1; d <= 3; d++) {
+  const cfgd = {name: "EINGANGS_DATEIEN", value: `daten/bestellungen_2026-03-${15 + d}.csv`, note: `Datei ${d} von 3, von run_pipeline.py weitergegeben`};
+  if (d === 1) {
+    S(ING, "tabellen = []", "ingest", `Eine leere Liste, wie ein leerer Korb. Gleich kommen die drei Tagestabellen hinein.`);
+    S(ING, "for nr, pfad in enumerate", "ingest", `Jetzt wird jede Datei der Reihe nach bearbeitet. „nr“ zählt dabei mit: 1, 2, 3.`, {cfg: cfgd});
+  }
+  S(ING, "df = pd.read_csv(pfad)", "ingest",
+    d === 1 ? `Die erste Tagesdatei wird als Tabelle eingelesen. Sie hat ${nDay(1)} Zeilen (erfundenes Beispiel).`
+            : `Dasselbe noch einmal mit der nächsten Datei: Tag ${d} hat ${nDay(d)} Zeilen.`,
+    {cfg: cfgd, data: {stage: "tag", day: d}});
+  S(ING, 'log.info("Tag %d', "ingest",
+    d === 1 ? `Das Programm schreibt ins Protokoll, wie viele Zeilen es gelesen hat. Das „%d“ im Text ist ein Platzhalter und wird durch die Zahl ersetzt.`
+            : `Wieder eine Protokollzeile, damit man später sieht, ob an einem Tag etwas gefehlt hat.`,
+    {logs: [`Tag ${d} gelesen: ${nDay(d)} Zeilen`]});
+  S(ING, "tabellen.append(df)", "ingest", d === 1 ? `Die Tabelle von Tag 1 wird in den Korb gelegt.` : `Die Tabelle von Tag ${d} kommt ebenfalls in den Korb.`);
+}
+S(ING, "return pd.concat", "ingest", `Die drei Tabellen werden untereinander zu einer großen zusammengeklebt (${ALL.length} Zeilen). Sie geht zurück an den Chef und heißt dort „roh“.`, {data: {stage: "raw"}});
+S(RUN, "df = clean.bereinige", "run", `Station 2: Die Rohdaten gehen zum Putzen an clean.py. Was zurückkommt, wird hier in der Variablen „df“ gespeichert, einer üblichen Abkürzung für DataFrame.`);
+S(CLN, "df = repariere_preis(roh.copy())", "clean", `Erst wird eine Kopie gemacht, damit die Rohdaten unverändert bleiben. Dann wird die kleine Hilfsfunktion für die Preise aufgerufen.`);
+S(CLN, 'df["preis_eur"] = df["preis_eur"].str.replace', "clean", `In den Dateien steht der Preis mit Komma (19,90), und für Python ist das nur Text. Das Komma wird zum Punkt, und der Text wird zu einer echten Zahl, mit der man rechnen kann.`, {data: {stage: "preis"}});
+S(CLN, "df = df.drop_duplicates()", "clean", `Zeilen, die ganz genau doppelt vorkommen, werden bis auf eine gelöscht. Hier fliegt die zweite Bestellung 1004 raus.`, {data: {stage: "dedup"}});
+S(CLN, 'df["land"] = df["land"].str.strip()', "clean", `Aus „ de “, „at“ und „DE“ wird einheitlich „DE“ und „AT“: Leerzeichen am Rand weg, alles groß. Sonst würden „de“ und „DE“ als zwei verschiedene Länder gezählt.`, {data: {stage: "land"}});
+S(CLN, 'df["umsatz_brutto"] = df["menge"]', "clean", `Der Bruttoumsatz je Bestellung ist Menge mal Preis. „Brutto“ heißt: inklusive Mehrwertsteuer.`);
+S(CLN, 'df["umsatz_netto"] = (df', "clean", `„Netto“ ist der Betrag ohne Mehrwertsteuer: Brutto geteilt durch 1,19, gerundet auf 2 Stellen nach dem Komma. Die 0.19 kommt aus config.py.`,
+  {cfg: {name: "MWST_SATZ", value: "0.19", note: "in clean.py gemerkt"}, data: {stage: "umsatz"}});
+S(CLN, 'return df.sort_values', "clean", `Zum Schluss wird nach Bestellnummer sortiert, die kleinste zuerst. Die saubere Tabelle geht an den Chef zurück.`, {data: {stage: "sorted"}});
+S(RUN, "je_land = clean.umsatz_je_land", "run", `Noch eine Auswertung: der Umsatz je Land. Dafür geht die saubere Tabelle gleich noch einmal an clean.py.`);
+S(CLN, 'je_land = df.groupby', "clean", `Alle Bestellungen eines Landes werden zu einer Gruppe zusammengefasst, und die Nettobeträge jeder Gruppe werden addiert (auf Cent gerundet).`, {data: {stage: "jeNetto"}});
+S(CLN, 'je_land["mwst_eur"]', "clean", `Für jedes Land wird die Mehrwertsteuer ausgerechnet: Netto mal 0.19. Der Satz kommt wieder aus config.py.`,
+  {cfg: {name: "MWST_SATZ", value: "0.19", note: "in clean.py gemerkt"}, data: {stage: "jeMwst"}});
+S(RUN, 'log.info("Alle drei Tage', "run", `Der Chef schreibt ins Protokoll, wie viele Zeilen nach dem Putzen übrig sind. Es sind weniger als vorher, weil die doppelte Bestellung weg ist.`,
+  {logs: [`Alle drei Tage: ${CLEAN.length} Zeilen`]});
+S(RUN, 'log.info("Umsatz brutto', "run", `Die Bruttobeträge aller Bestellungen werden addiert und ins Protokoll geschrieben. „%.2f“ heißt: mit genau 2 Stellen nach dem Punkt.`,
+  {logs: [`Umsatz brutto gesamt: ${f2(SUM_B)}`]});
+S(RUN, 'log.info("Umsatz netto', "run", `Dasselbe mit den Nettobeträgen. Damit steht die Gesamtsumme schwarz auf weiß im Protokoll.`,
+  {logs: [`Umsatz netto gesamt: ${f2(SUM_N)}`]});
+S(RUN, "summe = store.speichere", "run", `Station 3: Die fertigen Tabellen gehen zum Speichern an store.py. Was zurückkommt, heißt „summe“, der Fingerabdruck der Datei.`);
+S(STO, "config.AUSGABE_ORDNER.mkdir", "store", `Der Ordner „ausgabe“ wird angelegt. Gibt es ihn schon, ist das kein Fehler. Der Name stammt aus config.py.`,
+  {cfg: {name: "AUSGABE_ORDNER", value: "ausgabe/", note: "wird hier gelesen"}, files: ["ausgabe/  (Ordner)"]});
+S(STO, "df.to_csv(config.CLEAN_CSV", "store", `Die saubere Tabelle wird als CSV-Datei gespeichert, die man auch in Excel öffnen kann. „index=False“ lässt die laufende Zeilennummer weg.`,
+  {cfg: {name: "CLEAN_CSV", value: "ausgabe/bestellungen_clean.csv", note: "wird hier gelesen"}, files: ["ausgabe/bestellungen_clean.csv"]});
+S(STO, "df.to_parquet(", "store", `Dieselbe Tabelle wird noch einmal in einem anderen Format gespeichert. „Parquet“ braucht wenig Platz und lässt sich bei großen Datenmengen schnell lesen.`,
+  {cfg: {name: "CLEAN_PARQUET", value: "ausgabe/bestellungen_clean.parquet", note: "wird hier gelesen"}, files: ["ausgabe/bestellungen_clean.parquet"]});
+S(STO, "je_land.to_csv(config.REPORT", "store", `Die kleine Auswertung je Land wird als dritte Datei gespeichert.`,
+  {cfg: {name: "REPORT_JE_LAND", value: "ausgabe/umsatz_je_land.csv", note: "wird hier gelesen"}, files: ["ausgabe/umsatz_je_land.csv"]});
+S(STO, "return pruefsumme(config.CLEAN_CSV)", "store", `Jetzt soll ein Fingerabdruck der gerade gespeicherten CSV-Datei berechnet werden. Dafür wird die Hilfsfunktion „pruefsumme“ mit dem Dateinamen aus config.py aufgerufen.`,
+  {cfg: {name: "CLEAN_CSV", value: "ausgabe/bestellungen_clean.csv", note: "wird hier gelesen"}});
+S(STO, "return hashlib.sha256", "store", `Die Datei wird ganz gelesen, und daraus entsteht ein 64 Zeichen langer Fingerabdruck. Ändert sich in der Datei auch nur ein Zeichen, sieht der Fingerabdruck völlig anders aus. (Der Wert hier ist erfunden.)`);
+S(RUN, 'log.info("Prüfsumme', "run", `Der Fingerabdruck kommt beim Chef an und wird ins Protokoll geschrieben. Wer die Datei später prüft, sieht: gleicher Fingerabdruck heißt gleiche Datei.`,
+  {logs: [`Prüfsumme bestellungen_clean.csv: ${SUM}`]});
+{
+  const nl = steps.reduce((s, x) => s + (x.logs ? x.logs.length : 0), 0);
+  const nf = steps.reduce((s, x) => s + (x.files ? x.files.length : 0), 0) - 1;
+  S(RUN, "    main()", "run", `Geschafft: „main“ ist durchgelaufen, und das Programm endet, weil nichts mehr zu tun ist. Entstanden sind ${nf} Dateien im Ordner „ausgabe“ und ${nl} Zeilen im Protokoll. Zum Schluss kommt ein zweiter Lauf, bei dem eine Datei fehlt.`);
+}
+
+/* Zweiter Lauf: die Datei für Tag 2 fehlt. Die Meldung steht so in der Ausgabe eines echten Laufs mit gelöschter Datei (Windows). */
+const FEHLERTEXT = String.raw`FileNotFoundError: [Errno 2] No such file or directory: 'daten\\bestellungen_2026-03-17.csv'`;
+const cfgf = (d, note) => ({name: "EINGANGS_DATEIEN", value: `daten/bestellungen_2026-03-${15 + d}.csv`, note});
+S(RUN, "    main()", "run", `Zweiter Lauf, diesmal mit einem Fehler: Die Datei für Tag 2 liegt nicht im Ordner „daten“. Für diese Seite ist das nachgestellt, die Datei wurde in einer Kopie des Projekts gelöscht. Der Lauf beginnt wie vorher, Python springt in die Funktion main.`, {reset: true});
+S(RUN, "roh = ingest.lade_tagesexporte", "run", `Station 1 beginnt wie vorher: Der Chef gibt der Abhol-Station die Liste der drei Dateinamen aus config.py mit.`,
+  {cfg: {name: "EINGANGS_DATEIEN", value: "die Liste mit den 3 Dateien", note: "wird an ingest.py weitergegeben"}});
+S(ING, "df = pd.read_csv(pfad)", "ingest", `Die Datei für Tag 1 liegt da und wird eingelesen: ${nDay(1)} Zeilen (erfundenes Beispiel).`,
+  {cfg: cfgf(1, "Datei 1 von 3, gefunden"), data: {stage: "tag", day: 1}});
+S(ING, 'log.info("Tag %d', "ingest", `Die Protokollzeile zu Tag 1 wird geschrieben. Es bleibt die einzige Zeile dieses Laufs.`,
+  {logs: [`Tag 1 gelesen: ${nDay(1)} Zeilen`]});
+S(ING, "df = pd.read_csv(pfad)", "ingest", `Jetzt kommt die Datei für Tag 2, und sie liegt nicht im Ordner. pandas findet sie nicht, und der Lauf bricht hier ab. Python schreibt die Meldung ins Terminal, ihre letzte Zeile steht in rot unter dem Protokoll. Sie stammt aus einem echten Lauf mit gelöschter Datei; auf macOS und Linux steht in ihr ein Schrägstrich statt des Rückwärtsschrägstrichs. Es gibt keine Protokollzeile zu Tag 2, keine saubere Tabelle und keinen Ordner „ausgabe“.`,
+  {cfg: cfgf(2, "Datei 2 von 3, nicht gefunden"), err: FEHLERTEXT});
+S(CFG, "EINGANGS_DATEIEN = [", "config", `Der Dateiname in der Meldung ist der Name aus dieser Liste in config.py. Abhilfe, so steht es im Runbook: die fehlende Datei beim Shop anfordern, in den Ordner „daten“ legen und das Programm neu starten.`,
+  {cfg: cfgf(2, "diese Datei fehlt")});
+
+/* Zeilennummern suchen, damit nichts verrutscht */
+steps.forEach((s, i) => {
+  s.line = CODE[s.file].findIndex(t => t.includes(s.match));
+  if (s.line < 0) throw new Error("Schritt " + (i + 1) + ": Zeile nicht gefunden: " + s.match);
+});
+
+function startAt(i) {
+  for (let k = i; k >= 0; k--) if (steps[k].reset) return k;
+  return 0;
+}
+function errAt(i) {
+  for (let k = i; k >= startAt(i); k--) if (steps[k].err) return steps[k].err;
+  return null;
+}
+function stateAt(i) {
+  const logs = [], files = [];
+  for (let k = startAt(i); k <= i; k++) {
+    (steps[k].logs || []).forEach(m => logs.push({m, isNew: k === i}));
+    (steps[k].files || []).forEach(f => files.push({f, isNew: k === i}));
+  }
+  return {logs, files};
+}
+function dataAt(i) {
+  for (let k = i; k >= startAt(i); k--) if (steps[k].data) return steps[k].data;
+  return null;
+}
+</script>
+
+<!-- ============ Anzeige ============ -->
+<script>
+const $ = id => document.getElementById(id);
+const NODES = ["run", "config", "ingest", "clean", "store", "log", "out"];
+const N = steps.length;
+let cur = 0, prevHl = null;
+
+const views = {}, lineEls = {}, tabs = {};
+FILES.forEach(f => {
+  const t = document.createElement("div");
+  t.className = "tab"; t.textContent = f; $("tabs").append(t); tabs[f] = t;
+  const v = document.createElement("div");
+  v.hidden = true;
+  lineEls[f] = CODE[f].map((txt, i) => {
+    const d = document.createElement("div");
+    d.className = "ln" + (/^\s*(#|""")/.test(txt) ? " doc" : "");
+    const no = document.createElement("span"); no.className = "no"; no.textContent = i + 1;
+    const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = txt || " ";
+    d.append(no, tx); v.append(d);
+    return d;
+  });
+  $("codeview").append(v); views[f] = v;
+});
+
+function pad(n, w) { return String(n).padStart(w, "0"); }
+function stamp(k) {
+  const t = 2214 + k * 317;
+  return `2026-03-19 06:00:${pad(Math.floor(t / 1000), 2)},${pad(t % 1000, 3)}`;
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render(i) {
+  cur = i;
+  const s = steps[i], st = stateAt(i);
+
+  /* Code */
+  FILES.forEach(f => { views[f].hidden = (f !== s.file); tabs[f].classList.toggle("on", f === s.file); });
+  if (prevHl) prevHl.classList.remove("hl");
+  const line = lineEls[s.file][s.line];
+  line.classList.add("hl"); prevHl = line;
+  const wrap = $("codewrap");
+  wrap.scrollTo({top: line.offsetTop - wrap.clientHeight / 2 + line.offsetHeight / 2, left: 0, behavior: "smooth"});
+
+  /* Diagramm */
+  const also = new Set();
+  if (s.cfg && s.node !== "config") also.add("config");
+  if (s.logs) also.add("log");
+  if (s.files) also.add("out");
+  const lit = new Set([s.node]); also.forEach(x => lit.add(x));
+  NODES.forEach(n => {
+    const g = $("n-" + n);
+    g.classList.toggle("active", n === s.node);
+    g.classList.toggle("also", also.has(n));
+  });
+  const edge = (id, on) => $(id).classList.toggle("on", on);
+  edge("e-ingest", lit.has("ingest")); edge("e-clean", lit.has("clean")); edge("e-store", lit.has("store"));
+  edge("e-cfg", lit.has("config"));
+  edge("e-f1", s.node === "clean"); edge("e-f2", s.node === "store");
+  edge("e-log", lit.has("log")); edge("e-out", lit.has("out"));
+
+  /* Sprechblase */
+  $("where").textContent = `${s.file} · Zeile ${s.line + 1}`;
+  $("text").textContent = s.text;
+  const b = $("bubble"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+
+  /* Status-Karten */
+  const run = $("running"); run.replaceChildren(el("span", "chip", s.file), el("div", "small", WHO[s.file]));
+
+  const cfg = $("cfg"); cfg.replaceChildren();
+  if (s.cfg) {
+    cfg.append(el("span", "cfgname", s.cfg.name), el("div", "cfgval", s.cfg.value), el("div", "small", s.cfg.note));
+  } else {
+    cfg.append(el("div", "muted", "In diesem Schritt wird nichts aus config.py gebraucht."));
+  }
+
+  const files = $("files"); files.replaceChildren();
+  const istOrdner = x => x.f.startsWith("ausgabe/  (");
+  const inhalt = st.files.filter(x => !istOrdner(x));
+  const zustand = !st.files.some(istOrdner) ? "fehlt" : (st.files.some(x => istOrdner(x) && x.isNew) ? "neu" : "da");
+  const box = el("div", "folder " + zustand);
+  box.append(el("div", "state", zustand === "fehlt" ? "ausgabe/ fehlt noch" : (zustand === "neu" ? "ausgabe/ neu angelegt" : "ausgabe/ liegt da")));
+  if (zustand === "fehlt") box.append(el("div", "small", "store.py legt den Ordner erst an, wenn die Daten bereinigt sind."));
+  else if (!inhalt.length) box.append(el("div", "small", "Noch keine Datei darin."));
+  else {
+    const ul = el("ul", "files");
+    inhalt.forEach(x => {
+      const li = el("li", x.isNew ? "new" : "", x.f);
+      if (x.isNew) li.append(el("span", "badge", "neu"));
+      ul.append(li);
+    });
+    box.append(ul);
+  }
+  files.append(box);
+
+  const fehler = errAt(i), errEl = $("err");
+  errEl.hidden = !fehler;
+  errEl.textContent = fehler ? "Meldung im Terminal (kein Protokolleintrag): " + fehler : "";
+
+  const log = $("log"); log.replaceChildren();
+  if (!st.logs.length) log.append(el("div", "", "(noch leer)"));
+  st.logs.forEach((l, k) => {
+    const d = el("div", l.isNew ? "new" : "");
+    d.append(document.createTextNode(stamp(k) + " "), el("span", "lvl", "INFO"), document.createTextNode(" " + l.m));
+    log.append(d);
+  });
+  log.scrollTop = log.scrollHeight;
+
+  /* Daten */
+  const d = dataAt(i), tbl = $("tbl"); tbl.replaceChildren();
+  if (!d) { $("datacap").textContent = "Noch keine Daten geladen."; }
+  else {
+    const t = tableAt(d);
+    $("datacap").textContent = t.cap;
+    const thead = el("thead"), hr = el("tr");
+    t.cols.forEach(c => hr.append(el("th", "", c))); thead.append(hr); tbl.append(thead);
+    const tb = el("tbody");
+    t.rows.forEach(r => {
+      const tr = el("tr", (r.cls || "").trim());
+      r.c.forEach((v, ci) => tr.append(el("td", t.chg.includes(ci) ? "chg" : "", String(v))));
+      tb.append(tr);
+    });
+    tbl.append(tb);
+  }
+
+  /* Knöpfe */
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === N - 1;
+  $("count").textContent = `Schritt ${i + 1} von ${N}`;
+  $("barfill").style.width = ((i + 1) / N * 100) + "%";
+}
+
+const go = k => { if (k >= 0 && k < N) render(k); };
+$("prev").addEventListener("click", () => go(cur - 1));
+$("next").addEventListener("click", () => go(cur + 1));
+$("restart").addEventListener("click", () => go(0));
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+  else if (e.key === "Home") { e.preventDefault(); go(0); }
+  else if (e.key === "End") { e.preventDefault(); go(N - 1); }
+});
+document.addEventListener("keyup", e => { if (e.key === " ") e.preventDefault(); });
+render(0);
+</script>
+</body>
+</html>
