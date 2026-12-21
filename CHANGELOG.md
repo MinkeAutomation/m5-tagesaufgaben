@@ -28,6 +28,37 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Die Einträge vor W03T01 führen nur Live-Stände.
 
+## w04t01 (2026-12-21)
+
+Repo-Status: abgegeben. Dateifassung: v03, Test wie in VERSIONEN.md. Alle Stände v01 bis v03 sind unten aufgeführt. Zellnummern in den Einträgen gelten für die Fassung v03.
+
+### Neu
+
+- Die Störungsinventur: Referenzlauf mit 48 gelesenen, 45 bereinigten und 45 gespeicherten Zeilen und 8.411,75 Euro Umsatz; 4 Störungen mit je 1 Abbruch (FileNotFoundError, EmptyDataError, KeyError, ValueError) bei unveränderter Ergebnisdatei; 1 stille Störung (Bestellung 4033 mit Menge -3 statt 4, Umsatz 7.508,75 Euro statt 8.411,75 Euro, 903,00 Euro weniger); Prüfrezept in 2 Fassungen.
+- Copilot-Aussagen: 98 aufgezählt: 81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen. Keine als vollständig behauptete Aufzählung, eine unabhängige Gegenzählung hat nicht stattgefunden. Die gespeicherte Ausgabe der Zelle 51 zählt noch den früheren Stand (96, 80, 5 und 11) und ist im Notebook so offengelegt.
+- Tagesseite, Wochenseite Woche 4 (neu), Kachel der Modulseite, Plan, 5 Abbildungen der gespeicherten Ausgaben, Durchklick-Kopie, README-Zeile und Versionsmatrix ergänzt. 3 der 4 Dateien enthalten erfundene E-Mail-Adressen und liegen nicht im Repository.
+
+### Geändert
+
+- 21.12.2026, Nachbesserung v03 nach der 2. Prüfung und der Freigabe: Die Reflexion ist eingesetzt (mit Hilfe der KI entworfen, vom Verfasser freigegeben). Die Einordnung der leeren Datei (S2) steht als „Daten, Grenzfall“ ohne Entwurfsvermerk, die Begründung ist unverändert. Die README nennt die Aufstellung als Tabelle vor Zelle 51; die Geldbeträge der eigenen Texte tragen Euro und den Tausenderpunkt; 2 Sätze sagen nur noch, was belegt ist (keine Rückfrage vor der Lieferung der Zelle; Dateiname und Rechnung standen in früheren Prompts). In Zelle 10 und im Gesprächsdokument steht „Ordner“ statt eines internen Begriffs; 2 Sätze in den Zellen 51 und 93 und 1 Satz der Tages-README sind anders formuliert. Nach der 3. Prüfung: die letzten Geldbeträge der eigenen Texte tragen Euro und Tausenderpunkt, Zelle 113 nennt den Inhalt der Prompts statt einer Wissenszuschreibung, Zelle 131 gibt die Kursregel zu den vorbereiteten Fassungen genau wieder, die Tagesseite nennt die Aussagen des Copilot aufgezählt, aber nicht alle gemessen, und Notebook, Plan und PDF nennen bei den Zeilenzahlen und Rezeptzahlen die Bedeutung (Zeilen, Prüfungen in Ordnung, April-Export und Arbeitskopie). Die Antworten des Selbsttests sind schriftlich gegeben. Nur Markdown-Zellen, README und Gesprächsdokument; Codezellen, Ausgaben und Ausführungszähler gleich v02 (54 von 54 Zellen, gemessen).
+- 21.12.2026, Nachbesserung v02 nach der 1. Prüfung: Aufstellung der Aussagen des Copilot neu gezählt (98 aufgezählt: 81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen), 1 Bewertung von richtig auf falsch, 1 auf nicht gemessen, 1 Zeile in 3 geteilt, Verweise und Kurzfassungen berichtigt, Dezimalkomma im Fließtext. Nur Markdown-Zellen.
+
+### Behoben
+
+- Die 3 Dateien mit E-Mail-Adressen liegen nicht im Repository; die Ausgaben im Notebook enthalten keine Adresse (Suche mit Positivprobe, 0 Treffer für das Adressmuster).
+
+### Bricht Bisheriges
+
+- Nichts. Das Notebook nutzt dieselben Ordner und Dateien wie die Tage davor; die Prüfsummen der Datendateien stehen in `PRUEFSUMMEN.sha256`.
+
+### Dateifassungen
+
+| Fassung | Datum | Status | Änderung und Grund | Notebook |
+|---|---|---|---|---|
+| v03 | 2026-12-21 | 🧪 Test | Freigegebene Reflexion eingesetzt, Einordnung der leeren Datei (S2) als Daten, Grenzfall ohne Entwurfsvermerk, 5 niedrige Funde der 2. Prüfung behoben (Verweis auf die Tabelle vor Zelle 51, Tausenderpunkt und Euro an den Geldbeträgen, Rückfrage vor Lieferung der Zelle, Inhalt früherer Prompts); nur Markdown-Zellen, Codezellen und Ausgaben gleich v02. | [v03](Aufgaben/Woche_4/Tag_01/versionen/v03_2026-12-21_test_Woche4_Tag1.ipynb) |
+| v02 | 2026-12-21 | 🗄️ Archiviert | Nachbesserung nach der 1. Prüfung: Aufstellung der Aussagen neu gezählt (98 aufgezählt), 1 Bewertung berichtigt, Verweise und Kurzfassungen berichtigt, Dezimalkomma im Fließtext; nur Markdown-Zellen. Durch v03 abgelöst. | [v02](Aufgaben/Woche_4/Tag_01/versionen/v02_2026-12-21_test_Woche4_Tag1.ipynb) |
+| v01 | 2026-12-21 | 🗄️ Archiviert | Erste vollständige Fassung: 74 Zellen des Kursmaterials, 17 Zellen des Copilot, Ergänzungen, Reflexion als Platzhalter; 2 Läufe mit neuem Kernel, Exitcode 0. Durch v02 abgelöst. | [v01](Aufgaben/Woche_4/Tag_01/versionen/v01_2026-12-21_test_Woche4_Tag1.ipynb) |
+
 ## w03t05 (2026-12-18)
 
 Repo-Status: abgegeben. Dateifassung: v10, Entwurf wie in VERSIONEN.md. Alle Stände v01 bis v10 sind unten aufgeführt. Zellnummern in den Einträgen unten gelten für die Fassung, die der jeweilige Eintrag beschreibt, nicht für die aktuelle Fassung v10 (wie in versionen/VERSIONEN.md); die Nummern von v10 stehen im Notebook und in der Tages-README.

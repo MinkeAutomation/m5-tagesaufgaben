@@ -46,3 +46,13 @@ Aufgaben/Woche_3/Tag_05/pipeline_verwachsen.py
 Aufgaben/Woche_3/Tag_05/tag-15.zip
 Aufgaben/Woche_3/Tag_05/ausgabe/
 Aufgaben/Woche_3/Tag_05/pipeline-projekt/ausgabe/
+# Woche 4 Tag 1: bestellungen_eingang.csv, stoerung_spalte_umbenannt.csv und stoerung_kaputte_zeile.csv enthalten je 48 Adresswerte (Spalte kunde_email) und liegen nur in der Moodle-Abgabe, nie im oeffentlichen Repo; stoerung_leere_datei.csv hat 0 Byte und gehoert ins Repository. Die davon abgeleiteten Dateien (Parquet, Arbeitskopie und Gegenprobe von Schritt 4) enthalten dieselben Adressen und bleiben lokal; pipeline.py und pruefrezept.py entstehen bei jedem Lauf des Notebooks neu
+Aufgaben/Woche_4/Tag_01/bestellungen_eingang.csv
+Aufgaben/Woche_4/Tag_01/stoerung_spalte_umbenannt.csv
+Aufgaben/Woche_4/Tag_01/stoerung_kaputte_zeile.csv
+Aufgaben/Woche_4/Tag_01/bestellungen_clean.parquet
+Aufgaben/Woche_4/Tag_01/s4_arbeitskopie.csv
+Aufgaben/Woche_4/Tag_01/s4_gegenprobe.csv
+Aufgaben/Woche_4/Tag_01/pipeline.py
+Aufgaben/Woche_4/Tag_01/pruefrezept.py
+Aufgaben/Woche_4/Tag_01/__pycache__/

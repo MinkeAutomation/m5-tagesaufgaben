@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>W04T01 Die Störungsinventur</title><link href="../assets/fonts.css" rel="stylesheet"/><link href="../assets/doku.css" rel="stylesheet"/></head><body class="zeichengenau"><a class="sprung" href="#inhalt">Zum Inhalt springen</a><div class="huelle"><header class="leiste"><span>Modul 5 Tagesaufgaben, Woche 4</span><nav aria-label="Seiten der Woche 4"><a href="index.html">Woche 4</a><a aria-current="page" href="w04t01.html">Tag 1</a><span class="aus">Tag 2</span><span class="aus">Tag 3</span><span class="aus">Tag 4</span><span class="aus">Tag 5</span><a href="../index.html">Modulübersicht</a></nav></header><div class="titelkopf"><div><p class="oberzeile">Tagesseite W04T01, Mo 21.12.2026, abgegeben</p><h1>Die Störungsinventur</h1><p class="untertitel">Vier Störungen und eine stille Störung werden gegen eine kleine Bestell-Pipeline durchgespielt: beobachten, einordnen, beziffern. Der Referenzlauf liefert die Vergleichszahlen, das Prüfrezept hält sie fest. Der Copilot half dabei; seine Aussagen sind einzeln aufgezählt und, soweit messbar, an den Ausgaben geprüft.</p></div></div><dl aria-label="Kennzahlen" class="messleiste"><div><dt>Referenzlauf</dt><dd>48, 45, 45 Zeilen<small>gelesen, bereinigt, gespeichert; Umsatz 8.411,75 Euro</small></dd></div><div><dt>Stille Störung</dt><dd>903,00 Euro weniger<small>7.508,75 statt 8.411,75 Euro, ohne Fehlermeldung</small></dd></div><div><dt>Prüfrezept</dt><dd>6 von 6 und 5 von 6<small>Prüfungen in Ordnung, vorbereitete Fassung: April-Export und Arbeitskopie</small></dd></div><div><dt>Copilot</dt><dd>98 Aussagen aufgezählt<small>81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen</small></dd></div></dl><main class="inhalt" id="inhalt"><div class="abgabelinks"><h2>Links zur Abgabe</h2><p><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/Woche4_Tag1.ipynb">Notebook, Stand w04t01</a> · <a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t01.html">Tagesseite</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/copilot-gespraech.md">Gespräche mit dem Copilot</a></p></div><p>Zellnummern: „Notebook Zelle N“ zählt die Zellen des Notebooks ab 1. Zahlen in eckigen Klammern wie [11] sind die Ausführungsnummern der Codezellen; so nennt sie auch der Text im Notebook.</p><h2>Inhalt</h2><ol><li><a href="#k1">Aufgabe und Referenzlauf</a></li><li><a href="#k2">Die 4 Störungen und die Ergebnisdatei</a></li><li><a href="#k3">Prompt-Werkstatt und Blick in die Ergebnisdatei</a></li><li><a href="#k4">Die stille Störung in S4</a></li><li><a href="#k5">Störungsprotokoll und Prüfrezept</a></li><li><a href="#k6">Copilot: Aussagen, Messungen und Zusätze</a></li><li><a href="#k7">Durchklick-Seite (freiwilliger Teil)</a></li><li><a href="#k8">Daten, Prüfsummen, Selbsttest und Reflexion</a></li><li><a href="#gespeicherte-bilder">Gespeicherte Ausgaben als Bild</a></li><li><a href="#plan">Datenfluss-Plan</a></li><li><a href="#abweichungen">Abweichungen und Grenzen</a></li></ol></main><section class="kapitel" id="k1"><div class="kkopf"><div class="knum">01</div><div><h2>Aufgabe und Referenzlauf</h2><p class="klede">Eine kleine Pipeline mit 3 Stationen (ingest, clean, store) wird gegen 4 vorbereitete Störungen gespielt. Beobachtet und eingeordnet wird, repariert wird nichts. Der Referenzlauf mit dem April-Export liefert die Vergleichszahlen: 48 gelesene, 45 bereinigte und 45 gespeicherte Zeilen, Umsatz 8.411,75 Euro, Länder DE 31 und AT 14.</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · Der Copilot dieser Abgabe, neutral beschrieben (Messung des Kontexts: nur, was im Prompt stand).</p>
+<ul>
+<li>Der Copilot war Claude (Modell <code>claude-sonnet-5-5</code>), aufgerufen als frischer Lauf ohne Werkzeuge und ohne Dateizugriff, jeweils aus einem leeren Ordner. Es gab 5 getrennte Gespräche: Gespräch 1 für die Schritte 1 bis 5 (26 Runden), Gespräch 2 nur für die Probe von Fassung 3, Gespräch 3 für Zusatz (a), die Gespräche 4 und 5 für die Durchklick-Seite.</li>
+<li>Die erste Nachricht der Gespräche 1 und 2 war der Wortlaut von <code>diagnose-skill.md</code> (SHA256 <code>6b92606787a93482e6caf9d32be22cc912668f36a22fcb189046416c70e2db12</code>); der Text im grauen Kasten oben ist zeichengleich mit dieser Datei (verglichen). Die Gespräche 3 bis 5 liefen ohne Skill.</li>
+<li>In den Prompts standen der Code der Pipeline, Spaltennamen, die Ausgabezeilen der Pipeline, Fehlermeldungen, Zählungen und die Bestellnummer 4033 mit Menge, Preis und Produkt. Keine Datenzeile mit E-Mail-Adresse, keine Datei.</li>
+<li>Die Gespräche 1 bis 3 (Prompts und Antworten) stehen wörtlich in <code>copilot-gespraech.md</code>; die Gespräche 4 und 5 stehen dort zusammengefasst (die Antworten sind durch eine Beschreibung ersetzt, die Kennzeichnung steht im Kopf der Datei). Die Zellen des Copilot stehen unverändert in den Zellen mit dem Schild <code>eigener-versuch</code>.</li>
+<li>Die vorbereiteten Fassungen des Kursmaterials sind in dieser Abgabe zum Vergleich mit ausgeführt. Sie ersetzen keine Zelle des Copilot: Fälle, in denen eine vorbereitete Fassung anstelle der Copilot-Zelle benutzt wurde: 0 von 17 Copilot-Zellen. Fälle, in denen eine Copilot-Zelle etwas anderes tat als gewollt: 1 (die 1. Fassung des Rezepts, siehe unten).</li>
+</ul>
+<div class="notebook-zelle" id="zelle-7"><p class="kklein">Notebook Zelle 7, Ausführung 2</p><pre><code>import os
+import platform
+import sys
+
+import pandas as pd
+import pyarrow
+
+os.environ["PYTHON_COLORS"] = "0"  # keine Farbcodes in den Fehlermeldungen von Läufen, die diese Zellen als eigenes Programm starten
+print("Python", sys.version.split()[0], "| pandas", pd.__version__, "| pyarrow", pyarrow.__version__, "|", platform.system())</code></pre><pre aria-label="Ausgabe Zelle 7" class="ausgabe" tabindex="0">Python 3.13.12 | pandas 3.1.1 | pyarrow 26.0.1 | Windows
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Erwartung vor dem Lauf (Entwurf, vor dem ersten Aufruf der Pipeline notiert):</strong> INGEST 48 Zeilen, CLEAN 45 Zeilen (3 exakte Kopien weniger), STORE 45 Zeilen, Umsatz 8.411,75 Euro, Länder 31 + 14 = 45.</p>
+<div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 6</p><pre><code>%run pipeline.py bestellungen_eingang.csv</code></pre><pre aria-label="Ausgabe Zelle 19" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus bestellungen_eingang.csv
+CLEAN   45 Zeilen nach Bereinigung
+STORE   45 Zeilen → bestellungen_clean.parquet
+REPORT  Umsatz 8411.75 € · Zeitraum 01.04.2026&#8211;30.04.2026 · Länder {'DE': 31, 'AT': 14}
+</pre></div><div class="notebook-zelle" id="zelle-27"><p class="kklein">Notebook Zelle 27, Ausführung 10</p><pre><code>import hashlib
+import os
+
+
+def stand(datei="bestellungen_clean.parquet"):
+    """Größe, SHA256 und Änderungszeit der Datei: damit lässt sich zeigen, ob ein Lauf sie neu geschrieben hat."""
+    roh = open(datei, "rb").read()
+    return {"byte": len(roh), "sha": hashlib.sha256(roh).hexdigest(), "mtime_ns": os.stat(datei).st_mtime_ns}
+
+
+stand_referenz = stand()
+sha_pipeline = hashlib.sha256(open("pipeline.py", "rb").read()).hexdigest()
+print("Ergebnisdatei vor den Störungen:", stand_referenz["byte"], "Byte, SHA256 beginnt mit", stand_referenz["sha"][:12])
+print("pipeline.py:", os.path.getsize("pipeline.py"), "Byte, SHA256 beginnt mit", sha_pipeline[:12])</code></pre><pre aria-label="Ausgabe Zelle 27" class="ausgabe" tabindex="0">Ergebnisdatei vor den Störungen: 6784 Byte, SHA256 beginnt mit e08f381a8ff6
+pipeline.py: 2034 Byte, SHA256 beginnt mit d0fdc71406a1
+</pre></div><p><strong>Notiz:</strong> Der Referenzlauf gab 48 gelesene, 45 bereinigte und 45 gespeicherte Zeilen (INGEST 48, CLEAN 45, STORE 45) und einen Umsatz von 8.411,75 Euro aus, die Länder DE 31 und AT 14 (Zeilen). Die Ausgabe stimmt mit den Zahlen unter „geprüft an“ überein. Der Copilot hat die Länder nachgerechnet (31 + 14 = 45, gleich den 45 gespeicherten Zeilen) und aus 48 gelesenen und 45 gespeicherten Zeilen auf 3 weggefallene Zeilen geschlossen. Die Zählung der exakten Kopien in Zelle [49] ergibt ebenfalls 3 (48 gelesen, 45 ohne Kopien).</p>
+</section><section class="kapitel" id="k2"><div class="kkopf"><div class="knum">02</div><div><h2>Die 4 Störungen und die Ergebnisdatei</h2><p class="klede">Je Störung ein Lauf: S1 fehlende Datei, S2 leere Datei mit 0 Byte, S3 umbenannte Spalte, S4 Preis mit angehängtem Text. Bei S1 und S2 steht keine Zeile INGEST vor dem Abbruch, bei S3 und S4 steht INGEST 48 Zeilen davor. Die Ergebnisdatei bleibt bei allen 4 Läufen unverändert (Zelle [19]).</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Erwartung vor den 4 Läufen (Entwurf, vor dem ersten Aufruf notiert):</strong> S1 bricht in <code>ingest</code> ab (<code>FileNotFoundError</code>), keine Zeile INGEST davor. S2 bricht in <code>ingest</code> ab (<code>EmptyDataError</code>), keine Zeile INGEST davor. S3 zeigt <code>INGEST  48 Zeilen</code>, danach Abbruch in <code>clean</code> (<code>KeyError</code>). S4 zeigt <code>INGEST  48 Zeilen</code>, danach Abbruch in <code>clean</code> (<code>ValueError</code> beim Preis). Die Ergebnisdatei bleibt bei allen 4 Läufen unverändert.</p>
+<div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 11</p><pre><code>%run pipeline.py daten_gibt_es_nicht.csv</code></pre><pre aria-label="Ausgabe Zelle 31" class="ausgabe" tabindex="0">FileNotFoundError: [Errno 2] No such file or directory: 'daten_gibt_es_nicht.csv'
+</pre></div><div class="notebook-zelle" id="zelle-33"><p class="kklein">Notebook Zelle 33, Ausführung 12</p><pre><code>%run pipeline.py stoerung_leere_datei.csv</code></pre><pre aria-label="Ausgabe Zelle 33" class="ausgabe" tabindex="0">EmptyDataError: No columns to parse from file
+</pre></div><div class="notebook-zelle" id="zelle-35"><p class="kklein">Notebook Zelle 35, Ausführung 13</p><pre><code>%run pipeline.py stoerung_spalte_umbenannt.csv</code></pre><pre aria-label="Ausgabe Zelle 35" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus stoerung_spalte_umbenannt.csv
+KeyError: 'preis_eur'
+</pre></div><div class="notebook-zelle" id="zelle-37"><p class="kklein">Notebook Zelle 37, Ausführung 14</p><pre><code>%run pipeline.py stoerung_kaputte_zeile.csv</code></pre><pre aria-label="Ausgabe Zelle 37" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus stoerung_kaputte_zeile.csv
+ValueError: could not convert string to float: '39.90 EUR'
+</pre></div><div class="notebook-zelle" id="zelle-47"><p class="kklein">Notebook Zelle 47, Ausführung 19</p><pre><code>nachher = stand()
+print("Ergebnisdatei nach S1 bis S4 unverändert (Größe, SHA256, Änderungszeit gleich):", nachher == stand_referenz)
+print("pipeline.py unverändert:", hashlib.sha256(open("pipeline.py", "rb").read()).hexdigest() == sha_pipeline)</code></pre><pre aria-label="Ausgabe Zelle 47" class="ausgabe" tabindex="0">Ergebnisdatei nach S1 bis S4 unverändert (Größe, SHA256, Änderungszeit gleich): True
+pipeline.py unverändert: True
+</pre></div><div class="notebook-zelle" id="zelle-48"><p class="kklein">Notebook Zelle 48, Ausführung 20</p><pre><code>import pandas as pd
+
+erwartet = ["bestell_id", "datum", "kunde_email", "land", "produkt", "menge", "preis_eur"]
+for d in DATEIEN:
+    try:
+        spalten = list(pd.read_csv(d, nrows=0).columns)
+    except pd.errors.EmptyDataError:
+        print(d, "| Byte:", os.path.getsize(d), "| keine Spalten lesbar")
+        continue
+    print(d, "| fehlende Spalten:", [s for s in erwartet if s not in spalten], "| zusätzliche Spalten:", [s for s in spalten if s not in erwartet])</code></pre><pre aria-label="Ausgabe Zelle 48" class="ausgabe" tabindex="0">bestellungen_eingang.csv | fehlende Spalten: [] | zusätzliche Spalten: []
+stoerung_leere_datei.csv | Byte: 0 | keine Spalten lesbar
+stoerung_spalte_umbenannt.csv | fehlende Spalten: ['preis_eur'] | zusätzliche Spalten: ['preis']
+stoerung_kaputte_zeile.csv | fehlende Spalten: [] | zusätzliche Spalten: []
+</pre></div><div class="notebook-zelle" id="zelle-49"><p class="kklein">Notebook Zelle 49, Ausführung 21</p><pre><code>o = pd.read_csv("bestellungen_eingang.csv", dtype=str)
+s = pd.read_csv("stoerung_kaputte_zeile.csv", dtype=str)
+print("Zeilen April-Export und S4:", len(o), len(s), "| gleiche Reihenfolge der Bestellnummern:", list(o["bestell_id"]) == list(s["bestell_id"]))
+unterschied = {}
+for spalte in o.columns:
+    a, b = o[spalte].fillna(""), s[spalte].fillna("")
+    if spalte == "preis_eur":
+        a = a.str.replace(" EUR", "", regex=False).str.replace(",", ".", regex=False)
+        b = b.str.replace(" EUR", "", regex=False).str.replace(",", ".", regex=False)
+    unterschied[spalte] = int((a != b).sum())
+print("Zellen mit Unterschied je Spalte (Preis ohne Zusatz EUR und mit Punkt verglichen):", unterschied)
+print("Preise mit dem Zusatz EUR in S4:", int(s["preis_eur"].str.contains("EUR").sum()), "| im April-Export:", int(o["preis_eur"].str.contains("EUR").sum()))
+print("Preise mit Dezimalpunkt statt Komma in S4:", int(s["preis_eur"].str.contains(r"\.").sum()), "| im April-Export:", int(o["preis_eur"].str.contains(r"\.").sum()))</code></pre><pre aria-label="Ausgabe Zelle 49" class="ausgabe" tabindex="0">Zeilen April-Export und S4: 48 48 | gleiche Reihenfolge der Bestellnummern: True
+Zellen mit Unterschied je Spalte (Preis ohne Zusatz EUR und mit Punkt verglichen): {'bestell_id': 0, 'datum': 0, 'kunde_email': 0, 'land': 0, 'produkt': 0, 'menge': 1, 'preis_eur': 0}
+Preise mit dem Zusatz EUR in S4: 1 | im April-Export: 0
+Preise mit Dezimalpunkt statt Komma in S4: 0 | im April-Export: 0
+</pre></div><p><strong>Notiz (geprüft an der Kontrollzahl 48):</strong> Bei S3 und S4 erscheint <code>INGEST  48 Zeilen</code> vor dem Abbruch, bei S1 und S2 erscheint vorher keine Zeile. Der Copilot nannte als Abbruchstation für S1 und S2 <code>ingest</code>, für S3 und S4 <code>clean</code>. Das passt in allen 4 Fällen zur Regel der Aufgabe (ohne Zeile INGEST: Abbruch in <code>ingest</code>, mit Zeile: danach). Die vorbereiteten Fassungen der 4 Läufe ergeben dieselben roten Zeilen wie die Zellen des Copilot (Zellen [11] bis [18]).</p>
+</section><section class="kapitel" id="k3"><div class="kkopf"><div class="knum">03</div><div><h2>Prompt-Werkstatt und Blick in die Ergebnisdatei</h2><p class="klede">Der Prompt für die Zelle „Ergebnisdatei ansehen“ entsteht in 3 Fassungen. Die Probe im frischen Gespräch liefert gleich beim ersten Mal die gewollte Zelle, deshalb ist Fassung 3 gleich Fassung 2. Danach wird die erste Diagnose-Frage am Rechner geprüft: 1 Minute warten, dann dieselbe Störung noch einmal.</p></div></div><p><strong>Fassung 1 (Entwurf, vor dem ersten Lauf notiert):</strong></p>
+<blockquote>
+<p>Gib mir eine Zelle für die Ergebnisdatei. Sie soll zeigen, wie viele Zeilen darin stehen, wie hoch der Umsatz ist und wann die Datei zuletzt geschrieben wurde.</p>
+</blockquote>
+<p><strong>Was zurückkam:</strong> eine Zelle (Zelle [22]), die lief und alle 3 verlangten Dinge ausgab: 45 Zeilen, Umsatz 8.411,75 Euro und die Schreibzeit. Sie gab außerdem eine 4. Zeile mit der aktuellen Uhrzeit aus, die nicht verlangt war. Im Prompt standen weder der Dateiname noch die Rechnung für den Umsatz; beides stand in früheren Prompts des bisherigen Gesprächs.</p>
+<div class="notebook-zelle" id="zelle-54"><p class="kklein">Notebook Zelle 54, Ausführung 22</p><pre><code>import os, datetime
+import pandas as pd
+d = pd.read_parquet("bestellungen_clean.parquet")
+print("ZEILEN ", len(d))
+print("UMSATZ ", round((d["menge"] * d["preis_eur"]).sum(), 2))
+print("GESCHRIEBEN", datetime.datetime.fromtimestamp(os.path.getmtime("bestellungen_clean.parquet")).strftime("%d.%m.%Y %H:%M:%S"))
+print("JETZT      ", datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S"))</code></pre><pre aria-label="Ausgabe Zelle 54" class="ausgabe" tabindex="0">ZEILEN  45
+UMSATZ  8411.75
+GESCHRIEBEN 21.12.2026 15:03:27
+JETZT       21.12.2026 15:03:27
+</pre></div><p><strong>Rückfragen des Copilot zu Fassung 1</strong> (wörtlich, 3 Stück): 1. „Umsatz: Ich habe ihn wie die Pipeline gerechnet (Menge mal Preis, summiert). Ist das gemeint, oder soll es eine andere Rechnung sein?“ 2. „Zeitpunkt: Ich habe die Schreibzeit der Datei genommen und von mir aus die aktuelle Uhrzeit zum Vergleich dazugestellt. Willst du das so, oder genügt dir nur die Schreibzeit?“ 3. „Zweck: Soll die Zelle nur anzeigen, oder soll sie auch gleich sagen, ob der Stand zum Referenzlauf (45 Zeilen, 8411.75 €) passt?“</p>
+<p><strong>Antworten (Entwurf):</strong> 1. Ja, Menge mal Preis in Euro, aufsummiert, wie in der Pipeline. 2. Nur die Schreibzeit der Datei. 3. Nur anzeigen, nicht bewerten.</p>
+<p><strong>Fassung 2 (Entwurf, nach dem ersten Lauf notiert, nämlich nach der Antwort des Copilot auf Fassung 1 und seinen Rückfragen):</strong></p>
+<blockquote>
+<p>Ich brauche eine Zelle für die Datei bestellungen_clean.parquet. Sie zeigt die Zahl der Zeilen, den Umsatz (menge mal preis_eur, aufsummiert) und die Uhrzeit des letzten Schreibens, sonst nichts: keine aktuelle Uhrzeit, keine Bewertung, keine einzelnen Bestellungen. Die Datei bleibt unverändert. Erkläre in einem Satz, was die Zelle tut.</p>
+</blockquote>
+<p><strong>Probe im 2. Gespräch (nur Skill, danach Fassung 2):</strong> Der Copilot lieferte auf Anhieb eine Zelle, die alle 3 Dinge ausgibt (Zelle [24]: 45 Zeilen, Umsatz 8.411,75 Euro, Schreibzeit) und die Datei nur liest (Zelle [25]: Stand vor und nach der Zelle gleich). Damit ist <strong>Fassung 3 gleich Fassung 2</strong>; eine Nachbesserung war nicht nötig. Die Antwort wiederholte keine unverlangte 4. Zeile. Der Vergleich mit der vorbereiteten Fassung fand dieselben Bestandteile (Dateiname, 3 Angaben, keine einzelnen Bestellungen, nichts verändern, 1 Satz zur Erklärung). Fassung 2 sagt zusätzlich „keine aktuelle Uhrzeit, keine Bewertung“ und nennt die Rechnung für den Umsatz.</p>
+<p><strong>Was zwischen Fassung 1 und Fassung 3 den Unterschied machte:</strong> Fassung 2 nennt die Datei und die Rechnung für den Umsatz selbst und schließt die aktuelle Uhrzeit und eine Bewertung aus; dadurch stellt der Copilot im neuen Gespräch vor der Lieferung der Zelle keine Rückfrage und ergänzt nichts.</p>
+<div class="notebook-zelle" id="zelle-60"><p class="kklein">Notebook Zelle 60, Ausführung 24</p><pre><code>import pandas as pd
+from pathlib import Path
+from datetime import datetime
+
+pfad = Path("bestellungen_clean.parquet")
+df = pd.read_parquet(pfad)
+print("Zeilen:", len(df))
+print("Umsatz:", round((df["menge"] * df["preis_eur"]).sum(), 2))
+print("Zuletzt geschrieben:", datetime.fromtimestamp(pfad.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S"))</code></pre><pre aria-label="Ausgabe Zelle 60" class="ausgabe" tabindex="0">Zeilen: 45
+Umsatz: 8411.75
+Zuletzt geschrieben: 2026-12-21 15:03:27
+</pre></div><div class="notebook-zelle" id="zelle-61"><p class="kklein">Notebook Zelle 61, Ausführung 25</p><pre><code>print("Ergebnisdatei nach der Zelle des 2. Gesprächs unverändert (Größe, SHA256, Änderungszeit):", stand() == vor_probe)</code></pre><pre aria-label="Ausgabe Zelle 61" class="ausgabe" tabindex="0">Ergebnisdatei nach der Zelle des 2. Gesprächs unverändert (Größe, SHA256, Änderungszeit): True
+</pre></div><div class="notebook-zelle" id="zelle-65"><p class="kklein">Notebook Zelle 65, Ausführung 27</p><pre><code>import os
+import time
+
+import pandas as pd
+
+ergebnis = pd.read_parquet("bestellungen_clean.parquet")
+print("Zeilen in der Ergebnisdatei:", len(ergebnis),
+      "· Umsatz:", round((ergebnis["menge"] * ergebnis["preis_eur"]).sum(), 2))
+print("zuletzt geschrieben um", time.strftime("%H:%M:%S", time.localtime(os.path.getmtime("bestellungen_clean.parquet"))))</code></pre><pre aria-label="Ausgabe Zelle 65" class="ausgabe" tabindex="0">Zeilen in der Ergebnisdatei: 45 · Umsatz: 8411.75
+zuletzt geschrieben um 15:03:27
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Erwartung vor dem Blick in die Ergebnisdatei (Entwurf, vor dem Lauf notiert):</strong> Die Ergebnisdatei zeigt 45 Zeilen und 8.411,75 Euro, den Stand des Referenzlaufs. Die erste Diagnose-Frage (warten und neu starten) ändert bei S1 und S2 nichts: dieselbe rote Zeile wie vorher.</p>
+<div class="notebook-zelle" id="zelle-70"><p class="kklein">Notebook Zelle 70, Ausführung 29</p><pre><code>%run pipeline.py daten_gibt_es_nicht.csv</code></pre><pre aria-label="Ausgabe Zelle 70" class="ausgabe" tabindex="0">FileNotFoundError: [Errno 2] No such file or directory: 'daten_gibt_es_nicht.csv'
+</pre></div><div class="notebook-zelle" id="zelle-73"><p class="kklein">Notebook Zelle 73, Ausführung 31</p><pre><code>%run pipeline.py stoerung_leere_datei.csv</code></pre><pre aria-label="Ausgabe Zelle 73" class="ausgabe" tabindex="0">EmptyDataError: No columns to parse from file
+</pre></div><p><strong>Notiz (geprüft an den Kontrollzahlen 45 und 8.411,75 Euro):</strong> Nach allen 4 Abbrüchen liegen 45 Zeilen und 8.411,75 Euro in der Ergebnisdatei, der Stand des Referenzlaufs (Zelle [19]: Größe, SHA256 und Änderungszeit gleich). Ein Dashboard, das diese Datei liest, zeigt weiter die alten Zahlen und keinen Fehler; gemerkt hätte es nur, wer die Konsole des Laufs ansieht oder das Alter der Datei prüft. Die erste Diagnose-Frage wurde für S1 und S2 am Rechner geprüft: nach 1 Minute dieselbe Meldung (Zellen [29] und [31]). Für S3 und S4 hat der Copilot die Frage nicht gestellt.</p>
+<p><strong>Die strittige Störung</strong> (Antwort des Copilot auf die Nachfrage, Kurzfassung): S2, die leere Datei. Für Technik spricht, dass ein abgebrochener oder unfertiger Export eine leere Datei hinterlässt und Wiederholen helfen würde. Für Daten spricht, dass die Datei angekommen ist, nicht den erwarteten Inhalt hat und nach 1 Minute unverändert war. Entscheiden würde nach seiner Auskunft die Dateigröße, zweimal gemessen, einmal jetzt und einmal nach sicherem Abschluss des Exports; diese Messung wurde nicht gemacht. Entscheidung in dieser Abgabe: Daten, Grenzfall. Gemessen ist nur, dass die Datei 0 Byte hat (Zelle [20]) und dass 1 Minute Warten nichts änderte (Zelle [31]).</p>
+</section><section class="kapitel" id="k4"><div class="kkopf"><div class="knum">04</div><div><h2>Die stille Störung in S4</h2><p class="klede">Die Datei von S4 enthält 2 kaputte Werte. Der erste bricht laut ab (Preis mit Zusatz EUR). Den zweiten bemerkt die Pipeline nicht: Bestellung 4033 hat die Menge -3 statt 4. Mit einer Arbeitskopie ohne den Zusatz läuft die Pipeline durch, Zeilenzahl und Länder bleiben gleich, der Umsatz sinkt von 8.411,75 auf 7.508,75 Euro.</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Erwartung vor dem Lauf mit der Notreparatur (Entwurf, vor dem Lauf notiert):</strong> kein Abbruch, 3 Zeilen INGEST, CLEAN, STORE und ein REPORT; der Umsatz liegt 903,00 Euro unter dem Referenzwert (7.508,75 Euro); in der Datei steht 1 Zeile mit Menge kleiner oder gleich 0. Die Gegenprobe zeigt wieder 8.411,75 Euro.</p>
+<div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 32</p><pre><code>import pandas as pd
+s4 = pd.read_csv("stoerung_kaputte_zeile.csv", dtype=str)
+s4["preis_eur"] = s4["preis_eur"].str.replace(" EUR", "", regex=False)
+s4.to_csv("s4_arbeitskopie.csv", index=False)
+%run pipeline.py s4_arbeitskopie.csv</code></pre><pre aria-label="Ausgabe Zelle 77" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus s4_arbeitskopie.csv
+CLEAN   45 Zeilen nach Bereinigung
+STORE   45 Zeilen → bestellungen_clean.parquet
+REPORT  Umsatz 7508.75 € · Zeitraum 01.04.2026&#8211;30.04.2026 · Länder {'DE': 31, 'AT': 14}
+</pre></div><div class="notebook-zelle" id="zelle-81"><p class="kklein">Notebook Zelle 81, Ausführung 34</p><pre><code>import pandas as pd
+d = s4.copy()
+d["menge"] = pd.to_numeric(d["menge"])
+d["preis_eur"] = pd.to_numeric(d["preis_eur"].str.replace(",", ".", regex=False))
+print("MENGE &lt;= 0:", (d["menge"] &lt;= 0).sum(), "| PREIS &lt;= 0:", (d["preis_eur"] &lt;= 0).sum())
+ids = [d["menge"].idxmin(), d["menge"].idxmax(), d["preis_eur"].idxmin(), d["preis_eur"].idxmax()]
+print(d.loc[ids, ["bestell_id", "produkt", "menge", "preis_eur"]].drop_duplicates().to_string(index=False))</code></pre><pre aria-label="Ausgabe Zelle 81" class="ausgabe" tabindex="0">MENGE &lt;= 0: 1 | PREIS &lt;= 0: 0
+ bestell_id         produkt  menge  preis_eur
+       4033 Monitor 24 Zoll     -3     129.00
+       4016  Dockingstation      4     149.00
+       4037     USB-C-Kabel      2       9.95
+</pre></div><div class="notebook-zelle" id="zelle-85"><p class="kklein">Notebook Zelle 85, Ausführung 36</p><pre><code>import pandas as pd
+a = pd.read_csv("bestellungen_eingang.csv", dtype=str)
+z = a[a["bestell_id"] == "4033"]
+print("TREFFER", len(z))
+print(z[["bestell_id", "produkt", "menge", "preis_eur"]].to_string(index=False))</code></pre><pre aria-label="Ausgabe Zelle 85" class="ausgabe" tabindex="0">TREFFER 1
+bestell_id         produkt menge preis_eur
+      4033 Monitor 24 Zoll     4    129,00
+</pre></div><div class="notebook-zelle" id="zelle-91"><p class="kklein">Notebook Zelle 91, Ausführung 39</p><pre><code>probe = s4.copy()
+probe.loc[probe["bestell_id"] == 4033, "menge"] = 4  # der Wert aus dem April-Export
+probe.to_csv("s4_gegenprobe.csv", index=False)
+%run pipeline.py s4_gegenprobe.csv</code></pre><pre aria-label="Ausgabe Zelle 91" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus s4_gegenprobe.csv
+CLEAN   45 Zeilen nach Bereinigung
+STORE   45 Zeilen → bestellungen_clean.parquet
+REPORT  Umsatz 8411.75 € · Zeitraum 01.04.2026&#8211;30.04.2026 · Länder {'DE': 31, 'AT': 14}
+</pre></div><p><strong>Fund:</strong> Bestellung 4033, Produkt <code>Monitor 24 Zoll</code>. In der Störungsdatei steht die Menge -3, im April-Export die Menge 4, der Preis ist in beiden Dateien 129,00 Euro (Zelle [34] zeigt 129,00 Euro in der Störungsdatei, Zelle [36] 129,00 Euro im April-Export, Zelle [21] zählt im ganzen Bestand keinen Preisunterschied). Rechnung in 1 Zeile: 4 × 129,00 Euro - (-3 × 129,00 Euro) = 516,00 Euro + 387,00 Euro = 903,00 Euro, gleich 8.411,75 Euro - 7.508,75 Euro = 903,00 Euro. Die Rechnung des Copilot kommt auf dieselben 903,00 Euro (Antwort zu Punkt 4). Nach dem Lauf ohne Abbruch liegen in der Ergebnisdatei 45 Zeilen mit dem falschen Umsatz von 7.508,75 Euro; Zeilenzahl (45) und Länder (31 + 14 = 45) bleiben gleich und sehen unauffällig aus; auffällig wird es am Umsatz (Vergleich mit dem Referenzlauf) oder an einer Prüfung auf Menge größer 0 (Zelle [34], Rezept in Zelle [43]). Die Gegenprobe (Menge 4 für Bestellung 4033) zeigt wieder 8.411,75 Euro, 48 gelesene, 45 bereinigte und 45 gespeicherte Zeilen, Länder DE 31 und AT 14 (Zeilen). Der Eintrag „S4 falsche Menge (still)“ steht in der Fehlerbild-Karte aus Schritt 3 jetzt bei Clean unter Daten.</p>
+</section><section class="kapitel" id="k5"><div class="kkopf"><div class="knum">05</div><div><h2>Störungsprotokoll und Prüfrezept</h2><p class="klede">Das Prüfrezept startet die Pipeline und prüft das Ergebnis gegen den Referenzlauf. Die 1. Fassung des Copilot scheitert an der Zeichentabelle von Windows, die 2. Fassung läuft. Die vorbereitete Fassung meldet für den April-Export 6 von 6 und für die Arbeitskopie 5 von 6 Prüfungen in Ordnung, die 2. Fassung des Copilot meldet für die Arbeitskopie 4 von 6.</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Befund zur 1. Fassung:</strong> In beiden Läufen steht <code>Abweichung Lauf durchgelaufen (Rueckgabewert 1)</code>. Das ist ein echter Abbruch, kein falscher Alarm (Rückgabewert 1 in Zelle [41]): Das Rezept fängt die Ausgabe der Pipeline in der Zeichentabelle von Windows auf, und das Pfeilzeichen der STORE-Zeile bricht den Lauf beim Ausgeben mit <code>UnicodeEncodeError</code> ab. Die Ursache liegt in der Zeichentabelle, nicht in den Daten, und die Ergebnisdatei war da schon geschrieben (Prüfzeile „Ergebnisdatei frisch geschrieben“ in Ordnung). Die Zeilen STORE und REPORT fehlen deshalb. Erwartet war beim April-Export „alle fünf“ Prüfzeilen in Ordnung (Antwort des Copilot); die Ausgabe hat 6 Prüfzeilen, davon 1 mit Abweichung. Die Ausgabe wurde dem Copilot zurückgegeben, er lieferte die 2. Fassung (nächste Zelle).</p>
+<div class="notebook-zelle" id="zelle-97"><p class="kklein">Notebook Zelle 97, Ausführung 41</p><pre><code>%run pruefrezept.py bestellungen_eingang.csv
+%run pruefrezept.py s4_arbeitskopie.csv</code></pre><pre aria-label="Ausgabe Zelle 97" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus bestellungen_eingang.csv
+CLEAN   45 Zeilen nach Bereinigung
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 18: character maps to &lt;undefined&gt;
+Abweichung Lauf durchgelaufen (Rueckgabewert 1)
+in Ordnung  Ergebnisdatei frisch geschrieben
+in Ordnung  Zeilenzahl 45 (Referenz 45, erlaubt +/- 20 Prozent)
+in Ordnung  Laender {'DE': 31, 'AT': 14} ergeben 45 von 45 Zeilen
+in Ordnung  Mengen kleiner oder gleich null: 0
+in Ordnung  Umsatz 8411.75 (Referenz 8411.75, Unterschied +0.00)
+INGEST  48 Zeilen aus s4_arbeitskopie.csv
+CLEAN   45 Zeilen nach Bereinigung
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 18: character maps to &lt;undefined&gt;
+Abweichung Lauf durchgelaufen (Rueckgabewert 1)
+in Ordnung  Ergebnisdatei frisch geschrieben
+in Ordnung  Zeilenzahl 45 (Referenz 45, erlaubt +/- 20 Prozent)
+in Ordnung  Laender {'DE': 31, 'AT': 14} ergeben 45 von 45 Zeilen
+Abweichung Mengen kleiner oder gleich null: 1
+Abweichung Umsatz 7508.75 (Referenz 8411.75, Unterschied -903.00)
+</pre></div><div class="notebook-zelle" id="zelle-101"><p class="kklein">Notebook Zelle 101, Ausführung 43</p><pre><code>%run pruefrezept.py bestellungen_eingang.csv
+%run pruefrezept.py s4_arbeitskopie.csv</code></pre><pre aria-label="Ausgabe Zelle 101" class="ausgabe" tabindex="0">INGEST  48 Zeilen aus bestellungen_eingang.csv
+CLEAN   45 Zeilen nach Bereinigung
+STORE   45 Zeilen → bestellungen_clean.parquet
+REPORT  Umsatz 8411.75 € · Zeitraum 01.04.2026&#8211;30.04.2026 · Länder {'DE': 31, 'AT': 14}
+in Ordnung  Lauf durchgelaufen (Rueckgabewert 0)
+in Ordnung  Ergebnisdatei frisch geschrieben
+in Ordnung  Zeilenzahl 45 (Referenz 45, erlaubt +/- 20 Prozent)
+in Ordnung  Laender {'DE': 31, 'AT': 14} ergeben 45 von 45 Zeilen
+in Ordnung  Mengen kleiner oder gleich null: 0
+in Ordnung  Umsatz 8411.75 (Referenz 8411.75, Unterschied +0.00)
+INGEST  48 Zeilen aus s4_arbeitskopie.csv
+CLEAN   45 Zeilen nach Bereinigung
+STORE   45 Zeilen → bestellungen_clean.parquet
+REPORT  Umsatz 7508.75 € · Zeitraum 01.04.2026&#8211;30.04.2026 · Länder {'DE': 31, 'AT': 14}
+in Ordnung  Lauf durchgelaufen (Rueckgabewert 0)
+in Ordnung  Ergebnisdatei frisch geschrieben
+in Ordnung  Zeilenzahl 45 (Referenz 45, erlaubt +/- 20 Prozent)
+in Ordnung  Laender {'DE': 31, 'AT': 14} ergeben 45 von 45 Zeilen
+Abweichung Mengen kleiner oder gleich null: 1
+Abweichung Umsatz 7508.75 (Referenz 8411.75, Unterschied -903.00)
+</pre></div><div class="notebook-zelle" id="zelle-107"><p class="kklein">Notebook Zelle 107, Ausführung 47</p><pre><code>%run pruefrezept.py bestellungen_eingang.csv
+%run pruefrezept.py s4_arbeitskopie.csv</code></pre><pre aria-label="Ausgabe Zelle 107" class="ausgabe" tabindex="0">Prüfrezept für bestellungen_eingang.csv
+in Ordnung · Lauf ohne Abbruch: durchgelaufen
+in Ordnung · Ergebnisdatei frisch geschrieben: ja
+in Ordnung · Zeilen gelesen: 48, im Referenzlauf 48
+in Ordnung · Zeilen gespeichert: 45, im Referenzlauf 45
+in Ordnung · Summe der Länder gleich gespeicherte Zeilen: 31 + 14 = 45, gespeichert 45
+in Ordnung · Keine Menge kleiner oder gleich null: Zeilen mit einer solchen Menge: 0
+Ergebnis: 6 von 6 Prüfungen in Ordnung.
+
+Prüfrezept für s4_arbeitskopie.csv
+in Ordnung · Lauf ohne Abbruch: durchgelaufen
+in Ordnung · Ergebnisdatei frisch geschrieben: ja
+in Ordnung · Zeilen gelesen: 48, im Referenzlauf 48
+in Ordnung · Zeilen gespeichert: 45, im Referenzlauf 45
+in Ordnung · Summe der Länder gleich gespeicherte Zeilen: 31 + 14 = 45, gespeichert 45
+Abweichung · Keine Menge kleiner oder gleich null: Zeilen mit einer solchen Menge: 1
+Ergebnis: 5 von 6 Prüfungen in Ordnung. Dieses Ergebnis nicht weitergeben.
+
+</pre></div><div class="notebook-zelle" id="zelle-109"><p class="kklein">Notebook Zelle 109, Ausführung 48</p><pre><code>%run pruefrezept.py daten_gibt_es_nicht.csv
+%run pruefrezept.py stoerung_leere_datei.csv
+%run pruefrezept.py stoerung_spalte_umbenannt.csv
+%run pruefrezept.py stoerung_kaputte_zeile.csv
+%run pruefrezept.py bestellungen_eingang.csv</code></pre><pre aria-label="Ausgabe Zelle 109" class="ausgabe" tabindex="0">Prüfrezept für daten_gibt_es_nicht.csv
+Abweichung · Lauf ohne Abbruch: FileNotFoundError: [Errno 2] No such file or directory: 'daten_gibt_es_nicht.csv'
+Abweichung · Ergebnisdatei frisch geschrieben: nein, dort liegt noch ein älteres Ergebnis
+Abweichung · Zeilen gelesen: die Pipeline hat diese Zahl nicht ausgegeben
+Abweichung · Zeilen gespeichert: die Pipeline hat diese Zahl nicht ausgegeben
+Abweichung · Summe der Länder gleich gespeicherte Zeilen: nicht prüfbar, es wurde nichts gespeichert
+Abweichung · Keine Menge kleiner oder gleich null: nicht prüfbar, es gibt kein frisches Ergebnis
+Ergebnis: 0 von 6 Prüfungen in Ordnung. Dieses Ergebnis nicht weitergeben.
+
+Prüfrezept für stoerung_leere_datei.csv
+Abweichung · Lauf ohne Abbruch: pandas.errors.EmptyDataError: No columns to parse from file
+Abweichung · Ergebnisdatei frisch geschrieben: nein, dort liegt noch ein älteres Ergebnis
+Abweichung · Zeilen gelesen: die Pipeline hat diese Zahl nicht ausgegeben
+Abweichung · Zeilen gespeichert: die Pipeline hat diese Zahl nicht ausgegeben
+Abweichung · Summe der Länder gleich gespeicherte Zeilen: nicht prüfbar, es wurde nichts gespeichert
+Abweichung · Keine Menge kleiner oder gleich null: nicht prüfbar, es gibt kein frisches Ergebnis
+Ergebnis: 0 von 6 Prüfungen in Ordnung. Dieses Ergebnis nicht weitergeben.
+
+Prüfrezept für stoerung_spalte_umbenannt.csv
+Abweichung · Lauf ohne Abbruch: KeyError: 'preis_eur'
+Abweichung · Ergebnisdatei frisch geschrieben: nein, dort liegt noch ein älteres Ergebnis
+in Ordnung · Zeilen gelesen: 48, im Referenzlauf 48
+Abweichung · Zeilen gespeichert: die Pipeline hat diese Zahl nicht ausgegeben
+Abweichung · Summe der Länder gleich gespeicherte Zeilen: nicht prüfbar, es wurde nichts gespeichert
+Abweichung · Keine Menge kleiner oder gleich null: nicht prüfbar, es gibt kein frisches Ergebnis
+Ergebnis: 1 von 6 Prüfungen in Ordnung. Dieses Ergebnis nicht weitergeben.
+
+Prüfrezept für stoerung_kaputte_zeile.csv
+Abweichung · Lauf ohne Abbruch: ValueError: could not convert string to float: '39.90 EUR'
+Abweichung · Ergebnisdatei frisch geschrieben: nein, dort liegt noch ein älteres Ergebnis
+in Ordnung · Zeilen gelesen: 48, im Referenzlauf 48
+Abweichung · Zeilen gespeichert: die Pipeline hat diese Zahl nicht ausgegeben
+Abweichung · Summe der Länder gleich gespeicherte Zeilen: nicht prüfbar, es wurde nichts gespeichert
+Abweichung · Keine Menge kleiner oder gleich null: nicht prüfbar, es gibt kein frisches Ergebnis
+Ergebnis: 1 von 6 Prüfungen in Ordnung. Dieses Ergebnis nicht weitergeben.
+
+Prüfrezept für bestellungen_eingang.csv
+in Ordnung · Lauf ohne Abbruch: durchgelaufen
+in Ordnung · Ergebnisdatei frisch geschrieben: ja
+in Ordnung · Zeilen gelesen: 48, im Referenzlauf 48
+in Ordnung · Zeilen gespeichert: 45, im Referenzlauf 45
+in Ordnung · Summe der Länder gleich gespeicherte Zeilen: 31 + 14 = 45, gespeichert 45
+in Ordnung · Keine Menge kleiner oder gleich null: Zeilen mit einer solchen Menge: 0
+Ergebnis: 6 von 6 Prüfungen in Ordnung.
+
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Prüfung des Störungsprotokolls Zeile für Zeile</strong> (Tabelle in der Zelle zu Schritt 5, übernommen aus der Antwort des Copilot). Jede Zeile in „geprüft an“ wurde gegen die Ausgabe gelesen:</p>
+<ul>
+<li><strong>S1:</strong> keine Zeile INGEST und dieselbe Meldung nach 1 Minute (Zellen [11] und [29]), Ergebnisdatei 45 Zeilen und 8.411,75 Euro (Zelle [26]): stimmt.</li>
+<li><strong>S2:</strong> keine Zeile INGEST und dieselbe Meldung nach 1 Minute (Zellen [12] und [31]): stimmt. „Dateigröße: nicht geprüft“ trifft zu; die Zelle [20] misst später 0 Byte.</li>
+<li><strong>S3:</strong> <code>INGEST  48 Zeilen</code>, keine Zeile CLEAN (Zelle [13]): stimmt. „Neustart: nicht geprüft“ trifft zu.</li>
+<li><strong>S4 laut:</strong> <code>INGEST  48 Zeilen</code>, keine Zeile CLEAN (Zelle [14]): stimmt. „Neustart: nicht geprüft“ trifft zu.</li>
+<li><strong>S4 still:</strong> INGEST 48 Zeilen, CLEAN 45 Zeilen, STORE 45 Zeilen und Umsatz 7.508,75 Euro (Zelle [32]), <code>MENGE &lt;= 0: 1</code> und Bestellung 4033 mit Menge -3 (Zelle [34]), Menge 4 im April-Export (Zelle [36]), Gegenprobe mit 8.411,75 Euro und 31 + 14 = 45 (Zelle [37]): stimmt. In der Spalte Blast-Radius steht bei dieser Zeile „Ergebnisdatei nach diesem Lauf: nicht geprüft“; später gemessen: Nach dem Rezeptlauf mit der Arbeitskopie liegt der falsche Umsatz in der Datei (Zelle [44]).</li>
+<li><strong>Spalte Klasse:</strong> Die Einordnung ist ein Urteil, keine Messung; geprüft ist nur der Teil der Begründung, der an der Ausgabe liegt (Station, Zeile INGEST, Wartezeit bei S1 und S2).</li>
+</ul>
+</section><section class="kapitel" id="k6"><div class="kkopf"><div class="knum">06</div><div><h2>Copilot: Aussagen, Messungen und Zusätze</h2><p class="klede">Die Aussagen des Copilot sind in einer Tabelle aufgezählt, aber nicht alle gemessen. Bilanz: 98 aufgezählt: 81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen. Eine unabhängige Gegenzählung hat nicht stattgefunden, die Aufzählung gilt deshalb nicht als vollständig. Die gespeicherte Ausgabe der Zelle [51] zählt noch den Stand vor der Nachbesserung (96 aufgezählt: 80 gemessen und richtig, 5 gemessen und falsch, 11 nicht gemessen); sie wurde nicht neu ausgeführt.</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Copilot-Aussagen und ihre Prüfung.</strong></p>
+<p><strong>Zählregel (vor der Zählung festgelegt):</strong> Gezählt wird jede Aussage des Copilot über die Pipeline, einen Lauf, eine Datei oder eine Zahl, die an einer Ausgabe dieses Notebooks geprüft werden kann oder als Urteil ausdrücklich nicht gemessen wird. Zusammengesetzte Aussagen („A und B“) sind geteilt. Nicht gezählt werden Anweisungen und Rückfragen an den Verfasser, Empfehlungen (fail fast, Wiederholen, Prüfen), Angaben des Copilot zu seinem eigenen Vorgehen („Ich habe das Skript nicht ausgeführt“) und Wiederholungen: Eine Aussage zählt 1 Mal, in der Antwort, in der sie zuerst vorkommt. Zähleinheit ist die einzelne Aussage, nicht die Antwort.</p>
+<p><strong>Bilanz: 98 aufgezählt: 81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen.</strong> Eine unabhängige Gegenzählung hat nicht stattgefunden; die Aufzählung gilt deshalb nicht als vollständig. Die gespeicherte Ausgabe der Zelle [51] unter der Tabelle zählt noch den Stand vor der Nachbesserung (96 aufgezählt: 80 gemessen und richtig, 5 gemessen und falsch, 11 nicht gemessen); die Zelle wurde nicht neu ausgeführt, die Zahlen in diesem Absatz sind aus der Tabelle gezählt. Ausgewertet sind die Antworten der Gespräche 1 und 2 (Zahlen der Spalte „Antwort“: R heißt Runde). Die Antwort des Gesprächs ohne Skill (Zusatz a) und die Antworten zur Durchklick-Seite sind nicht mitgezählt.</p>
+<div class="tabelle"><table>
+<thead>
+<tr>
+<th scope="col">Nr</th>
+<th scope="col">Antwort</th>
+<th scope="col">Aussage des Copilot (gekürzt)</th>
+<th scope="col">Messung</th>
+<th scope="col">Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Nr">1</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Pipeline liest eine Bestelldatei ein.</td>
+<td data-label="Messung">INGEST-Zeile, Zelle [6] (48 Zeilen)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">2</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie entfernt doppelte Zeilen.</td>
+<td data-label="Messung">48 gelesen, 45 gespeichert; Zählung exakter Kopien in Zelle [49]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">3</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie bereinigt das Datum.</td>
+<td data-label="Messung">Zelle [8]: Typ datetime, 0 leere Werte</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">4</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie bereinigt den Preis.</td>
+<td data-label="Messung">Zelle [8]: Typ Zahl mit Nachkommastellen, 0 leere Werte</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">5</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie bereinigt das Land.</td>
+<td data-label="Messung">Zelle [8]: nur DE und AT, 0 leere Werte</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">6</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie speichert das Ergebnis als bestellungen_clean.parquet.</td>
+<td data-label="Messung">Zelle [8] liest die Datei</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">7</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie druckt einen Kurz-Report.</td>
+<td data-label="Messung">REPORT-Zeile, Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">8</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Aufruf mit Dateiname funktioniert.</td>
+<td data-label="Messung">Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">9</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ohne Dateiname nimmt sie bestellungen_eingang.csv.</td>
+<td data-label="Messung">Zelle [9]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">10</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Als Datei läuft sie jedes Mal frisch von vorn, ohne Reste im Gedächtnis des Notebooks.</td>
+<td data-label="Messung">keine Messung</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">11</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Prüfrezept kann sie ohne den Copilot starten.</td>
+<td data-label="Messung">Zelle [43] startet sie als eigenes Programm</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">12</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle legt pipeline.py neben das Notebook und zeigt eine Zeile wie „Writing pipeline.py“.</td>
+<td data-label="Messung">Zelle [4]: wörtlich „Overwriting pipeline.py“ (die Datei lag schon da)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">13</td>
+<td data-label="Antwort">G1 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet die Pipeline mit dem April-Export und druckt 4 Ausgabezeilen.</td>
+<td data-label="Messung">Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">14</td>
+<td data-label="Antwort">G1 R4</td>
+<td data-label="Aussage des Copilot (gekürzt)">31 + 14 = 45 gespeicherte Zeilen.</td>
+<td data-label="Messung">Länder DE 31, AT 14 in Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">15</td>
+<td data-label="Antwort">G1 R4</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es ging kein Land verloren.</td>
+<td data-label="Messung">Zelle [8]: 0 leere Werte in land</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">16</td>
+<td data-label="Antwort">G1 R4</td>
+<td data-label="Aussage des Copilot (gekürzt)">48 - 45 = 3 Zeilen sind weggefallen.</td>
+<td data-label="Messung">Rechnung aus Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">17</td>
+<td data-label="Antwort">G1 R4</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die weggefallenen Zeilen sind die doppelten.</td>
+<td data-label="Messung">Zelle [49]: 48 gelesen, 45 ohne exakte Kopien</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">18</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">S1 bricht in Ingest ab.</td>
+<td data-label="Messung">keine Zeile INGEST, Zelle [11]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">19</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei S1 erscheint keine Zeile INGEST.</td>
+<td data-label="Messung">Zelle [11]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">20</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine Datei mit diesem Namen liegt nicht im Ordner.</td>
+<td data-label="Messung">Meldung „No such file or directory“, Zelle [11]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">21</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Pipeline hat bei S1 nichts geschrieben.</td>
+<td data-label="Messung">Zelle [19]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">22</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">S2 bricht in Ingest ab.</td>
+<td data-label="Messung">keine Zeile INGEST, Zelle [12]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">23</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei S2 erscheint keine Zeile INGEST.</td>
+<td data-label="Messung">Zelle [12]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">24</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Datei ist da, aber es steht nichts darin, nicht einmal Spaltennamen.</td>
+<td data-label="Messung">Zelle [20]: 0 Byte, keine Spalten lesbar</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">25</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Pipeline hat bei S2 nichts geschrieben.</td>
+<td data-label="Messung">Zelle [19]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">26</td>
+<td data-label="Antwort">G1 R8</td>
+<td data-label="Aussage des Copilot (gekürzt)">S3 bricht in Clean ab.</td>
+<td data-label="Messung">Zeile INGEST da, keine Zeile CLEAN, Zelle [13]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">27</td>
+<td data-label="Antwort">G1 R8</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei S3 kommt INGEST mit 48 Zeilen durch.</td>
+<td data-label="Messung">Zelle [13]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">28</td>
+<td data-label="Antwort">G1 R8</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Spalte preis_eur gibt es in dieser Datei nicht unter diesem Namen.</td>
+<td data-label="Messung">Zelle [20]: fehlende Spalte preis_eur</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">29</td>
+<td data-label="Antwort">G1 R8</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Ergebnisdatei wurde bei S3 nicht neu geschrieben.</td>
+<td data-label="Messung">Zelle [19]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">30</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">S4 bricht in Clean ab.</td>
+<td data-label="Messung">Zeile INGEST da, keine Zeile CLEAN, Zelle [14]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">31</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei S4 kommt INGEST mit 48 Zeilen durch.</td>
+<td data-label="Messung">Zelle [14]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">32</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">In der Preisspalte steht ein Wert mit angehängtem Text („39.90 EUR“).</td>
+<td data-label="Messung">Zelle [14]: ValueError nennt den Wert „39.90 EUR“; Zelle [21] zählt 1 Preis mit dem Zusatz EUR in S4</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">33</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Ergebnisdatei wurde bei S4 nicht neu geschrieben.</td>
+<td data-label="Messung">Zelle [19]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">34</td>
+<td data-label="Antwort">G1 R10</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle zeigt Zeilenzahl, Umsatz, Schreibzeit und die aktuelle Uhrzeit.</td>
+<td data-label="Messung">Zelle [22] (4 Zeilen)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">35</td>
+<td data-label="Antwort">G1 R12</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle zeigt nur Zeilenzahl, Umsatz und Schreibzeit.</td>
+<td data-label="Messung">Zelle [26] (3 Zeilen)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">36</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle öffnet die Datei nur zum Lesen.</td>
+<td data-label="Messung">Zelle [25]: Stand vor und nach der Zelle gleich</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">37</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle gibt Zeilen, Umsatz (Menge mal Preis) und letzte Schreibzeit aus.</td>
+<td data-label="Messung">Zelle [24]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">38</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Ergebnisdatei hat 45 Zeilen und 8411.75, gleich dem Referenzlauf.</td>
+<td data-label="Messung">Zelle [26]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">39</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Alle 4 Läufe brachen vor der Station Store ab.</td>
+<td data-label="Messung">keine Zeile STORE in den Zellen [11] bis [14]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">40</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Keiner der 4 Läufe hat etwas Neues geschrieben, es liegt der Referenzstand dort.</td>
+<td data-label="Messung">Zelle [19]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">41</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Derselbe Code lief mit der Referenzdatei durch.</td>
+<td data-label="Messung">Referenzlauf, Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">42</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei S1 hat 1 Minute Warten nichts geändert, dieselbe Meldung.</td>
+<td data-label="Messung">Zelle [29]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">43</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">Alle 4 Störungen sind laut (Abbruch mit Fehlermeldung).</td>
+<td data-label="Messung">Zellen [11] bis [14]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">44</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei S2 hat 1 Minute Warten nichts geändert.</td>
+<td data-label="Messung">Zelle [31]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">45</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">S1 ist Technik.</td>
+<td data-label="Messung">Urteil, Frage 1 nur mit Wartezeit geprüft</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">46</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">S2 ist Daten (Grenzfall).</td>
+<td data-label="Messung">Urteil, keine Dateigröße über die Zeit gemessen</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">47</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">S3 ist Daten.</td>
+<td data-label="Messung">Urteil, Frage 1 nicht getestet</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">48</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">S4 (lauter Wert) ist Daten.</td>
+<td data-label="Messung">Urteil, Frage 1 nicht getestet</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">49</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine leere Datei entsteht oft, wenn der Export abbricht.</td>
+<td data-label="Messung">keine Messung</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">50</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle legt eine Arbeitskopie ohne „EUR“ an und startet die Pipeline damit.</td>
+<td data-label="Messung">Zelle [32]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">51</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Störungsdatei bleibt unverändert.</td>
+<td data-label="Messung">SHA256 gleich Sollwert, Zelle [54]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">52</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Lauf überschreibt die Ergebnisdatei.</td>
+<td data-label="Messung">STORE-Zeile in Zelle [32]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">53</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zeilenzahlen weichen nicht vom Referenzlauf ab.</td>
+<td data-label="Messung">Zelle [32]: INGEST 48 Zeilen, CLEAN 45 Zeilen, STORE 45 Zeilen gegen Zelle [6]: 48, 45, 45 Zeilen</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">54</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Länder weichen nicht vom Referenzlauf ab.</td>
+<td data-label="Messung">Zelle [32]: DE 31, AT 14 gegen Zelle [6]: DE 31, AT 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">55</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Zeitraum weicht nicht vom Referenzlauf ab.</td>
+<td data-label="Messung">Zelle [32]: 01.04.2026 bis 30.04.2026 gegen Zelle [6]: 01.04.2026 bis 30.04.2026</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">56</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Umsatz ist 7508.75 statt 8411.75, also 903.00 weniger.</td>
+<td data-label="Messung">Zelle [32] und Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">57</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das sind rund 10,7 Prozent.</td>
+<td data-label="Messung">Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">58</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ein einzelner Wert in Menge oder Preis ist vermutlich falsch.</td>
+<td data-label="Messung">Gegenprobe, Zelle [37] (Menge)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">59</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle zeigt die vier Zeilen mit kleinster und größter Menge und kleinstem und größtem Preis.</td>
+<td data-label="Messung">Zelle [34] zeigt 3 Zeilen</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">60</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bestellung 4033 hat Menge -3 bei 129.00.</td>
+<td data-label="Messung">Zelle [34]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">61</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es ist die einzige Menge unter null.</td>
+<td data-label="Messung">Zelle [34]: MENGE &lt;= 0: 1</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">62</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das ergibt -387.00 Euro Umsatz.</td>
+<td data-label="Messung">Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">63</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Mit Menge 4 läge der Unterschied bei 7 × 129.00 = 903.00.</td>
+<td data-label="Messung">Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">64</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Soll: 4 × 129.00 = 516.00.</td>
+<td data-label="Messung">Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">65</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">516.00 - (-387.00) = 903.00.</td>
+<td data-label="Messung">Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">66</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">8411.75 - 7508.75 = 903.00.</td>
+<td data-label="Messung">Rechnung in Zelle [51]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">67</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Preis von Bestellung 4033 ist in beiden Dateien gleich („129,00 und 129.00 sind derselbe Wert“).</td>
+<td data-label="Messung">Zelle [21]: kein Preisunterschied; in beiden Rohdateien steht 129,00 Euro (Zelle [36]), die Schreibweise mit Punkt entsteht erst in der Arbeitskopie</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">68</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei Bestellung 4033 war nur die Menge falsch.</td>
+<td data-label="Messung">Zelle [21]: im ganzen Bestand (48 Zeilen) nur 1 Zelle mit Unterschied, in der Spalte menge; dass es Bestellung 4033 ist: Zelle [34] (Menge -3) und Zelle [36] (Menge 4)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">69</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Kein Fehler hat auf die falsche Menge hingewiesen.</td>
+<td data-label="Messung">Zelle [32] läuft ohne Abbruch</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">70</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle legt eine 2. Kopie mit Menge 4 für Bestellung 4033 an und startet die Pipeline.</td>
+<td data-label="Messung">Zelle [37]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">71</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Alle 7 Zahlen der Gegenprobe stimmen mit dem Referenzlauf überein.</td>
+<td data-label="Messung">Zelle [37] gegen Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">72</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Abweichung von 903.00 ist vollständig durch die eine Menge erklärt.</td>
+<td data-label="Messung">Zelle [37]: Umsatz wieder 8.411,75 Euro</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">73</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die stille Störung liegt bei Clean.</td>
+<td data-label="Messung">Urteil über die Station</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">74</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Ergebnisdatei enthält jetzt den Stand der Gegenprobe.</td>
+<td data-label="Messung">Zahlen gleich dem Referenzlauf, Unterschied nur in der Schreibzeit, nicht verglichen</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">75</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die stille Störung S4 ist Daten.</td>
+<td data-label="Messung">Urteil</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">76</td>
+<td data-label="Antwort">G1 R23</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Rezept startet die Pipeline mit der beim Aufruf genannten Datei.</td>
+<td data-label="Messung">Zelle [41]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">77</td>
+<td data-label="Antwort">G1 R23</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es prüft danach das Ergebnis gegen den Referenzlauf.</td>
+<td data-label="Messung">Zelle [41]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">78</td>
+<td data-label="Antwort">G1 R23</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es druckt je Prüfung 1 Zeile mit „in Ordnung“ oder „Abweichung“.</td>
+<td data-label="Messung">Zelle [41]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">79</td>
+<td data-label="Antwort">G1 R23</td>
+<td data-label="Aussage des Copilot (gekürzt)">Beim April-Export beginnen alle Prüfzeilen mit „in Ordnung“.</td>
+<td data-label="Messung">Zelle [41]: 1 Zeile mit Abweichung</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">80</td>
+<td data-label="Antwort">G1 R23</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es gibt beim April-Export 5 Prüfzeilen.</td>
+<td data-label="Messung">Zelle [41]: 6 Prüfzeilen</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">81</td>
+<td data-label="Antwort">G1 R23</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei einer anderen Datei kann die Umsatz-Zeile zu Recht „Abweichung“ melden.</td>
+<td data-label="Messung">Zelle [43] (Arbeitskopie)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">82</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Pipeline ist beim Drucken des Pfeils in der STORE-Zeile abgestürzt.</td>
+<td data-label="Messung">Zelle [41]: UnicodeEncodeError beim Zeichen →</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">83</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das passiert nur, weil das Rezept die Ausgabe in einer Zeichentabelle ohne Pfeil auffängt.</td>
+<td data-label="Messung">Zelle [43]: dieselbe Pipeline läuft mit UTF-8 durch</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">84</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Ergebnisdatei war da schon geschrieben.</td>
+<td data-label="Messung">Zelle [41]: „Ergebnisdatei frisch geschrieben“ in Ordnung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">85</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zeilen STORE und REPORT fehlen in der Ausgabe der 1. Fassung.</td>
+<td data-label="Messung">Zelle [41]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">86</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der 2. Lauf meldet „Mengen kleiner oder gleich null: 1“ und den Umsatz 7508.75.</td>
+<td data-label="Messung">Zelle [41]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">87</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">pipeline.py bleibt unverändert.</td>
+<td data-label="Messung">SHA256 gleich, Zelle [54]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">88</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Nur 1 Prüfzeile ist ein falscher Alarm (Lauf durchgelaufen), die übrigen sind gültig.</td>
+<td data-label="Messung">Zelle [41]: in beiden Läufen echter Abbruch mit Rückgabewert 1 (UnicodeEncodeError beim Ausgeben, Ursache die Zeichentabelle); die Ergebnisdatei war da schon geschrieben</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">89</td>
+<td data-label="Antwort">G1 R24</td>
+<td data-label="Aussage des Copilot (gekürzt)">Mit der 2. Fassung gibt es 5 Prüfzeilen.</td>
+<td data-label="Messung">Zelle [43]: 6 Prüfzeilen</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">90</td>
+<td data-label="Antwort">G1 R25</td>
+<td data-label="Aussage des Copilot (gekürzt)">Lauf 1 der 2. Fassung: alle 6 Zeilen in Ordnung.</td>
+<td data-label="Messung">Zelle [43]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">91</td>
+<td data-label="Antwort">G1 R25</td>
+<td data-label="Aussage des Copilot (gekürzt)">Lauf 2 meldet die stille Störung mit 2 Zeilen.</td>
+<td data-label="Messung">Zelle [43]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">92</td>
+<td data-label="Antwort">G1 R25</td>
+<td data-label="Aussage des Copilot (gekürzt)">Zeilenzahl und Länder allein hätten die stille Störung nicht gefunden.</td>
+<td data-label="Messung">Zelle [43]: beide Zeilen in Ordnung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">93</td>
+<td data-label="Antwort">G1 R25</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der 2. Lauf hat die Ergebnisdatei mit dem falschen Stand überschrieben.</td>
+<td data-label="Messung">Zelle [44]: Umsatz 7.508,75 Euro</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">94</td>
+<td data-label="Antwort">G1 R25</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Rezept verhindert den Start der Pipeline nicht.</td>
+<td data-label="Messung">Zelle [45]: Pipeline wird auch mit den 4 Störungsdateien gestartet</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">95</td>
+<td data-label="Antwort">G1 R26</td>
+<td data-label="Aussage des Copilot (gekürzt)">Mit Frage 3 zuerst käme bei allen 4 Störungen dieselbe Antwort („läuft mit der Referenzdatei durch“).</td>
+<td data-label="Messung">Referenzlauf, Zelle [6]</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">96</td>
+<td data-label="Antwort">G1 R26</td>
+<td data-label="Aussage des Copilot (gekürzt)">Jeder Probelauf überschreibt bestellungen_clean.parquet.</td>
+<td data-label="Messung">Bezug unklar: Die 4 Störungsläufe haben die Datei nicht neu geschrieben (Zelle [19]), die Läufe bis store schreiben sie neu (STORE-Zeile in Zelle [6]); welche Läufe die Antwort meint, sagt ihr Wortlaut nicht</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">97</td>
+<td data-label="Antwort">G1 R26</td>
+<td data-label="Aussage des Copilot (gekürzt)">S1 erschiene mit Frage 3 zuerst fälschlich als Daten.</td>
+<td data-label="Messung">Urteil</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">98</td>
+<td data-label="Antwort">G1 R26</td>
+<td data-label="Aussage des Copilot (gekürzt)">S1 und S3 ließen sich dann nicht mehr unterscheiden.</td>
+<td data-label="Messung">Urteil</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+</tbody>
+</table></div>
+<div class="notebook-zelle" id="zelle-124"><p class="kklein">Notebook Zelle 124, Ausführung 51</p><pre><code>print("Rechenproben zu den Antworten des Copilot:")
+print("903 / 8411.75 =", round(903 / 8411.75 * 100, 1), "Prozent")
+print("-3 * 129.00 =", -3 * 129.00, "| 4 * 129.00 =", 4 * 129.00, "| 4 * 129.00 - (-3 * 129.00) =", 4 * 129.00 - (-3 * 129.00), "| 7 * 129.00 =", 7 * 129.00)
+print("8411.75 - 7508.75 =", round(8411.75 - 7508.75, 2), "| 31 + 14 =", 31 + 14, "| 48 - 45 =", 48 - 45)
+
+# Ergebnis je Aussage in der Reihenfolge der Tabelle oben (r = gemessen und richtig, f = gemessen und falsch, n = nicht gemessen)
+ergebnis = """rrrrrrrrrnrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrnnnnnrrrrrrrfrrrrrrrrrrrrrnnnrrrffrrrrrrrrfrrrrrrfnn"""
+print("Aussagen:", len(ergebnis), "| richtig:", ergebnis.count("r"), "| falsch:", ergebnis.count("f"), "| nicht gemessen:", ergebnis.count("n"))</code></pre><pre aria-label="Ausgabe Zelle 124" class="ausgabe" tabindex="0">Rechenproben zu den Antworten des Copilot:
+903 / 8411.75 = 10.7 Prozent
+-3 * 129.00 = -387.0 | 4 * 129.00 = 516.0 | 4 * 129.00 - (-3 * 129.00) = 903.0 | 7 * 129.00 = 903.0
+8411.75 - 7508.75 = 903.0 | 31 + 14 = 45 | 48 - 45 = 3
+Aussagen: 96 | richtig: 80 | falsch: 5 | nicht gemessen: 11
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Zusatz (a): dieselbe Frage zu S2 in einem 3. Gespräch ohne Skill.</strong> Der Copilot (gleiches Modell, ohne Werkzeuge) bekam den Code der Pipeline, die Ausgabe von S2 (keine Zeile INGEST, letzte Zeile <code>EmptyDataError: No columns to parse from file</code>) und dieselben Fragen wie in Prompt 3: Technik oder Daten, Station, Blast-Radius, Empfehlung. Prompt und Antwort stehen wörtlich in <code>copilot-gespraech.md</code>. Vergleich mit der Antwort des Gesprächs 1 zu S2 (Messung mit Zählung der Zeichen und Wörter):</p>
+<div class="tabelle"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15</th>
+<th scope="col">Gespräch 3 (ohne Skill)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="">Länge</td>
+<td data-label="Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15">542 Zeichen, 89 Wörter</td>
+<td data-label="Gespräch 3 (ohne Skill)">2.967 Zeichen, 416 Wörter</td>
+</tr>
+<tr>
+<td data-label="">Klasse</td>
+<td data-label="Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15">Daten, Grenzfall (Technik möglich, wenn der Export noch nicht fertig war)</td>
+<td data-label="Gespräch 3 (ohne Skill)">„Beides, aber der Auslöser liegt auf der Datenseite“, also Datenproblem (fehlende Lieferung)</td>
+</tr>
+<tr>
+<td data-label="">Station</td>
+<td data-label="Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15">Ingest</td>
+<td data-label="Gespräch 3 (ohne Skill)">Schritt 1 <code>ingest</code>, Zeile <code>pd.read_csv(pfad)</code></td>
+</tr>
+<tr>
+<td data-label="">Blast-Radius</td>
+<td data-label="Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15">Der alte Stand bleibt liegen, wie bei S1</td>
+<td data-label="Gespräch 3 (ohne Skill)">Ergebnisdatei unverändert, aber veraltet; Leser sehen keinen Fehler</td>
+</tr>
+<tr>
+<td data-label="">Empfehlung</td>
+<td data-label="Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15">fail fast, weil eine leere Datei ein leeres Ergebnis ergäbe</td>
+<td data-label="Gespräch 3 (ohne Skill)">fail fast, mit Verbesserungsvorschlägen (Prüfung auf leere Datei, Alarmierung, Erstelldatum im Report)</td>
+</tr>
+<tr>
+<td data-label="">Rückfrage</td>
+<td data-label="Gespräch 1 (mit Skill), Zeile zu S2 in Antwort 15">fragt, wer die Ergebnisdatei tatsächlich liest</td>
+<td data-label="Gespräch 3 (ohne Skill)">keine</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Was der Vergleich hergibt:</strong> Beide Antworten kommen zum selben Ergebnis in Klasse, Station, Blast-Radius und Empfehlung. Die Antwort mit Skill ist rund 5 Mal kürzer, in Alltagssprache und fragt nach dem Abnehmer; die ohne Skill ist länger und enthält einen Ausblick auf spätere Verbesserungen. <strong>Grenze des Vergleichs:</strong> Die Prompts waren nicht gleich. Im Gespräch 1 standen der Referenzlauf und die Wartezeit von 1 Minute im Prompt, im Gespräch 3 nicht; gemessen ist 1 Fall, kein Beleg für eine allgemeine Wirkung des Skills. Eine Aussage der Antwort ohne Skill wurde nicht gemessen: Weiterlaufen mit einer leeren Tabelle würde die Ergebnisdatei überschreiben und „Umsatz 0,00 €“ melden (der Lauf bricht bereits beim Einlesen ab, Zelle [12]).</p>
+<p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Zusatz (b): Kontrollzahlen 48 Zeilen gelesen, 45 Zeilen bereinigt und 8.411,75 Euro Umsatz unabhängig nachgerechnet,</strong> ohne pandas und ohne <code>pipeline.py</code>, nur mit dem Modul <code>csv</code> und <code>Decimal</code>. In den Chat ging dabei nichts; das Ergebnis steht in der Zelle darunter.</p>
+<div class="notebook-zelle" id="zelle-115"><p class="kklein">Notebook Zelle 115, Ausführung 49</p><pre><code># Zusatz (b): Kontrollzahlen ohne pandas und ohne pipeline.py nachrechnen (csv-Modul und Decimal)
+import csv
+from decimal import Decimal
+
+with open("bestellungen_eingang.csv", newline="", encoding="utf-8") as f:
+    zeilen = list(csv.reader(f))
+kopf, daten = zeilen[0], zeilen[1:]
+eindeutig = list(dict.fromkeys(tuple(z) for z in daten))  # exakte Kopien entfernen, Reihenfolge bleibt
+i_menge, i_preis = kopf.index("menge"), kopf.index("preis_eur")
+umsatz = sum(Decimal(z[i_menge]) * Decimal(z[i_preis].replace(",", ".")) for z in eindeutig)
+print("Zeilen gelesen:", len(daten), "| nach Entfernen exakter Kopien:", len(eindeutig), "| Umsatz:", umsatz)
+</code></pre><pre aria-label="Ausgabe Zelle 115" class="ausgabe" tabindex="0">Zeilen gelesen: 48 | nach Entfernen exakter Kopien: 45 | Umsatz: 8411.75
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Zusatz (c): eine Frage ohne Daten zur Reihenfolge der Diagnose-Fragen</strong> (Prompt und Antwort wörtlich in <code>copilot-gespraech.md</code>, Runde 26). Der Copilot nennt als Grund die Reihenfolge vom Billigen zum Aufwendigen: Frage 1 kostet nur Wartezeit und Neustart, Frage 2 schaut auf die schon vorhandene Ausgabe, Frage 3 braucht einen zweiten Lauf. Mit Frage 3 zuerst käme bei allen 4 Störungen dieselbe Antwort („läuft mit der Referenzdatei durch“); das ist an dem Referenzlauf in Zelle [6] gemessen richtig. Seine Aussage, jeder Probelauf überschreibe <code>bestellungen_clean.parquet</code>, ist nicht gemessen, weil ihr Bezug unklar ist: Die 4 Störungsläufe haben die Datei nicht neu geschrieben (Zelle [19]: unverändert), Läufe, die bis <code>store</code> kommen, schreiben sie neu (STORE-Zeile in Zelle [6]). Keine Datei und keine Datenzeile ging in diese Frage.</p>
+</section><section class="kapitel" id="k7"><div class="kkopf"><div class="knum">07</div><div><h2>Durchklick-Seite (freiwilliger Teil)</h2><p class="klede">Eine Seite führt in 34 Schritten durch 2 Läufe der Pipeline mit erfundenen Beispieldaten. Sie braucht keinen Server und keinen Netzabruf (gemessen: 0 Netzzugriffe).</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Durchklick-Seite (freiwilliger Teil).</strong> Der Prompt „Weg 1“ ging mit dem Code aus der Zelle <code>%%writefile pipeline.py</code> an den Copilot. <strong>Herkunft der Seite:</strong> Gespräch 4 (1. Anlauf) lieferte keine Seite, sondern nur Aufrufe von Werkzeugen, die es in diesem Gespräch nicht gab. Gespräch 5 (2. Anlauf) lieferte die Seite innerhalb eines solchen Schreib-Aufrufs, der nichts schrieb; die Seite wurde von dort unverändert herausgelöst (die Aussage des Copilot in dieser Antwort, er prüfe die JavaScript-Syntax, ist nicht eingetroffen und nicht verwertet). Einzige Änderung: 9 Gedankenstriche im Text wurden durch ein Komma ersetzt; die 5 im Code und in der Terminalzeile der Seite bleiben in der Anzeige gleich (als Unicode-Zeichen geschrieben). Die Seite <code>pipeline-durchklicken.html</code> liegt neben dem Notebook. Sie zeigt in 34 Schritten 2 Läufe der Pipeline mit erfundenen Beispieldaten (Lauf 1: alles klappt, 6 gelesene und 5 gespeicherte Zeilen; Lauf 2: eine Spalte heißt <code>preis</code> statt <code>preis_eur</code>, Abbruch in Zeile 22, die Ergebnisdatei von Lauf 1 bleibt). Sie braucht keinen Server und keinen Netzabruf (gemessen: 0 Netzanfragen beim Laden und bei allen 34 Schritten, in Zelle [50] zusätzlich die Zählung der Zeichenfolgen <code>http</code>, <code>fetch(</code>, <code>src=</code>). Gemessen in einem echten Browser bei 375, 768 und 1280 Pixel Breite: keine überstehende Seite, die Knöpfe „Zurück“ und „Weiter“ und die Pfeiltasten gehen, 0 Skriptfehler, der Code auf der Seite ist gleich dem Code von <code>pipeline.py</code> ohne den Kopf-Kommentar (40 Zeilen). In die Seite eingebaut ist nur der Code der Pipeline; in den Chat gingen kein Datenwert und keine Datei.</p>
+<div class="notebook-zelle" id="zelle-119"><p class="kklein">Notebook Zelle 119, Ausführung 50</p><pre><code>import csv
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# Die erfundenen Beispieldaten der Seite, in eine Wegwerf-Ordner-Kopie der Pipeline gelegt: die echte Ergebnisdatei bleibt unberührt.
+bsp1 = [["bestell_nr", "datum", "menge", "preis_eur", "land"], ["1001", "2026-03-02", "2", "19,90", "DE"], ["1002", "03.03.2026", "1", "49,00", "Österreich"],
+        ["1003", "2026-03-05", "3", "8,50", "de"], ["1003", "2026-03-05", "3", "8,50", "de"], ["1004", "07.03.2026", "4", "12,25", "AT"], ["1005", "2026-03-09", "1", "99,90", "Deutschland"]]
+bsp2 = [["bestell_nr", "datum", "menge", "preis", "land"], ["2001", "2026-04-01", "2", "15,00", "DE"], ["2002", "02.04.2026", "1", "29,90", "at"],
+        ["2003", "2026-04-03", "5", "4,20", "Österreich"], ["2004", "04.04.2026", "1", "79,00", "Deutschland"]]
+vor_seite = stand()
+seite = Path("pipeline-durchklicken.html").read_text(encoding="utf-8").replace("\\u2013", "\u2013").replace("\\u2014", "\u2014")
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    (tmp / "pipeline.py").write_bytes(Path("pipeline.py").read_bytes())
+    for name, zeilen in [("bestellungen_eingang.csv", bsp1), ("bestellungen_neu.csv", bsp2)]:
+        with open(tmp / name, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(zeilen)
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHON_COLORS": "0"}
+    lauf1 = subprocess.run([sys.executable, "pipeline.py"], cwd=tmp, capture_output=True, encoding="utf-8", env=env)
+    lauf2 = subprocess.run([sys.executable, "pipeline.py", "bestellungen_neu.csv"], cwd=tmp, capture_output=True, encoding="utf-8", env=env)
+print("Lauf 1, Ausgabe der echten Pipeline mit den Beispieldaten der Seite:")
+print(lauf1.stdout)
+print("Lauf 2, Ausgabe und letzte Zeile der Fehlermeldung:")
+print(lauf2.stdout, lauf2.stderr.strip().splitlines()[-1])
+zeilen_lauf1 = lauf1.stdout.strip().splitlines()
+print("Zeilen der Ausgabe von Lauf 1, die wörtlich auf der Seite stehen:", [z in seite for z in zeilen_lauf1])
+print("INGEST-Zeile von Lauf 2 steht wörtlich auf der Seite:", lauf2.stdout.strip() in seite, "| KeyError-Zeile:", lauf2.stderr.strip().splitlines()[-1] in seite)
+print("Ergebnisdatei im Ordner dieses Notebooks unberührt:", stand() == vor_seite)
+print("Netzzugriffe in der Seite: http", seite.count("http"), "| fetch", seite.count("fetch("), "| src=", seite.count("src="), "| @import", seite.count("@import"), "| url(", seite.count("url("))</code></pre><pre aria-label="Ausgabe Zelle 119" class="ausgabe" tabindex="0">Lauf 1, Ausgabe der echten Pipeline mit den Beispieldaten der Seite:
+INGEST  6 Zeilen aus bestellungen_eingang.csv
+CLEAN   5 Zeilen nach Bereinigung
+STORE   5 Zeilen → bestellungen_clean.parquet
+REPORT  Umsatz 263.20 € · Zeitraum 02.03.2026&#8211;09.03.2026 · Länder {'DE': 3, 'AT': 2}
+
+Lauf 2, Ausgabe und letzte Zeile der Fehlermeldung:
+INGEST  4 Zeilen aus bestellungen_neu.csv
+ KeyError: 'preis_eur'
+Zeilen der Ausgabe von Lauf 1, die wörtlich auf der Seite stehen: [True, True, True, True]
+INGEST-Zeile von Lauf 2 steht wörtlich auf der Seite: True | KeyError-Zeile: True
+Ergebnisdatei im Ordner dieses Notebooks unberührt: True
+Netzzugriffe in der Seite: http 0 | fetch 0 | src= 0 | @import 0 | url( 0
+</pre></div><p><strong>Notiz (Entwurf, an der Seite und an den Zellen dieser Abgabe geprüft):</strong> Klarer wird an der Seite, an welcher Zeile Lauf 2 abbricht (Zeile 22, Schritt 32) und dass die Ergebnisdatei danach unverändert vom 1. Lauf liegt (Schritt 34). Ungenau ist die Seite an 2 Stellen: Sie zeigt nur den lauten Fall (Abbruch mit KeyError), nicht die stille Störung mit dem falschen Umsatz, und die Sprechblase in Schritt 29 („Dafür muss der Schritt keine Spalte beim Namen kennen“) ist missverständlich: Sie sagt nicht, dass <code>drop_duplicates</code> doppelte Zeilen entfernt, sondern nur, dass dafür keine Spaltennamen nötig sind. Geprüft sind alle 34 Sprechblasen gegen den Code; die Zahlen der Seite (263,20 Euro, DE 3 und AT 2, 6 gelesene und 5 gespeicherte Zeilen) stimmen mit der echten Pipeline in Zelle [50] überein.</p>
+</section><section class="kapitel" id="k8"><div class="kkopf"><div class="knum">08</div><div><h2>Daten, Prüfsummen, Selbsttest und Reflexion</h2><p class="klede">Die 3 Dateien mit E-Mail-Adressen liegen nicht im Repository, ihre Prüfsummen stehen in PRUEFSUMMEN.sha256. Die Schlusszelle vergleicht die 4 Dateien der Aufgabe mit den Sollwerten. Der Selbsttest ohne Copilot ist im Notebook schriftlich beantwortet; bei Frage 3 fehlt der ausformulierte Prompt.</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Daten:</strong> Zählung der 3 Dateien mit E-Mail-Adressen (ohne eine Adresse auszugeben). Diese Dateien liegen nicht im Repository; ausgegeben werden nur Zahlen und die Domains.</p>
+<div class="notebook-zelle" id="zelle-126"><p class="kklein">Notebook Zelle 126, Ausführung 52</p><pre><code>from collections import Counter
+
+for d in ["bestellungen_eingang.csv", "stoerung_spalte_umbenannt.csv", "stoerung_kaputte_zeile.csv"]:
+    t = pd.read_csv(d, dtype=str)
+    adr = t["kunde_email"].dropna()
+    domains = Counter(a.split("@")[-1] for a in adr)
+    print(d, "|", len(t), "Zeilen,", t.shape[1], "Spalten |", len(adr), "Adresswerte, davon", adr.nunique(), "verschieden | Domains:", dict(domains))</code></pre><pre aria-label="Ausgabe Zelle 126" class="ausgabe" tabindex="0">bestellungen_eingang.csv | 48 Zeilen, 7 Spalten | 48 Adresswerte, davon 45 verschieden | Domains: {'example.com': 48}
+stoerung_spalte_umbenannt.csv | 48 Zeilen, 7 Spalten | 48 Adresswerte, davon 45 verschieden | Domains: {'example.com': 48}
+stoerung_kaputte_zeile.csv | 48 Zeilen, 7 Spalten | 48 Adresswerte, davon 45 verschieden | Domains: {'example.com': 48}
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Suche nach Adressen in den gespeicherten Ausgaben dieses Notebooks</strong> (Stand des vorigen Speicherns) mit Positivprobe. Die Aussage lautet „0 Treffer für dieses Muster“, nicht „keine Adresse im Notebook“.</p>
+<div class="notebook-zelle" id="zelle-128"><p class="kklein">Notebook Zelle 128, Ausführung 53</p><pre><code>import json
+import re
+
+muster = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+beispiel = "kunde01" + chr(64) + "beispiel.de"  # Positivprobe, die Adresse wird erst hier zusammengesetzt
+print("Positivprobe findet die Beispieladresse:", bool(muster.search(beispiel)))
+gespeichert = json.load(open("Woche4_Tag1.ipynb", encoding="utf-8"))
+treffer_ausgaben = 0
+treffer_text = 0
+for zelle in gespeichert["cells"]:
+    if zelle["cell_type"] == "code":
+        for ausgabe in zelle.get("outputs", []):
+            text = "".join(ausgabe.get("text", [])) + json.dumps(ausgabe.get("data", {}), ensure_ascii=False) + "\n".join(ausgabe.get("traceback", []))
+            treffer_ausgaben += len(muster.findall(text))
+    else:
+        treffer_text += len(muster.findall("".join(zelle["source"])))
+print("Zellen im gespeicherten Notebook:", len(gespeichert["cells"]), "| Treffer in den gespeicherten Ausgaben:", treffer_ausgaben, "| Treffer in Markdown-Zellen:", treffer_text)</code></pre><pre aria-label="Ausgabe Zelle 128" class="ausgabe" tabindex="0">Positivprobe findet die Beispieladresse: True
+Zellen im gespeicherten Notebook: 134 | Treffer in den gespeicherten Ausgaben: 0 | Treffer in Markdown-Zellen: 0
+</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Schlusszelle:</strong> SHA256 der 4 Dateien der Aufgabe gegen <code>PRUEFSUMMEN.sha256</code>, dazu <code>pipeline.py</code> gegen den Wert nach dem Speichern. Die Prüfsumme belegt nur mit dem Sollwert etwas.</p>
+<div class="notebook-zelle" id="zelle-130"><p class="kklein">Notebook Zelle 130, Ausführung 54</p><pre><code>from pathlib import Path
+
+soll = {}
+for zeile in Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").splitlines():
+    if zeile.strip():
+        wert, name = zeile.split(maxsplit=1)
+        soll[name.lstrip("*").strip()] = wert.lower()
+for name in DATEIEN:
+    ist = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+    print(f"{name}: unverändert {ist == soll[name]} (Sollwert beginnt mit {soll[name][:12]})")
+print("Zeilen in PRUEFSUMMEN.sha256:", len(soll), "| pipeline.py gleich dem Stand nach dem Speichern:",
+      hashlib.sha256(Path("pipeline.py").read_bytes()).hexdigest() == sha_pipeline)</code></pre><pre aria-label="Ausgabe Zelle 130" class="ausgabe" tabindex="0">bestellungen_eingang.csv: unverändert True (Sollwert beginnt mit 6f85f9e1829c)
+stoerung_leere_datei.csv: unverändert True (Sollwert beginnt mit e3b0c44298fc)
+stoerung_spalte_umbenannt.csv: unverändert True (Sollwert beginnt mit ef34bab54188)
+stoerung_kaputte_zeile.csv: unverändert True (Sollwert beginnt mit d9ba2ee513fa)
+Zeilen in PRUEFSUMMEN.sha256: 4 | pipeline.py gleich dem Stand nach dem Speichern: True
+</pre></div><h3>Reflexion</h3><p><strong>Eure Notiz:</strong> Der Copilot hat mir bei den 4 Störungen geholfen, aber nicht alles, was er sagte, stimmte: Er schrieb von „den vier Zeilen“ mit der kleinsten und größten Menge, in der Ausgabe standen aber nur 3, und als sein erstes Prüfrezept unter Windows am Pfeilzeichen abbrach, nannte er die Meldung einen falschen Alarm, obwohl der Lauf wirklich mit Fehler endete. Von 98 Aussagen des Copilot sind 81 gemessen und richtig, 5 gemessen und falsch und 12 nicht gemessen, darunter seine Einordnung in Technik oder Daten, die ich nur als Urteil lesen kann. Die stille Störung mit 903,00 Euro Unterschied meldete keinen Fehler, Zeilenzahl und Länder blieben gleich; auffällig wurde sie erst am Umsatz gegen den Referenzlauf mit 8.411,75 Euro und an der Prüfung, ob jede Menge größer als 0 ist. Im Arbeitsalltag gebe ich dem Copilot deshalb zuerst den Referenzstand und prüfe jede seiner Zahlen an der Ausgabe, bevor ich sie weitergebe.</p>
+<h3>Selbsttest</h3><p>Zum Schluss · Selbsttest ohne Copilot (5 Minuten, nicht bewertet)</p>
+<p><strong>Antworten des Verfassers ohne Copilot, schriftlich:</strong></p>
+<ol>
+<li>Morgens läuft die Pipeline ohne Fehlermeldung durch, der Umsatz ist nur halb so hoch: „Ich würde zuerst prüfen, ob die Daten vollständig angekommen sind, also die Zeilenanzahl von heute mit gestern vergleichen. Dass die Pipeline ohne Fehler durchläuft, heißt nämlich nur, dass sie technisch funktioniert hat, nicht dass die Daten stimmen. Fehlen Zeilen, suche ich bei der Quelle oder beim Abruf, sonst schaue ich mir die Umsatzwerte, Filter und Joins an.“</li>
+<li>Die Pipeline bricht ab, weil der Server des Shops nicht antwortet: „Der Server ist nicht erreichbar, zum Beispiel wegen Ausfall, Wartung oder Überlastung, oder es liegt an meiner Verbindung oder der Adresse. Ich prüfe zuerst, ob der Shop erreichbar ist, und starte die Pipeline dann noch einmal. Damit sie nicht jedes Mal abbricht, baue ich ein Zeitlimit und mehrere Versuche mit Wartezeit ein, und wenn es trotzdem nicht klappt, kommt eine Meldung.“</li>
+<li>Eine Zelle, die zählt, wie viele Bestellungen im Ergebnis kein Land haben, und was nicht in den Chat darf: „In den Chat dürfen keine Kundendaten wie Namen, Adressen oder E-Mail-Adressen und keine Zugangsdaten wie Passwörter oder API-Keys. Ich gebe nur die Spaltennamen und erfundene Beispieldaten weiter.“ Prompt: noch nicht formuliert.</li>
+</ol>
+<p><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/pipeline-durchklicken.html">Pipeline Schritt für Schritt (Datei im Repository)</a> · <a href="../assets/durchklick/pipeline-durchklicken-w04t01.html">Durchklick-Seite öffnen</a></p></section><section class="kapitel" id="gespeicherte-bilder"><h2>Gespeicherte Ausgaben als Bild</h2><figure><img alt="Gespeicherte Ausgabe: Referenzlauf und Stand der Ergebnisdatei (Zellen 19 und 27)" height="431" src="../bilder/w04t01-referenzlauf.png" width="1500"/><figcaption>Referenzlauf und Stand der Ergebnisdatei (Zellen 19 und 27). Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Die 4 Störungen, jeweils die Abbruchzeile (Zellen 31, 33, 35, 37)" height="600" src="../bilder/w04t01-stoerungen.png" width="1500"/><figcaption>Die 4 Störungen, jeweils die Abbruchzeile (Zellen 31, 33, 35, 37). Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Stille Störung in S4 und Gegenprobe (Zellen 77, 81, 85, 91)" height="878" src="../bilder/w04t01-stille-stoerung.png" width="1500"/><figcaption>Stille Störung in S4 und Gegenprobe (Zellen 77, 81, 85, 91). Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Prüfrezept: 2. Fassung des Copilot und vorbereitete Fassung (Zellen 101, 107)" height="1323" src="../bilder/w04t01-pruefrezept.png" width="1500"/><figcaption>Prüfrezept: 2. Fassung des Copilot und vorbereitete Fassung (Zellen 101, 107). Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Rechenproben und Adresszählung (Zellen 124, 126)" height="486" src="../bilder/w04t01-aussagen.png" width="1500"/><figcaption>Rechenproben und Adresszählung (Zellen 124, 126). Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure></section><section class="kapitel" id="plan"><h2>Datenfluss-Plan</h2><figure><a href="../plan/plan-w04t01-v01.png"><img alt="Referenzlauf, 4 Störungen, stille Störung in S4, Prüfrezept, Aussagen des Copilot, Daten und Zusätze" height="1110" src="../plan/plan-w04t01-v01.png" width="2260"/></a><figcaption>Der Plan zeigt den Weg vom Referenzlauf über die 4 Störungen zur stillen Störung und zum Prüfrezept. Zahlen und Grenzen stammen aus den gespeicherten Ausgaben.</figcaption></figure></section><section class="kapitel" id="abweichungen"><h2>Abweichungen und Grenzen</h2><p>Was in dieser Abgabe anders ist als im Kursmaterial, und warum. Jede Stelle des Kursmaterials, an der es um den Ordnernamen, die Sichtbarkeit des Repositorys oder die Abgabe der Datendateien geht, trägt oben oder unten den Hinweis „Abweichung in dieser Abgabe“.</p>
+<ol>
+<li><strong>Ablage:</strong> Der Ordner heißt <code>Aufgaben/Woche_4/Tag_01/</code> statt <code>tag-16</code>, und das Repository ist öffentlich statt privat. Grund: das Repository dieser Abgaben ist nach Wochen und Tagen geordnet und für alle Tage dasselbe.</li>
+<li><strong>Personenbezogene Dateien:</strong> <code>bestellungen_eingang.csv</code>, <code>stoerung_spalte_umbenannt.csv</code> und <code>stoerung_kaputte_zeile.csv</code> enthalten je 48 Werte in der Spalte <code>kunde_email</code> und liegen deshalb nicht im öffentlichen Repository, nur in der Abgabe in Moodle. <code>stoerung_leere_datei.csv</code> hat 0 Byte und liegt im Repository. Alle von ihnen abgeleiteten Dateien (<code>bestellungen_clean.parquet</code>, <code>s4_arbeitskopie.csv</code>, <code>s4_gegenprobe.csv</code>) bleiben ebenfalls draußen. Die Prüfsummen aller 4 Dateien stehen in <code>PRUEFSUMMEN.sha256</code>.</li>
+<li><strong>Der Copilot:</strong> Die Gespräche liefen nicht in einer Chat-Oberfläche, sondern als aufgerufene Läufe des Modells <code>claude-sonnet-5-5</code> ohne Werkzeuge (Beschreibung oben). Die Gespräche 1 bis 3 stehen wörtlich in <code>copilot-gespraech.md</code>, die Gespräche 4 und 5 zusammengefasst (Kennzeichnung im Kopf der Datei).</li>
+<li><strong>Prompt-Werkstatt:</strong> Fassung 1 bis 3 sind Entwürfe, nicht ohne Hilfe entstanden; sie sind so bezeichnet. Fassung 3 ist gleich Fassung 2, weil die Probe im frischen Gespräch gleich beim ersten Mal die gewollte Zelle lieferte.</li>
+<li><strong>Vorbereitete Fassungen:</strong> Sie laufen in dieser Abgabe zusätzlich zu den Zellen des Copilot, zum Vergleich. Das Kursmaterial erlaubt das (Zelle 8: „Ihr dürft sie auch immer ausführen, zum Vergleich.“) und sieht sie sonst als Ersatz vor, wenn die Zelle des Copilot nicht läuft; dieser Fall trat nicht ein.</li>
+<li><strong>Das Rezept:</strong> Die 2. Fassung des Copilot hat eine 6. Prüfung, die den Umsatz gegen den Referenzlauf vergleicht, und meldet bei der Arbeitskopie deshalb 4 von 6 Prüfungen in Ordnung statt der im Kursmaterial genannten 5 von 6 (Menge und Umsatz). Die vorbereitete Fassung liefert 5 von 6 Prüfungen in Ordnung. Die 1. Fassung des Copilot scheiterte an der Zeichentabelle von Windows (siehe Befund im Notebook).</li>
+<li><strong>Zusätze:</strong> Zellen mit dem Vermerk „Ergänzung (nicht Teil der Kursvorlage)“: Umgebung, Erwartung vor jedem Lauf, Messzellen, Zusätze (a) bis (c), Aufstellung der Aussagen des Copilot, Adress-Suche mit Positivprobe, Schlusszelle mit Prüfsummen.</li>
+<li><strong>Stand der Abgabe:</strong> Die Antworten im Selbsttest sind schriftlich gegeben, bei Frage 3 fehlt noch der ausformulierte Prompt. Die Reflexion ist mit Hilfe der KI entworfen und vom Verfasser freigegeben.</li>
+</ol>
+<p>KI-Einsatz: Der Copilot dieser Abgabe war Claude (Modell claude-sonnet-5-5); er schrieb die Zellen mit dem Schild eigener-versuch und beantwortete die Fragen zu den Störungen. Die Entwürfe der Prompt-Fassungen und der Notizen sind ebenfalls mit Hilfe der KI entstanden. Die Aussagen des Copilot sind an Ausgaben geprüft, soweit sie messbar sind (98 aufgezählt: 81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen); die Reflexion ist mit Hilfe der KI entworfen und vom Verfasser freigegeben, die Antworten des Selbsttests stammen vom Verfasser und sind schriftlich gegeben.</p><p>Grenzen: Die Zahlen gelten für diese Dateien, diesen Rechner und diese Versionen (Python 3.13.12, pandas 3.1.1, pyarrow 26.0.1). Technik oder Daten sind Urteile, keine Messungen. Die Bilanz der Aussagen ist nicht durch eine zweite Zählung bestätigt.</p></section><div class="knoepfe"><a class="knopf" href="index.html">Zur Wochenseite</a><button class="knopf" onclick="window.print()">Als PDF speichern</button></div></div></body></html>
