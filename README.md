@@ -23,7 +23,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 |---|---|---|---|---|
 | 1 | Einrichtung, Datenformate, Copilot-Loop, Profiling und Bereinigung | ✅ abgegeben | [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/) | [w01](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w01) |
 | 2 | Bereinigung, Joins, PII, Reproduzierbarkeit und Datenbank | ✅ abgegeben | [Woche 2](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/) | [w02](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w02) |
-| 3 | Pipeline mit ingest, clean und store | ✅ abgegeben, Tag 1 bis 5 | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | folgt nach Wochenabschluss |
+| 3 | Pipeline mit ingest, clean und store | ✅ abgegeben, Tag 1 bis 5 | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | [w03](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w03) |
 | 4 | Störungen: beobachten, einordnen, beziffern | ✅ Tag 1 abgegeben | [Woche 4](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/) | folgt nach Wochenabschluss |
 
 <details><summary>Woche 1: Einrichtung und Datenaufbereitung</summary>

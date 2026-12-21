@@ -124,6 +124,8 @@ Repo-Status: abgegeben. Dateifassung: v10, Entwurf wie in VERSIONEN.md. Alle St�
 
 Belege: [Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb), [Versionen](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html), [Plan](docs/plan/plan-w03t05-v01.png).
 
+Nachtrag 21.12.2026 (Dokumentation, kein neuer Stand von Notebook oder Tagesseite): Das Wochen-Release [w03](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w03) ist veröffentlicht. Die Spalte „Wochen-Release“ der README nennt es jetzt, die Wochenseite `docs/woche3/index.html` verlinkt die 5 Abgabe-PDFs (`Woche3_Tag1_Abgabe.pdf` bis `Woche3_Tag5_Abgabe.pdf`) als Anhänge des Releases und nennt den Git-Tag `w03`. In `Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md` steht der Lauf vom 18.12.2026 ohne Angabe der Ausführungsumgebung; der Tag `w03t05` bleibt unverändert.
+
 ## w03t04 (2026-12-17)
 
 Status: ✅ Live, abgegeben am Do 17.12.2026. Dieser Eintrag führt alle Stände v01 bis v10, der jüngste zuerst.
