@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Ingest Schritt für Schritt</title>
+<style>
+:root{
+  --bg:#f4f6fa;--ink:#1d2433;--mut:#5b6578;--card:#fff;--line:#d9dfea;
+  --acc:#2563eb;--accbg:#dbe8ff;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--hl:#fff1a8;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}
+.sub{margin:2px 0 0;color:var(--mut);font-size:14px}
+.runs{display:flex;gap:8px;flex-wrap:wrap}
+.runs button{font:inherit;font-size:14px;padding:7px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.runs button.active{border-color:var(--acc);background:var(--accbg);font-weight:600}
+.runs button.r2.active{border-color:var(--bad);background:var(--badbg)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 22px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}.codepanel{position:static!important}#code{max-height:340px!important}}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ph{padding:8px 14px;font-size:13px;font-weight:600;color:var(--mut);background:#eef1f7;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ph span{font-weight:400}
+.codepanel{position:sticky;top:12px}
+#code{position:relative;font:14px/1.6 Consolas,"Cascadia Mono",monospace;max-height:calc(100vh - 220px);overflow:auto;padding:6px 0}
+.ln{display:flex;border-left:4px solid transparent;padding-right:10px;width:max-content;min-width:100%}
+.no{flex:none;width:44px;text-align:right;padding-right:12px;color:#9aa4b8;user-select:none}
+.tx{white-space:pre}
+.ln.on{background:var(--hl);border-left-color:#f59e0b}
+.ln.on.err{background:#fecaca;border-left-color:var(--bad)}
+.ln.skip{background:repeating-linear-gradient(45deg,#f1f3f7,#f1f3f7 6px,#fff 6px,#fff 12px);color:#9ca3af;border-left-color:#d1d5db}
+
+#flow{display:flex;align-items:stretch;gap:4px;padding:16px 10px}
+.node{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:#fff;transition:background .2s,border-color .2s}
+.node b{display:block;font-size:15px}
+.node small{display:block;color:var(--mut);font-size:11.5px;word-break:break-all;line-height:1.3;margin-top:2px}
+.badge{display:inline-block;margin-top:6px;font-size:11.5px;font-style:normal;padding:1px 8px;border-radius:99px;background:#eef1f7;color:var(--mut)}
+.arrow{align-self:center;color:#94a3b8;font-size:18px}
+.node.file{border-style:dashed}
+.node.run,.node.glow{border-style:solid;border-color:var(--acc);background:var(--accbg);animation:pulse 1.4s ease-in-out infinite}
+.node.run .badge,.node.glow .badge{background:var(--acc);color:#fff}
+.node.done{border-color:#86efac;background:#f0fdf4}
+.node.done .badge{background:var(--okbg);color:var(--ok)}
+.node.fail{border-style:solid;border-color:var(--bad);background:var(--badbg);box-shadow:0 0 0 4px rgba(185,28,28,.2),0 0 18px rgba(185,28,28,.5)}
+.node.fail .badge{background:var(--bad);color:#fff}
+.node.skip{opacity:.6;border-style:dashed}
+.node.safe{border-style:solid;border-color:var(--ok);background:var(--okbg);box-shadow:0 0 0 4px rgba(21,128,61,.2),0 0 18px rgba(21,128,61,.45)}
+.node.safe .badge{background:var(--ok);color:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(37,99,235,.25),0 0 10px rgba(37,99,235,.4)}50%{box-shadow:0 0 0 6px rgba(37,99,235,.3),0 0 24px rgba(37,99,235,.75)}}
+
+.bubble{--bc:var(--acc);position:relative;margin-left:14px;background:#fff;border:2px solid var(--bc);border-radius:16px;padding:14px 18px;font-size:17px;line-height:1.45;min-height:86px}
+.bubble::before{content:"";position:absolute;left:-14px;top:20px;border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:12px solid var(--bc)}
+.bubble::after{content:"";position:absolute;left:-10px;top:22px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:10px solid #fff}
+.bubble.err{--bc:var(--bad);background:#fff7f7}
+.bubble.err::after{border-right-color:#fff7f7}
+.bubble.ok{--bc:var(--ok)}
+.bubble.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}
+
+.cap{padding:8px 14px;font-size:13.5px;color:var(--mut)}
+.tblwrap{overflow:auto;padding:0 14px 12px}
+table{border-collapse:collapse;width:100%;font:13.5px/1.4 Consolas,"Cascadia Mono",monospace}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
+th{background:#f3f5fa}
+td.hl,th.hl{background:#e3eeff}
+th.bad{background:var(--badbg);color:var(--bad)}
+tr.gone td{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+
+.term{background:#0f172a;color:#e2e8f0;font:13.5px/1.5 Consolas,"Cascadia Mono",monospace;padding:10px 14px;min-height:100px}
+.term div{white-space:pre-wrap;word-break:break-word;padding:0 4px;border-radius:3px}
+.term .cmd{color:#94a3b8}
+.term .err{color:#fca5a5}
+.term .new{background:rgba(250,204,21,.2)}
+.term .empty{color:#64748b}
+.filebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.filebar code{font:13.5px Consolas,"Cascadia Mono",monospace}
+.pill{padding:2px 10px;border-radius:99px;background:#eef1f7;color:var(--mut);font-size:13px}
+.pill.ok{background:var(--okbg);color:var(--ok);font-weight:600}
+
+.ctl{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;z-index:5}
+.ctl button{font:inherit;font-size:17px;font-weight:600;padding:10px 24px;border-radius:10px;border:2px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+.ctl button.primary{background:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.prog{flex:1;min-width:150px}
+.prog .t{font-size:13.5px;color:var(--mut);margin-bottom:4px}
+.bar{height:8px;background:#e5e9f2;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.hint{font-size:13px;color:var(--mut)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:#f8fafc;font:12.5px system-ui}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+td.badc{background:var(--badbg);color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>So läuft der robuste Ingest, Schritt für Schritt</h1>
+    <p class="sub">Ein Python-Programm holt 8 Seiten Bestellungen: abrufen → prüfen → schreiben. Die Bestellzeilen in der Tabelle sind erfunden, die Zahlen im Report stammen aus einem Lauf mit der Übungsquelle.</p>
+  </div>
+  <div class="runs">
+    <button id="r1" type="button">Lauf 1 · wacklige Quelle</button>
+    <button id="r2" type="button" class="r2">Lauf 2 · Quelle kaputt</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel codepanel">
+    <div class="ph">ingest_robust.py <span>(die abgegebene Fassung, vollständig)</span></div>
+    <div id="code" tabindex="0" aria-label="Programmcode"></div>
+  </section>
+
+  <section class="right">
+    <div class="panel">
+      <div class="ph">Ablauf <span>Der leuchtende Kasten ist gerade dran</span></div>
+      <div id="flow">
+        <div class="node file" id="n-in"><b>Quelle</b><small>8 Seiten</small><em class="badge" id="n-in-b"></em></div>
+        <div class="arrow">→</div>
+        <div class="node" id="n-abruf"><b>abrufen</b><small>1 · mit Zeitlimit</small><em class="badge"></em></div>
+        <div class="arrow">→</div>
+        <div class="node" id="n-pruef"><b>prüfen</b><small>2 · jede Zeile</small><em class="badge"></em></div>
+        <div class="arrow">→</div>
+        <div class="node" id="n-schreib"><b>schreiben</b><small>3 · mit Report</small><em class="badge"></em></div>
+        <div class="arrow">→</div>
+        <div class="node file" id="n-out"><b>Dateien</b><small>parquet und quarantaene.csv</small><em class="badge" id="n-out-b"></em></div>
+      </div>
+    </div>
+
+    <div id="bubble" class="bubble" aria-live="polite"></div>
+
+    <div class="panel">
+      <div class="ph">Die Zeilen jetzt <span>(erfundene Beispielzeilen)</span></div>
+      <div class="cap" id="cap"></div>
+      <div class="tblwrap" id="tbl"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph">Terminal <span>Das Textfenster, in dem das Programm Meldungen ausgibt</span></div>
+      <div class="term" id="term"></div>
+      <div class="filebar"><span>Die beiden Dateien:</span><span class="pill" id="filepill"></span></div>
+    </div>
+  </section>
+</main>
+
+<div class="ctl">
+  <button id="back" type="button">← Zurück</button>
+  <button id="next" type="button" class="primary">Weiter →</button>
+  <div class="prog">
+    <div class="t" id="count"></div>
+    <div class="bar"><i id="barfill"></i></div>
+  </div>
+  <div class="hint">Tipp: Die Pfeiltasten <kbd>←</kbd> <kbd>→</kbd> gehen auch.</div>
+</div>
+<noscript><p style="padding:20px">Diese Seite braucht JavaScript, damit das Durchklicken funktioniert.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Der Code, zeichengleich mit der abgegebenen Datei ---------- */
+const CODE = "\"\"\"ingest_robust.py, Stufe 3: dazu Quarantäne für kaputte Zeilen und ein ehrlicher Report.\"\"\"\nimport csv\nimport json\nimport os\nimport sys\nimport time\n\nimport pandas as pd\nimport requests\n\nfrom flaky_quelle import SEITEN, hole_seite\n\nTIMEOUT_S = 2           # Zeitlimit für jeden Abruf, in Sekunden\nMAX_WIEDERHOLUNGEN = 3  # danach ist Schluss\nBASIS_WARTEZEIT_S = 1   # Wartezeit verdoppelt sich: 1 s, 2 s, 4 s\nERWARTET = 120          # so viele Zeilen soll die Quelle liefern\n\naufrufe = 0\n\n\ndef hole_seite_robust(seite):\n    \"\"\"Eine Seite abholen: mit Zeitlimit, mit Wiederholen bei vorübergehenden Störungen, sonst lauter Abbruch.\"\"\"\n    global aufrufe\n    for versuch in range(1, MAX_WIEDERHOLUNGEN + 2):\n        aufrufe += 1\n        try:  # eng: nur um den einen Abruf\n            antwort = hole_seite(seite, timeout=TIMEOUT_S)\n        except requests.exceptions.Timeout:\n            grund = \"Timeout\"\n        except requests.exceptions.ConnectionError:\n            grund = \"Verbindungsfehler\"\n        else:\n            if antwort.status_code == 200:\n                return antwort.json()[\"bestellungen\"]\n            if antwort.status_code == 429 or antwort.status_code >= 500:\n                grund = f\"HTTP {antwort.status_code}\"  # vorübergehend: Wiederholen lohnt\n            else:  # 401, 403, 404 und andere 4xx: Warten ändert nichts\n                print(f\"Seite {seite}: HTTP {antwort.status_code}. Wiederholen hilft hier nicht. \"\n                      f\"Abbruch nach {aufrufe} Aufruf(en).\", file=sys.stderr)\n                sys.exit(2)\n        if versuch > MAX_WIEDERHOLUNGEN:\n            print(f\"Seite {seite}: {grund}, nach {MAX_WIEDERHOLUNGEN} Wiederholungen aufgegeben. Abbruch.\",\n                  file=sys.stderr)\n            sys.exit(1)\n        wartezeit = BASIS_WARTEZEIT_S * 2 ** (versuch - 1)\n        print(f\"  Seite {seite}, Versuch {versuch}: {grund}. Neuer Versuch in {wartezeit} s\")\n        time.sleep(wartezeit)\n\n\ndef verarbeite(b):\n    \"\"\"Eine Bestellung in saubere Typen umwandeln. Es wird nichts zurechtgebogen.\"\"\"\n    return {\n        \"bestell_id\": int(b[\"bestell_id\"]),\n        \"datum\": b[\"datum\"],\n        \"land\": b[\"land\"],\n        \"produkt\": b[\"produkt\"],\n        \"menge\": int(b[\"menge\"]),\n        \"preis_eur\": float(b[\"preis_eur\"]),\n    }\n\n\ndef schluessel(b):\n    \"\"\"Die bestell_id für die Quarantäne-Liste, oder (fehlt), wenn sie fehlt oder leer ist.\"\"\"\n    if isinstance(b, dict) and b.get(\"bestell_id\") is not None:\n        return b[\"bestell_id\"]\n    return \"(fehlt)\"\n\n\ndef main():\n    geliefert = 0\n    gut = []\n    quarantaene = []\n\n    # Erst alles holen und prüfen. Bricht hier etwas ab (sys.exit oder Fehler),\n    # wurde noch keine Datei angefasst: die Dateien des letzten guten Laufs bleiben unverändert.\n    for seite in range(1, SEITEN + 1):\n        zeilen = hole_seite_robust(seite)\n        geliefert += len(zeilen)\n        for b in zeilen:  # jede Zeile einzeln: übernommen oder Quarantäne, nie dazwischen\n            try:  # eng: nur um die Umwandlung einer Zeile\n                gut.append(verarbeite(b))\n            except (ValueError, KeyError, TypeError) as fehler:  # nur diese drei, alles andere bleibt laut\n                quarantaene.append({\n                    \"seite\": seite,\n                    \"bestell_id\": schluessel(b),\n                    \"grund\": f\"{type(fehler).__name__}: {fehler}\",\n                    \"rohdaten\": json.dumps(b, ensure_ascii=False),\n                })\n\n    # Ab hier sind alle Seiten durch. Zuerst wird nur in Hilfsdateien geschrieben,\n    # die echten Dateien bleiben unberührt, bis die Rechnung geprüft ist.\n    hilfsdateien = (\"bestellungen_ingest.parquet.tmp\", \"quarantaene.csv.tmp\")\n    try:\n        pd.DataFrame(gut).to_parquet(hilfsdateien[0])\n        with open(hilfsdateien[1], \"w\", newline=\"\", encoding=\"utf-8\") as f:\n            schreiber = csv.DictWriter(f, fieldnames=[\"seite\", \"bestell_id\", \"grund\", \"rohdaten\"])\n            schreiber.writeheader()\n            schreiber.writerows(quarantaene)\n\n        summe = len(gut) + len(quarantaene)\n        aufgegangen = summe == ERWARTET and summe == geliefert\n        if aufgegangen:  # nur dann ersetzen die Hilfsdateien die echten Dateien\n            os.replace(hilfsdateien[0], \"bestellungen_ingest.parquet\")\n            os.replace(hilfsdateien[1], \"quarantaene.csv\")\n    finally:  # Bleibt eine Hilfsdatei übrig, wird sie entfernt und gemeldet; ein Fehler läuft danach laut weiter\n        for d in hilfsdateien:\n            if os.path.exists(d):\n                os.remove(d)\n                print(f\"Hinweis: Hilfsdatei {d} entfernt.\", file=sys.stderr)\n\n    print(\"--- REPORT ---\")\n    print(f\"Seiten: {SEITEN}\")\n    print(f\"Aufrufe: {aufrufe}\")\n    print(f\"Wiederholungen: {aufrufe - SEITEN}\")\n    print(f\"Zeilen geliefert: {geliefert}\")\n    print(f\"Zeilen übernommen: {len(gut)}\")\n    print(f\"Zeilen in Quarantäne: {len(quarantaene)}\")\n    print(f\"Rechnung: {len(gut)} + {len(quarantaene)} = {summe}, erwartet {ERWARTET}, geliefert {geliefert}\")\n    if not aufgegangen:\n        print(\"!!! WARNUNG: DIE RECHNUNG GEHT NICHT AUF. ZEILEN FEHLEN ODER SIND ZU VIEL. !!!\")\n        print(\"Die Dateien des letzten guten Laufs wurden nicht ersetzt.\")\n        sys.exit(3)\n\n\nif __name__ == \"__main__\":\n    main()";
+
+/* ---------- Beispielzeilen (erfunden) ---------- */
+const T = {"none": null, "s1": {"cols": ["bestell_id", "datum", "land", "produkt", "menge", "preis_eur", "wohin"], "rows": [["9001", "2026-04-01", "DE", "Monitorarm", "2", "34.90", "offen"], ["9002", "2026-04-01", "AT", "USB-Hub", "1", "abc", "offen"], ["9003", "2026-04-02", "DE", "Webcam", "3", "54.00", "offen"]], "bad": []}, "s1a": {"cols": ["bestell_id", "datum", "land", "produkt", "menge", "preis_eur", "wohin"], "rows": [["9001", "2026-04-01", "DE", "Monitorarm", "2", "34.90", "übernommen"], ["9002", "2026-04-01", "AT", "USB-Hub", "1", "abc", "offen"], ["9003", "2026-04-02", "DE", "Webcam", "3", "54.00", "offen"]], "bad": []}, "s1b": {"cols": ["bestell_id", "datum", "land", "produkt", "menge", "preis_eur", "wohin"], "rows": [["9001", "2026-04-01", "DE", "Monitorarm", "2", "34.90", "übernommen"], ["9002", "2026-04-01", "AT", "USB-Hub", "1", "abc", "Quarantäne"], ["9003", "2026-04-02", "DE", "Webcam", "3", "54.00", "übernommen"]], "bad": [1]}, "s5": {"cols": ["bestell_id", "datum", "land", "produkt", "menge", "preis_eur", "wohin"], "rows": [["9061", "2026-04-13", "DE", "Kabel", "2", "", "Quarantäne"]], "bad": [0]}, "s8": {"cols": ["bestell_id", "datum", "land", "produkt", "menge", "preis_eur", "wohin"], "rows": [["9111", "2026-04-28", "AT", "Maus", "", "22.00", "Quarantäne"], ["9112", "2026-04-29", "DE", "Tastatur", "1", "12,90", "Quarantäne"]], "bad": [0, 1]}};
+
+/* ---------- Die Schritte ---------- */
+const RAW = [
+ {
+  "run2start": false,
+  "reset": true,
+  "add": [
+   {
+    "t": "> python ingest_robust.py",
+    "c": "cmd"
+   }
+  ],
+  "at": "pre",
+  "failed": false,
+  "file": "none",
+  "tb": "none",
+  "cap": "Noch keine Zeilen geholt.",
+  "text": "Lauf 1: Das Skript wird gestartet. Die Quelle wackelt manchmal: Sie antwortet zu spät oder meldet einen Fehler. Mit „Weiter“ oder der Pfeiltaste → geht es los."
+ },
+ {
+  "lines": [
+   8,
+   9,
+   11
+  ],
+  "text": "Das Programm leiht sich Werkzeuge: pandas für Tabellen, requests für Abrufe aus dem Netz. „flaky_quelle“ ist die Übungsquelle, die absichtlich Störungen macht."
+ },
+ {
+  "lines": [
+   13,
+   14,
+   15,
+   16
+  ],
+  "text": "Die Regeln stehen oben an einer Stelle: höchstens 2 Sekunden je Abruf warten, höchstens 3 Wiederholungen, Wartezeit 1, 2, 4 Sekunden, und 120 Zeilen werden erwartet."
+ },
+ {
+  "lines": [
+   125,
+   126
+  ],
+  "at": "pre",
+  "text": "Unten steht der Startpunkt: Wird die Datei direkt gestartet, läuft die Funktion main()."
+ },
+ {
+  "lines": [
+   70,
+   71,
+   72
+  ],
+  "at": "abruf",
+  "text": "Drei Zähler bzw. Listen beginnen leer: wie viele Zeilen geliefert wurden, welche gut sind und welche in die Quarantäne kommen."
+ },
+ {
+  "lines": [
+   76,
+   77
+  ],
+  "inGlow": true,
+  "text": "Die 8 Seiten werden nacheinander geholt. Jede Seite holt die Funktion hole_seite_robust."
+ },
+ {
+  "lines": [
+   21,
+   25,
+   27
+  ],
+  "add": [],
+  "text": "Jeder Versuch wird gezählt. Der Abruf hat ein Zeitlimit: Antwortet Seite 1 nicht in 2 Sekunden, bricht nur dieser Versuch ab. „try“ steht nur um diesen einen Abruf."
+ },
+ {
+  "lines": [
+   33,
+   34
+  ],
+  "text": "Seite 1 antwortet mit 200 (alles in Ordnung). Die 15 Bestellungen der Seite gehen zurück an main()."
+ },
+ {
+  "lines": [
+   78,
+   79
+  ],
+  "at": "pruef",
+  "tb": "s1",
+  "cap": "Seite 1, drei erfundene Beispielzeilen",
+  "text": "Die gelieferten Zeilen werden gezählt. Danach wird jede Zeile einzeln geprüft, nie die ganze Seite auf einmal."
+ },
+ {
+  "lines": [
+   50,
+   53,
+   57,
+   58,
+   81
+  ],
+  "tb": "s1a",
+  "text": "verarbeite() wandelt die Texte in Zahlen um. Klappt das, kommt die Zeile zu den guten. Es wird nichts zurechtgebogen."
+ },
+ {
+  "lines": [
+   82,
+   83,
+   84,
+   85,
+   86,
+   87
+  ],
+  "tb": "s1b",
+  "cap": "Die Zeile mit „abc“ wandert in die Quarantäne, die anderen laufen weiter",
+  "text": "Bei „abc“ statt einer Zahl entsteht ein ValueError. Genau dieser und zwei weitere Fehlertypen werden gefangen: Die Zeile kommt mit Seite, Nummer, Grund und Rohdaten in die Quarantäne."
+ },
+ {
+  "lines": [
+   28,
+   29
+  ],
+  "at": "abruf",
+  "inGlow": true,
+  "tb": "none",
+  "cap": "Seite 2 wird geholt.",
+  "text": "Seite 2 antwortet nicht in 2 Sekunden. Das ist ein Timeout. Beim nächsten Versuch kann es klappen."
+ },
+ {
+  "lines": [
+   45,
+   46,
+   47
+  ],
+  "add": [
+   {
+    "t": "  Seite 2, Versuch 1: Timeout. Neuer Versuch in 1 s",
+    "c": ""
+   }
+  ],
+  "text": "Das Skript meldet die Störung, wartet 1 Sekunde und versucht es noch einmal. Der 2. Versuch gelingt."
+ },
+ {
+  "lines": [
+   35,
+   36,
+   45,
+   46,
+   47
+  ],
+  "add": [
+   {
+    "t": "  Seite 4, Versuch 1: HTTP 500. Neuer Versuch in 1 s",
+    "c": ""
+   },
+   {
+    "t": "  Seite 4, Versuch 2: HTTP 500. Neuer Versuch in 2 s",
+    "c": ""
+   }
+  ],
+  "cap": "Seite 4 wird geholt.",
+  "text": "Seite 4 meldet 2-mal HTTP 500, ein Fehler beim Server. 429 und 500 aufwärts werden wiederholt, die Wartezeit verdoppelt sich: 1 s, dann 2 s."
+ },
+ {
+  "lines": [
+   82,
+   83,
+   84,
+   85,
+   86,
+   87
+  ],
+  "at": "pruef",
+  "inGlow": false,
+  "tb": "s5",
+  "cap": "Auf Seite 5 fehlt bei einer Zeile der Preis ganz",
+  "text": "Fehlt ein Feld, entsteht ein KeyError. Auch diese Zeile kommt in die Quarantäne, der Lauf geht weiter."
+ },
+ {
+  "lines": [
+   35,
+   36,
+   45,
+   46,
+   47
+  ],
+  "at": "abruf",
+  "inGlow": true,
+  "tb": "none",
+  "cap": "Seiten 6 und 7 werden geholt.",
+  "add": [
+   {
+    "t": "  Seite 6, Versuch 1: HTTP 429. Neuer Versuch in 1 s",
+    "c": ""
+   },
+   {
+    "t": "  Seite 7, Versuch 1: Timeout. Neuer Versuch in 1 s",
+    "c": ""
+   },
+   {
+    "t": "  Seite 7, Versuch 2: HTTP 500. Neuer Versuch in 2 s",
+    "c": ""
+   }
+  ],
+  "text": "Seite 6 meldet HTTP 429 (zu viele Anfragen), Seite 7 erst einen Timeout, dann HTTP 500. Alles vorübergehend, also wird wiederholt."
+ },
+ {
+  "lines": [
+   82,
+   83,
+   84,
+   85,
+   86,
+   87
+  ],
+  "at": "pruef",
+  "inGlow": false,
+  "tb": "s8",
+  "cap": "Seite 8: ein leerer Wert und ein Preis mit Komma",
+  "text": "Ein leerer Wert (None) löst einen TypeError aus, „12,90“ einen ValueError. Beide Zeilen kommen in die Quarantäne."
+ },
+ {
+  "lines": [
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98
+  ],
+  "at": "schreib",
+  "out": "glow",
+  "file": "tmp",
+  "tb": "none",
+  "cap": "Alle 8 Seiten sind durch.",
+  "text": "Erst wenn alle Seiten durch sind, wird geschrieben, und zuerst nur in 2 Hilfsdateien mit der Endung .tmp: die guten Zeilen als Parquet, die kaputten als CSV. Die echten Dateien sind noch unberührt."
+ },
+ {
+  "lines": [
+   100,
+   101
+  ],
+  "text": "Jetzt wird nachgerechnet, noch vor dem Ersetzen: übernommen plus Quarantäne muss 120 ergeben, so viele wie erwartet und geliefert."
+ },
+ {
+  "lines": [
+   102,
+   103,
+   104
+  ],
+  "file": "new",
+  "text": "Nur wenn die Rechnung aufgeht, ersetzen die Hilfsdateien die echten Dateien, mit os.replace, eine nach der anderen."
+ },
+ {
+  "lines": [
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "text": "finally räumt auf: Bliebe eine Hilfsdatei übrig, etwa nach einem Fehler beim Schreiben, würde sie entfernt und gemeldet, und der Fehler liefe laut weiter. Hier ist nichts übrig."
+ },
+ {
+  "lines": [
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117
+  ],
+  "add": [
+   {
+    "t": "--- REPORT ---",
+    "c": ""
+   },
+   {
+    "t": "Seiten: 8",
+    "c": ""
+   },
+   {
+    "t": "Aufrufe: 14",
+    "c": ""
+   },
+   {
+    "t": "Wiederholungen: 6",
+    "c": ""
+   },
+   {
+    "t": "Zeilen geliefert: 120",
+    "c": ""
+   },
+   {
+    "t": "Zeilen übernommen: 114",
+    "c": ""
+   },
+   {
+    "t": "Zeilen in Quarantäne: 6",
+    "c": ""
+   }
+  ],
+  "text": "Der Report nennt Zahlen statt nur „Fertig“: 8 Seiten, 14 Aufrufe, also 6 Wiederholungen, 120 gelieferte Zeilen, 114 übernommen, 6 in Quarantäne."
+ },
+ {
+  "lines": [
+   118
+  ],
+  "add": [
+   {
+    "t": "Rechnung: 114 + 6 = 120, erwartet 120, geliefert 120",
+    "c": ""
+   }
+  ],
+  "text": "Die Rechnung: 114 plus 6 ergibt 120, so viele wie erwartet und geliefert. Keine Zeile ist unterwegs verloren gegangen."
+ },
+ {
+  "lines": [
+   119,
+   120,
+   121,
+   122
+  ],
+  "at": "end",
+  "out": "glow",
+  "tone": "ok",
+  "text": "Ginge die Rechnung nicht auf, käme eine Warnung und Exit-Code 3, und die Dateien des letzten guten Laufs blieben stehen. Hier geht sie auf, das Skript endet mit Exit-Code 0."
+ },
+ {
+  "run2start": true,
+  "reset": true,
+  "add": [
+   {
+    "t": "> QUELLE_MODUS=kaputt python ingest_robust.py",
+    "c": "cmd"
+   }
+  ],
+  "at": "pre",
+  "failed": false,
+  "file": "there",
+  "tb": "none",
+  "out": "",
+  "cap": "Noch keine Zeilen geholt.",
+  "text": "Lauf 2: Jetzt ist die Quelle kaputt, jede Anfrage bekommt HTTP 401 (kein Zugang). Die Dateien aus Lauf 1 liegen noch da."
+ },
+ {
+  "lines": [
+   76,
+   77
+  ],
+  "at": "abruf",
+  "inGlow": true,
+  "text": "Der Start läuft wie vorher: main() will Seite 1 holen."
+ },
+ {
+  "lines": [
+   27
+  ],
+  "text": "Die Quelle antwortet sofort, aber mit 401."
+ },
+ {
+  "lines": [
+   37,
+   38,
+   39,
+   40
+  ],
+  "failNow": true,
+  "failed": true,
+  "tone": "err",
+  "add": [
+   {
+    "t": "Seite 1: HTTP 401. Wiederholen hilft hier nicht. Abbruch nach 1 Aufruf(en).",
+    "c": "err"
+   }
+  ],
+  "text": "401 ist weder 429 noch ein Serverfehler. Warten ändert daran nichts, also bricht das Skript nach 1 Aufruf mit Exit-Code 2 ab."
+ },
+ {
+  "skip": [
+   [
+    78,
+    123
+   ]
+  ],
+  "tone": "err",
+  "out": "",
+  "text": "Alles Weitere wird nie erreicht: keine Prüfung, kein Schreiben, kein Report."
+ },
+ {
+  "out": "safe",
+  "file": "safe",
+  "tone": "ok",
+  "text": "Die Dateien des letzten guten Laufs bleiben unverändert. In einer früheren Fassung schrieb ein finally-Block auch beim Abbruch und leerte beide Dateien; der Härtetest hat das gezeigt. Heute räumt finally nur Hilfsdateien weg."
+ }
+];
+
+/* Fehlende Angaben vom vorigen Schritt übernehmen */
+let prev = {};
+const STEPS = RAW.map(function(s){
+  const o = Object.assign({lines:[], skip:[], add:[], out:'', inGlow:false, failNow:false, tone:'', reset:false, run2start:false}, s);
+  ['at','failed','file','tb','cap'].forEach(function(k){ if (o[k] === undefined) o[k] = prev[k]; });
+  prev = o;
+  return o;
+});
+const N = STEPS.length;
+const RUN2 = STEPS.findIndex(function(s){ return s.run2start; });
+
+/* ---------- Aufbau der Oberfläche ---------- */
+const $ = function(id){ return document.getElementById(id); };
+const codeEl = $('code');
+const lineEls = CODE.split('\n').map(function(t,k){
+  const d = document.createElement('div'); d.className = 'ln';
+  const n = document.createElement('span'); n.className = 'no'; n.textContent = String(k+1);
+  const x = document.createElement('span'); x.className = 'tx'; x.textContent = t === '' ? ' ' : t;
+  d.append(n,x); codeEl.append(d); return d;
+});
+
+const FN = ['abruf','pruef','schreib'];
+const FN_BADGE = {idle:'wartet', run:'läuft', done:'fertig ✓', fail:'Abbruch ✗', skip:'nicht erreicht'};
+const FILE_TXT = {
+  none:['in diesem Lauf noch nicht geschrieben',''],
+  tmp:['Hilfsdateien geschrieben · echte noch unberührt',''],
+  'new':['neu geschrieben · 114 Zeilen und 6 in Quarantäne','ok'],
+  there:['liegen da · Stand von Lauf 1',''],
+  safe:['unverändert ✓ · Stand von Lauf 1','ok']
+};
+const OUT_BADGE = {none:'noch nicht',tmp:'nur .tmp','new':'neu',there:'Lauf 1',safe:'unverändert ✓'};
+
+function fnStates(s){
+  const idx = FN.indexOf(s.at);
+  return FN.map(function(_,k){
+    if (s.at === 'end') return 'done';
+    if (idx < 0) return 'idle';
+    if (s.failed) return k < idx ? 'done' : (k === idx ? 'fail' : 'skip');
+    return k < idx ? 'done' : (k === idx ? 'run' : 'idle');
+  });
+}
+
+function termLines(i){
+  let acc = [];
+  for (let k = 0; k <= i; k++){
+    const s = STEPS[k];
+    if (s.reset) acc = [];
+    s.add.forEach(function(a){ acc.push({t:a.t, c:a.c, isNew:k === i}); });
+  }
+  return acc;
+}
+
+let cur = 0;
+
+function render(){
+  const s = STEPS[cur];
+
+  /* Code */
+  lineEls.forEach(function(el,k){
+    const n = k+1;
+    const on = s.lines.indexOf(n) >= 0;
+    el.classList.toggle('on', on);
+    el.classList.toggle('err', on && s.failNow);
+    el.classList.toggle('skip', s.skip.some(function(r){ return n >= r[0] && n <= r[1]; }));
+  });
+  const focusLine = s.lines.length ? s.lines[0] : (s.skip.length ? s.skip[0][0] : 1);
+  const target = lineEls[focusLine-1];
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (target){
+    const top = target.offsetTop, h = codeEl.clientHeight;
+    if (top < codeEl.scrollTop + 30 || top > codeEl.scrollTop + h - 80){
+      codeEl.scrollTo({top:Math.max(0, top - h/3), behavior: reduce ? 'auto' : 'smooth'});
+    }
+  }
+
+  /* Ablaufdiagramm */
+  const st = fnStates(s);
+  FN.forEach(function(name,k){
+    const el = $('n-'+name);
+    el.className = 'node ' + st[k];
+    el.querySelector('.badge').textContent = FN_BADGE[st[k]];
+  });
+  const nin = $('n-in');
+  nin.className = 'node file' + (s.inGlow ? ' glow' : '');
+  $('n-in-b').textContent = cur >= RUN2 ? 'HTTP 401' : 'wacklig';
+  const nout = $('n-out');
+  nout.className = 'node file' + (s.out ? ' ' + s.out : '');
+  $('n-out-b').textContent = OUT_BADGE[s.file];
+
+  /* Sprechblase */
+  const b = $('bubble');
+  b.textContent = s.text;
+  b.className = 'bubble' + (s.tone ? ' ' + s.tone : '');
+  void b.offsetWidth;
+  b.classList.add('pop');
+
+  /* Tabelle */
+  $('cap').textContent = s.cap;
+  const tw = $('tbl'); tw.replaceChildren();
+  const t = T[s.tb];
+  if (t){
+    const table = document.createElement('table');
+    const tr0 = document.createElement('tr');
+    t.cols.forEach(function(c){
+      const th = document.createElement('th'); th.textContent = c;
+      tr0.append(th);
+    });
+    table.append(tr0);
+    t.rows.forEach(function(r,k){
+      const tr = document.createElement('tr');
+      r.forEach(function(v,j){
+        const td = document.createElement('td'); td.textContent = v === '' ? '(leer)' : v;
+        if (j === r.length - 1 && t.bad.indexOf(k) >= 0) td.className = 'badc';
+        tr.append(td);
+      });
+      table.append(tr);
+    });
+    tw.append(table);
+  }
+
+  /* Terminal */
+  const term = $('term'); term.replaceChildren();
+  const tl = termLines(cur);
+  if (!tl.length){
+    const d = document.createElement('div'); d.className = 'empty'; d.textContent = '(noch nichts ausgegeben)'; term.append(d);
+  } else {
+    tl.forEach(function(l){
+      const d = document.createElement('div');
+      d.className = [l.c, l.isNew ? 'new' : ''].join(' ').trim();
+      d.textContent = l.t; term.append(d);
+    });
+  }
+
+  /* Ergebnisdatei-Status */
+  const fp = $('filepill');
+  fp.textContent = FILE_TXT[s.file][0];
+  fp.className = 'pill ' + FILE_TXT[s.file][1];
+
+  /* Bedienung */
+  $('count').textContent = 'Schritt ' + (cur+1) + ' von ' + N + ' · ' + (cur >= RUN2 ? 'Lauf 2 von 2' : 'Lauf 1 von 2');
+  $('barfill').style.width = ((cur+1)/N*100) + '%';
+  $('back').disabled = cur === 0;
+  $('next').disabled = cur === N-1;
+  $('r1').classList.toggle('active', cur < RUN2);
+  $('r2').classList.toggle('active', cur >= RUN2);
+}
+
+function go(n){ cur = Math.max(0, Math.min(N-1, n)); render(); }
+
+$('next').addEventListener('click', function(){ go(cur+1); });
+$('back').addEventListener('click', function(){ go(cur-1); });
+$('r1').addEventListener('click', function(){ go(0); });
+$('r2').addEventListener('click', function(){ go(RUN2); });
+document.addEventListener('keydown', function(e){
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur+1); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur-1); }
+});
+
+render();
+})();
+</script>
+</body>
+</html>

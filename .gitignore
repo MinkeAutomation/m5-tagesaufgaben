@@ -56,3 +56,11 @@ Aufgaben/Woche_4/Tag_01/s4_gegenprobe.csv
 Aufgaben/Woche_4/Tag_01/pipeline.py
 Aufgaben/Woche_4/Tag_01/pruefrezept.py
 Aufgaben/Woche_4/Tag_01/__pycache__/
+# Woche 4 Tag 2: flaky_quelle.py, ingest_naiv.py, pruefrezept.py und bestellungen_ingest.parquet entstehen bei jedem Lauf des Notebooks neu und gehoeren nicht zur Abgabe
+Aufgaben/Woche_4/Tag_02/flaky_quelle.py
+Aufgaben/Woche_4/Tag_02/ingest_naiv.py
+Aufgaben/Woche_4/Tag_02/pruefrezept.py
+Aufgaben/Woche_4/Tag_02/bestellungen_ingest.parquet
+Aufgaben/Woche_4/Tag_02/bestellungen_ingest.parquet.tmp
+Aufgaben/Woche_4/Tag_02/quarantaene.csv.tmp
+Aufgaben/Woche_4/Tag_02/__pycache__/

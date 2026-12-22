@@ -28,6 +28,49 @@ Dieselbe Kennung steht in der Versionsmatrix, auf der Tagesseite `docs/wocheN/wN
 
 Die Einträge vor W03T01 führen nur Live-Stände.
 
+## w04t02 (2026-12-22)
+
+Repo-Status: abgegeben. Dateifassung: v05, Test wie in VERSIONEN.md. Zellnummern in den Einträgen gelten für diese Fassung.
+
+### Neu
+
+- Der Härtetest: Schaden des naiven Ingests gemessen (49 von 120 Bestellungen, Exit-Code 0, 71 fehlen ohne Meldung); robuster Ingest mit Zeitlimit von 2 Sekunden, höchstens 3 Wiederholungen mit wachsender Wartezeit, sofortigem Abbruch bei 4xx außer 429, Quarantäne mit Grund und Rohdaten und Report (14 Aufrufe, 6 Wiederholungen, 114 plus 6 ergibt 120, Exit-Code 0, Umsatz 51.960,70 Euro).
+- Härtetest mit kaputter Quelle: Abbruch nach 1 Aufruf mit Exit-Code 2, beide Ergebnisdateien bytegleich; der naive Ingest meldet 0 Bestellungen mit Exit-Code 0. Prüfrezept: 5 von 5 (robust) gegen 2 von 5 (naiv) Prüfungen in Ordnung.
+- Auffällige Bestellung mit 250 Stück (62,07 Prozent vom Umsatz) benannt; sie bleibt übernommen, das Skript markiert sie nicht.
+- Copilot: 152 aufgeführte Aussagen: 128 gemessen und richtig, 15 gemessen und falsch, 9 nicht gemessen. Die Liste ist eine mit Ergebnis eingeordnete Auswahl ohne Anspruch auf Vollständigkeit; eine unabhängige Gegenzählung hat nicht stattgefunden.
+- Tagesseite, Wochenseite Woche 4 und Modulseite ergänzt, Plan, 5 Abbildungen der gespeicherten Ausgaben, Durchklick-Kopie, README und Versionsmatrix ergänzt.
+
+### Geändert
+
+- 2026-12-22, Nachbesserung v05 nach Prüfung Runde 6: nur Texte geändert (Selbsttest-Antwort 3 in Zelle 124 berichtigt, Handzählung der Mengen in Zelle 93, Zeilen der Aussagen-Tabelle in Zelle 125: 152 aufgeführte Aussagen: 128 gemessen und richtig, 15 gemessen und falsch, 9 nicht gemessen); Code und Ausgaben des Notebooks sind gleich v03.
+- 2026-12-22, Nachbesserung v04 nach Prüfung Runde 5: nur Texte geändert (auffällige Bestellung, Selbsttest, Einheit und Gegenrechnung, Bezeichnung der Aussagen-Liste, Angaben zum Copilot, finally-Block, Zellverweise, Prüfsummen je Tag); Code und Ausgaben des Notebooks sind gleich v03.
+- 22.12.2026, Prüfung Runde 4: vor dem Lesen abgebrochen, weil die Angabe zum geprüften Stand fehlte; keine Änderung.
+- 22.12.2026, Nachtrag nach Prüfung Runde 3: In `versionen/VERSIONEN.md` stehen die Summen der aufgeführten Aussagen jetzt ausgeschrieben; alle anderen Dateien des Tagesordners sind unverändert.
+- 22.12.2026, Nachbesserung v03 nach Prüfung Runde 2: Aufräumen der Hilfsdateien mit 8. Probe in Zelle 106, Zählregel der Aussagen-Liste als Auswahl gefasst (damals 152 aufgeführt: 130 gemessen und richtig, 14 gemessen und falsch, 8 nicht gemessen), beide .tmp-Namen in .gitignore.
+- 22.12.2026, Nachbesserung v02 nach Prüfung Runde 1: Schreiben über Hilfsdateien, Vorhersage des Copilot auf seine eigene Fassung eingegrenzt, Aufstellung der Aussagen neu aufgebaut (damals 145 aufgeführt), 2 Zellen neu als Ergänzung gekennzeichnet, freigegebene Reflexion eingesetzt.
+
+### Behoben
+
+- Die erste Fassung mit 114 plus 6 leerte bei HTTP 401 beide Ergebnisdateien und druckte „Wiederholungen: -7“; mit dem Copilot korrigiert (der alte finally-Block, der auch nach einem Abbruch Dateien und Report schrieb, ist weg; finally räumt jetzt nur noch Hilfsdateien auf; Dateien und Report entstehen erst nach allen Seiten), nachgemessen mit bytegleichen Dateien.
+- Die Fassung danach schrieb noch direkt in die echten Dateien, ein Schreibfehler oder eine nicht aufgehende Rechnung traf damit die Dateien des letzten guten Laufs. Jetzt erst Hilfsdateien, Prüfung der Rechnung, dann Ersetzen.
+- Scheiterte das Entfernen der 1. Hilfsdatei, blieb die 2. unbemerkt liegen; jetzt wird jede einzeln entfernt und ein Fehlschlag mit Datei und Grund gemeldet. 8 Proben an Kopien in Zelle 106 wie erwartet.
+
+### Bricht Bisheriges
+
+- Nichts.
+
+Belege: gespeicherte Ausgaben des Notebooks vom 22.12.2026, Prüfsummen in `Aufgaben/Woche_4/Tag_02/PRUEFSUMMEN.sha256`. Offen bleibt das kurze Fenster zwischen den 2 Ersetzungen: Scheitert die 2. Ersetzung oder bricht der Lauf dazwischen ab, passt die neue Ergebnisdatei nicht zur alten Quarantäne-Datei. Ein hart beendeter Prozess lässt .tmp-Dateien liegen.
+
+### Dateifassungen
+
+| Fassung | Datum | Status | Änderung und Grund | Notebook |
+|---|---|---|---|---|
+| v05 | 2026-12-22 | 🧪 Test | Nur Text in den Zellen 93, 124 und 125 (Handzählung, Berichtigung zu Antwort 3, Zeilen der Aussagen-Tabelle) und die README; Code und Ausgaben gleich v03. | [v05](Aufgaben/Woche_4/Tag_02/versionen/v05_2026-12-22_test_Woche4_Tag2.ipynb) |
+| v04 | 2026-12-22 | 🚫 Verworfen | Nur Text in den Zellen 8, 83, 89, 93, 124, 125 und 130 (Einordnungen, Einheit, Gegenrechnung, Angabe zum Copilot), die README und die Kopfzeile des Gesprächsdokuments; Code und Ausgaben gleich v03. | [v04](Aufgaben/Woche_4/Tag_02/versionen/v04_2026-12-22_test_Woche4_Tag2.ipynb) |
+| v03 | 2026-12-22 | 🚫 Verworfen | Jede Hilfsdatei wird einzeln entfernt und ein Fehlschlag gemeldet (8. Probe in Zelle 106), Aussagen als eingeordnete Auswahl ohne Anspruch auf Vollständigkeit, Durchklick-Seite mit 30 Schritten. | [v03](Aufgaben/Woche_4/Tag_02/versionen/v03_2026-12-22_test_Woche4_Tag2.ipynb) |
+| v02 | 2026-12-22 | 🚫 Verworfen | Schreiben über Hilfsdateien mit Prüfung der Rechnung und Ersetzen, Proben an Kopien, Aussagen-Prüfung neu aufgebaut, 2 Zellen neu als Ergänzung gekennzeichnet, freigegebene Reflexion eingesetzt, Durchklick-Seite mit 30 Schritten. | [v02](Aufgaben/Woche_4/Tag_02/versionen/v02_2026-12-22_test_Woche4_Tag2.ipynb) |
+| v01 | 2026-12-22 | 🚫 Verworfen | Erste vollständige Fassung: alle 94 Zellen des Kursmaterials, die Zellen des Copilot, gekennzeichnete Ergänzungen, Korrektur nach dem Härtetest, Reflexion noch als Platzhalter. | [v01](Aufgaben/Woche_4/Tag_02/versionen/v01_2026-12-22_test_Woche4_Tag2.ipynb) |
+
 ## w04t01 (2026-12-21)
 
 Repo-Status: abgegeben. Dateifassung: v03, Test wie in VERSIONEN.md. Alle Stände v01 bis v03 sind unten aufgeführt. Zellnummern in den Einträgen gelten für die Fassung v03.

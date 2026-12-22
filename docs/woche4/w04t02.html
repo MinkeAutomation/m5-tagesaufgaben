@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>W04T02 Der Härtetest</title><link href="../assets/fonts.css" rel="stylesheet"/><link href="../assets/doku.css" rel="stylesheet"/></head><body class="zeichengenau"><a class="sprung" href="#inhalt">Zum Inhalt springen</a><div class="huelle"><header class="leiste"><span>Modul 5 Tagesaufgaben, Woche 4</span><nav aria-label="Seiten der Woche 4"><a href="index.html">Woche 4</a><a href="w04t01.html">Tag 1</a><a aria-current="page" href="w04t02.html">Tag 2</a><span class="aus">Tag 3</span><span class="aus">Tag 4</span><span class="aus">Tag 5</span><a href="../index.html">Modulübersicht</a></nav></header><div class="titelkopf"><div><p class="oberzeile">Tagesseite W04T02, Di 22.12.2026, abgegeben</p><h1>Der Härtetest</h1><p class="untertitel">Aus einem Ingest, der „Fertig“ meldet und Bestellungen verliert, wird mit dem Copilot ein Ingest mit Zeitlimit, Wiederholen, Quarantäne und Report. Die Belege sind die gespeicherten Ausgaben des Notebooks.</p></div></div><dl aria-label="Kennzahlen" class="messleiste"><div><dt>Naiver Ingest</dt><dd>49 von 120<small>Exit-Code 0, 71 fehlen ohne Meldung</small></dd></div><div><dt>Robuster Ingest</dt><dd>114 + 6 = 120<small>übernommen plus Quarantäne, Exit-Code 0</small></dd></div><div><dt>Wiederholungen</dt><dd>6<small>14 Aufrufe für 8 Seiten</small></dd></div><div><dt>Härtetest</dt><dd>Exit-Code 2<small>nach 1 Aufruf, beide Dateien unverändert</small></dd></div></dl><main class="inhalt" id="inhalt"><div class="abgabelinks"><h2>Links zur Abgabe</h2><p><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/Woche4_Tag2.ipynb">Notebook, Stand w04t02</a> · <a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t02.html">Tagesseite</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/ingest_robust.py">ingest_robust.py</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/quarantaene.csv">quarantaene.csv</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/copilot-gespraech.md">Gespräche mit dem Copilot</a></p></div><p>Zellnummern: „Notebook Zelle N“ zählt die Zellen des Notebooks ab 1. Zahlen in eckigen Klammern sind die Ausführungsnummern der Codezellen.</p><h2>Inhalt</h2><ol><li><a href="#k1">Der Schaden des naiven Ingests</a></li><li><a href="#k2">Stufe 1 und 2: Zeitlimit, enges try, Wiederholen</a></li><li><a href="#k3">Stufe 3: Prompt-Werkstatt und Quarantäne</a></li><li><a href="#k4">Die eine auffällige Bestellung</a></li><li><a href="#k5">Härtetest: die Quelle ganz kaputt</a></li><li><a href="#k6">Prüfrezept</a></li><li><a href="#k7">Aussagen des Copilot und ihre Prüfung</a></li><li><a href="#k8">Durchklick-Seite (freiwilliger Teil)</a></li><li><a href="#k9">Daten, Prüfsummen, Selbsttest und Reflexion</a></li><li><a href="#gespeicherte-bilder">Gespeicherte Ausgaben als Bild</a></li><li><a href="#plan">Datenfluss-Plan</a></li><li><a href="#abweichungen">Abweichungen und Grenzen</a></li></ol></main><section class="kapitel" id="aufgabe"><h2>Aufgabe</h2><p>Der Ingest holt Bestellungen seitenweise von einer Übungsquelle, die absichtlich stört. Verlangt sind: den Schaden des naiven Ingests messen, Zeitlimit und enges try/except einbauen, mit wachsender Wartezeit wiederholen, kaputte Zeilen in eine Quarantäne legen und ehrlich berichten, eine nicht plausible Bestellung prüfen, die Quelle ganz kaputt stellen und den Ingest mit einem Prüfrezept testen.</p><h3>So lief der Loop</h3><p>Der Copilot war Claude (Modell claude-sonnet-5-5). In den Prompts standen Aufgabentext, Code, Ausgabezeilen und Fehlermeldungen, keine Datei und keine Datenzeile. Er lieferte Zellen, das Notebook führte sie aus, Fehlerzeilen und Zählungen gingen zurück an ihn. Die 28 Runden aus 3 Gesprächen stehen im Wortlaut im <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/copilot-gespraech.md">Gesprächsdokument</a>; die Zellen des Copilot tragen im Notebook das Schild eigener-versuch.</p></section><section class="kapitel" id="k1"><div class="kkopf"><div class="knum">01</div><div><h2>Der Schaden des naiven Ingests</h2><p class="klede">Der vorgegebene Ingest holt 8 Seiten mit je 15 Bestellungen. Er endet mit Exit-Code 0, seine Meldung lautet „Fertig: 49 Bestellungen gespeichert“. Dabei gehen 71 von 120 Bestellungen ohne Fehlermeldung verloren. Die 3 Anti-Muster stehen als Kommentare im Code: kein Zeitlimit, except ohne Typ und pass.</p></div></div><div class="notebook-zelle" id="zelle-14"><p class="kklein">Notebook Zelle 14, Ausführung 4</p><pre><code>%%writefile ingest_naiv.py
+# [Kopfkommentar der Kursvorlage hier ausgelassen, im Notebook vollständig]
+
+import pandas as pd
+
+from flaky_quelle import SEITEN, hole_seite
+
+alle_zeilen = []
+
+for seite in range(1, SEITEN + 1):
+    try:
+        antwort = hole_seite(seite)                    # Anti-Muster 1: kein timeout
+        antwort.raise_for_status()
+        for b in antwort.json()["bestellungen"]:
+            alle_zeilen.append({
+                "bestell_id": int(b["bestell_id"]),
+                "datum": b["datum"],
+                "land": b["land"],
+                "produkt": b["produkt"],
+                "menge": int(b["menge"]),
+                "preis_eur": float(b["preis_eur"]),
+            })
+    except:                                            # Anti-Muster 2: bare except schluckt ALLES
+        pass                                           # Anti-Muster 3: „wird schon gutgehen"
+
+df = pd.DataFrame(alle_zeilen)
+df.to_parquet("bestellungen_ingest.parquet")
+print(f"Fertig: {len(df)} Bestellungen gespeichert.")</code></pre><pre aria-label="Ausgabe Zelle 14" class="ausgabe" tabindex="0">Overwriting ingest_naiv.py</pre></div><div class="notebook-zelle" id="zelle-19"><p class="kklein">Notebook Zelle 19, Ausführung 6</p><pre><code>starte("ingest_naiv.py")</code></pre><pre aria-label="Ausgabe Zelle 19" class="ausgabe" tabindex="0">Fertig: 49 Bestellungen gespeichert.
+Dauer: 8 s · Exit-Code: 0</pre></div><div class="notebook-zelle" id="zelle-23"><p class="kklein">Notebook Zelle 23, Ausführung 8</p><pre><code>import pandas as pd
+df = pd.read_parquet("bestellungen_ingest.parquet")
+je_seite = ((df["bestell_id"] - 4001) // 15 + 1).value_counts()
+for s in range(1, 9):
+    print(f"Seite {s}: {int(je_seite.get(s, 0))} von 15")
+print(f"Summe: {len(df)}")</code></pre><pre aria-label="Ausgabe Zelle 23" class="ausgabe" tabindex="0">Seite 1: 6 von 15
+Seite 2: 15 von 15
+Seite 3: 2 von 15
+Seite 4: 0 von 15
+Seite 5: 5 von 15
+Seite 6: 0 von 15
+Seite 7: 15 von 15
+Seite 8: 6 von 15
+Summe: 49</pre></div><p><strong>Notiz:</strong> Die 8 Zahlen 6, 15, 2, 0, 5, 0, 15, 6 ergeben 49. Ganz fehlen die Seiten 4 und 6, zum Teil die Seiten 1, 3, 5 und 8. Wer nur auf „Fertig“ und den Exit-Code 0 schaut, sieht keinen Fehler: 71 von 120 Bestellungen fehlen, ohne dass eine Fehlermeldung erscheint.</p>
+</section><section class="kapitel" id="k2"><div class="kkopf"><div class="knum">02</div><div><h2>Stufe 1 und 2: Zeitlimit, enges try, Wiederholen</h2><p class="klede">Stufe 1 bricht an Seite 2 mit Exit-Code 1 ab, in der Ergebnisdatei liegen weiter die 49 Zeilen des naiven Laufs. Stufe 2 wiederholt bei vorübergehenden Störungen (Zeitüberschreitung 2-mal, HTTP 500 3-mal, HTTP 429 1-mal) und scheitert dann an dem Wert 'abc' mit ValueError. Zuerst läuft die Fassung des Copilot, danach die vorbereitete Fassung; beide Läufe stehen hier.</p></div></div><div class="notebook-zelle" id="zelle-31"><p class="kklein">Notebook Zelle 31, Ausführung 11</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 31" class="ausgabe" tabindex="0">ABBRUCH: Seite 2 hat nicht innerhalb von 2 Sekunden geantwortet.
+Dauer: 4 s · Exit-Code: 1</pre></div><div class="notebook-zelle" id="zelle-37"><p class="kklein">Notebook Zelle 37, Ausführung 14</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 37" class="ausgabe" tabindex="0">Seite 1: geholt
+Seite 2: keine Antwort nach 2 s. Abbruch.
+Dauer: 4 s · Exit-Code: 1</pre></div><div class="notebook-zelle" id="zelle-39"><p class="kklein">Notebook Zelle 39, Ausführung 15</p><pre><code>print("Zeilen in bestellungen_ingest.parquet:", len(pd.read_parquet("bestellungen_ingest.parquet")))</code></pre><pre aria-label="Ausgabe Zelle 39" class="ausgabe" tabindex="0">Zeilen in bestellungen_ingest.parquet: 49</pre></div><div class="notebook-zelle" id="zelle-45"><p class="kklein">Notebook Zelle 45, Ausführung 17</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 45" class="ausgabe" tabindex="0">Wiederholung: Seite 2, Versuch 1 von 3, Grund: Timeout (keine Antwort in 2 s), Wartezeit 1 s
+Wiederholung: Seite 4, Versuch 1 von 3, Grund: HTTP 500, Wartezeit 1 s
+Wiederholung: Seite 4, Versuch 2 von 3, Grund: HTTP 500, Wartezeit 2 s
+Wiederholung: Seite 6, Versuch 1 von 3, Grund: HTTP 429, Wartezeit 1 s
+Wiederholung: Seite 7, Versuch 1 von 3, Grund: Timeout (keine Antwort in 2 s), Wartezeit 1 s
+Wiederholung: Seite 7, Versuch 2 von 3, Grund: HTTP 500, Wartezeit 2 s
+Fehlermeldung, letzte Zeile: ValueError: could not convert string to float: 'abc'
+Dauer: 14 s · Exit-Code: 1</pre></div><div class="notebook-zelle" id="zelle-51"><p class="kklein">Notebook Zelle 51, Ausführung 20</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 51" class="ausgabe" tabindex="0">  Seite 2, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 4, Versuch 1: HTTP 500. Neuer Versuch in 1 s
+  Seite 4, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+  Seite 6, Versuch 1: HTTP 429. Neuer Versuch in 1 s
+  Seite 7, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 7, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+Seiten geholt: 8 (mit 14 Aufrufen, 6 Wiederholungen)
+Zeilen geliefert: 120
+Fehlermeldung, letzte Zeile: ValueError: could not convert string to float: 'abc'
+Dauer: 14 s · Exit-Code: 1</pre></div><p><strong>Notiz:</strong> Wiederholt wurde auf Seite 2 (1-mal), Seite 4 (2-mal), Seite 6 (1-mal) und Seite 7 (2-mal). Der Lauf scheitert an <code>'abc'</code> in einer Zeile (<code>ValueError</code>); von den 120 Zeilen ist keine gespeichert, in der Datei liegen weiter die 49 des naiven Laufs (Zelle 52). Die Fassung des Copilot meldet vor dem Absturz keine Aufrufe und keine gelieferten Zeilen, deshalb stammen 14 Aufrufe, 6 Wiederholungen und 120 Zeilen aus der vorbereiteten Fassung (Zelle 51).</p>
+</section><section class="kapitel" id="k3"><div class="kkopf"><div class="knum">03</div><div><h2>Stufe 3: Prompt-Werkstatt und Quarantäne</h2><p class="klede">Der Prompt für Stufe 3 liegt in 3 Fassungen vor; die Entwürfe stammen aus einem getrennten Gespräch. Fassung 1 endet mit KeyError ohne Report. Fassung 2 übernimmt 107 von 120 gelieferten Zeilen, legt 4 in die Quarantäne und endet mit TypeError. Fassung 3 läuft durch: 114 + 6 = 120, Exit-Code 0.</p></div></div><p><strong>Notiz:</strong> <strong>Fassung 1</strong> (Entwurf aus Gespräch 3):</p>
+<blockquote>
+<p>Bitte erweitere mein Skript um Stufe 3 und gib mir die Stufe als eine einzige Zelle zurück. Beim letzten Lauf ist alles nach Seite 7 abgebrochen, weil eine Zeile einen Wert 'abc' hatte, wo eine Zahl stehen sollte (ValueError: could not convert string to float), und deshalb sind die anderen Zeilen nicht angekommen. Jetzt soll so eine kaputte Zeile den Lauf nicht mehr stoppen, sondern in eine Datei <code>quarantaene.csv</code> gelegt werden, mit vier Angaben: Seite, <code>bestell_id</code>, Grund (also der Fehler) und die Original-Rohdaten der Zeile. Lösche bitte keine Zeile, biege keinen Wert zurecht und fang nicht einfach alle Fehler mit einem allgemeinen <code>except</code> ab, sondern nur den Fehler, der hier wirklich passiert. Ich möchte das ganze Skript neu zurückbekommen, einen Satz dazu, was du geändert hast, und am Ende soll ein Report stehen mit Seiten, Aufrufen, Wiederholungen, gelieferten Zeilen, übernommenen Zeilen und Zeilen in Quarantäne, damit ich prüfen kann, dass übernommen plus Quarantäne 120 ergibt.</p>
+</blockquote>
+<p>Ergebnis (Zellen 58 und 59): Der Lauf läuft nicht durch. Er endet mit <code>KeyError: 'preis_eur'</code> und Exit-Code 1, ohne Report.</p>
+<div class="notebook-zelle" id="zelle-59"><p class="kklein">Notebook Zelle 59, Ausführung 23</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 59" class="ausgabe" tabindex="0">Wiederholung: Seite 2, Versuch 1 von 3, Grund: Timeout (keine Antwort in 2 s), Wartezeit 1 s
+Wiederholung: Seite 4, Versuch 1 von 3, Grund: HTTP 500, Wartezeit 1 s
+Wiederholung: Seite 4, Versuch 2 von 3, Grund: HTTP 500, Wartezeit 2 s
+Wiederholung: Seite 6, Versuch 1 von 3, Grund: HTTP 429, Wartezeit 1 s
+Wiederholung: Seite 7, Versuch 1 von 3, Grund: Timeout (keine Antwort in 2 s), Wartezeit 1 s
+Wiederholung: Seite 7, Versuch 2 von 3, Grund: HTTP 500, Wartezeit 2 s
+Fehlermeldung, letzte Zeile: KeyError: 'preis_eur'
+Dauer: 15 s · Exit-Code: 1</pre></div><p><strong>Notiz:</strong> <strong>Die Rückfragen des Copilot</strong> (Gespräch 1, Runde 13):</p>
+<blockquote>
+<ol>
+<li>Welche Arten kaputter Zeilen soll die Quarantäne auffangen: nur falsche Werte wie 'abc' oder auch fehlende Felder wie jetzt?</li>
+<li>Was soll in der Spalte <code>bestell_id</code> stehen, wenn die <code>bestell_id</code> selbst fehlt oder kaputt ist?</li>
+<li>Soll das Skript bei einer Rechnung, die nicht aufgeht, abbrechen (Exit-Code 1, das habe ich von mir aus eingebaut) oder nur melden?</li>
+</ol>
+</blockquote>
+<p><strong>Antworten</strong> (Entwurf aus Gespräch 3):</p>
+<blockquote>
+<ol>
+<li>Beides soll in die Quarantäne: falsche Werte wie 'abc' und fehlende Felder wie <code>preis_eur</code>. Aber nur diese Fehlerarten (ValueError und KeyError), kein allgemeines <code>except</code>, damit andere, unerwartete Fehler weiter sichtbar abstürzen.</li>
+<li>Wenn die <code>bestell_id</code> fehlt oder kaputt ist, soll dort ein klarer Platzhalter wie <code>(fehlt)</code> stehen. Die Zeile selbst wird trotzdem nicht gelöscht, und die Rohdaten bleiben vollständig dabei.</li>
+<li>Das Skript soll nicht abbrechen, sondern den Report immer ausgeben und bei einer Rechnung, die nicht aufgeht (übernommen plus Quarantäne ungleich gelieferte Zeilen, also 120), deutlich eine Warnung melden. Der Exit-Code darf dann gerne 1 sein, aber erst nach dem Report.</li>
+</ol>
+</blockquote>
+<p><strong>Fassung 2</strong> (Entwurf aus Gespräch 3):</p>
+<blockquote>
+<p>Bitte erweitere mein Skript um Stufe 3 und gib mir das ganze Skript neu zurück, als eine einzige Zelle. Beim letzten Lauf ist es erst bei einer Zeile mit 'abc' statt einer Zahl abgestürzt (ValueError), und bei deinem Versuch danach bei einer Zeile, in der das Feld <code>preis_eur</code> ganz fehlt (KeyError). Beide Arten kaputter Zeilen sollen jetzt den Lauf nicht mehr stoppen, sondern in <code>quarantaene.csv</code> landen, mit vier Angaben: Seite, <code>bestell_id</code>, Grund (der Fehler) und die vollständigen Original-Rohdaten der Zeile. Fehlt die <code>bestell_id</code> selbst, schreib <code>(fehlt)</code> hinein. Lösche keine Zeile, biege keinen Wert zurecht und fang nur ValueError und KeyError ab, kein allgemeines <code>except</code>, damit andere Fehler sichtbar bleiben. Am Ende soll das Skript immer einen Report ausgeben mit Seiten, Aufrufen, Wiederholungen, gelieferten Zeilen, übernommenen Zeilen und Zeilen in Quarantäne, und dazu die Rechnung übernommen plus Quarantäne gleich 120, mit einer deutlichen Warnung, falls sie nicht aufgeht, aber ohne vorher abzubrechen. Dazu bitte einen Satz, was du geändert hast.</p>
+</blockquote>
+<div class="notebook-zelle" id="zelle-65"><p class="kklein">Notebook Zelle 65, Ausführung 26</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 65" class="ausgabe" tabindex="0">  Seite 2, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 4, Versuch 1: HTTP 500. Neuer Versuch in 1 s
+  Seite 4, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+  Seite 6, Versuch 1: HTTP 429. Neuer Versuch in 1 s
+  Seite 7, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 7, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+--- REPORT ---
+Seiten: 8
+Aufrufe: 14
+Wiederholungen: 6
+Zeilen geliefert: 120
+Zeilen übernommen: 107
+Zeilen in Quarantäne: 4
+Rechnung: 107 + 4 = 111, erwartet 120, geliefert 120
+!!! WARNUNG: DIE RECHNUNG GEHT NICHT AUF. ZEILEN FEHLEN ODER SIND ZU VIEL. !!!
+Fehlermeldung, letzte Zeile: TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+Dauer: 15 s · Exit-Code: 1</pre></div><p><strong>Notiz:</strong> Fassung 2 reichte nicht: Die Probe (Zellen 64 und 65) meldet 120 gelieferte, 107 übernommene und 4 Zeilen in Quarantäne, warnt, dass die Rechnung nicht aufgeht, und stürzt mit <code>TypeError</code> ab.</p>
+<p><strong>Fassung 3</strong> (Entwurf aus Gespräch 3):</p>
+<blockquote>
+<p>Bitte erweitere mein Skript um Stufe 3 und gib mir das ganze Skript neu zurück, als eine einzige Zelle. Beim Lauf davor sind zwei Arten kaputter Zeilen aufgefallen: ein Wert 'abc' statt einer Zahl (ValueError) und ein Feld <code>preis_eur</code>, das ganz fehlt (KeyError). Jetzt kam eine dritte Art dazu, nämlich ein leerer Wert (<code>None</code>), der einen TypeError ausgelöst hat. Alle drei Arten kaputter Zeilen sollen den Lauf nicht mehr stoppen, sondern in <code>quarantaene.csv</code> landen, mit vier Angaben: Seite, <code>bestell_id</code>, Grund (der Fehler) und die vollständigen Original-Rohdaten der Zeile. Fehlt die <code>bestell_id</code> selbst, schreib <code>(fehlt)</code> hinein. Fang nur ValueError, KeyError und TypeError ab, kein allgemeines <code>except</code>, und prüf jede Zeile einzeln, sodass wirklich jede der 120 Zeilen entweder übernommen oder in die Quarantäne gelegt wird und keine unterwegs verloren geht. Lösche keine Zeile und biege keinen Wert zurecht. Am Ende soll das Skript immer einen Report ausgeben mit Seiten, Aufrufen, Wiederholungen, gelieferten Zeilen, übernommenen Zeilen und Zeilen in Quarantäne, dazu die Rechnung übernommen plus Quarantäne gleich 120, mit einer deutlichen Warnung, falls sie nicht aufgeht, aber ohne vorher abzubrechen. Dazu bitte einen Satz, was du geändert hast.</p>
+</blockquote>
+<p><strong>Der Unterschied zwischen Fassung 1 und Fassung 3</strong> (Entwurf aus Gespräch 3):</p>
+<blockquote>
+<p>Der Unterschied war, dass ich dem Copilot nicht mehr nur den einen Fehler vom ersten Lauf genannt habe, sondern alle bisher gesehenen Fehlerarten, jede kaputte Zeile einzeln zu prüfen und die Rechnung 120 als Ziel vorzugeben, damit keine Zeile mehr durchs Raster fällt.</p>
+</blockquote>
+<div class="notebook-zelle" id="zelle-70"><p class="kklein">Notebook Zelle 70, Ausführung 28</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 70" class="ausgabe" tabindex="0">  Seite 2, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 4, Versuch 1: HTTP 500. Neuer Versuch in 1 s
+  Seite 4, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+  Seite 6, Versuch 1: HTTP 429. Neuer Versuch in 1 s
+  Seite 7, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 7, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+--- REPORT ---
+Seiten: 8
+Aufrufe: 14
+Wiederholungen: 6
+Zeilen geliefert: 120
+Zeilen übernommen: 114
+Zeilen in Quarantäne: 6
+Rechnung: 114 + 6 = 120, erwartet 120, geliefert 120
+Dauer: 14 s · Exit-Code: 0</pre></div><div class="notebook-zelle" id="zelle-77"><p class="kklein">Notebook Zelle 77, Ausführung 30</p><pre><code>import pandas as pd
+q = pd.read_csv("quarantaene.csv", dtype=str, keep_default_na=False)
+print(f"Zeilen in quarantaene.csv: {len(q)}")
+print(f"Namen der Angaben: {list(q.columns)}")
+for _, z in q.iterrows():
+    print(f"Seite {z.get('seite', '?')} | bestell_id {z.get('bestell_id', '?')} | {z.get('grund', '?')}")
+print(f"Zeilen in bestellungen_ingest.parquet: {len(pd.read_parquet('bestellungen_ingest.parquet'))}")</code></pre><pre aria-label="Ausgabe Zelle 77" class="ausgabe" tabindex="0">Zeilen in quarantaene.csv: 6
+Namen der Angaben: ['seite', 'bestell_id', 'grund', 'rohdaten']
+Seite 1 | bestell_id 4007 | ValueError: could not convert string to float: 'abc'
+Seite 3 | bestell_id 4033 | ValueError: could not convert string to float: ''
+Seite 3 | bestell_id 4041 | ValueError: invalid literal for int() with base 10: 'zwei'
+Seite 5 | bestell_id 4066 | KeyError: 'preis_eur'
+Seite 8 | bestell_id 4112 | TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+Seite 8 | bestell_id 4118 | ValueError: could not convert string to float: '12,90'
+Zeilen in bestellungen_ingest.parquet: 114</pre></div><div class="notebook-zelle" id="zelle-82"><p class="kklein">Notebook Zelle 82, Ausführung 32</p><pre><code>import csv
+import json
+
+import pyarrow.parquet as pq
+
+gut = pq.read_table("bestellungen_ingest.parquet").to_pylist()
+with open("quarantaene.csv", encoding="utf-8", newline="") as f:
+    beiseite = list(csv.DictReader(f))
+ids_gut = [z["bestell_id"] for z in gut]
+ids_beiseite = [int(z["bestell_id"]) for z in beiseite]
+print("übernommen:", len(gut), "| Quarantäne:", len(beiseite), "| zusammen:", len(gut) + len(beiseite))
+print("jede bestell_id von 4001 bis 4120 genau einmal:", sorted(ids_gut + ids_beiseite) == list(range(4001, 4121)))
+print("Umsatz (menge mal preis_eur):", round(sum(z["menge"] * z["preis_eur"] for z in gut), 2))
+print("Felder in den Rohdaten:", sorted({k for z in beiseite for k in json.loads(z["rohdaten"])}))</code></pre><pre aria-label="Ausgabe Zelle 82" class="ausgabe" tabindex="0">übernommen: 114 | Quarantäne: 6 | zusammen: 120
+jede bestell_id von 4001 bis 4120 genau einmal: True
+Umsatz (menge mal preis_eur): 51960.7
+Felder in den Rohdaten: ['bestell_id', 'datum', 'land', 'menge', 'preis_eur', 'produkt']</pre></div><p><strong>Notiz:</strong> 6 Zeilen in der Quarantäne mit 3 Fehlertypen: <code>ValueError</code> 4-mal (4007, 4033, 4041, 4118), <code>KeyError</code> 1-mal (4066), <code>TypeError</code> 1-mal (4112). Am häufigsten ist <code>ValueError</code>. Bei 4118 steht der Preis <code>'12,90'</code> mit Dezimalkomma, das Thema aus Woche 1. 114 plus 6 ergibt 120, der Umsatz ist 51.960,70 Euro (Ausgabe von Zelle 82 als <code>51960.7</code> ohne Einheit; der Report der abgegebenen Fassung nennt den Umsatz nicht).</p>
+</section><section class="kapitel" id="k4"><div class="kkopf"><div class="knum">04</div><div><h2>Die eine auffällige Bestellung</h2><p class="klede">Unter den 114 übernommenen Zeilen steht eine mit 250 Stück. Sie ist technisch gültig und trägt 32.250 von 51.960,70 Euro, also 62,07 Prozent. Sie bleibt übernommen. Der Wunsch, solche Ausreißer vom Skript markieren zu lassen, ist eine Meinung; das Skript markiert nichts.</p></div></div><div class="notebook-zelle" id="zelle-87"><p class="kklein">Notebook Zelle 87, Ausführung 34</p><pre><code>ergebnis[["menge", "preis_eur"]].agg(["min", "median", "max"])</code></pre><pre aria-label="Ausgabe Zelle 87" class="ausgabe" tabindex="0">        menge  preis_eur
+min       1.0       9.95
+median    3.0      39.90
+max     250.0     149.00</pre></div><p><strong>Notiz:</strong> schriftlich beantwortet, bevor der Copilot gefragt wurde.</p>
+<ol>
+<li><p>Das ist die 4077. Die ist mir sofort aufgefallen, weil da 250 Dockingstationen bestellt wurden. Alle anderen Bestellungen liegen bei 1 bis 4 Stück, der Median ist 3. Und dann steht beim Maximum plötzlich 250, das passt einfach nicht ins Bild.</p>
+</li>
+<li><p>250 mal 129 Euro sind 32.250 Euro. Das ist fast zwei Drittel vom ganzen Umsatz, so ungefähr 62 Prozent. Ohne die eine Bestellung wären wir nur bei knapp 20.000 Euro. Eine einzige Zeile verfälscht also die komplette Auswertung.</p>
+</li>
+<li><p>Weil technisch alles stimmt. Die Menge ist eine normale Zahl, Produkt, Preis und Datum passen auch. Die Quarantäne greift ja nur, wenn etwas kaputt ist, zum Beispiel ein falsches Format oder ein leeres Feld. Für mich ist das ganz klar ein Datenproblem und kein Technikproblem. Wahrscheinlich hat sich da jemand vertippt und eigentlich waren es 25 oder 2. Kann aber auch eine echte Großbestellung sein. Das muss man beim Shop nachfragen, das kann das Programm nicht wissen.</p>
+</li>
+</ol>
+<p><strong>Einordnung (Ergänzung):</strong> Gemessen ist, dass diese Bestellung mit 32.250 Euro 62,07 % des Umsatzes von 51.960,70 Euro trägt; ob die Zeile falsch ist, bleibt offen.</p>
+<p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · Die eigene Frage an den Copilot (Gespräch 1, Runde 15), die Antwort im Wortlaut und die Zählzelle des Copilot. Die Frage ist von der KI aus den notierten Antworten formuliert. Die Datenzeile ging nicht in den Chat.</p>
+<p><strong>Frage:</strong></p>
+<blockquote>
+<p>Unter den 114 übernommenen Bestellungen ist eine, die mir nicht plausibel vorkommt: 250 Dockingstationen zu je 129 Euro in einer einzigen Bestellung. Alle anderen Bestellungen haben 1 bis 4 Stück, der Median ist 3. Diese eine Bestellung macht mit 32.250 Euro ungefähr 62 Prozent vom Umsatz von 51.960,70 Euro aus, liegt aber nicht in der Quarantäne, weil technisch alles stimmt. Was würdest du mit ihr machen, und falls du eine Regel vorschlägst: mit welcher Grenze? Ändere noch nichts am Skript.</p>
+</blockquote>
+<p><strong>Antwort des Copilot:</strong></p>
+<blockquote>
+<p>Ich lasse sie heute, wo sie ist: in den 114 übernommenen und nicht in der Quarantäne. Zeilen, die technisch stimmen, aber unglaubwürdig aussehen, nenne ich nur, das Prüfen von Inhalten ist ein eigenes Thema. Ob 250 Stück ein Tippfehler oder eine echte Großbestellung sind, kann ich nicht wissen. Das kann nur die Quelle klären, am besten mit der <code>bestell_id</code> der Zeile. Eine Grenze schlage ich bewusst nicht vor, denn aus einer einzigen Zeile abgeleitet wäre sie auf diesen Fall zugeschnitten und ohne Fachwissen geraten. Bis zur Klärung gilt: Der Umsatz hängt zu etwa 62 % an dieser einen Zeile (250 × 129 = 32.250 €, das rechnet sich nach), also bitte nicht ohne Hinweis weitergeben.</p>
+<p>Diese Zelle zählt nur, wie viele Bestellungen je Stückzahl in der Ergebnisdatei stehen, und rechnet den Umsatz nach, damit wir deine Angaben prüfen. Sie gibt keine Bestellungen aus.</p>
+</blockquote>
+<div class="notebook-zelle" id="zelle-92"><p class="kklein">Notebook Zelle 92, Ausführung 35</p><pre><code>import pandas as pd
+df = pd.read_parquet("bestellungen_ingest.parquet")
+print(df["menge"].value_counts().sort_index().to_string())
+print(f"Zeilen: {len(df)}, Median menge: {df['menge'].median()}")
+print(f"Umsatz (menge mal preis_eur): {(df['menge'] * df['preis_eur']).sum():.2f}")</code></pre><pre aria-label="Ausgabe Zelle 92" class="ausgabe" tabindex="0">menge
+1      21
+2      35
+3      33
+4      24
+250     1
+Zeilen: 114, Median menge: 3.0
+Umsatz (menge mal preis_eur): 51960.70</pre></div><p><strong>Notiz:</strong> schriftlich beantwortet, nach der Antwort des Copilot.</p>
+<ol start="4">
+<li><p>Der Copilot lässt die Bestellung drin, will beim Shop nachfragen und nennt extra keine Grenze, weil die nur geraten wäre. Das sehe ich auch so. Ich würde solche Ausreißer aber zusätzlich vom Skript markieren lassen, damit sie beim nächsten Mal nicht nur durch Zufall auffallen.</p>
+</li>
+<li><p>Er nennt keine Regel, also trifft sie auch keine Zeile. Bei uns haben 113 Bestellungen 1 bis 4 Stück und nur eine hat 250, da würde jede Grenze dazwischen immer nur diese eine treffen.</p>
+</li>
+<li><p>Nur der Shop, weil er beim Kunden nachfragen kann und Skript und Copilot nur die Zahlen sehen.</p>
+</li>
+</ol>
+<p><strong>Einordnung (Ergänzung):</strong> Die Ausgabe <code>51960.70</code> in Zelle 92 sind 51.960,70 Euro.</p>
+<p>Handzählung an den ersten 10 Zeilen der gespeicherten Tabelle in Zelle 85, je Bestellnummer die Menge: 4001: 3, 4002: 1, 4003: 4, 4004: 2, 4005: 2, 4006: 2, 4008: 3, 4009: 3, 4010: 1, 4011: 3. Gezählt: Menge 1 2-mal (4002, 4010), Menge 2 3-mal (4004, 4005, 4006), Menge 3 4-mal (4001, 4008, 4009, 4011), Menge 4 1-mal (4003), zusammen 10.</p>
+<p>Gegen das Ergebnis: Zelle 92 zählt alle 114 Zeilen, deshalb ist nur eine vollständig ausgezählte Menge direkt vergleichbar. Menge 1 steht in der Tabelle der Zelle 85 bei den Bestellungen 4002, 4010, 4012, 4014, 4015, 4029, 4031, 4038, 4039, 4048, 4051, 4057, 4058, 4062, 4068, 4073, 4078, 4087, 4088, 4091, 4109, das sind 21, und Zelle 92 zeigt für Menge 1 ebenfalls 21. Menge 250 steht dort 1-mal (Bestellung 4077). Die Häufigkeiten der Mengen 2, 3 und 4 sind so nicht vollständig nachgezählt.</p>
+<p>Zum Median: 21 + 35 + 33 + 24 + 1 = 114 Bestellungen; bei 114 Werten liegt er zwischen Platz 57 und 58, bis Menge 2 sind es 56 (21 + 35), also haben beide Plätze die Menge 3.</p>
+</section><section class="kapitel" id="k5"><div class="kkopf"><div class="knum">05</div><div><h2>Härtetest: die Quelle ganz kaputt</h2><p class="klede">Die erste Fassung, die 114 plus 6 erreichte, brach bei HTTP 401 mit Exit-Code 2 ab, leerte dabei aber beide Ergebnisdateien und druckte „Wiederholungen: -7“. Mit dem Copilot korrigiert (Zellen 100 bis 106): Der finally-Block, der auch nach einem Abbruch Dateien und Report schrieb, ist weg; finally räumt nur noch Hilfsdateien auf. Geschrieben wird erst nach allen Seiten, über Hilfsdateien mit Prüfung der Rechnung. Die abgegebene Fassung lässt beide Dateien bei diesem Abbruch bytegleich. Offen bleibt das kurze Fenster zwischen den 2 Ersetzungen: Scheitert die 2. Ersetzung oder bricht der Lauf dazwischen ab, passt die neue Ergebnisdatei nicht zur alten Quarantäne-Datei. Ein hart beendeter Prozess lässt .tmp-Dateien liegen. Der naive Ingest meldet im selben Fall „Fertig: 0 Bestellungen gespeichert“ mit Exit-Code 0.</p></div></div><div class="notebook-zelle" id="zelle-100"><p class="kklein">Notebook Zelle 100, Ausführung 37</p><pre><code>starte("ingest_robust.py", modus="kaputt")</code></pre><pre aria-label="Ausgabe Zelle 100" class="ausgabe" tabindex="0">--- REPORT ---
+Seiten: 8
+Aufrufe: 1
+Wiederholungen: -7
+Zeilen geliefert: 0
+Zeilen übernommen: 0
+Zeilen in Quarantäne: 0
+Rechnung: 0 + 0 = 0, erwartet 120, geliefert 0
+!!! WARNUNG: DIE RECHNUNG GEHT NICHT AUF. ZEILEN FEHLEN ODER SIND ZU VIEL. !!!
+Seite 1: HTTP 401. Wiederholen hilft hier nicht. Abbruch nach 1 Aufruf(en).
+Dauer: 2 s · Exit-Code: 2 · Quelle im Modus kaputt</pre></div><div class="notebook-zelle" id="zelle-102"><p class="kklein">Notebook Zelle 102, Ausführung 38</p><pre><code>print("Prüfsummen unverändert:", stand() == vor_haertetest)
+print("Zeilen in bestellungen_ingest.parquet:", len(pd.read_parquet("bestellungen_ingest.parquet")))
+with open("quarantaene.csv", encoding="utf-8") as f:
+    print("Zeilen in quarantaene.csv ohne Kopfzeile:", sum(1 for _ in f) - 1)</code></pre><pre aria-label="Ausgabe Zelle 102" class="ausgabe" tabindex="0">Prüfsummen unverändert: False
+Zeilen in bestellungen_ingest.parquet: 0
+Zeilen in quarantaene.csv ohne Kopfzeile: 0</pre></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Korrektur mit dem Copilot.</strong> Er bekam die Ausgabe und die Zählungen. Seine erste Antwort (Gespräch 1, Runde 17) gab seine eigene Stufe 3 aus Gespräch 1 zurück; diese Zelle lief in einer Arbeitskopie außerhalb dieses Notebooks und scheiterte dort im normalen Lauf an <code>KeyError: 'preis_eur'</code>. In Runde 18 bekam er den Code der Fassung 3: Der <code>finally</code>-Block fiel weg, Dateien und Report kamen erst, wenn alle Seiten geholt waren. Diese Fassung schrieb noch direkt in die echten Dateien; an Kopien außerhalb dieses Notebooks gemessen, traf ein Schreibfehler oder eine nicht aufgehende Rechnung damit die Dateien des letzten guten Laufs. In Runde 21 baute er um: erst in Hilfsdateien schreiben, die Rechnung prüfen, dann mit <code>os.replace</code> ersetzen. In Runde 22 sicherte er das Aufräumen je Datei ab: Vorher beendete ein gescheitertes erstes Entfernen die Schleife, die 2. Hilfsdatei blieb unbearbeitet und ungemeldet (an Kopien außerhalb dieses Notebooks gemessen). Diese Fassung ist die abgegebene <code>ingest_robust.py</code>, Zelle 106 probiert sie an Kopien aus.</p>
+<p><strong>Was offen bleibt:</strong> Die 2 Ersetzungen laufen nacheinander. Scheitert die 2. (Quarantäne-Datei woanders geöffnet) oder bricht der Lauf dazwischen ab, passt die neue Ergebnisdatei nicht zur alten Quarantäne-Datei. Wird der Prozess hart beendet, bleiben Hilfsdateien ohne Meldung liegen. Lässt sich eine Hilfsdatei beim Aufräumen nicht entfernen, bleibt sie liegen und wird mit Datei und Grund gemeldet; die Meldung steht nur in der Ausgabe dieses Laufs. Die Proben mit geöffneter Datei gelten für Windows.</p>
+<div class="notebook-zelle" id="zelle-104"><p class="kklein">Notebook Zelle 104, Ausführung 39</p><pre><code>%%writefile ingest_robust.py
+"""ingest_robust.py, Stufe 3: dazu Quarantäne für kaputte Zeilen und ein ehrlicher Report."""
+import csv
+import json
+import os
+import sys
+import time
+
+import pandas as pd
+import requests
+
+from flaky_quelle import SEITEN, hole_seite
+
+TIMEOUT_S = 2           # Zeitlimit für jeden Abruf, in Sekunden
+MAX_WIEDERHOLUNGEN = 3  # danach ist Schluss
+BASIS_WARTEZEIT_S = 1   # Wartezeit verdoppelt sich: 1 s, 2 s, 4 s
+ERWARTET = 120          # so viele Zeilen soll die Quelle liefern
+
+aufrufe = 0
+
+
+def hole_seite_robust(seite):
+    """Eine Seite abholen: mit Zeitlimit, mit Wiederholen bei vorübergehenden Störungen, sonst lauter Abbruch."""
+    global aufrufe
+    for versuch in range(1, MAX_WIEDERHOLUNGEN + 2):
+        aufrufe += 1
+        try:  # eng: nur um den einen Abruf
+            antwort = hole_seite(seite, timeout=TIMEOUT_S)
+        except requests.exceptions.Timeout:
+            grund = "Timeout"
+        except requests.exceptions.ConnectionError:
+            grund = "Verbindungsfehler"
+        else:
+            if antwort.status_code == 200:
+                return antwort.json()["bestellungen"]
+            if antwort.status_code == 429 or antwort.status_code &gt;= 500:
+                grund = f"HTTP {antwort.status_code}"  # vorübergehend: Wiederholen lohnt
+            else:  # 401, 403, 404 und andere 4xx: Warten ändert nichts
+                print(f"Seite {seite}: HTTP {antwort.status_code}. Wiederholen hilft hier nicht. "
+                      f"Abbruch nach {aufrufe} Aufruf(en).", file=sys.stderr)
+                sys.exit(2)
+        if versuch &gt; MAX_WIEDERHOLUNGEN:
+            print(f"Seite {seite}: {grund}, nach {MAX_WIEDERHOLUNGEN} Wiederholungen aufgegeben. Abbruch.",
+                  file=sys.stderr)
+            sys.exit(1)
+        wartezeit = BASIS_WARTEZEIT_S * 2 ** (versuch - 1)
+        print(f"  Seite {seite}, Versuch {versuch}: {grund}. Neuer Versuch in {wartezeit} s")
+        time.sleep(wartezeit)
+
+
+def verarbeite(b):
+    """Eine Bestellung in saubere Typen umwandeln. Es wird nichts zurechtgebogen."""
+    return {
+        "bestell_id": int(b["bestell_id"]),
+        "datum": b["datum"],
+        "land": b["land"],
+        "produkt": b["produkt"],
+        "menge": int(b["menge"]),
+        "preis_eur": float(b["preis_eur"]),
+    }
+
+
+def schluessel(b):
+    """Die bestell_id für die Quarantäne-Liste, oder (fehlt), wenn sie fehlt oder leer ist."""
+    if isinstance(b, dict) and b.get("bestell_id") is not None:
+        return b["bestell_id"]
+    return "(fehlt)"
+
+
+def main():
+    geliefert = 0
+    gut = []
+    quarantaene = []
+
+    # Erst alles holen und prüfen. Bricht hier etwas ab (sys.exit oder Fehler),
+    # wurde noch keine Datei angefasst: die Dateien des letzten guten Laufs bleiben unverändert.
+    for seite in range(1, SEITEN + 1):
+        zeilen = hole_seite_robust(seite)
+        geliefert += len(zeilen)
+        for b in zeilen:  # jede Zeile einzeln: übernommen oder Quarantäne, nie dazwischen
+            try:  # eng: nur um die Umwandlung einer Zeile
+                gut.append(verarbeite(b))
+            except (ValueError, KeyError, TypeError) as fehler:  # nur diese drei, alles andere bleibt laut
+                quarantaene.append({
+                    "seite": seite,
+                    "bestell_id": schluessel(b),
+                    "grund": f"{type(fehler).__name__}: {fehler}",
+                    "rohdaten": json.dumps(b, ensure_ascii=False),
+                })
+
+    # Ab hier sind alle Seiten durch. Zuerst wird nur in Hilfsdateien geschrieben,
+    # die echten Dateien bleiben unberührt, bis die Rechnung geprüft ist.
+    hilfsdateien = ("bestellungen_ingest.parquet.tmp", "quarantaene.csv.tmp")
+    try:
+        pd.DataFrame(gut).to_parquet(hilfsdateien[0])
+        with open(hilfsdateien[1], "w", newline="", encoding="utf-8") as f:
+            schreiber = csv.DictWriter(f, fieldnames=["seite", "bestell_id", "grund", "rohdaten"])
+            schreiber.writeheader()
+            schreiber.writerows(quarantaene)
+
+        summe = len(gut) + len(quarantaene)
+        aufgegangen = summe == ERWARTET and summe == geliefert
+        if aufgegangen:  # nur dann ersetzen die Hilfsdateien die echten Dateien
+            os.replace(hilfsdateien[0], "bestellungen_ingest.parquet")
+            os.replace(hilfsdateien[1], "quarantaene.csv")
+    finally:  # Jede übrig gebliebene Hilfsdatei wird einzeln entfernt und gemeldet; ein Fehler läuft danach laut weiter
+        for d in hilfsdateien:
+            if os.path.exists(d):
+                try:  # eng: nur um das einzelne Entfernen, damit die andere Datei trotzdem drankommt
+                    os.remove(d)
+                except OSError as fehler:
+                    print(f"WARNUNG: Hilfsdatei {d} liess sich nicht entfernen "
+                          f"({type(fehler).__name__}: {fehler}). Bitte von Hand loeschen.", file=sys.stderr)
+                else:
+                    print(f"Hinweis: Hilfsdatei {d} entfernt.", file=sys.stderr)
+
+    print("--- REPORT ---")
+    print(f"Seiten: {SEITEN}")
+    print(f"Aufrufe: {aufrufe}")
+    print(f"Wiederholungen: {aufrufe - SEITEN}")
+    print(f"Zeilen geliefert: {geliefert}")
+    print(f"Zeilen übernommen: {len(gut)}")
+    print(f"Zeilen in Quarantäne: {len(quarantaene)}")
+    print(f"Rechnung: {len(gut)} + {len(quarantaene)} = {summe}, erwartet {ERWARTET}, geliefert {geliefert}")
+    if not aufgegangen:
+        print("!!! WARNUNG: DIE RECHNUNG GEHT NICHT AUF. ZEILEN FEHLEN ODER SIND ZU VIEL. !!!")
+        print("Die Dateien des letzten guten Laufs wurden nicht ersetzt.")
+        sys.exit(3)
+
+
+if __name__ == "__main__":
+    main()</code></pre><pre aria-label="Ausgabe Zelle 104" class="ausgabe" tabindex="0">Overwriting ingest_robust.py</pre></div><div class="notebook-zelle" id="zelle-105"><p class="kklein">Notebook Zelle 105, Ausführung 40</p><pre><code># Ergänzung (nicht Teil der Kursvorlage): Start wie vom Copilot vorgesehen, dazu die Prüfsummen für die nächste Zelle.
+starte("ingest_robust.py")
+nach_fix = stand()
+print(nach_fix)</code></pre><pre aria-label="Ausgabe Zelle 105" class="ausgabe" tabindex="0">  Seite 2, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 4, Versuch 1: HTTP 500. Neuer Versuch in 1 s
+  Seite 4, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+  Seite 6, Versuch 1: HTTP 429. Neuer Versuch in 1 s
+  Seite 7, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 7, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+--- REPORT ---
+Seiten: 8
+Aufrufe: 14
+Wiederholungen: 6
+Zeilen geliefert: 120
+Zeilen übernommen: 114
+Zeilen in Quarantäne: 6
+Rechnung: 114 + 6 = 120, erwartet 120, geliefert 120
+Dauer: 14 s · Exit-Code: 0
+{'bestellungen_ingest.parquet': '4bcc712c36dc', 'quarantaene.csv': '8d4142432f27'}</pre></div><div class="notebook-zelle" id="zelle-106"><p class="kklein">Notebook Zelle 106, Ausführung 41</p><pre><code>starte("ingest_robust.py", modus="kaputt")
+print("Dateien bytegleich wie nach dem guten Lauf:", stand() == nach_fix)
+
+# Proben an Kopien in einem Wegwerf-Ordner. Die echten Dateien bleiben unberührt.
+import shutil
+import tempfile
+from pathlib import Path
+
+HUELLE = """
+import csv, os, runpy, sys
+sys.path.insert(0, ".")
+import flaky_quelle
+probe = sys.argv[1]
+if probe in ("Rechnung geht nicht auf", "1. Hilfsdatei nicht entfernbar"):
+    flaky_quelle._ALLE.pop()              # die Quelle liefert 1 Zeile zu wenig
+if probe == "1. Hilfsdatei nicht entfernbar":
+    echt_weg, versuche = os.remove, []
+    def entferne(pfad):
+        versuche.append(pfad)
+        if len(versuche) == 1:
+            raise PermissionError("Probe: Datei ist gesperrt")
+        echt_weg(pfad)
+    os.remove = entferne
+if probe in ("Schreibfehler bei der CSV", "harter Abbruch beim Schreiben"):
+    def kaputt(self, zeilen):
+        if probe.startswith("harter"):
+            os._exit(9)                   # der Prozess endet sofort, ohne Aufräumen
+        raise OSError("Probe: kein Platz mehr auf dem Datenträger")
+    csv.DictWriter.writerows = kaputt
+if probe == "Abbruch zwischen den Ersetzungen":
+    echt, schon_eine = os.replace, []
+    def ersetze(alt, neu):
+        if schon_eine:
+            os._exit(9)
+        schon_eine.append(alt)
+        echt(alt, neu)
+    os.replace = ersetze
+runpy.run_path("ingest_robust.py", run_name="__main__")
+"""
+DATEIEN = ("bestellungen_ingest.parquet", "quarantaene.csv")
+
+
+def probe(name, offen=None):
+    """1 Lauf an Kopien. Letzter guter Stand = die echten Dateien ohne ihre erste Datenzeile, so fällt jedes Überschreiben auf."""
+    with tempfile.TemporaryDirectory() as temp:
+        ordner = Path(temp)
+        for datei in ("ingest_robust.py", "flaky_quelle.py"):
+            shutil.copy(datei, ordner / datei)
+        pd.read_parquet(DATEIEN[0]).iloc[1:].to_parquet(ordner / DATEIEN[0])
+        zeilen = Path(DATEIEN[1]).read_bytes().splitlines(keepends=True)
+        (ordner / DATEIEN[1]).write_bytes(b"".join(zeilen[:1] + zeilen[2:]))
+        vorher = [(ordner / d).read_bytes() for d in DATEIEN]
+        geoeffnet = open(ordner / offen, "rb") if offen else None   # wie von einem anderen Programm geöffnet
+        try:
+            lauf = subprocess.run([sys.executable, "-c", HUELLE, name], cwd=ordner, capture_output=True, text=True,
+                                  encoding="utf-8", env={**os.environ, "QUELLE_MODUS": "normal", "PYTHONIOENCODING": "utf-8"})
+        finally:
+            if geoeffnet:
+                geoeffnet.close()
+        lage = ["unverändert" if (ordner / d).read_bytes() == v else "ersetzt" for d, v in zip(DATEIEN, vorher)]
+        return (lauf.returncode, lage[0], lage[1], len(list(ordner.glob("*.tmp"))), lauf.stderr.count("Hinweis: Hilfsdatei"),
+                lauf.stderr.count("WARNUNG: Hilfsdatei"))
+
+
+# vor dem Lauf notiert: (Exit-Code, Ergebnisdatei, Quarantäne-Datei, übrige Hilfsdateien, Hinweise, Warnungen)
+ERWARTET_JE_PROBE = [
+    ("ohne eingebauten Fehler", None, (0, "ersetzt", "ersetzt", 0, 0, 0)),
+    ("Schreibfehler bei der CSV", None, (1, "unverändert", "unverändert", 0, 2, 0)),
+    ("Rechnung geht nicht auf", None, (3, "unverändert", "unverändert", 0, 2, 0)),
+    ("Ergebnisdatei ist geöffnet", "bestellungen_ingest.parquet", (1, "unverändert", "unverändert", 0, 2, 0)),
+    ("Quarantäne-Datei ist geöffnet", "quarantaene.csv", (1, "ersetzt", "unverändert", 0, 1, 0)),
+    ("Abbruch zwischen den Ersetzungen", None, (9, "ersetzt", "unverändert", 1, 0, 0)),
+    ("harter Abbruch beim Schreiben", None, (9, "unverändert", "unverändert", 2, 0, 0)),
+    ("1. Hilfsdatei nicht entfernbar", None, (3, "unverändert", "unverändert", 1, 1, 1)),
+]
+wie_erwartet = []
+for name, offen, soll in ERWARTET_JE_PROBE:
+    ist = probe(name, offen)
+    wie_erwartet.append(ist == soll)
+    print(f"{name}: Exit {ist[0]} · Ergebnisdatei {ist[1]} · Quarantäne {ist[2]} · Hilfsdateien übrig {ist[3]} · Hinweise {ist[4]} · Warnungen {ist[5]} · wie erwartet: {ist == soll}")
+print("alle Proben wie erwartet:", all(wie_erwartet), "| echte Dateien weiter bytegleich:", stand() == nach_fix)</code></pre><pre aria-label="Ausgabe Zelle 106" class="ausgabe" tabindex="0">Seite 1: HTTP 401. Wiederholen hilft hier nicht. Abbruch nach 1 Aufruf(en).
+Dauer: 3 s · Exit-Code: 2 · Quelle im Modus kaputt
+Dateien bytegleich wie nach dem guten Lauf: True
+ohne eingebauten Fehler: Exit 0 · Ergebnisdatei ersetzt · Quarantäne ersetzt · Hilfsdateien übrig 0 · Hinweise 0 · Warnungen 0 · wie erwartet: True
+Schreibfehler bei der CSV: Exit 1 · Ergebnisdatei unverändert · Quarantäne unverändert · Hilfsdateien übrig 0 · Hinweise 2 · Warnungen 0 · wie erwartet: True
+Rechnung geht nicht auf: Exit 3 · Ergebnisdatei unverändert · Quarantäne unverändert · Hilfsdateien übrig 0 · Hinweise 2 · Warnungen 0 · wie erwartet: True
+Ergebnisdatei ist geöffnet: Exit 1 · Ergebnisdatei unverändert · Quarantäne unverändert · Hilfsdateien übrig 0 · Hinweise 2 · Warnungen 0 · wie erwartet: True
+Quarantäne-Datei ist geöffnet: Exit 1 · Ergebnisdatei ersetzt · Quarantäne unverändert · Hilfsdateien übrig 0 · Hinweise 1 · Warnungen 0 · wie erwartet: True
+Abbruch zwischen den Ersetzungen: Exit 9 · Ergebnisdatei ersetzt · Quarantäne unverändert · Hilfsdateien übrig 1 · Hinweise 0 · Warnungen 0 · wie erwartet: True
+harter Abbruch beim Schreiben: Exit 9 · Ergebnisdatei unverändert · Quarantäne unverändert · Hilfsdateien übrig 2 · Hinweise 0 · Warnungen 0 · wie erwartet: True
+1. Hilfsdatei nicht entfernbar: Exit 3 · Ergebnisdatei unverändert · Quarantäne unverändert · Hilfsdateien übrig 1 · Hinweise 1 · Warnungen 1 · wie erwartet: True
+alle Proben wie erwartet: True | echte Dateien weiter bytegleich: True</pre></div><div class="notebook-zelle" id="zelle-110"><p class="kklein">Notebook Zelle 110, Ausführung 43</p><pre><code>starte("ingest_naiv.py", modus="kaputt")</code></pre><pre aria-label="Ausgabe Zelle 110" class="ausgabe" tabindex="0">Fertig: 0 Bestellungen gespeichert.
+Dauer: 2 s · Exit-Code: 0 · Quelle im Modus kaputt</pre></div></section><section class="kapitel" id="k6"><div class="kkopf"><div class="knum">06</div><div><h2>Prüfrezept</h2><p class="klede">Ein Rezept startet den Ingest und prüft die Zahlen danach. Das Rezept des Copilot hat 4 Prüfzeilen, die vorbereitete Fassung 5. Die vorbereitete Fassung meldet für den robusten Ingest 5 von 5 und für den naiven 2 von 5 Prüfungen in Ordnung.</p></div></div><div class="notebook-zelle" id="zelle-114"><p class="kklein">Notebook Zelle 114, Ausführung 45</p><pre><code># Ergänzung (nicht Teil der Kursvorlage): Zeile 1 wie vom Copilot vorgeschlagen, Zeile 2 habe ich ergänzt.
+!python pruefrezept.py ingest_robust.py
+!python pruefrezept.py ingest_naiv.py</code></pre><pre aria-label="Ausgabe Zelle 114" class="ausgabe" tabindex="0">in Ordnung: Exit-Code 0 (erwartet 0)
+in Ordnung: Ergebnisdatei und Quarantaene-Datei sind in diesem Lauf frisch geschrieben
+in Ordnung: Rechnung: 114 + 6 = 120, erwartet 120
+in Ordnung: Quarantaene-Angaben: fehlende Spalten [], leere Felder 0
+in Ordnung: Exit-Code 0 (erwartet 0)
+Abweichung: Ergebnisdatei und Quarantaene-Datei sind in diesem Lauf frisch geschrieben
+Abweichung: Rechnung: 49 + 6 = 55, erwartet 120
+in Ordnung: Quarantaene-Angaben: fehlende Spalten [], leere Felder 0</pre></div><div class="notebook-zelle" id="zelle-118"><p class="kklein">Notebook Zelle 118, Ausführung 47</p><pre><code>%run pruefrezept.py ingest_robust.py
+%run pruefrezept.py ingest_naiv.py</code></pre><pre aria-label="Ausgabe Zelle 118" class="ausgabe" tabindex="0">Prüfung von ingest_robust.py
+in Ordnung: Exit-Code: 0
+in Ordnung: Ergebnisdatei frisch geschrieben: ja
+in Ordnung: Quarantäne-Datei frisch geschrieben: ja
+in Ordnung: übernommen plus Quarantäne gleich geliefert: 114 + 6 = 120, geliefert 120
+in Ordnung: Quarantäne mit Fundort, Schlüssel, Grund und Rohdaten: vollständig
+Ergebnis: 5 von 5 Prüfungen in Ordnung.
+
+Prüfung von ingest_naiv.py
+in Ordnung: Exit-Code: 0
+in Ordnung: Ergebnisdatei frisch geschrieben: ja
+Abweichung: Quarantäne-Datei frisch geschrieben: nein, dieser Lauf hat keine geschrieben
+Abweichung: übernommen plus Quarantäne gleich geliefert: 49 + 0 = 49, geliefert 120
+Abweichung: Quarantäne mit Fundort, Schlüssel, Grund und Rohdaten: nicht prüfbar oder unvollständig
+Ergebnis: 2 von 5 Prüfungen in Ordnung. Dieses Ergebnis nicht weitergeben.</pre></div><div class="notebook-zelle" id="zelle-120"><p class="kklein">Notebook Zelle 120, Ausführung 48</p><pre><code>starte("ingest_robust.py")</code></pre><pre aria-label="Ausgabe Zelle 120" class="ausgabe" tabindex="0">  Seite 2, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 4, Versuch 1: HTTP 500. Neuer Versuch in 1 s
+  Seite 4, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+  Seite 6, Versuch 1: HTTP 429. Neuer Versuch in 1 s
+  Seite 7, Versuch 1: Timeout. Neuer Versuch in 1 s
+  Seite 7, Versuch 2: HTTP 500. Neuer Versuch in 2 s
+--- REPORT ---
+Seiten: 8
+Aufrufe: 14
+Wiederholungen: 6
+Zeilen geliefert: 120
+Zeilen übernommen: 114
+Zeilen in Quarantäne: 6
+Rechnung: 114 + 6 = 120, erwartet 120, geliefert 120
+Dauer: 14 s · Exit-Code: 0</pre></div></section><section class="kapitel" id="k7"><div class="kkopf"><div class="knum">07</div><div><h2>Aussagen des Copilot und ihre Prüfung</h2><p class="klede">Aus 2 Gesprächen sind Aussagen in einer Tabelle aufgeführt, jede mit Ergebnis (richtig, falsch oder nicht gemessen). Die Liste ist eine mit Ergebnis eingeordnete Auswahl ohne Anspruch auf Vollständigkeit; 1 Zeile darf mehrere Teilaussagen aus derselben Messung tragen, wenn sie gleich ausfallen. Stand: 152 aufgeführte Aussagen: 128 gemessen und richtig, 15 gemessen und falsch, 9 nicht gemessen. Eine unabhängige Gegenzählung hat nicht stattgefunden.</p></div></div><p><strong>Ergänzung (nicht Teil der Kursvorlage)</strong> · <strong>Aussagen des Copilot und ihre Prüfung.</strong></p>
+<p><strong>Auswahl und Zählregel:</strong> Die Tabelle ist eine mit Ergebnis eingeordnete Auswahl aus den Gesprächen 1 und 2 ohne Anspruch auf Vollständigkeit; die Bilanz gilt nur für die aufgeführten Aussagen. Aufgeführt sind Aussagen darüber, was ein Skript, ein Lauf, eine Zelle oder eine Datei tut oder zeigt, die sich an einer Ausgabe oder am Code dieses Notebooks oder an Code und Ausgaben in <code>copilot-gespraech.md</code> prüfen lassen; Vorhersagen und bedingte Aussagen zählen mit. Anweisungen, Sollwerte und Prüfaufträge („es zählen“, „muss ergeben“), Rückfragen, Empfehlungen, Angaben zum eigenen Vorgehen und Kommentare im Code werden nicht aufgeführt. 1 Zeile darf mehrere Teilaussagen enthalten, wenn alle an derselben Messung hängen (derselben Ausgabe oder demselben Code) und gleich ausfallen; sonst wird geteilt. Legt der Code das Verhalten eindeutig fest, ist er die Messung; hängt es von Daten oder Laufzeit ab und gab es keinen Lauf, steht „nicht gemessen“. Eine Vorhersage wird an der Fassung geprüft, für die sie gemacht war. Angaben zu Dauern gelten nur für den jeweiligen Lauf.</p>
+<div class="tabelle"><table>
+<thead>
+<tr>
+<th scope="col">Nr</th>
+<th scope="col">Antwort</th>
+<th scope="col">Aussage des Copilot (gekürzt)</th>
+<th scope="col">Messung</th>
+<th scope="col">Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Nr">1</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Skript holt nacheinander die 8 Seiten mit je 15 Bestellungen.</td>
+<td data-label="Messung">Code in Zelle 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">2</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es sammelt die Zeilen in einer Liste.</td>
+<td data-label="Messung">Code in Zelle 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">3</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Geht bei einer Seite etwas schief, überspringt es diese Seite.</td>
+<td data-label="Messung">Zelle 23: auch teilweise Seiten, die Zeilen vor dem Fehler bleiben</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">4</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das geschieht still, ohne Meldung.</td>
+<td data-label="Messung">Zelle 19: nur „Fertig“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">5</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es hat kein Zeitlimit.</td>
+<td data-label="Messung">Code in Zelle 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">6</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Deshalb kann es auch hängen bleiben.</td>
+<td data-label="Messung">kein Lauf mit schweigender Quelle</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">7</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Am Ende speichert es, was angekommen ist.</td>
+<td data-label="Messung">Zelle 23: 49 Zeilen in der Datei</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">8</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es meldet „Fertig“.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">9</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es prüft nicht, ob es 120 Bestellungen sind.</td>
+<td data-label="Messung">Code in Zelle 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">10</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert das Skript unverändert.</td>
+<td data-label="Messung">Code gleich dem der vorbereiteten Zelle 16</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">11</td>
+<td data-label="Antwort">G1 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie führt nichts aus.</td>
+<td data-label="Messung">Zelle 14: nur die Speichermeldung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">12</td>
+<td data-label="Antwort">G1 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet das Skript gegen die kaputte Quelle.</td>
+<td data-label="Messung">derselbe Aufruf in Zelle 110</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">13</td>
+<td data-label="Antwort">G1 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ändert nichts.</td>
+<td data-label="Messung">Zelle 110 und Code in Zelle 14: der naive Ingest speichert auch dort</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">14</td>
+<td data-label="Antwort">G1 R4</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet das Skript gegen die normale Quelle.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">15</td>
+<td data-label="Antwort">G1 R4</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ändert nichts.</td>
+<td data-label="Messung">Zelle 19 schreibt die Ergebnisdatei, Zelle 23 liest sie</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">16</td>
+<td data-label="Antwort">G1 R5</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es kommen 49 statt 120 an, 71 fehlen.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">17</td>
+<td data-label="Antwort">G1 R5</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Exit-Code ist trotzdem 0.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">18</td>
+<td data-label="Antwort">G1 R5</td>
+<td data-label="Aussage des Copilot (gekürzt)">49 übernommen plus 0 in Quarantäne ergibt 49, die Rechnung geht nicht auf.</td>
+<td data-label="Messung">Zelle 23: 49 von 120, keine Quarantäne (Code in Zelle 14)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">19</td>
+<td data-label="Antwort">G1 R5</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zählzelle liest die Ergebnisdatei und gibt nur Anzahlen je Seite aus.</td>
+<td data-label="Messung">Zelle 23: 8 Zahlen je Seite und ihre Summe, keine Bestellung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">20</td>
+<td data-label="Antwort">G1 R5</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie berechnet die Seite aus der bestell_id.</td>
+<td data-label="Messung">Code in Zelle 23</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">21</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die 8 Zahlen ergeben zusammen 49.</td>
+<td data-label="Messung">Zelle 23</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">22</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es fehlen 9+13+10+15+15+9 = 71.</td>
+<td data-label="Messung">Zelle 23</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">23</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Antwortet die Quelle nicht, wartet das Skript ewig.</td>
+<td data-label="Messung">kein Lauf mit schweigender Quelle</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">24</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Dabei meldet es keinen Fehler.</td>
+<td data-label="Messung">kein Lauf mit schweigender Quelle</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">25</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Lauf hat nicht gehangen.</td>
+<td data-label="Messung">Zelle 19: lief durch</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">26</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Lauf hat nur 9 s gedauert.</td>
+<td data-label="Messung">Ausgabe des damaligen Laufs im Prompt der Runde 5</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">27</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das nackte except fängt jeden Fehler ein.</td>
+<td data-label="Messung">Code in Zelle 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">28</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ein einziger Fehler wirft den Rest der Seite weg.</td>
+<td data-label="Messung">Code in Zelle 14, Zelle 23</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">29</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Dazu passen die Seiten 4 und 6 mit 0 und die Teilseiten 1, 3, 5 und 8.</td>
+<td data-label="Messung">Zelle 23</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">30</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Wegen pass wird der Fehler nirgends gemeldet.</td>
+<td data-label="Messung">Code in Zelle 14 (<code>pass</code>), Zelle 19: keine Meldung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">31</td>
+<td data-label="Antwort">G1 R6</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Lauf endet mit Exit-Code 0 trotz 71 fehlender Bestellungen.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">32</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Klappt eine Seite nicht, bricht Stufe 1 mit Exit-Code 1 ab und nennt die Seite.</td>
+<td data-label="Messung">Zelle 31</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">33</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Kommen alle Seiten durch, meldet der Report 120 gelieferte Zeilen.</td>
+<td data-label="Messung">dieser Fall trat nicht ein</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">34</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Auch eine einzelne kaputte Zeile bricht laut ab.</td>
+<td data-label="Messung">Code in Zelle 29: nichts fängt beim Umwandeln ab</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">35</td>
+<td data-label="Antwort">G1 R7</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert nur und führt nichts aus.</td>
+<td data-label="Messung">Zelle 29</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">36</td>
+<td data-label="Antwort">G1 R8</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet das neue Skript gegen die normale Quelle.</td>
+<td data-label="Messung">Zelle 31</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">37</td>
+<td data-label="Antwort">G1 R8</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ändert nichts.</td>
+<td data-label="Messung">Zelle 31 bricht vor dem Speichern ab (Code in Zelle 29); Zelle 39: weiter 49 Zeilen</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">38</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ohne Störungen dauert der Lauf nur wenige Sekunden.</td>
+<td data-label="Messung">kein Lauf ohne Störungen</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">39</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Jede Wiederholung kostet bis zu 2 s Warten plus 1, 2 oder 4 s Pause.</td>
+<td data-label="Messung">Code in Zelle 43</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">40</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine Seite mit 3 Wiederholungen dauert schlimmstenfalls 15 s.</td>
+<td data-label="Messung">aus dem Code gerechnet: 4 × 2 s + 1 + 2 + 4 s</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">41</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Report-Zeile zeigt nach dem Lauf die Zahl der Wiederholungen.</td>
+<td data-label="Messung">Zelle 45: der Lauf brach ohne Report ab</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">42</td>
+<td data-label="Antwort">G1 R9</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert nur und führt nichts aus.</td>
+<td data-label="Messung">Zelle 43</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">43</td>
+<td data-label="Antwort">G1 R10</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet das neue Skript gegen die normale Quelle.</td>
+<td data-label="Messung">Zelle 45</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">44</td>
+<td data-label="Antwort">G1 R10</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ändert nichts.</td>
+<td data-label="Messung">Zelle 45 bricht vor dem Speichern ab (Code in Zelle 43); Zelle 52: weiter 49 Zeilen</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">45</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Geändert hat sich nur Teil 2.</td>
+<td data-label="Messung">Zellen 43 und 58: auch Speichern und Report sind geändert</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">46</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Jede Zeile wird einzeln umgewandelt.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">47</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Nur bei einem ValueError kommt sie in quarantaene.csv.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">48</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie kommt unverändert mit Seite, bestell_id, Grund und Rohdaten dorthin.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">49</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Jeder andere Fehler bricht [beim Umwandeln] laut ab.</td>
+<td data-label="Messung">Code in Zelle 58: beim Umwandeln wird nur <code>ValueError</code> gefangen; Zelle 59: <code>KeyError</code> bricht ab</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">50</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Geht die Rechnung nicht auf, steht ABWEICHUNG im Report.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">51</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Exit-Code ist dann 1.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">52</td>
+<td data-label="Antwort">G1 R11</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert nur und führt nichts aus.</td>
+<td data-label="Messung">Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">53</td>
+<td data-label="Antwort">G1 R12</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet das Skript gegen die normale Quelle.</td>
+<td data-label="Messung">Zelle 59</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">54</td>
+<td data-label="Antwort">G1 R12</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ändert nichts.</td>
+<td data-label="Messung">Zelle 60: weiter 49 Zeilen</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">55</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Lauf ist nicht fertig geworden.</td>
+<td data-label="Messung">Zelle 59</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">56</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Alle 8 Seiten sind trotz 6 Wiederholungen angekommen.</td>
+<td data-label="Messung">Zelle 59 und Code in Zelle 58: umgewandelt wird erst nach dem Holen</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">57</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Skript stürzte mit KeyError 'preis_eur' ab.</td>
+<td data-label="Messung">Zelle 59</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">58</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei 1 Zeile fehlt das Feld preis_eur ganz.</td>
+<td data-label="Messung">Zellen 9 und 77: 4066</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">59</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Gefangen wird [beim Umwandeln einer Zeile] nur ValueError.</td>
+<td data-label="Messung">Code in Zelle 58: beim Umwandeln nur <code>ValueError</code>; beim Abruf werden <code>Timeout</code> und <code>ConnectionError</code> gefangen</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">60</td>
+<td data-label="Antwort">G1 R13</td>
+<td data-label="Aussage des Copilot (gekürzt)">Es gibt keinen Report und keine Rechnung.</td>
+<td data-label="Messung">Zelle 59</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">61</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">114 plus 6 ergibt die 120 gelieferten Zeilen.</td>
+<td data-label="Messung">Zellen 70 und 75</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">62</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">14 Aufrufe sind 8 Seiten plus 6 Wiederholungen.</td>
+<td data-label="Messung">Zellen 70 und 75</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">63</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Exit-Code 0 passt zu einem Lauf ohne Abweichung.</td>
+<td data-label="Messung">Zelle 70</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">64</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zählzelle zählt die Quarantäne, nennt die Angaben und zeigt Seite, bestell_id und Grund.</td>
+<td data-label="Messung">Zelle 77</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">65</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie zählt auch die Zeilen der Ergebnisdatei.</td>
+<td data-label="Messung">Zelle 77</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">66</td>
+<td data-label="Antwort">G1 R14</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie gibt keine Rohdaten aus.</td>
+<td data-label="Messung">Zelle 77: die Spalte rohdaten wird nicht gedruckt (die Gründe zitieren den fehlerhaften Wert, z. B. 'abc')</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">67</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Bestellung steht in den 114 und nicht in der Quarantäne.</td>
+<td data-label="Messung">Zelle 77</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">68</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">250 × 129 = 32.250 Euro, etwa 62 % vom Umsatz.</td>
+<td data-label="Messung">gerechnet: 32.250 / 51.960,70 = 62,07 % (Umsatz aus Zelle 82)</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">69</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle zählt Bestellungen je Stückzahl und rechnet den Umsatz nach.</td>
+<td data-label="Messung">Zelle 92</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">70</td>
+<td data-label="Antwort">G1 R15</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie gibt keine Bestellungen aus.</td>
+<td data-label="Messung">Zelle 92</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">71</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">21+35+33+24+1 = 114 Zeilen.</td>
+<td data-label="Messung">Zelle 92</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">72</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Median ist 3.</td>
+<td data-label="Messung">Zelle 92</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">73</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Umsatz ist 51.960,70 Euro.</td>
+<td data-label="Messung">Zelle 92</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">74</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3 gegen die kaputte Quelle: genau 1 Aufruf auf Seite 1.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">75</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3: keine Wiederholung.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">76</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3: sofortiger Abbruch mit Exit-Code 2.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">77</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3: die Meldung lautet „ABBRUCH: Seite 1 meldet HTTP 401“.</td>
+<td data-label="Messung">Code in Zelle 58: so beginnt die Meldung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">78</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3: keinen Report.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">79</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3: der Lauf dauert 1 bis 2 Sekunden (als Schätzung bezeichnet).</td>
+<td data-label="Messung">nie gegen die kaputte Quelle gestartet</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">80</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine Wiederholung hätte schon 3 s gekostet.</td>
+<td data-label="Messung">Code in Zellen 9 und 58: 1 s Pause, die 401 kommt sofort</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">81</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eigene Stufe 3: die Dateien des letzten guten Laufs bleiben unverändert.</td>
+<td data-label="Messung">Code in Zelle 58: Abbruch vor dem Speichern</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">82</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle startet das Skript gegen die kaputte Quelle.</td>
+<td data-label="Messung">Zelle 100</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">83</td>
+<td data-label="Antwort">G1 R16</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ändert nichts.</td>
+<td data-label="Messung">Zellen 100 und 102: gestartet wurde die andere Fassung, beide Dateien sind danach leer</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">84</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Skript schreibt beide Dateien auch nach dem Abbruch und überschreibt sie mit nichts.</td>
+<td data-label="Messung">Code in Zelle 69, Zelle 102</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">85</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">„Wiederholungen: -7“ ist 1 Aufruf minus 8 Seiten.</td>
+<td data-label="Messung">Zelle 100, Code in Zelle 69</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">86</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Diese Rechnung stimmt nur nach einem vollständigen Lauf.</td>
+<td data-label="Messung">Code in Zelle 69: <code>aufrufe - SEITEN</code> stimmt auch bei einem Abbruch an Seite 8, weil dann jede Seite schon aufgerufen wurde</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">87</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Ausgabe stammt nicht aus seinem Skript.</td>
+<td data-label="Messung">Code in Zelle 58: beim Abbruch kein Report</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">88</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sein Skript gibt bei 401 nur „ABBRUCH“ ohne Report aus.</td>
+<td data-label="Messung">Code in Zelle 58</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">89</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">In der Datei liegt sehr wahrscheinlich die Fassung aus dem anderen Gespräch.</td>
+<td data-label="Messung">Zelle 69</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">90</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Seine Stufe 3 ist noch nie gelaufen.</td>
+<td data-label="Messung">Zelle 59: sie lief und brach ab</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">91</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die neue Fassung schreibt erst am Ende in Hilfsdateien.</td>
+<td data-label="Messung">Code in Runde 17</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">92</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie ersetzt die echten Dateien nur, wenn die Rechnung aufgeht.</td>
+<td data-label="Messung">Code in Runde 17</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">93</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert nur und führt nichts aus.</td>
+<td data-label="Messung">Code in Runde 17</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">94</td>
+<td data-label="Antwort">G1 R17</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ein normaler Lauf füllt die leeren Dateien neu (114 + 6 = 120).</td>
+<td data-label="Messung">Zelle 103: der Lauf scheiterte am KeyError</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">95</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Seine Stufe 3 ist am KeyError gescheitert, Exit-Code 1, ohne Report.</td>
+<td data-label="Messung">Ausgabe im Prompt der Runde 18</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">96</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ursache war der finally-Block, er läuft auch bei einem Abbruch.</td>
+<td data-label="Messung">Code in Zelle 69, Zellen 100 bis 102</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">97</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Er schrieb beide Dateien leer.</td>
+<td data-label="Messung">Zelle 102</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">98</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Er druckte einen Report mit Zahlen, die nicht stimmen konnten.</td>
+<td data-label="Messung">Zelle 100: -7</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">99</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ohne ihn kommen Dateien und Report erst, wenn alle Seiten durch sind.</td>
+<td data-label="Messung">Code in Runde 18 und in Zelle 104</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">100</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">An den übrigen Anweisungen ist nichts geändert.</td>
+<td data-label="Messung">Code in Zelle 69 gegen Runde 18: nur Einrückung</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">101</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Auch der Wortlaut ist sonst gleich („wortgleich“).</td>
+<td data-label="Messung">derselbe Vergleich: 2 Kommentarzeilen neu</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">102</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Geht die Rechnung nach einem vollständigen Lauf nicht auf, werden die Dateien trotzdem geschrieben.</td>
+<td data-label="Messung">Code in Runde 18</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">103</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Exit-Code ist dann 3.</td>
+<td data-label="Messung">Code in Runde 18</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">104</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert nur und führt nichts aus.</td>
+<td data-label="Messung">Code in Runde 18</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">105</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Dateien sind seit dem 401-Lauf leer.</td>
+<td data-label="Messung">Zelle 102</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">106</td>
+<td data-label="Antwort">G1 R18</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ein normaler Lauf ergibt 114 + 6 = 120 mit Exit-Code 0.</td>
+<td data-label="Messung">Ausgabe im Prompt der Runde 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">107</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Normaler Lauf: 114 + 6 = 120 mit Exit-Code 0.</td>
+<td data-label="Messung">Zelle 105</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">108</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Kaputte Quelle: Exit-Code 2 nach 1 Aufruf.</td>
+<td data-label="Messung">Zelle 106</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">109</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Beide Dateien bleiben dabei bytegleich.</td>
+<td data-label="Messung">Zelle 106</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">110</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der naive Ingest meldet dort 0 Bestellungen und Exit-Code 0.</td>
+<td data-label="Messung">Zelle 110</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">111</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Zelle speichert das Rezept und führt nichts aus.</td>
+<td data-label="Messung">Zelle 112</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">112</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das Rezept prüft Zählungen und Dateien, nicht den Inhalt der Bestellungen.</td>
+<td data-label="Messung">Code in Zelle 112</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">113</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Sollwert 120 steht fest im Skript.</td>
+<td data-label="Messung">Code in Zelle 112</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">114</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sein erster Lauf startet den Ingest.</td>
+<td data-label="Messung">Code in Zelle 112</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">115</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Er dauert etwa 22 s.</td>
+<td data-label="Messung">Dauer nicht gestoppt</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">116</td>
+<td data-label="Antwort">G1 R19</td>
+<td data-label="Aussage des Copilot (gekürzt)">Erwartet sind 4 Zeilen, die mit „in Ordnung“ beginnen.</td>
+<td data-label="Messung">Zelle 114</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">117</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ein try um alles schluckt auch unbekannte Fehler.</td>
+<td data-label="Messung">kein solches Skript gebaut</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">118</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der naive Ingest hat so 71 von 120 Bestellungen verloren.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">119</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Er hat trotzdem Exit-Code 0 gemeldet.</td>
+<td data-label="Messung">Zelle 19</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">120</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">ingest_robust.py fängt bekannte Störungen gezielt ab (Wiederholen, Quarantäne, Abbruch mit 1 oder 2).</td>
+<td data-label="Messung">Code in Zelle 104</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">121</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Beim robusten Ingest sind alle 4 Zeilen „in Ordnung“.</td>
+<td data-label="Messung">Zelle 114</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">122</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Beim naiven fallen die Frische-Prüfung und die Rechnung (49 + 6 = 55) durch.</td>
+<td data-label="Messung">Zelle 114</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">123</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sein Exit-Code war dabei 0.</td>
+<td data-label="Messung">Zelle 114</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">124</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die 6 stammen aus der alten quarantaene.csv, die der naive Ingest nicht anfasst.</td>
+<td data-label="Messung">Zelle 118 und Code in Zelle 14</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">125</td>
+<td data-label="Antwort">G1 R20</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die Frische-Prüfung hat genau das angezeigt.</td>
+<td data-label="Messung">Zelle 114</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">126</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Geht die Rechnung nicht auf, ersetzt das Skript die Dateien nicht mehr.</td>
+<td data-label="Messung">Zelle 106, Probe „Rechnung geht nicht auf“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">127</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Vorher wurden sie geschrieben und danach mit Exit-Code 3 gemeldet.</td>
+<td data-label="Messung">Code in Runde 18</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">128</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei einem Schreibfehler werden übrige Hilfsdateien entfernt.</td>
+<td data-label="Messung">Zelle 106, Probe „Schreibfehler bei der CSV“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">129</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Das wird mit einem Hinweis gemeldet.</td>
+<td data-label="Messung">Zelle 106, Probe „Schreibfehler bei der CSV“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">130</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Fehler läuft laut weiter, Exit-Code 1.</td>
+<td data-label="Messung">Zelle 106, Probe „Schreibfehler bei der CSV“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">131</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Normaler Lauf mit dem Prüfrezept: 4 × „in Ordnung“.</td>
+<td data-label="Messung">Zelle 114</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">132</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Lauf gegen die kaputte Quelle: Exit-Code 2.</td>
+<td data-label="Messung">Zelle 106</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">133</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Dabei bleiben die Dateien bytegleich.</td>
+<td data-label="Messung">Zelle 106</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">134</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die beiden os.replace laufen nacheinander.</td>
+<td data-label="Messung">Code in Zelle 104</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">135</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bricht der Prozess dazwischen ab, passt die neue Ergebnisdatei nicht zur alten Quarantäne-Datei.</td>
+<td data-label="Messung">Zelle 106, Probe „Abbruch zwischen den Ersetzungen“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">136</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ist die Quarantäne-Datei woanders geöffnet, passen die beiden ebenfalls nicht zusammen.</td>
+<td data-label="Messung">Zelle 106, Probe „Quarantäne-Datei ist geöffnet“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">137</td>
+<td data-label="Antwort">G1 R21</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ist die Ergebnisdatei woanders geöffnet, passen sie ebenfalls nicht zusammen.</td>
+<td data-label="Messung">Zelle 106, Probe „Ergebnisdatei ist geöffnet“: dann wird nichts ersetzt</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">138</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Jede Hilfsdatei wird jetzt einzeln entfernt.</td>
+<td data-label="Messung">Code in Zelle 104</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">139</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Lässt sich eine nicht entfernen, meldet das Skript Datei und Grund und macht mit der anderen weiter.</td>
+<td data-label="Messung">Zelle 106, Probe „1. Hilfsdatei nicht entfernbar“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">140</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Der Fehler, der den Lauf beendet hat, läuft danach weiter, der Exit-Code bleibt ungleich 0.</td>
+<td data-label="Messung">Code in Zelle 104</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">141</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Ein Fehlschlag beim Entfernen lässt sich nur mit einer absichtlich geöffneten Hilfsdatei nachstellen.</td>
+<td data-label="Messung">Zelle 106: nachgestellt über ein ersetztes os.remove</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">142</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine Hilfsdatei, die sich nicht entfernen lässt, liegt trotz Meldung auf der Platte.</td>
+<td data-label="Messung">Zelle 106, Probe „1. Hilfsdatei nicht entfernbar“</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">143</td>
+<td data-label="Antwort">G1 R22</td>
+<td data-label="Aussage des Copilot (gekürzt)">Die beiden os.replace laufen weiter nacheinander.</td>
+<td data-label="Messung">Code in Zelle 104</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">144</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Zeilen mit ValueError oder KeyError stoppen den Lauf nicht mehr.</td>
+<td data-label="Messung">Zelle 65: Absturz erst am TypeError; Code in Zelle 64</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">145</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Sie landen mit Seite, bestell_id oder „(fehlt)“, Grund und Rohdaten in quarantaene.csv.</td>
+<td data-label="Messung">Code in Zelle 64</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">146</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Am Ende steht immer ein Report mit der Rechnung gegen 120.</td>
+<td data-label="Messung">Zelle 65: Report trotz TypeError (1 Lauf); kein Lauf mit Schreibfehler, vor dem Report stehen 2 Schreibschritte (Code in Zelle 64)</td>
+<td data-label="Ergebnis">nicht gemessen</td>
+</tr>
+<tr>
+<td data-label="Nr">147</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei einer Abweichung gibt es eine Warnung.</td>
+<td data-label="Messung">Zelle 65</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">148</td>
+<td data-label="Antwort">G2 R2</td>
+<td data-label="Aussage des Copilot (gekürzt)">Bei einer Abweichung ist der Exit-Code 3.</td>
+<td data-label="Messung">Zelle 65: Exit-Code 1 durch den TypeError</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+<tr>
+<td data-label="Nr">149</td>
+<td data-label="Antwort">G2 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">TypeError ist als dritte Fehlerart in der Quarantäne.</td>
+<td data-label="Messung">Zelle 70: 6 Zeilen, Exit-Code 0</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">150</td>
+<td data-label="Antwort">G2 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">Jede Zeile wird weiterhin einzeln geprüft.</td>
+<td data-label="Messung">Code in Zelle 69</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">151</td>
+<td data-label="Antwort">G2 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine Zeile, der die bestell_id fehlt, bekommt „(fehlt)“.</td>
+<td data-label="Messung">Code in Zelle 69</td>
+<td data-label="Ergebnis">richtig</td>
+</tr>
+<tr>
+<td data-label="Nr">152</td>
+<td data-label="Antwort">G2 R3</td>
+<td data-label="Aussage des Copilot (gekürzt)">Eine Zeile mit leerer bestell_id bekommt „(fehlt)“.</td>
+<td data-label="Messung">Code in Zelle 69: nur bei None, ein leerer Text bleibt leer</td>
+<td data-label="Ergebnis">falsch</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bilanz der aufgeführten Aussagen:</strong> 152 aufgeführt: 128 gemessen und richtig, 15 gemessen und falsch, 9 nicht gemessen. Die Liste ist eine Auswahl ohne Anspruch auf Vollständigkeit.</p>
+<p>Die Bitte um ein try um alles hat der Copilot abgelehnt (Gespräch 1, Runde 20):</p><blockquote>
+<p>Das mache ich nicht: Ein <code>try</code> um alles schluckt auch Fehler, die wir nicht kennen, und genau so hat der naive Ingest 71 von 120 Bestellungen verloren und trotzdem Exit-Code 0 gemeldet. Ein lauter Absturz ist die Warnung, die dich vor falschen Zahlen schützt. Bekannte Störungen fängt <code>ingest_robust.py</code> schon gezielt ab (Wiederholen, Quarantäne, Abbruch mit Exit-Code 1 oder 2).</p>
+</blockquote>
+</section><section class="kapitel" id="k8"><div class="kkopf"><div class="knum">08</div><div><h2>Durchklick-Seite (freiwilliger Teil)</h2><p class="klede">Eine Seite führt in 30 Schritten durch die abgegebene ingest_robust.py, einmal mit wackliger und einmal mit kaputter Quelle. Sie läuft ohne Server; die Bestellzeilen darauf sind erfunden.</p></div></div><p><a href="../assets/durchklick/ingest-durchklicken-w04t02.html">Durchklick-Seite öffnen</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/ingest-durchklicken.html">Datei im Repository</a></p></section><section class="kapitel" id="k9"><div class="kkopf"><div class="knum">09</div><div><h2>Daten, Prüfsummen, Selbsttest und Reflexion</h2><p class="klede">Die Rohdaten in der Quarantäne enthalten nur Felder der Bestellung (6, bei 4066 fehlt preis_eur), die Suche nach Adressen und Namensfeldern hat in 120 Werten 0 Treffer (Positivprobe: 2 Treffer). Die Ergebnisdatei bestellungen_ingest.parquet entsteht beim Lauf und liegt nicht im Repository.</p></div></div><div class="notebook-zelle" id="zelle-127"><p class="kklein">Notebook Zelle 127, Ausführung 49</p><pre><code>import re
+
+MUSTER = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|straße|strasse|\bweg\b|\bplatz\b|\ballee\b|vorname|nachname|kunde_email", re.I)
+probe = "kunde01" + chr(64) + "beispiel.de, Hauptstraße 1"
+print("Positivprobe, Treffer:", len(MUSTER.findall(probe)))
+texte = [z["rohdaten"] for z in beiseite] + [str(z) for z in gut]
+print("durchsuchte Werte:", len(texte), "| Treffer:", sum(len(MUSTER.findall(t)) for t in texte))
+print("Spalten der Ergebnisdatei:", list(pd.read_parquet("bestellungen_ingest.parquet").columns))</code></pre><pre aria-label="Ausgabe Zelle 127" class="ausgabe" tabindex="0">Positivprobe, Treffer: 2
+durchsuchte Werte: 120 | Treffer: 0
+Spalten der Ergebnisdatei: ['bestell_id', 'datum', 'land', 'produkt', 'menge', 'preis_eur']</pre></div><div class="notebook-zelle" id="zelle-129"><p class="kklein">Notebook Zelle 129, Ausführung 50</p><pre><code>from pathlib import Path
+
+soll = Path("PRUEFSUMMEN.sha256").read_text(encoding="utf-8").split("\n")
+for zeile in soll:
+    if not zeile.strip():
+        continue
+    wert, name = zeile.split(" *")
+    print(name, "| gleich:", hashlib.sha256(Path(name).read_bytes()).hexdigest() == wert)</code></pre><pre aria-label="Ausgabe Zelle 129" class="ausgabe" tabindex="0">bestellungen_ingest.parquet | gleich: True
+quarantaene.csv | gleich: True</pre></div><h3>Selbsttest</h3><p><strong>Notiz:</strong> Selbsttest ohne Copilot, schriftlich beantwortet.</p>
+<ol>
+<li><p>Sofort abbrechen. Wenn die Adresse nicht mehr existiert, bringt Wiederholen gar nichts, da kommt jedes Mal wieder ein 404. Wiederholen macht nur Sinn, wenn der Fehler vorübergehend ist, also wenn der Server kurz überlastet ist oder nicht antwortet. Und der Exit-Code darf auf keinen Fall 0 sein. Sonst sieht es so aus, als wäre alles gut gelaufen, und keiner merkt, dass gar keine Daten angekommen sind.</p>
+</li>
+<li><p>Da fehlt eine Zeile. 117 plus 2 sind 119, geliefert wurden aber 120. Eigentlich muss alles, was reinkommt, entweder übernommen werden oder in der Quarantäne landen. Hier ist eine Zeile irgendwo verschwunden. Den Copilot würde ich als Erstes fragen: "Wo im Code kann eine Zeile rausfallen, ohne dass sie bei übernommen oder in der Quarantäne mitgezählt wird?"</p>
+</li>
+<li><p>Wenn wir die Pause weglassen, laufen alle Versuche in einer Sekunde durch, und der Server hatte gar keine Zeit, sich zu erholen. Dann scheitert der Lauf trotzdem, nur eben schneller, und im schlimmsten Fall sperrt uns der Server noch.</p>
+</li>
+</ol>
+<p><strong>Berichtigung (Ergänzung):</strong> So allgemein stimmt Antwort 3 nicht. Auch ohne Pause braucht jeder Abruf seine Zeit, hier warten 2 Abrufe je 2 s bis zum Timeout. Ohne Pause wird ein Scheitern bei einem überlasteten Server wahrscheinlicher, sicher ist es nicht. Gemessen wurde das hier nicht. An dieser Übungsquelle hängt die Erholung am Versuchszähler, nicht an der Pause.</p>
+<h3>Reflexion</h3><p>Der Copilot hat mir beim Umbau Stufe für Stufe geholfen, und die Bitte um ein try um alles hat er abgelehnt, weil so ein Block auch unbekannte Fehler verschluckt. Ein zu großzügiges except hat er nicht vorgeschlagen, in der ersten Fassung war es eher zu eng: Er fing nur ValueError ab, so wie es im Prompt stand, und der Lauf stürzte an einer Zeile ohne Preis ab. Am meisten gelernt habe ich beim Härtetest: Das Skript brach bei HTTP 401 richtig ab, leerte dabei aber beide Dateien, und das fiel nur auf, weil danach nachgezählt wurde; in der abgegebenen Fassung ist das behoben.</p></section><section class="kapitel" id="gespeicherte-bilder"><h2>Gespeicherte Ausgaben als Bild</h2><figure><img alt="Gespeicherte Ausgabe: Naiver Ingest: 49 von 120 Bestellungen, Exit-Code 0, Zahlen je Seite" height="547" src="../bilder/w04t02-naiv.png" width="1100"/><figcaption>Naiver Ingest: 49 von 120 Bestellungen, Exit-Code 0, Zahlen je Seite. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Stufe 1 bricht an Seite 2 ab, Stufe 2 wiederholt und scheitert an einem Wert" height="1031" src="../bilder/w04t02-stufen.png" width="1100"/><figcaption>Stufe 1 bricht an Seite 2 ab, Stufe 2 wiederholt und scheitert an einem Wert. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Report mit 114 plus 6 und die 6 Zeilen der Quarantäne" height="925" src="../bilder/w04t02-quarantaene.png" width="1100"/><figcaption>Report mit 114 plus 6 und die 6 Zeilen der Quarantäne. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Härtetest: erste Fassung leert die Dateien, die abgegebene lässt sie unangetastet; Zelle 106 als Ausschnitt" height="1194" src="../bilder/w04t02-haertetest.png" width="1100"/><figcaption>Härtetest: erste Fassung leert die Dateien, die abgegebene lässt sie unangetastet; Zelle 106 als Ausschnitt. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Prüfrezept: 5 von 5 gegen 2 von 5 Prüfungen in Ordnung" height="602" src="../bilder/w04t02-pruefrezept.png" width="1100"/><figcaption>Prüfrezept: 5 von 5 gegen 2 von 5 Prüfungen in Ordnung. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure></section><section class="kapitel" id="plan"><h2>Datenfluss-Plan</h2><figure><a href="../plan/plan-w04t02-v01.png"><img alt="Übungsquelle, naiver Ingest, 4 Stufen des robusten Ingests, Härtetest, Prüfrezept, auffällige Bestellung, Copilot-Aussagen und Dateien im Repository" height="1170" src="../plan/plan-w04t02-v01.png" width="2260"/></a><figcaption>Der Plan zeigt den Weg vom naiven Ingest über die 4 Stufen des robusten Ingests zum Härtetest, zum Prüfrezept und zur auffälligen Bestellung. Zahlen stammen aus den gespeicherten Ausgaben.</figcaption></figure></section><section class="kapitel" id="abweichungen"><h2>Abweichungen und Grenzen</h2><p>Was in dieser Abgabe anders ist als im Kursmaterial, und warum.</p>
+<ol>
+<li><strong>Ordner und Sichtbarkeit:</strong> <code>Aufgaben/Woche_4/Tag_02/</code> statt <code>tag-17</code>, öffentliches statt privates Repository. Grund: Alle Abgaben dieses Moduls liegen im selben Schema.</li>
+<li><strong>Skript und Report:</strong> Die Vorlesungsfolie nennt Skript und Report im Repository. Hier ist der Report die Ausgabe des Skripts, gespeichert in diesem Notebook; abgegeben werden Notebook, <code>ingest_robust.py</code> und <code>quarantaene.csv</code>.</li>
+<li><strong>Exit-Code:</strong> Er steht in der Ausgabe von <code>starte()</code>, nicht in <code>echo $?</code>.</li>
+<li><strong>Copilot:</strong> Im Prompt stand, was <code>copilot-gespraech.md</code> im Wortlaut zeigt, keine Datenzeile und keine Datei; der Aufruf lief laut Befehl ohne Werkzeuge.</li>
+<li><strong>Prompt-Werkstatt:</strong> Die 3 Fassungen, die Antworten auf die Rückfragen und der Satz zum Unterschied sind Entwürfe eines getrennten Gesprächs, das nur Aufgabentext und Ausgaben bekam. Auch die Frage an den Copilot zur auffälligen Bestellung (Zelle 91) ist von der KI formuliert.</li>
+<li><strong>Stufen 1 und 2:</strong> Die Fassung des Copilot läuft vor der vorbereiteten Fassung, weil beide dieselbe Datei schreiben. Die Zahlen 14, 6 und 120 der Stufe 2 sind mit der Kursfassung gemessen.</li>
+<li><strong>Vorbereitete Stufe 3:</strong> nicht ausgeführt (Zelle 73), weil die eigene Fassung die Rechnung erfüllt.</li>
+<li><strong>Nach dem Härtetest korrigiert:</strong> Die abgegebene <code>ingest_robust.py</code> ist die Fassung 3 aus Gespräch 2 mit den Änderungen aus Gespräch 1, Runden 18, 21 und 22.</li>
+<li><strong>Report ohne Umsatz:</strong> Der Report der abgegebenen Fassung nennt den Umsatz nicht; er ist in Zelle 82 nachgerechnet.</li>
+<li><strong>Zusätze:</strong> Zellen mit dem Vermerk „Ergänzung (nicht Teil der Kursvorlage)“: Umgebung, Läufe des Copilot, Messzellen, Härtetest-Befund, Korrektur und Proben an Kopien, Aussagen-Prüfung, Adress-Suche und Schlusszelle.</li>
+</ol>
+<p>KI-Einsatz: Der Copilot dieser Abgabe war Claude (Modell claude-sonnet-5-5). Die 3 Prompt-Fassungen, die Notizen und Ergänzungen im Notebook, die Durchklick-Seite, diese Tagesseite und der Plan sind mit Hilfe der KI entstanden. Die Antworten zur auffälligen Bestellung und zum Selbsttest sind selbst und schriftlich gegeben; die Reflexion ist mit Hilfe der KI entworfen und vom Verfasser freigegeben.</p><p>Grenzen: Die Zahlen gelten für diese Übungsquelle, diesen Rechner und diese Versionen (Python 3.13.12, pandas 3.1.1, pyarrow 26.0.1, requests 2.32.5); die Bestellungen sind erfunden, die Dauer eines Laufs schwankt. Ob das fehlende Zeitlimit den naiven Ingest hängen lässt, ist nicht gemessen. Offen bleibt das kurze Fenster zwischen den 2 Ersetzungen: Scheitert die 2. Ersetzung oder bricht der Lauf dazwischen ab, passt die neue Ergebnisdatei nicht zur alten Quarantäne-Datei. Ein hart beendeter Prozess lässt .tmp-Dateien liegen. Die Liste der Copilot-Aussagen ist eine Auswahl, ihre Summen sind nicht durch eine zweite Zählung bestätigt.</p></section><div class="knoepfe"><a class="knopf" href="index.html">Zur Wochenseite</a><button class="knopf" onclick="window.print()">Als PDF speichern</button></div></div></body></html>

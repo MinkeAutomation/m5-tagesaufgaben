@@ -1,0 +1,7 @@
+seite,bestell_id,grund,rohdaten
+1,4007,ValueError: could not convert string to float: 'abc',"{""bestell_id"": 4007, ""datum"": ""2026-04-19"", ""land"": ""DE"", ""produkt"": ""Headset"", ""menge"": 1, ""preis_eur"": ""abc""}"
+3,4033,ValueError: could not convert string to float: '',"{""bestell_id"": 4033, ""datum"": ""2026-04-28"", ""land"": ""DE"", ""produkt"": ""Dockingstation"", ""menge"": 1, ""preis_eur"": """"}"
+3,4041,ValueError: invalid literal for int() with base 10: 'zwei',"{""bestell_id"": 4041, ""datum"": ""2026-04-08"", ""land"": ""DE"", ""produkt"": ""Tastatur"", ""menge"": ""zwei"", ""preis_eur"": ""39.90""}"
+5,4066,KeyError: 'preis_eur',"{""bestell_id"": 4066, ""datum"": ""2026-04-13"", ""land"": ""DE"", ""produkt"": ""Tastatur"", ""menge"": 4}"
+8,4112,"TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'","{""bestell_id"": 4112, ""datum"": ""2026-04-07"", ""land"": ""DE"", ""produkt"": ""Dockingstation"", ""menge"": null, ""preis_eur"": ""129.00""}"
+8,4118,"ValueError: could not convert string to float: '12,90'","{""bestell_id"": 4118, ""datum"": ""2026-04-14"", ""land"": ""AT"", ""produkt"": ""Maus"", ""menge"": 2, ""preis_eur"": ""12,90""}"

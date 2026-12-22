@@ -1,0 +1,57 @@
+Status v01 vom 22.12.2026: Test, die Copilot-Reflexion ist noch nicht freigegeben. Das Notebook ist am 22.12.2026 3-mal vollständig mit neuem Kernel ausgeführt (Execute und Coalesce je Exitcode 0), die gespeicherten Ausgaben stammen aus Lauf 3; danach sind 3 Textzellen (27, 41 und 72) im Wortlaut berichtigt, ohne neuen Lauf. Zellnummern zählen alle Zellen ab 1.
+
+# Woche 4, Tag 2: Der Härtetest
+
+Grundlage ist das Kursmaterial im Stand 743f659.
+
+## Start
+
+`Woche4_Tag2.ipynb` mit Kernel-Neustart von oben nach unten ausführen, in JupyterLab oder mit 2 Aufrufen von `jupyter nbconvert` (erst `--execute --inplace`, dann `--coalesce-streams --inplace`). Zu installieren sind pandas, pyarrow, requests und JupyterLab (`requirements.txt` im Hauptordner des Repositorys). Gemessen mit Python 3.13.12, pandas 3.1.1, pyarrow 26.0.1 und requests 2.32.5 unter Windows. Ein ganzer Lauf dauert rund 4 Minuten.
+
+Die Zelle 73 (vorbereitete Stufe 3) wird nicht ausgeführt. `nbconvert` überspringt sie, weil sie das Schild `skip-execution` trägt. JupyterLab beachtet das Schild nicht: Wer dort alle Zellen startet, führt sie mit aus, dann prüft der Härtetest in Zelle 100 die vorbereitete Fassung. Für denselben Ablauf Zelle 73 dort überspringen.
+
+## Die Schritte
+
+| Schritt | Zellen | Ergebnis |
+|---|---|---|
+| 1 Schaden des naiven Ingests | 13 bis 27 | 49 von 120 Bestellungen, Exit-Code 0 |
+| 2 Zeitlimit und enges try/except | 28 bis 41 | Abbruch mit Exit-Code 1 statt stillem Verlust |
+| 3 Wiederholen mit wachsender Wartezeit | 42 bis 54 | 14 Aufrufe, 6 Wiederholungen, 120 gelieferte Zeilen, Abbruch an `'abc'` |
+| 4 Quarantäne und Report, mit Prompt-Werkstatt | 55 bis 83 | 114 übernommen, 6 in Quarantäne, zusammen 120, Exit-Code 0, Umsatz 51.960,70 Euro |
+| Auffällige Bestellung | 84 bis 94 | eigene Antworten und Vergleich mit dem Copilot |
+| 5 Härtetest und Prüfrezept | 95 bis 122 | 1 Aufruf, Exit-Code 2; der naive Ingest meldet 0 Bestellungen mit Exit-Code 0; Rezept 5 von 5 gegen 2 von 5 |
+| Selbsttest | 123 und 124 | schriftlich beantwortet |
+
+**Befund aus dem Härtetest:** Die erste Fassung, die 114 plus 6 erreichte, brach bei HTTP 401 richtig mit Exit-Code 2 ab, leerte dabei aber beide Dateien und druckte einen Report mit „Wiederholungen: -7“ (Zellen 100 bis 102). Sie stammt aus dem 2. Gespräch mit dem Copilot; im 1. Gespräch hatte er vorher angekündigt, dass die Dateien liegen bleiben (Zelle 96). Die abgegebene `ingest_robust.py` ist die korrigierte Fassung: Nach dem Abbruch sind beide Dateien bytegleich wie nach dem guten Lauf (Zellen 104 bis 106).
+
+## Durchklick-Seite
+
+`ingest-durchklicken.html` zeigt die abgegebene `ingest_robust.py` in 27 Schritten, einmal mit wackliger und einmal mit kaputter Quelle. Die Seite läuft ohne Netz. Gemessen außerhalb des Notebooks bei 375, 768 und 1280 Pixel Breite: 0 Netzabrufe, 0 Meldungen in der Konsole, kein seitliches Überlaufen, der angezeigte Code ist gleich der Datei. Die Bestellzeilen auf der Seite sind erfunden.
+
+## Ergänzungen im Notebook
+
+Zellen, die nicht zum Kursmaterial gehören, tragen den Vermerk „Ergänzung (nicht Teil der Kursvorlage)“ und das Schild `ergaenzung`: die Umgebung mit Versionen, die Läufe des Copilot, die Messungen dazwischen, der Befund aus dem Härtetest mit der Korrektur, die Zählung der Aussagen des Copilot, die Suche nach Adressen und die Schlusszelle. Die Zellen des Copilot tragen das Schild `eigener-versuch`.
+
+## Was die Belege sagen und was nicht
+
+Die Zahlen gelten für diese Übungsquelle, diese Maschine und diese Versionen. Die Dauer eines Laufs schwankt. Die Zelle 125 zählt 63 Aussagen des Copilot: 45 gemessen und richtig, 8 gemessen und falsch, 10 nicht gemessen; eine unabhängige Gegenzählung hat nicht stattgefunden, ob jede prüfbare Aussage erfasst ist, ist damit nicht belegt. Dass die abgegebene Fassung bei HTTP 401 die Dateien nicht anfasst, ist gemessen; ein Abbruch mitten im Schreiben der Dateien ist nicht geprüft.
+
+## Wenn ein Schritt abbricht
+
+Meldet eine Zelle `No module named 'flaky_quelle'`, ist die Zelle „Die Übungs-Quelle“ (Zelle 9) nicht gelaufen. Meldet eine Zelle `can't open file ... ingest_robust.py`, fehlt davor die Zelle mit `%%writefile ingest_robust.py`. Läufe mit einem Exit-Code ungleich 0 sind in den Schritten 2, 3 und 5 gewollt, sie sind die Belege. In Schritt 4 enden die Läufe der Fassungen 1 und 2 mit Exit-Code 1, das sind die Zwischenstände der Prompt-Werkstatt (Zellen 59 und 65).
+
+## KI-Einsatz
+
+Der Copilot dieser Abgabe war Claude (Modell `claude-sonnet-5-5`), die 26 Runden stehen wörtlich in `copilot-gespraech.md`. Mit Hilfe der KI entstanden sind auch die 3 Fassungen des Prompts in Schritt 4 (Entwürfe eines getrennten Gesprächs), die Notizen und Ergänzungen im Notebook, diese README und die Durchklick-Seite. Die Frage an den Copilot in Zelle 91 hat die KI aus den notierten Antworten formuliert. Die Antworten zur auffälligen Bestellung und zum Selbsttest sind selbst und schriftlich gegeben.
+
+## Daten
+
+Die Bestellungen stammen aus der Übungsquelle des Kursmaterials und sind erfunden. `quarantaene.csv` hat 6 Zeilen mit den Feldern Seite, bestell_id, Grund und Rohdaten; die Rohdaten enthalten nur bestell_id, datum, land, produkt, menge und preis_eur (Zelle 82). Die Suche in Zelle 127 nach E-Mail-Adressen, Straßenwörtern und Namensfeldern hat in 120 Werten 0 Treffer (Positivprobe: 2 Treffer für Adresse und Straßenwort). `flaky_quelle.py`, `ingest_naiv.py`, `pruefrezept.py` und `bestellungen_ingest.parquet` entstehen beim Lauf und liegen nicht im Repository. `PRUEFSUMMEN.sha256` führt die SHA256 von `bestellungen_ingest.parquet` und `quarantaene.csv`, Zelle 129 vergleicht sie (gemessen mit pyarrow 26.0.1).
+
+## Abweichungen vom Kursmaterial
+
+Sie stehen in der Zelle „Abweichungen vom Kursmaterial“ (Zelle 130): Ordnername `Aufgaben/Woche_4/Tag_02` statt `tag-17`, öffentliches statt privates Repository, Report als Ausgabe im Notebook, Exit-Code aus `starte()`, Copilot als aufgerufener Lauf, Prompt-Entwürfe, Reihenfolge der Stufen, nicht ausgeführte vorbereitete Stufe 3, Korrektur nach dem Härtetest, Report ohne Umsatz, gekennzeichnete Zusätze.
+
+## Offen
+
+Die Copilot-Reflexion wartet auf Freigabe (Zelle 122). Auffällige Bestellungen markiert das Skript nicht.

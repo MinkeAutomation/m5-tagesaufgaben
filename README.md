@@ -2,7 +2,7 @@
 
 Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung & Governance“, Syntax Institut, Kurs KI_DPG_26-02. Je Kurstag ein ausgeführtes Notebook und eine Tagesseite, je Woche eine Wochenseite. Die Aufgabendaten sind erfunden.
 
-**Stand 21.12.2026: Woche 1 Tag 1 bis Tag 5, Woche 2 Tag 1 bis Tag 5, Woche 3 Tag 1 bis Tag 5 und Woche 4 Tag 1 abgegeben.**
+**Stand 22.12.2026: Woche 1 Tag 1 bis Tag 5, Woche 2 Tag 1 bis Tag 5, Woche 3 Tag 1 bis Tag 5 und Woche 4 Tag 1 und Tag 2 abgegeben.**
 
 ## In 2 Minuten
 
@@ -15,7 +15,8 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 7. [Woche 3 Tag 4: Notebook](Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html) und [Versionen v01 bis v10](Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md)
 8. [Woche 3 Tag 5: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html) und [Versionen v01 bis v10](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md)
 9. [Woche 4 Tag 1: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/Woche4_Tag1.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t01.html) und [Versionen v01 bis v03](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/versionen/VERSIONEN.md)
-10. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
+10. [Woche 4 Tag 2: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/Woche4_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t02.html) und [Versionen v01 bis v05](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/versionen/VERSIONEN.md)
+11. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Wochen
 
@@ -24,7 +25,7 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 | 1 | Einrichtung, Datenformate, Copilot-Loop, Profiling und Bereinigung | ✅ abgegeben | [Woche 1](https://minkeautomation.github.io/m5-tagesaufgaben/woche1/) | [w01](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w01) |
 | 2 | Bereinigung, Joins, PII, Reproduzierbarkeit und Datenbank | ✅ abgegeben | [Woche 2](https://minkeautomation.github.io/m5-tagesaufgaben/woche2/) | [w02](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w02) |
 | 3 | Pipeline mit ingest, clean und store | ✅ abgegeben, Tag 1 bis 5 | [Woche 3](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/) | [w03](https://github.com/MinkeAutomation/m5-tagesaufgaben/releases/tag/w03) |
-| 4 | Störungen: beobachten, einordnen, beziffern | ✅ Tag 1 abgegeben | [Woche 4](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/) | folgt nach Wochenabschluss |
+| 4 | Störungen: beobachten, einordnen, beziffern | ✅ Tag 1 und Tag 2 abgegeben | [Woche 4](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/) | folgt nach Wochenabschluss |
 
 <details><summary>Woche 1: Einrichtung und Datenaufbereitung</summary>
 
@@ -67,10 +68,11 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 | Woche | Tag | Datum | Status | Thema | Notebook | Tagesseite |
 |---|---|---|---|---|---|---|
 | 4 | 1 | Mo 21.12.2026 | ✅ abgegeben | Die Störungsinventur | [Woche4_Tag1.ipynb](Aufgaben/Woche_4/Tag_01/Woche4_Tag1.ipynb) | [W04T01](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t01.html) |
+| 4 | 2 | Di 22.12.2026 | ✅ abgegeben | Der Härtetest | [Woche4_Tag2.ipynb](Aufgaben/Woche_4/Tag_02/Woche4_Tag2.ipynb) | [W04T02](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t02.html) |
 
 </details>
 
-Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6, Tag 2 ist Tag 7, Tag 3 ist Tag 8, Tag 4 ist Tag 9 und Tag 5 ist Tag 10 des Moduls. Woche 3 Tag 1 ist Tag 11, Tag 2 ist Tag 12, Tag 3 ist Tag 13, Tag 4 ist Tag 14 und Tag 5 ist Tag 15 des Moduls. Woche 4 Tag 1 ist Tag 16 des Moduls.
+Status: ✅ abgegeben, 🧪 vorbereitet oder in Arbeit, ⏳ folgt. Woche 2 Tag 1 ist Tag 6, Tag 2 ist Tag 7, Tag 3 ist Tag 8, Tag 4 ist Tag 9 und Tag 5 ist Tag 10 des Moduls. Woche 3 Tag 1 ist Tag 11, Tag 2 ist Tag 12, Tag 3 ist Tag 13, Tag 4 ist Tag 14 und Tag 5 ist Tag 15 des Moduls. Woche 4 Tag 1 ist Tag 16 und Tag 2 ist Tag 17 des Moduls.
 
 ## Aufbau
 
@@ -106,6 +108,8 @@ Aufgaben/
   Woche_4/
     Tag_01/     Notebook, README, Durchklick-Seite, Gesprächsdokument, leere Datei, PRUEFSUMMEN.sha256 (die 3 Dateien mit E-Mail-Adressen liegen nicht im Repository)
       versionen/  Dateifassungen v01 bis v03 mit VERSIONEN.md
+    Tag_02/     Notebook, ingest_robust.py, quarantaene.csv, Durchklick-Seite, Gesprächsdokument, README, PRUEFSUMMEN.sha256 (die Ergebnisdatei entsteht beim Lauf)
+      versionen/  Dateifassungen v01 bis v05 mit VERSIONEN.md
 docs/
   index.html    Modulseite
   woche1/
@@ -132,8 +136,9 @@ docs/
   woche4/
     index.html  Wochenseite
     w04t01.html Tagesseite Woche 4 Tag 1
+    w04t02.html Tagesseite Woche 4 Tag 2
   assets/       Gestaltung und lokale Schriften
-    durchklick/  Kopien der Durchklick-Seiten von Woche 3 Tag 2 bis Tag 5 und von Woche 4 Tag 1
+    durchklick/  Kopien der Durchklick-Seiten von Woche 3 Tag 2 bis Tag 5 und von Woche 4 Tag 1 und Tag 2
   bilder/       Abbildungen aus den ausgeführten Notebooks
   plan/         Datenfluss je Tag, Excalidraw und PNG
   versionsmatrix.md
@@ -141,7 +146,7 @@ docs/
 
 Weitere Wochen verwenden `Aufgaben/Woche_N/Tag_MM/` und `docs/wocheN/`. Die bisherigen Pages-Adressen von Tag 1 und Woche 1 leiten weiter. Historische Links über den Git-Tag `w01t01` zeigen weiterhin auf den abgegebenen Stand vom 30.11.2026.
 
-Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08, Tag 3: v01 bis v08, Tag 4: v01 bis v10, davon v01 bis v09 abgelöst und v10 aktuell; Woche 4 Tag 1: v01 bis v03, davon v01 und v02 abgelöst und v03 aktuell). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
+Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08, Tag 3: v01 bis v08, Tag 4: v01 bis v10, davon v01 bis v09 abgelöst und v10 aktuell; Woche 4 Tag 1: v01 bis v03, davon v01 und v02 abgelöst und v03 aktuell; Woche 4 Tag 2: v01 bis v05, davon v01 bis v04 abgelöst und v05 aktuell). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
 
 Je Kurstag markiert ein Git-Tag `wNNtMM` den abgegebenen Stand. Der Wochen-Tag `wNN` und sein Release bündeln die Tages-PDFs. Die PDFs liegen nicht im Repo; jede Tagesseite bietet „Als PDF speichern“.
 
@@ -168,6 +173,7 @@ Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen 
 - Woche 3 Tag 3: Die Daten `Aufgaben/Woche_3/Tag_03/lauf_protokoll.csv` (15 Läufe, 5 Spalten) sind laut Aufgabe erfunden und gemessen ohne Adressmuster (0 Treffer in 4 Dateien), sie liegen deshalb im Repository, in Moodle liegt nur das PDF. `mein_lauf_protokoll.csv` entsteht bei jedem Lauf des Notebooks neu und liegt nicht im Repository, ihre Belege stehen in den gespeicherten Ausgaben.
 - Woche 3 Tag 4: Die 5 Datendateien `Aufgaben/Woche_3/Tag_04/lieferung_2026-04-04.csv` bis `lieferung_2026-04-07.csv` (27, 26, 26 und 25 Zeilen) und `nachlieferung_2026-04-08.json` (6 Zeilen) haben je 7 Spalten und tragen die Spalte `kunde_email` (gemessen: 110 Adresswerte, 24 verschiedene Adressen, davon 48 Werte auf `example.de`, 44 auf `example.at` und 18 auf `example.ch`). Sie liegen nicht im Repository, sondern in der Moodle-Abgabe. Im Repository stehen ihre Prüfsummen in `PRUEFSUMMEN.sha256`, `pipeline.py`, `lauf_protokoll.txt` (3 Zeilen, ohne Adresse) und das Notebook ohne Adressen in den Ausgaben; in `Aufgaben/Woche_3/Tag_04/README.md` steht der Weg, die Dateien neben das Notebook zu legen. `shop.db`, `naiv.db` und `state.json` entstehen bei jedem Lauf neu und liegen nicht im Repository.
 - Woche 4 Tag 1: Die 3 Dateien `Aufgaben/Woche_4/Tag_01/bestellungen_eingang.csv`, `stoerung_spalte_umbenannt.csv` und `stoerung_kaputte_zeile.csv` haben je 48 Zeilen mit 7 Spalten und tragen die Spalte `kunde_email` (gemessen: je 48 Adresswerte, davon 45 verschiedene, alle auf `example.com`). Sie liegen nicht im Repository, sondern in der Moodle-Abgabe. Im Repository stehen ihre Prüfsummen in `PRUEFSUMMEN.sha256`, die leere Datei `stoerung_leere_datei.csv` (0 Byte) und das Notebook ohne Adressen in den gespeicherten Ausgaben. Die vom Lauf erzeugten Dateien (`bestellungen_clean.parquet`, `s4_arbeitskopie.csv`, `s4_gegenprobe.csv`, `pipeline.py`, `pruefrezept.py`) liegen ebenfalls nicht im Repository.
+- Woche 4 Tag 2: Die Bestellungen erzeugt die Übungsquelle beim Lauf, sie sind erfunden. `Aufgaben/Woche_4/Tag_02/quarantaene.csv` hat 6 Zeilen mit Seite, bestell_id, Grund und Rohdaten; die Suche nach E-Mail-Adressen, Straßenwörtern und Namensfeldern hat in 120 Werten 0 Treffer (Positivprobe: 2 Treffer). Die Datei liegt im Repository, in Moodle liegt nur das PDF. `flaky_quelle.py`, `ingest_naiv.py`, `pruefrezept.py` und `bestellungen_ingest.parquet` entstehen beim Lauf und liegen nicht im Repository; `PRUEFSUMMEN.sha256` führt die Prüfsummen der beiden Ergebnisdateien.
 - Rohdaten bleiben unverändert. Die SHA256-Werte je Tagesordner dokumentieren CSV, JSON und Ergebnisdateien. Parquet-Dateien erzeugt das Notebook; `beispiel.csv` stammt aus der Einrichtung.
 - CSV nie in Excel bearbeiten und speichern, da sich dabei Format und Kodierung ändern können.
 - Der Copilot erhält kleine Ausschnitte. Die Vorschläge werden mit ihrem jeweiligen Prüfumfang und Ergebnis im Notebook eingeordnet. Prompt, Antwort, Code, Ausgaben und Reflexion stehen im Notebook.
@@ -187,3 +193,9 @@ Dateifassungen v01 bis v10 sind in der [Versionstabelle](https://github.com/Mink
 Die Störungsinventur: Eine kleine Pipeline liefert im Referenzlauf 48 gelesene, 45 bereinigte und 45 gespeicherte Zeilen und 8.411,75 Euro Umsatz. 4 Störungen (fehlende Datei, leere Datei, umbenannte Spalte, Preis mit Zusatz) brechen mit `FileNotFoundError`, `EmptyDataError`, `KeyError` und `ValueError` ab; die Ergebnisdatei bleibt unverändert. Die stille Störung (Bestellung 4033 mit Menge -3 statt 4) meldet keinen Fehler und senkt den Umsatz auf 7.508,75 Euro, also um 903,00 Euro. Das Prüfrezept meldet als Prüfungen in Ordnung in der vorbereiteten Fassung 6 von 6 (April-Export) und 5 von 6 (Arbeitskopie), in der 2. Fassung des Copilot 6 von 6 (April-Export) und 4 von 6 (Arbeitskopie). Copilot-Aussagen: 98 aufgezählt: 81 gemessen und richtig, 5 gemessen und falsch, 12 nicht gemessen; eine unabhängige Gegenzählung hat nicht stattgefunden. Die gespeicherte Ausgabe der Zelle 51 zählt noch den früheren Stand (96, 80, 5 und 11); das Notebook legt das offen und wurde nicht neu ausgeführt. Die Einordnung der leeren Datei (S2) als Daten ist ein Grenzfall und ein Urteil, keine Messung.
 
 Die 3 Dateien mit E-Mail-Adressen liegen nicht im Repository, nur in der Abgabe in Moodle; Ausgaben und Gespräche im Repository enthalten keine Adresse. Dateifassungen v01 bis v03 stehen in der [Versionstabelle](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/versionen/VERSIONEN.md). Die aktuelle Fassung v03 vom 21.12.2026 trägt die freigegebene Reflexion; gegenüber v02 sind nur Markdown-Zellen, die README und das Gesprächsdokument geändert, die 54 Codezellen und ihre gespeicherten Ausgaben sind unverändert.
+
+## Woche 4 Tag 2: Der Härtetest
+
+Der Härtetest: Der naive Ingest meldet „Fertig“ mit Exit-Code 0, speichert aber 49 von 120 Bestellungen. Der robuste Ingest mit Zeitlimit, Wiederholen und Quarantäne holt 8 Seiten mit 14 Aufrufen (6 Wiederholungen), übernimmt 114 Zeilen und legt 6 in die Quarantäne, zusammen 120, mit Exit-Code 0. Bei HTTP 401 leerte die erste Fassung beide Ergebnisdateien; die abgegebene Fassung bricht nach 1 Aufruf mit Exit-Code 2 ab und lässt beide Dateien bytegleich. Eine übernommene Bestellung über 250 Stück trägt 62,07 Prozent des Umsatzes von 51.960,70 Euro. Das Prüfrezept meldet für den robusten Ingest 5 von 5 und für den naiven 2 von 5 Prüfungen in Ordnung. Copilot: 152 aufgeführte Aussagen: 128 gemessen und richtig, 15 gemessen und falsch, 9 nicht gemessen. Die Liste ist eine mit Ergebnis eingeordnete Auswahl ohne Anspruch auf Vollständigkeit; eine unabhängige Gegenzählung hat nicht stattgefunden. Offen bleibt das kurze Fenster zwischen den 2 Ersetzungen: Scheitert die 2. Ersetzung oder bricht der Lauf dazwischen ab, passt die neue Ergebnisdatei nicht zur alten Quarantäne-Datei. Ein hart beendeter Prozess lässt .tmp-Dateien liegen.
+
+Abgegeben werden das Notebook, [ingest_robust.py](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/ingest_robust.py) und [quarantaene.csv](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/quarantaene.csv). Dateifassungen stehen in der [Versionstabelle](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/versionen/VERSIONEN.md). Die Reflexion ist mit Hilfe der KI entworfen und vom Verfasser freigegeben.
