@@ -1,4 +1,4 @@
-Status v05 vom 22.12.2026: Test. Das Notebook ist am 22.12.2026 mit neuem Kernel vollständig ausgeführt (Execute und Coalesce je Exitcode 0), die gespeicherten Ausgaben stammen aus diesem Lauf. In v04 und v05 sind nur Textzellen geändert, Code und Ausgaben sind gleich v03. Zellnummern zählen alle Zellen ab 1.
+Status v06 vom 22.12.2026: Test, Nachbesserung nach der Abgabe (Abgabe war v05): in Zelle 125 ist die Messung in Zeile 19 genauer gefasst. Das Notebook ist am 22.12.2026 mit neuem Kernel vollständig ausgeführt (Execute und Coalesce je Exitcode 0), die gespeicherten Ausgaben stammen aus diesem Lauf. In v04 bis v06 sind nur Textzellen geändert, Code und Ausgaben sind gleich v03. Zellnummern zählen alle Zellen ab 1.
 
 # Woche 4, Tag 2: Der Härtetest
 

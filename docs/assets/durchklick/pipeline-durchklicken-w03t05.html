@@ -263,7 +263,15 @@ from config import MWST_SATZ
 
 def repariere_preis(df):
     """Macht aus dem Preis mit Dezimalkomma eine Zahl."""
-    df["preis_eur"] = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    # Steht in keinem Export ein Komma, liest pandas die Spalte schon als Zahl; .str gibt es aber nur für Text.
+    if df["preis_eur"].dtype.kind in "if":
+        raise ValueError(f"Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: {len(df)} Zeilen. Export mit Dezimalkomma anfordern.")
+    preis = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    # .str wirkt nur auf Text: Steht ein Preis schon als Zahl in der Spalte (Export mit Punkt), wird er hier leer.
+    verloren = int((df["preis_eur"].notna() & preis.isna()).sum())
+    if verloren:
+        raise ValueError(f"Abbruch, beim Umwandeln würden gefüllte Preise leer: {verloren}. Export mit Dezimalkomma anfordern.")
+    df["preis_eur"] = preis
     return df
 
 
@@ -451,7 +459,7 @@ for (let d = 1; d <= 3; d++) {
 S(ING, "return pd.concat", "ingest", `Die drei Tabellen werden untereinander zu einer großen zusammengeklebt (${ALL.length} Zeilen). Sie geht zurück an den Chef und heißt dort „roh“.`, {data: {stage: "raw"}});
 S(RUN, "df = clean.bereinige", "run", `Station 2: Die Rohdaten gehen zum Putzen an clean.py. Was zurückkommt, wird hier in der Variablen „df“ gespeichert, einer üblichen Abkürzung für DataFrame.`);
 S(CLN, "df = repariere_preis(roh.copy())", "clean", `Erst wird eine Kopie gemacht, damit die Rohdaten unverändert bleiben. Dann wird die kleine Hilfsfunktion für die Preise aufgerufen.`);
-S(CLN, 'df["preis_eur"] = df["preis_eur"].str.replace', "clean", `In den Dateien steht der Preis mit Komma (19,90), und für Python ist das nur Text. Das Komma wird zum Punkt, und der Text wird zu einer echten Zahl, mit der man rechnen kann.`, {data: {stage: "preis"}});
+S(CLN, 'preis = df["preis_eur"].str.replace', "clean", `In den Dateien steht der Preis mit Komma (19,90), und für Python ist das nur Text. Das Komma wird zum Punkt, und der Text wird zu einer echten Zahl, mit der man rechnen kann. Die Zeilen darüber brechen ab, wenn gar kein Preis als Text gelesen wurde. Die Zeilen darunter prüfen, ob dabei ein gefüllter Preis leer geworden ist, zum Beispiel weil ein Export den Preis mit Punkt schreibt. Dann bricht das Programm mit einer Meldung ab; hier ist das nicht der Fall.`, {data: {stage: "preis"}});
 S(CLN, "df = df.drop_duplicates()", "clean", `Zeilen, die ganz genau doppelt vorkommen, werden bis auf eine gelöscht. Hier fliegt die zweite Bestellung 1004 raus.`, {data: {stage: "dedup"}});
 S(CLN, 'df["land"] = df["land"].str.strip()', "clean", `Aus „ de “, „at“ und „DE“ wird einheitlich „DE“ und „AT“: Leerzeichen am Rand weg, alles groß. Sonst würden „de“ und „DE“ als zwei verschiedene Länder gezählt.`, {data: {stage: "land"}});
 S(CLN, 'df["umsatz_brutto"] = df["menge"]', "clean", `Der Bruttoumsatz je Bestellung ist Menge mal Preis. „Brutto“ heißt: inklusive Mehrwertsteuer.`);

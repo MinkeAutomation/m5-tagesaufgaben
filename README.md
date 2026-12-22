@@ -13,9 +13,9 @@ Tägliche Aufgaben aus Modul 5 „KI-Datenintegration, Pipeline-Automatisierung 
 5. [Woche 3 Tag 2: Notebook](Aufgaben/Woche_3/Tag_02/Woche3_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t02.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_02/versionen/VERSIONEN.md)
 6. [Woche 3 Tag 3: Notebook](Aufgaben/Woche_3/Tag_03/Woche3_Tag3.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t03.html) und [Versionen v01 bis v08](Aufgaben/Woche_3/Tag_03/versionen/VERSIONEN.md)
 7. [Woche 3 Tag 4: Notebook](Aufgaben/Woche_3/Tag_04/Woche3_Tag4.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t04.html) und [Versionen v01 bis v10](Aufgaben/Woche_3/Tag_04/versionen/VERSIONEN.md)
-8. [Woche 3 Tag 5: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html) und [Versionen v01 bis v10](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md)
+8. [Woche 3 Tag 5: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html) und [Versionen v01 bis v11](Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md)
 9. [Woche 4 Tag 1: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/Woche4_Tag1.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t01.html) und [Versionen v01 bis v03](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t01/Aufgaben/Woche_4/Tag_01/versionen/VERSIONEN.md)
-10. [Woche 4 Tag 2: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/Woche4_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t02.html) und [Versionen v01 bis v05](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/versionen/VERSIONEN.md)
+10. [Woche 4 Tag 2: Notebook](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w04t02/Aufgaben/Woche_4/Tag_02/Woche4_Tag2.ipynb), [Tagesseite](https://minkeautomation.github.io/m5-tagesaufgaben/woche4/w04t02.html) und [Versionen v01 bis v06](Aufgaben/Woche_4/Tag_02/versionen/VERSIONEN.md)
 11. [CHANGELOG](CHANGELOG.md) und [Versionsmatrix](docs/versionsmatrix.md)
 
 ## Wochen
@@ -104,12 +104,12 @@ Aufgaben/
     Tag_04/     Notebook, pipeline.py, lauf_protokoll.txt, Durchklick-Seite, proben/, README, PRUEFSUMMEN.sha256 (die 5 Datendateien liegen nicht im Repository)
       versionen/  Abgelöste Fassungen und VERSIONEN.md (v01 bis v10, Notebook v10 aktuell, README v07)
     Tag_05/     Notebook, 3 CSV, pipeline-projekt/, warnung/, Durchklick-Seite, README, PRUEFSUMMEN.sha256
-      versionen/  Dateifassungen v01 bis v10 mit VERSIONEN.md
+      versionen/  Dateifassungen v01 bis v11 mit VERSIONEN.md
   Woche_4/
     Tag_01/     Notebook, README, Durchklick-Seite, Gesprächsdokument, leere Datei, PRUEFSUMMEN.sha256 (die 3 Dateien mit E-Mail-Adressen liegen nicht im Repository)
       versionen/  Dateifassungen v01 bis v03 mit VERSIONEN.md
     Tag_02/     Notebook, ingest_robust.py, quarantaene.csv, Durchklick-Seite, Gesprächsdokument, README, PRUEFSUMMEN.sha256 (die Ergebnisdatei entsteht beim Lauf)
-      versionen/  Dateifassungen v01 bis v05 mit VERSIONEN.md
+      versionen/  Dateifassungen v01 bis v06 mit VERSIONEN.md
 docs/
   index.html    Modulseite
   woche1/
@@ -146,7 +146,7 @@ docs/
 
 Weitere Wochen verwenden `Aufgaben/Woche_N/Tag_MM/` und `docs/wocheN/`. Die bisherigen Pages-Adressen von Tag 1 und Woche 1 leiten weiter. Historische Links über den Git-Tag `w01t01` zeigen weiterhin auf den abgegebenen Stand vom 30.11.2026.
 
-Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08, Tag 3: v01 bis v08, Tag 4: v01 bis v10, davon v01 bis v09 abgelöst und v10 aktuell; Woche 4 Tag 1: v01 bis v03, davon v01 und v02 abgelöst und v03 aktuell; Woche 4 Tag 2: v01 bis v05, davon v01 bis v04 abgelöst und v05 aktuell). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
+Ab Woche 3 Tag 1 liegen abgelöste Fassungen je Tag in `versionen/` (Woche 3 Tag 1: v01 bis v08, Tag 2: v01 bis v08, Tag 3: v01 bis v08, Tag 4: v01 bis v10, davon v01 bis v09 abgelöst und v10 aktuell, Tag 5: v01 bis v11, davon v01 bis v10 abgelöst und v11 aktuell, abgegeben wurde v10; Woche 4 Tag 1: v01 bis v03, davon v01 und v02 abgelöst und v03 aktuell; Woche 4 Tag 2: v01 bis v06, davon v01 bis v05 abgelöst und v06 aktuell, abgegeben wurde v05). Die Tabelle `VERSIONEN.md` nennt Datum, Status, Inhalt, Grund und SHA256; die aktuelle Fassung bleibt im Tagesordner. Das CHANGELOG führt ab diesem Tag auch Entwürfe und Tests.
 
 Je Kurstag markiert ein Git-Tag `wNNtMM` den abgegebenen Stand. Der Wochen-Tag `wNN` und sein Release bündeln die Tages-PDFs. Die PDFs liegen nicht im Repo; jede Tagesseite bietet „Als PDF speichern“.
 
@@ -184,9 +184,9 @@ Unter macOS oder Linux: `source .venv/bin/activate`. Das Notebook im jeweiligen 
 
 ## Woche 3 Tag 5: Die Übergabe
 
-Die Übergabe: 126 Ergebniszeilen und gleiche Prüfsummen auf den gemessenen Daten, 7 Hygiene-Befundgruppen, 5 Module mit Runbook und Übergabeprobe. Der eigene Warnungszusatz prüft Prozessstatus, 0 Ergebniszeilen und das Alter des letzten Erfolgs. Ein unabhängiger Prüftakt ist noch einzurichten. Getrennt davon sind die Ausgabekanäle geprüft: 12 von 12 Kanalprüfungen treffen ihren Sollwert, 3 von 3 Gegenproben werden abgewiesen. Die 3 Tagesdateien enthalten erfundene Bestellungen mit Kundennummern und liegen unverändert im Repository. Der Wert des Übungsschlüssels ist durch ??? ersetzt.
+Die Übergabe: 126 Ergebniszeilen und gleiche Prüfsummen auf den gemessenen Daten, 7 Hygiene-Befundgruppen, 5 Module mit Runbook und Übergabeprobe. Der eigene Warnungszusatz prüft Prozessstatus, 0 Ergebniszeilen, leere Zahlen und das Alter des letzten Erfolgs. Ein unabhängiger Prüftakt ist noch einzurichten. Getrennt davon sind die Ausgabekanäle geprüft: 12 von 12 Kanalprüfungen treffen ihren Sollwert, 3 von 3 Gegenproben werden abgewiesen. Die 3 Tagesdateien enthalten erfundene Bestellungen mit Kundennummern und liegen unverändert im Repository. Der Wert des Übungsschlüssels ist durch ??? ersetzt.
 
-Dateifassungen v01 bis v10 sind in der [Versionstabelle](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md) beschrieben. Die aktuelle Paketfassung v10 vom 20.12.2026 (berichtigte Codezellen und Textkorrekturen nach v09) ist dort als Entwurf gekennzeichnet; der Repo-Status abgegeben bezeichnet die vorbereitete Abgabefassung. Das Projekt startet nach dem Notebook-Lauf im Projektordner mit `python -X utf8 run_pipeline.py`.
+Dateifassungen v01 bis v11 sind in der [Versionstabelle](Aufgaben/Woche_3/Tag_05/versionen/VERSIONEN.md) beschrieben. Die aktuelle Paketfassung v11 vom 22.12.2026 ist eine Nachbesserung nach der Abgabe und dort als Entwurf gekennzeichnet: `clean.py` bricht ab, wenn beim Umwandeln der Preise gefüllte Werte leer würden oder die Preise schon als Zahl gelesen wurden, und der Warnungs-Zusatz meldet leere Zahlen. Der Repo-Status abgegeben bezeichnet die Abgabefassung v10, sie bleibt über den Git-Tag [w03t05](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb) erreichbar. Das Projekt startet nach dem Notebook-Lauf im Projektordner mit `python -X utf8 run_pipeline.py`.
 
 ## Woche 4 Tag 1: Die Störungsinventur
 

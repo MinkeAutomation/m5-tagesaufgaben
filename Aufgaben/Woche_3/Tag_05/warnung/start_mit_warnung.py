@@ -12,7 +12,7 @@ from alarm_log import alarm_logger
 
 
 def ueberwacht_starten(projekt, zustand):
-    """Startet die Pipeline, prüft 0 Ergebniszeilen und merkt nur Erfolg."""
+    """Startet die Pipeline, prüft 0 Ergebniszeilen und leere Zahlen und merkt nur Erfolg."""
     zustand.mkdir(parents=True, exist_ok=True)
     log = alarm_logger(zustand / "alarm.log")
     try:
@@ -27,11 +27,18 @@ def ueberwacht_starten(projekt, zustand):
         with (projekt / "ausgabe" / "bestellungen_clean.csv").open(
             encoding="utf-8", newline=""
         ) as datei:
-            zeilen = sum(1 for _ in csv.DictReader(datei))
-        if zeilen == 0:
+            zeilen = list(csv.DictReader(datei))
+        if not zeilen:
             log.warning("Pipeline meldet Erfolg, aber das Ergebnis hat 0 Zeilen")
             return 2
-        # Erst nach erfolgreichem Lauf und Zeilenprüfung aktualisieren.
+        leer = {}
+        for spalte in config.ZAHLEN_SPALTEN:
+            leer[spalte] = sum(not (zeile.get(spalte) or "").strip() for zeile in zeilen)
+        fehlend = ", ".join(f"{spalte} {anzahl}" for spalte, anzahl in leer.items() if anzahl)
+        if fehlend:
+            log.warning("Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: %s", fehlend)
+            return 2
+        # Erst nach erfolgreichem Lauf und beiden Prüfungen aktualisieren.
         temp = zustand / "letzter_erfolg.tmp"
         temp.write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
         os.replace(temp, zustand / "letzter_erfolg.txt")

@@ -30,7 +30,7 @@ Die Einträge vor W03T01 führen nur Live-Stände.
 
 ## w04t02 (2026-12-22)
 
-Repo-Status: abgegeben. Dateifassung: v05, Test wie in VERSIONEN.md. Zellnummern in den Einträgen gelten für diese Fassung.
+Repo-Status: abgegeben. Abgegebene Dateifassung: v05. Aktuelle Dateifassung: v06, Test wie in VERSIONEN.md. Zellnummern in den Einträgen gelten für diese Fassung.
 
 ### Neu
 
@@ -42,6 +42,7 @@ Repo-Status: abgegeben. Dateifassung: v05, Test wie in VERSIONEN.md. Zellnummern
 
 ### Geändert
 
+- 2026-12-22, Nachbesserung nach Abgabe (Überarbeitung `w04t02.1`, Stand v06): In der Aussagen-Tabelle (Zelle 125, Zeile 19) und auf der Tagesseite stand als Messung „8 Zahlen je Seite und ihre Summe“; richtig ist 1 Anzahl je Seite, insgesamt 8 Seitenwerte und ihre Summe. Nur Text, Code und Ausgaben unverändert, kein neuer Lauf. Die Seite von Tag 1 führt jetzt mit Verweis und Knopf zu Tag 2.
 - 2026-12-22, Nachbesserung v05 nach Prüfung Runde 6: nur Texte geändert (Selbsttest-Antwort 3 in Zelle 124 berichtigt, Handzählung der Mengen in Zelle 93, Zeilen der Aussagen-Tabelle in Zelle 125: 152 aufgeführte Aussagen: 128 gemessen und richtig, 15 gemessen und falsch, 9 nicht gemessen); Code und Ausgaben des Notebooks sind gleich v03.
 - 2026-12-22, Nachbesserung v04 nach Prüfung Runde 5: nur Texte geändert (auffällige Bestellung, Selbsttest, Einheit und Gegenrechnung, Bezeichnung der Aussagen-Liste, Angaben zum Copilot, finally-Block, Zellverweise, Prüfsummen je Tag); Code und Ausgaben des Notebooks sind gleich v03.
 - 22.12.2026, Prüfung Runde 4: vor dem Lesen abgebrochen, weil die Angabe zum geprüften Stand fehlte; keine Änderung.
@@ -65,7 +66,8 @@ Belege: gespeicherte Ausgaben des Notebooks vom 22.12.2026, Prüfsummen in `Aufg
 
 | Fassung | Datum | Status | Änderung und Grund | Notebook |
 |---|---|---|---|---|
-| v05 | 2026-12-22 | 🧪 Test | Nur Text in den Zellen 93, 124 und 125 (Handzählung, Berichtigung zu Antwort 3, Zeilen der Aussagen-Tabelle) und die README; Code und Ausgaben gleich v03. | [v05](Aufgaben/Woche_4/Tag_02/versionen/v05_2026-12-22_test_Woche4_Tag2.ipynb) |
+| v06 | 2026-12-22 | 🧪 Test | Nur Text in Zelle 125 (Messung in Zeile 19 genauer gefasst) und die README; Code und Ausgaben gleich v03. | [v06](Aufgaben/Woche_4/Tag_02/versionen/v06_2026-12-22_test_Woche4_Tag2.ipynb) |
+| v05 | 2026-12-22 | 🗄️ Archiviert | Nur Text in den Zellen 93, 124 und 125 (Handzählung, Berichtigung zu Antwort 3, Zeilen der Aussagen-Tabelle) und die README; Code und Ausgaben gleich v03. | [v05](Aufgaben/Woche_4/Tag_02/versionen/v05_2026-12-22_test_Woche4_Tag2.ipynb) |
 | v04 | 2026-12-22 | 🚫 Verworfen | Nur Text in den Zellen 8, 83, 89, 93, 124, 125 und 130 (Einordnungen, Einheit, Gegenrechnung, Angabe zum Copilot), die README und die Kopfzeile des Gesprächsdokuments; Code und Ausgaben gleich v03. | [v04](Aufgaben/Woche_4/Tag_02/versionen/v04_2026-12-22_test_Woche4_Tag2.ipynb) |
 | v03 | 2026-12-22 | 🚫 Verworfen | Jede Hilfsdatei wird einzeln entfernt und ein Fehlschlag gemeldet (8. Probe in Zelle 106), Aussagen als eingeordnete Auswahl ohne Anspruch auf Vollständigkeit, Durchklick-Seite mit 30 Schritten. | [v03](Aufgaben/Woche_4/Tag_02/versionen/v03_2026-12-22_test_Woche4_Tag2.ipynb) |
 | v02 | 2026-12-22 | 🚫 Verworfen | Schreiben über Hilfsdateien mit Prüfung der Rechnung und Ersetzen, Proben an Kopien, Aussagen-Prüfung neu aufgebaut, 2 Zellen neu als Ergänzung gekennzeichnet, freigegebene Reflexion eingesetzt, Durchklick-Seite mit 30 Schritten. | [v02](Aufgaben/Woche_4/Tag_02/versionen/v02_2026-12-22_test_Woche4_Tag2.ipynb) |
@@ -104,7 +106,7 @@ Repo-Status: abgegeben. Dateifassung: v03, Test wie in VERSIONEN.md. Alle Ständ
 
 ## w03t05 (2026-12-18)
 
-Repo-Status: abgegeben. Dateifassung: v10, Entwurf wie in VERSIONEN.md. Alle Stände v01 bis v10 sind unten aufgeführt. Zellnummern in den Einträgen unten gelten für die Fassung, die der jeweilige Eintrag beschreibt, nicht für die aktuelle Fassung v10 (wie in versionen/VERSIONEN.md); die Nummern von v10 stehen im Notebook und in der Tages-README.
+Repo-Status: abgegeben. Abgegebene Dateifassung: v10. Aktuelle Dateifassung: v11, Entwurf wie in VERSIONEN.md, Nachbesserung nach der Abgabe (Überarbeitung `w03t05.1`). Alle Stände v01 bis v11 sind unten aufgeführt. Zellnummern in den Einträgen unten gelten für die Fassung, die der jeweilige Eintrag beschreibt, nicht für die aktuelle Fassung (wie in versionen/VERSIONEN.md); die Nummern der aktuellen Fassung stehen im Notebook und in der Tages-README.
 
 ### Neu
 
@@ -114,6 +116,7 @@ Repo-Status: abgegeben. Dateifassung: v10, Entwurf wie in VERSIONEN.md. Alle St�
 
 ### Geändert
 
+- 2026-12-22, Nachbesserung nach Abgabe (Überarbeitung `w03t05.1`, Stand v11): Bei 1 Export mit Punkt statt Komma lief die Pipeline bis v10 mit Exitcode 0 durch; mit dem Export von Tag 1 blieben 42 Preise leer und der Umsatz brutto war 7.808,04 statt 11.341,58 Euro. `clean.py` bricht jetzt ab, wenn beim Umwandeln der Preise gefüllte Werte leer würden, mit der Zahl der Werte in der Meldung; der Warnungs-Zusatz meldet leere Werte in `menge`, `preis_eur`, `umsatz_brutto` und `umsatz_netto` mit Exitcode 2 (vorher nur 0 Ergebniszeilen). Geändert sind die Codezellen 35, 56, 67, 99, 101 und 119, das Runbook (6 statt 5 Zeilen), die Durchklick-Seite und die Tagesseite. Bei den normalen Exporten sind alle 3 Ergebnisdateien vor und nach der Änderung gleich (SHA256). Steht in keinem Export ein Preis mit Komma, bricht `clean.py` ebenfalls mit eigener Meldung ab (mit allen 3 Exporten mit Punkt: 132 Zeilen); bis v10 kam hier nur die `.str`-Meldung von pandas ohne Zahl. 2 Läufe mit neuem Kernel, Exitcode 0.
 - 20.12.2026, Nachtrag Gegenprüfung Runde 3i v10 (nur Text, Codezellen, Ausgaben und PDF unverändert; die Tagesseite ändert 1 Satz): Die Markdown-Zelle 118 sagte, die Zelle 119 ende mit „27 von 27“; die letzte Zeile der Ausgabe ist die abgewiesene Gegenprobe der Vollständigkeitsprüfung, „27 von 27“ steht davor. Eine Satzinventur über alle 75 Markdown-Zellen, das Tages-README und die Prosa der Tagesseite (Satz gegen gespeicherte Ausgabe oder Code der gemeinten Zelle gemessen) fand außerdem: Zelle 1 behauptete, jede eigene Zelle trage das Wort „Ergänzung“ (nun „meist“, mit den anderen Kennzeichnungen); Zelle 83 und die Tagesseite sagten, es erscheine keine Datenzeile, Probe 4 druckt aber die erste abweichende Zeile ohne die Spalte `kunde_id` (nun genau so gesagt); Zelle 97 nannte die vorletzte Ausgabezeile der Zelle 96 „letzte“; Zelle 113 ordnete die Liste der 11 eingepackten Dateien der Zelle 112 zu (sie steht in Zelle 111, Zelle 112 zählt); Zelle 115 sagte „Datenzeilen nicht in den Ausgaben“ (nun „mit kunde_id“); im Tages-README hieß es, Zelle 84 nehme „3 Gegenproben“ an (Probe 0 ist die Annahme-Probe), und die Aufzählung der Code-Stellen der Runbook-Zeilen ließ config.py:6 aus. Die Zellen 1, 68, 83, 97, 104, 113, 115 und 118 stehen jetzt in den Listen der nach Lauf 2 geänderten Markdown-Zellen. Das Notebook ist dafür nicht neu ausgeführt.
 
 - 20.12.2026, Nachtrag Gegenprüfung Runde 3h v10 (nur Text, Codezellen, Ausgaben, Tagesseite und PDF unverändert): Die Markdown-Zelle 68 sagte, die Zelle 69 lege 2 Umgebungen an und installiere 2 Mal. Die Zelle 69 installiert 3 Mal (Quelltextzeilen 63, 82 und 92) und startet die Pipeline 5 Mal; der Satz sagt jetzt 3 Mal und 5 Mal und nennt die Aufteilung. Die Zelle 68 steht damit in den Listen der geänderten Markdown-Zellen (Zelle 104, Tages-README, VERSIONEN.md) und in der Aussage zu den Änderungen nach Lauf 2. Im Tages-README ist die Aussage zu den Läufen mit und ohne Farbausgabe für die Zelle 69 genau gefasst: der Lauf nach der Installation von pyarrow läuft nur ohne Farbausgabe. Weitere Zahlen zu Installationen, Umgebungen und Aufrufen in Notebook-Markdown, Tages-README, Tagesseite, Plan und PDF-Bauquelle wurden gegen den Code gezählt; keine weitere Abweichung. Das Notebook ist dafür nicht neu ausgeführt.
@@ -154,6 +157,7 @@ Repo-Status: abgegeben. Dateifassung: v10, Entwurf wie in VERSIONEN.md. Alle St�
 
 | Fassung | Datum | Status | Änderung und Grund | Notebook |
 |---|---|---|---|---|
+| v11 | 2026-12-22 | Entwurf | Abbruch in `clean.py`, wenn beim Umwandeln gefüllte Preise leer würden oder die Preise schon als Zahl gelesen wurden; Warnungs-Zusatz meldet leere Zahlen; Runbook, Proben und Seiten angepasst; 2 Läufe am 22.12.2026 mit Exitcode 0. | [v11](Aufgaben/Woche_3/Tag_05/versionen/v11_2026-12-22_entwurf_Woche3_Tag5.ipynb) |
 | v10 | 2026-12-20 | Entwurf | berichtigte Codezellen (56, 67, 77, 87, 99, 111, 119 und 124) und Textkorrekturen nach v09; 2 Läufe am 20.12.2026 mit Exitcode 0; Nachtrag Lektüre 20.12.2026: nur Text; Nachtrag Fehlermeldungen 20.12.2026: Zelle 119 neu, 2 neue Läufe mit Exitcode 0; Nachtrag Runde 3c 20.12.2026: nur Text; Nachtrag Runde 3d 20.12.2026: nur Text; Nachtrag Runde 3e 20.12.2026: nur Text; Nachtrag Runde 3h 20.12.2026: nur Text; Nachtrag Runde 3i 20.12.2026: nur Text. | [v10](Aufgaben/Woche_3/Tag_05/versionen/v10_2026-12-20_entwurf_Woche3_Tag5.ipynb) |
 | v09 | 2026-12-20 | Entwurf | Länder-Handrechnung und Textkorrekturen nach v08; 2 Läufe am 20.12.2026 mit Exitcode 0. | [v09](Aufgaben/Woche_3/Tag_05/versionen/v09_2026-12-20_entwurf_Woche3_Tag5.ipynb) |
 | v08 | 2026-12-20 | Entwurf | Nur Markdown, Textprüfung: Kopiestellen und Anleitungston in Zellen 10, 38, 52 und 111 überarbeitet; Code und Ausgaben gleich v07. | [v08](https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/versionen/v08_2026-12-20_entwurf_Woche3_Tag5.ipynb) |

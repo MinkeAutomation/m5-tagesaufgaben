@@ -4,7 +4,15 @@ from config import MWST_SATZ
 
 def repariere_preis(df):
     """Macht aus dem Preis mit Dezimalkomma eine Zahl."""
-    df["preis_eur"] = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    # Steht in keinem Export ein Komma, liest pandas die Spalte schon als Zahl; .str gibt es aber nur für Text.
+    if df["preis_eur"].dtype.kind in "if":
+        raise ValueError(f"Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: {len(df)} Zeilen. Export mit Dezimalkomma anfordern.")
+    preis = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    # .str wirkt nur auf Text: Steht ein Preis schon als Zahl in der Spalte (Export mit Punkt), wird er hier leer.
+    verloren = int((df["preis_eur"].notna() & preis.isna()).sum())
+    if verloren:
+        raise ValueError(f"Abbruch, beim Umwandeln würden gefüllte Preise leer: {verloren}. Export mit Dezimalkomma anfordern.")
+    df["preis_eur"] = preis
     return df
 
 

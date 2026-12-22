@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>W03T05 Die Übergabe</title><link href="../assets/fonts.css" rel="stylesheet"/><link href="../assets/doku.css" rel="stylesheet"/></head><body class="zeichengenau"><a class="sprung" href="#inhalt">Zum Inhalt springen</a><div class="huelle"><header class="leiste"><span>Modul 5 Tagesaufgaben, Woche 3</span><nav aria-label="Seiten der Woche 3"><a href="index.html">Woche 3</a><a href="w03t01.html">Tag 1</a><a href="w03t02.html">Tag 2</a><a href="w03t03.html">Tag 3</a><a href="w03t04.html">Tag 4</a><a aria-current="page" href="w03t05.html">Tag 5</a><a href="../index.html">Modulübersicht</a></nav></header><div class="titelkopf"><div><p class="oberzeile">Tagesseite W03T05, Fr 18.12.2026, abgegeben</p><h1>Die Übergabe</h1><p>v10 vom 20.12.2026, Entwurf: Textkorrekturen und berichtigte Codezellen (56, 67, 77, 87, 99, 111, 119 und 124) nach der Prüfung von v09. Das Notebook ist am 20.12.2026 in 2 neuen Läufen mit neuem Kernel ausgeführt; die gespeicherten Ausgaben stammen aus Lauf 2 von v10, Zelle 47 meldet 4 von 4 stimmenden Handwerten. Zellnummern in Code, Ausgaben, Kommentaren und Runbook sind seit v10 die Nummern dieser Fassung (in v09 und früher galten die alten Nummern, ab 46 jetzt +2).</p>
-<p>Fassung v10 vom 20.12.2026: gegenüber v09 sind nur die Codezellen 56, 67, 77, 87, 99, 111, 119 und 124 geändert; dazu Texte, Ausgabebilder und Zellköpfe berichtigt, 2 neue Läufe mit neuem Kernel. Zelle 119 sucht per <code>ast</code> jede selbst geschriebene Fehlermeldung des Notebooks (27) und löst jede 1 Mal aus; die Markdown-Zelle 118 beschreibt das Verfahren. v09 ergänzte die Länder-Handrechnung in den Zellen 46 und 47, v08 änderte nur Markdown.</p><p class="untertitel">Eine gewachsene Bestell-Pipeline wird in ein Projekt mit getrennten Stationen aufgeteilt. Die Prüfsummen bleiben auf den gemessenen Daten gleich. Proben zeigen die Grenzen, ein eigener Zusatz macht Warnungen maschinell erkennbar.</p></div></div><dl aria-label="Kennzahlen" class="messleiste"><div><dt>Ergebnis</dt><dd>126 Zeilen<small>vorher und nachher</small></dd></div><div><dt>Hygiene</dt><dd>7 Befunde<small>dieselben Suchen vorher und nachher</small></dd></div><div><dt>Projekt</dt><dd>5 Module<small>mit Runbook und festgelegten Paketversionen</small></dd></div><div><dt>Copilot</dt><dd>58 Aussagen aufgezählt<small>47 gemessen und richtig, 1 gemessen und falsch, 10 nicht gemessen</small></dd></div></dl><main class="inhalt" id="inhalt"><div class="abgabelinks"><h2>Links zur Abgabe</h2><p><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb">Notebook, Stand w03t05</a> · <a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html">Tagesseite</a></p></div><h2>Inhalt</h2><ol><li><a href="#k1">Aufgabe und Baseline</a></li><li><a href="#k2">Befunde vor dem Umbau</a></li><li><a href="#k3">Projekt mit getrennten Stationen</a></li><li><a href="#k4">Logging und Runbook</a></li><li><a href="#k5">Nachher-Lauf und Reflexion</a></li><li><a href="#k6">Grenzen und Fehlerproben</a></li><li><a href="#k7">Copilot: Vorschläge und Messungen</a></li><li><a href="#k8">Zusatz: Warnung und Totmannschalter</a></li><li><a href="#k9">Ausgabekanäle getrennt geprüft</a></li><li><a href="#k10">Durchklicken und Abgabe</a></li><li><a href="#plan">Datenfluss-Plan</a></li><li><a href="#abweichungen">Abweichungen und Grenzen</a></li></ol></main><section class="kapitel" id="k1"><div class="kkopf"><div class="knum">01</div><div><h2>Aufgabe und Baseline</h2><p class="klede">Aus einem gewachsenen Skript entsteht ein Projekt mit getrennten Stationen. Die ursprüngliche Fassung bleibt als Patient erhalten. Die 3 Tagesdateien enthalten erfundene Bestellungen mit Kundennummern. Der gespeicherte Baseline-Lauf liefert 126 Zeilen, 11.341,58 Euro brutto und 9.530,78 Euro netto. Die Tabellen-Prüfsumme rundet Zahlen auf 2 Nachkommastellen; dadurch verbirgt sie die Textpräzision von 10 Bruttowerten.</p></div></div><div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1</p><pre><code># Vorbereitung: zuerst einmal ausführen.
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>W03T05 Die Übergabe</title><link href="../assets/fonts.css" rel="stylesheet"/><link href="../assets/doku.css" rel="stylesheet"/></head><body class="zeichengenau"><a class="sprung" href="#inhalt">Zum Inhalt springen</a><div class="huelle"><header class="leiste"><span>Modul 5 Tagesaufgaben, Woche 3</span><nav aria-label="Seiten der Woche 3"><a href="index.html">Woche 3</a><a href="w03t01.html">Tag 1</a><a href="w03t02.html">Tag 2</a><a href="w03t03.html">Tag 3</a><a href="w03t04.html">Tag 4</a><a aria-current="page" href="w03t05.html">Tag 5</a><a href="../index.html">Modulübersicht</a></nav></header><div class="titelkopf"><div><p class="oberzeile">Tagesseite W03T05, Fr 18.12.2026, abgegeben, Nachbesserung am 22.12.2026</p><h1>Die Übergabe</h1><p>v11 vom 22.12.2026, Entwurf: Nachbesserung nach der Abgabe, gegenüber v10 sind die Codezellen 35, 56, 67, 99, 101 und 119 geändert. Das Notebook ist am 22.12.2026 in 2 neuen Läufen mit neuem Kernel ausgeführt; die gespeicherten Ausgaben stammen aus Lauf 2 von v11, Zelle 47 meldet 4 von 4 stimmenden Handwerten. Zellnummern in Code, Ausgaben, Kommentaren und Runbook sind seit v10 die Nummern dieser Fassung (in v09 und früher galten die alten Nummern, ab 46 jetzt +2).</p>
+<p>Fassung v10 vom 20.12.2026 (Abgabe): gegenüber v09 sind nur die Codezellen 56, 67, 77, 87, 99, 111, 119 und 124 geändert; dazu Texte, Ausgabebilder und Zellköpfe berichtigt, 2 neue Läufe mit neuem Kernel. Zelle 119 sucht per <code>ast</code> jede selbst geschriebene Fehlermeldung des Notebooks (in v10 27, seit v11 30) und löst jede 1 Mal aus; die Markdown-Zelle 118 beschreibt das Verfahren. v09 ergänzte die Länder-Handrechnung in den Zellen 46 und 47, v08 änderte nur Markdown.</p><p class="untertitel">Eine gewachsene Bestell-Pipeline wird in ein Projekt mit getrennten Stationen aufgeteilt. Die Prüfsummen bleiben auf den gemessenen Daten gleich. Proben zeigen die Grenzen, ein eigener Zusatz macht Warnungen maschinell erkennbar.</p></div></div><dl aria-label="Kennzahlen" class="messleiste"><div><dt>Ergebnis</dt><dd>126 Zeilen<small>vorher und nachher</small></dd></div><div><dt>Hygiene</dt><dd>7 Befunde<small>dieselben Suchen vorher und nachher</small></dd></div><div><dt>Projekt</dt><dd>5 Module<small>mit Runbook und festgelegten Paketversionen</small></dd></div><div><dt>Copilot</dt><dd>58 Aussagen aufgezählt<small>47 gemessen und richtig, 1 gemessen und falsch, 10 nicht gemessen</small></dd></div></dl><main class="inhalt" id="inhalt"><div class="grenze" id="update"><span class="ktag">Update gegenüber dem Stand w03t05</span><p>Bis v10 lief die Pipeline mit Exitcode 0 durch, wenn 1 oder 2 Exporte Preise mit Punkt statt Komma hatten. Mit dem Export von Tag 1 blieben 42 Preise leer, und der Warnungs-Zusatz meldete Erfolg. Seit v11 bricht <code>clean.py</code> dann ab (Exitcode 1, die Meldung nennt die Zahl der Preise, 44 mit dem Export von Tag 1), und der Zusatz meldet leere Werte in <code>menge</code>, <code>preis_eur</code>, <code>umsatz_brutto</code> und <code>umsatz_netto</code> mit Exitcode 2.</p><p>Bei den normalen Exporten haben die 3 Ergebnisdateien vor und nach der Änderung dieselbe SHA256. Steht in keinem Export ein Preis mit Komma (zum Beispiel alle 3 mit Punkt), bricht <code>clean.py</code> jetzt ebenfalls mit eigener Meldung ab (mit allen 3 Exporten mit Punkt: 132 Zeilen); bis v10 kam hier nur die <code>.str</code>-Meldung von pandas ohne Zahl. Der Datenfluss-Plan ist unverändert.</p></div><div class="abgabelinks"><h2>Links zur Abgabe</h2><p><a href="https://github.com/MinkeAutomation/m5-tagesaufgaben">Repository</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/w03t05/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb">Notebook der Abgabe, Stand w03t05 (v10)</a> · <a href="https://github.com/MinkeAutomation/m5-tagesaufgaben/blob/main/Aufgaben/Woche_3/Tag_05/Woche3_Tag5.ipynb">Notebook, aktueller Stand</a> · <a href="https://minkeautomation.github.io/m5-tagesaufgaben/woche3/w03t05.html">Tagesseite</a></p></div><h2>Inhalt</h2><ol><li><a href="#k1">Aufgabe und Baseline</a></li><li><a href="#k2">Befunde vor dem Umbau</a></li><li><a href="#k3">Projekt mit getrennten Stationen</a></li><li><a href="#k4">Logging und Runbook</a></li><li><a href="#k5">Nachher-Lauf und Reflexion</a></li><li><a href="#k6">Grenzen und Fehlerproben</a></li><li><a href="#k7">Copilot: Vorschläge und Messungen</a></li><li><a href="#k8">Zusatz: Warnung und Totmannschalter</a></li><li><a href="#k9">Ausgabekanäle getrennt geprüft</a></li><li><a href="#k10">Durchklicken und Abgabe</a></li><li><a href="#plan">Datenfluss-Plan</a></li><li><a href="#abweichungen">Abweichungen und Grenzen</a></li></ol></main><section class="kapitel" id="k1"><div class="kkopf"><div class="knum">01</div><div><h2>Aufgabe und Baseline</h2><p class="klede">Aus einem gewachsenen Skript entsteht ein Projekt mit getrennten Stationen. Die ursprüngliche Fassung bleibt als Patient erhalten. Die 3 Tagesdateien enthalten erfundene Bestellungen mit Kundennummern. Der gespeicherte Baseline-Lauf liefert 126 Zeilen, 11.341,58 Euro brutto und 9.530,78 Euro netto. Die Tabellen-Prüfsumme rundet Zahlen auf 2 Nachkommastellen; dadurch verbirgt sie die Textpräzision von 10 Bruttowerten.</p></div></div><div class="notebook-zelle" id="zelle-4"><p class="kklein">Notebook Zelle 4, Ausführung 1</p><pre><code># Vorbereitung: zuerst einmal ausführen.
 import os
 
 DATEIEN = ['bestellungen_2026-03-16.csv', 'bestellungen_2026-03-17.csv', 'bestellungen_2026-03-18.csv']
@@ -402,7 +402,15 @@ from config import MWST_SATZ
 
 def repariere_preis(df):
     """Macht aus dem Preis mit Dezimalkomma eine Zahl."""
-    df["preis_eur"] = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    # Steht in keinem Export ein Komma, liest pandas die Spalte schon als Zahl; .str gibt es aber nur für Text.
+    if df["preis_eur"].dtype.kind in "if":
+        raise ValueError(f"Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: {len(df)} Zeilen. Export mit Dezimalkomma anfordern.")
+    preis = df["preis_eur"].str.replace(",", ".", regex=False).astype(float)
+    # .str wirkt nur auf Text: Steht ein Preis schon als Zahl in der Spalte (Export mit Punkt), wird er hier leer.
+    verloren = int((df["preis_eur"].notna() &amp; preis.isna()).sum())
+    if verloren:
+        raise ValueError(f"Abbruch, beim Umwandeln würden gefüllte Preise leer: {verloren}. Export mit Dezimalkomma anfordern.")
+    df["preis_eur"] = preis
     return df
 
 
@@ -597,7 +605,7 @@ else:
   DE         12.50      2.38
 Länderaggregation: 4 von 4 Handwerten stimmen (2 Länder, je Nettoumsatz und Mehrwertsteuer in Euro).
 Handwert-Gegenprobe abgewiesen: verfälschte DE-Summe
-</pre></div></section><section class="kapitel" id="k4"><div class="kkopf"><div class="knum">04</div><div><h2>Logging und Runbook</h2><p class="klede">Nach der ersten Fassung mit print folgt Logging. Das Runbook nennt Start, Fehlerbehandlung und den Kanalvertrag der 2 Starts: Der Patient meldet nach stdout, das Projekt nach stderr, eine Logdatei ist für beide nicht vereinbart. Die Abhilfe ist an 8 von 8 Läufen der 4 Runbook-Proben erfolgreich: Exitcode 0 und Datei-Prüfsumme wie in der Baseline. Der fehlende Parquet-Treiber wird getrennt in einer neuen Umgebung geprüft. Die Übergabeprobe installiert nur aus requirements.txt und startet nur mit dem Runbook-Befehl. Rechner, Betriebssystem und Python-Version bleiben dieselben; eine Übergabe auf einen anderen Rechner ist damit nicht gemessen.</p></div></div><div class="notebook-zelle" id="zelle-51"><p class="kklein">Notebook Zelle 51, Ausführung 23</p><pre><code>%%writefile pipeline-projekt/ingest.py
+</pre></div></section><section class="kapitel" id="k4"><div class="kkopf"><div class="knum">04</div><div><h2>Logging und Runbook</h2><p class="klede">Nach der ersten Fassung mit print folgt Logging. Das Runbook nennt Start, Fehlerbehandlung und den Kanalvertrag der 2 Starts: Der Patient meldet nach stdout, das Projekt nach stderr, eine Logdatei ist für beide nicht vereinbart. Das Runbook nennt 6 Fehlerzeilen. Die Abhilfe ist an 8 von 8 Läufen der 4 Runbook-Proben der Zelle 67 erfolgreich: Exitcode 0 und Datei-Prüfsumme wie in der Baseline. Der fehlende Parquet-Treiber wird getrennt in einer neuen Umgebung geprüft (Zelle 69), die leeren Zahlen in den Warnproben (Zelle 101). Die Übergabeprobe installiert nur aus requirements.txt und startet nur mit dem Runbook-Befehl. Rechner, Betriebssystem und Python-Version bleiben dieselben; eine Übergabe auf einen anderen Rechner ist damit nicht gemessen.</p></div></div><div class="notebook-zelle" id="zelle-51"><p class="kklein">Notebook Zelle 51, Ausführung 23</p><pre><code>%%writefile pipeline-projekt/ingest.py
 """Station 1: die Tagesexporte abholen."""
 import logging
 
@@ -641,13 +649,13 @@ def main():
 
 if __name__ == "__main__":
     main()</code></pre><pre aria-label="Ausgabe Zelle 52" class="ausgabe" tabindex="0">Overwriting pipeline-projekt/run_pipeline.py
-</pre></div><div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 25</p><pre><code>nachher_lauf()</code></pre><pre aria-label="Ausgabe Zelle 53" class="ausgabe" tabindex="0">2026-12-20 13:31:58,851 INFO Tag 1 gelesen: 44 Zeilen
-2026-12-20 13:31:58,853 INFO Tag 2 gelesen: 41 Zeilen
-2026-12-20 13:31:58,854 INFO Tag 3 gelesen: 47 Zeilen
-2026-12-20 13:31:58,861 INFO Alle drei Tage: 126 Zeilen
-2026-12-20 13:31:58,861 INFO Umsatz brutto gesamt: 11341.58
-2026-12-20 13:31:58,861 INFO Umsatz netto gesamt: 9530.78
-2026-12-20 13:31:58,892 INFO Prüfsumme bestellungen_clean.csv: d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
+</pre></div><div class="notebook-zelle" id="zelle-53"><p class="kklein">Notebook Zelle 53, Ausführung 25</p><pre><code>nachher_lauf()</code></pre><pre aria-label="Ausgabe Zelle 53" class="ausgabe" tabindex="0">2026-12-22 18:02:45,432 INFO Tag 1 gelesen: 44 Zeilen
+2026-12-22 18:02:45,433 INFO Tag 2 gelesen: 41 Zeilen
+2026-12-22 18:02:45,434 INFO Tag 3 gelesen: 47 Zeilen
+2026-12-22 18:02:45,441 INFO Alle drei Tage: 126 Zeilen
+2026-12-22 18:02:45,441 INFO Umsatz brutto gesamt: 11341.58
+2026-12-22 18:02:45,441 INFO Umsatz netto gesamt: 9530.78
+2026-12-22 18:02:45,475 INFO Prüfsumme bestellungen_clean.csv: d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
 
 Prüfsumme vorher : d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
 Prüfsumme nachher: d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
@@ -676,9 +684,10 @@ Prüfsumme des abgenommenen Stands (die ersten 8 Zeichen): `d0cc29e1` unter Wind
 |---|---|---|
 | `FileNotFoundError: [Errno 2] No such file or directory: 'daten\\bestellungen_2026-03-17.csv'` (der Dateiname nennt die fehlende Datei; auf macOS und Linux steht `daten/` statt `daten\\`) | Ein Tagesexport fehlt in `daten/` (gelesen in `ingest.py:13`, die Liste der Exporte steht in `config.py:6`) | Export beim Shop anfordern, in `daten/` ablegen, neu starten |
 | `ImportError: Unable to find a usable engine; tried using: 'pyarrow', 'fastparquet'.` (vor dem Fehler hat der Lauf schon `ausgabe/bestellungen_clean.csv` geschrieben, aber keine Parquet-Datei, und die Prüfsumme steht nicht im Protokoll) | pyarrow ist nicht installiert (Fehlerstelle `store.py:16`, dort wird die Parquet-Datei geschrieben) | `pip install -r requirements.txt`, neu starten |
-| `AttributeError: Can only use .str accessor with string values, not floating.` | Die Preise aller 3 Exporte stehen mit Punkt statt Komma, pandas liest die Spalte dann als Zahl, und `.str` gibt es nur für Text (Fehlerstelle `clean.py:7`) | Export mit Dezimalkomma anfordern; die Regel `repariere_preis` in `clean.py` nicht ändern, ohne die Prüfsumme neu abzunehmen |
-| Kein Fehler, aber das Protokoll zeigt zu wenig Umsatz (mit dem Export von Tag 1 gemessen: `Umsatz brutto gesamt: 7808.04` statt `11341.58`, beides in Euro), die Prüfsumme am Ende ist nicht `d0cc29e1` (Windows) oder `3eb5f108` (Zeilenende LF), und in `ausgabe/bestellungen_clean.csv` fehlt der Preis in 42 Zeilen | Nur 1 Export hat Preise mit Punkt statt Komma, die anderen beiden haben Dezimalkomma; die Zahlen des einen Exports werden erst in `clean.py:7` bei `.str.replace` leer, weil diese Methode nur für Text gilt und die Spalte aus Text und Zahlen besteht, sobald die Tagesexporte zusammengehängt sind (`ingest.py:16`; mit dem Export von Tag 1 gemessen: 44 Zeilen ohne Preis, nach dem Entfernen der Dubletten 42) | Export mit Dezimalkomma anfordern, neu starten |
-| Kein Fehler, aber die Prüfsumme am Ende des Protokolls ist nicht `d0cc29e1` (Windows) oder `3eb5f108` (Zeilenende LF), der Umsatz brutto ist aber `11341.58` Euro | Eine Regel oder ein Parameter wurde geändert (zum Beispiel `MWST_SATZ` in `config.py:17`, verwendet in `clean.py:20` und `clean.py:36`) | Änderung zurücknehmen oder bewusst neu abnehmen; die Datei `ausgabe/bestellungen_clean.csv` mit der letzten abgenommenen Fassung zeilenweise vergleichen |
+| `ValueError: Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: 132 Zeilen. Export mit Dezimalkomma anfordern.` (die Zahl zählt alle Zeilen vor dem Entfernen der Dubletten; 132 ist mit den 3 Tagesexporten gemessen) | In keinem der 3 Exporte steht ein Preis mit Komma: Alle Preise haben einen Punkt, sind ganze Zahlen oder fehlen; pandas liest die Spalte dann als Zahl (Fehlerstelle `clean.py:9`). Der Lauf schreibt dann keine Ergebnisdateien; Dateien eines früheren Laufs in `ausgabe/` bleiben liegen | Export mit Dezimalkomma anfordern, neu starten; die Regel `repariere_preis` in `clean.py` nicht ändern, ohne die Prüfsumme neu abzunehmen |
+| `ValueError: Abbruch, beim Umwandeln würden gefüllte Preise leer: 44. Export mit Dezimalkomma anfordern.` (die Zahl zählt die betroffenen Zeilen vor dem Entfernen der Dubletten; 44 ist mit dem Export von Tag 1 gemessen) | 1 oder 2 Exporte haben Preise mit Punkt statt Komma, die übrigen Dezimalkomma; sobald die Tagesexporte zusammengehängt sind (`ingest.py:16`), besteht die Spalte aus Text und Zahlen, `.str.replace` macht die Zahlen leer, und `clean.py` bricht ab (Fehlerstelle `clean.py:14`). Der Lauf schreibt dann keine Ergebnisdateien; Dateien eines früheren Laufs in `ausgabe/` bleiben liegen | Export mit Dezimalkomma anfordern, neu starten |
+| Kein Fehler, aber die Prüfsumme am Ende des Protokolls ist nicht `d0cc29e1` (Windows) oder `3eb5f108` (Zeilenende LF), der Umsatz brutto ist aber `11341.58` Euro | Eine Regel oder ein Parameter wurde geändert (zum Beispiel `MWST_SATZ` in `config.py:17`, verwendet in `clean.py:28` und `clean.py:44`) | Änderung zurücknehmen oder bewusst neu abnehmen; die Datei `ausgabe/bestellungen_clean.csv` mit der letzten abgenommenen Fassung zeilenweise vergleichen |
+| Der Start mit `python -X utf8 warnung/start_mit_warnung.py` (aus dem Tagesordner) endet mit Exit-Code 2, und in `warnung/zustand/alarm.log` steht `WARNING Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: preis_eur 1, umsatz_brutto 1, umsatz_netto 1` (Spalten und Anzahlen je nach Fall) | In `menge`, `preis_eur`, `umsatz_brutto` oder `umsatz_netto` sind Werte leer, zum Beispiel weil im Export ein Preis oder eine Menge fehlt | In `ausgabe/bestellungen_clean.csv` die Zeilen mit leerem Feld suchen, den Export mit vollständigen Werten anfordern, neu starten; `letzter_erfolg.txt` wird erst wieder nach einem Lauf ohne Fund erneuert |
 
 Die Zeilennummern in der Spalte Ursache gelten für den abgenommenen Stand der Dateien (Prüfsumme oben); wer eine Datei ändert, liest sie neu nach.
 
@@ -693,8 +702,7 @@ Der gesonderte Warnungs-Start aus dem Tagesordner schreibt Warnungen und Fehler 
 
 ## Getrennter Warnungs-Zusatz
 
-Das Refactoring soll für die geprüften Eingaben dieselben bereinigten Daten liefern. Der Warnungs-Zusatz soll dagegen bewusst das Alarmverhalten ändern: Ein scheinbar erfolgreicher Lauf mit 0 Ergebniszeilen soll einen Fehlerstatus und einen Eintrag in der Alarmdatei auslösen. Deshalb stehen Datenvergleich und Alarmproben in getrennten Schritten. Zelle 101 vergleicht dazu die Pipeline-Module und die Ergebnisdatei vor und nach den Warnproben und prüft die geänderten Exitcodes und Alarmtexte gesondert.
-</code></pre><pre aria-label="Ausgabe Zelle 56" class="ausgabe" tabindex="0">Overwriting pipeline-projekt/README.md
+Das Refactoring soll für die geprüften Eingaben dieselben bereinigten Daten liefern. Der Warnungs-Zusatz soll dagegen bewusst das Alarmverhalten ändern: Ein scheinbar erfolgreicher Lauf mit 0 Ergebniszeilen oder mit leeren Werten in `menge`, `preis_eur`, `umsatz_brutto` oder `umsatz_netto` soll einen Fehlerstatus und einen Eintrag in der Alarmdatei auslösen: Exit-Code 2, Spalte und Anzahl stehen in `warnung/zustand/alarm.log`, `letzter_erfolg.txt` wird nicht erneuert. Deshalb stehen Datenvergleich und Alarmproben in getrennten Schritten. Zelle 101 vergleicht dazu die Pipeline-Module und die Ergebnisdatei vor und nach den Warnproben und prüft die geänderten Exitcodes und Alarmtexte gesondert.</code></pre><pre aria-label="Ausgabe Zelle 56" class="ausgabe" tabindex="0">Overwriting pipeline-projekt/README.md
 </pre></div><div class="notebook-zelle" id="zelle-59"><p class="kklein">Notebook Zelle 59, Ausführung 27</p><pre><code>%%writefile pipeline-projekt/.gitignore
 ausgabe/
 *.parquet
@@ -785,9 +793,9 @@ def brutto_im_protokoll(zeilen):
 PROBEN = [  # (Name, Beschreibung, Text laut Runbook oder None, Fehler auslösen, Abhilfe anwenden)
     ("tag_fehlt", "1 Export fehlt in daten/", "FileNotFoundError: [Errno 2] No such file or directory: 'daten",
      lambda k: (k / "daten" / EXPORTE[1]).unlink(), lambda k: exporte_zuruecklegen(k, [EXPORTE[1]])),
-    ("preis_punkt_3", "Preise aller 3 Exporte mit Punkt statt Komma", "AttributeError: Can only use .str accessor with string values, not floating.",
+    ("preis_punkt_3", "Preise aller 3 Exporte mit Punkt statt Komma", "ValueError: Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: 132 Zeilen. Export mit Dezimalkomma anfordern.",
      lambda k: punkt_schreiben(k, EXPORTE), lambda k: exporte_zuruecklegen(k, EXPORTE)),
-    ("preis_punkt_1", "Preise nur von 1 Export mit Punkt statt Komma", None,
+    ("preis_punkt_1", "Preise nur von 1 Export mit Punkt statt Komma", "ValueError: Abbruch, beim Umwandeln würden gefüllte Preise leer: 44. Export mit Dezimalkomma anfordern.",
      lambda k: punkt_schreiben(k, EXPORTE[:1]), lambda k: exporte_zuruecklegen(k, EXPORTE[:1])),
     ("mwst", "MWST_SATZ auf 0.2 geändert", None,
      lambda k: config_aendern(k, MWST_ALT, MWST_NEU), lambda k: config_aendern(k, MWST_NEU, MWST_ALT)),
@@ -806,10 +814,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as wurzel:
             if code1 == 0:
                 fehlend = int(pd.read_csv(kopie / "ausgabe" / "bestellungen_clean.csv")["preis_eur"].isna().sum())
                 fehlend_roh = preise_ohne_wert_vor_dubletten(kopie)
+            if name == "preis_punkt_1":
+                fehlend_roh = preise_ohne_wert_vor_dubletten(kopie)
+            datei1 = (kopie / "ausgabe" / "bestellungen_clean.csv").exists()
             beheben(kopie)
             code2, zeilen2, gleich2 = neu_starten(kopie, farbe)
             ergebnisse[(farbname, name)] = {
-                "code1": code1, "gleich1": gleich1, "brutto1": brutto_im_protokoll(zeilen1), "fehlend1": fehlend, "fehlend_roh": fehlend_roh,
+                "code1": code1, "datei1": datei1, "gleich1": gleich1, "brutto1": brutto_im_protokoll(zeilen1), "fehlend1": fehlend, "fehlend_roh": fehlend_roh,
                 "roh": bool(fragment) and any(fragment in z for z in zeilen1),
                 "ohne_farbzeichen": bool(fragment) and any(fragment in ANSI.sub("", z) for z in zeilen1),
                 "code2": code2, "gleich2": gleich2,
@@ -820,7 +831,7 @@ for farbname in FARBEN:
     for name, beschreibung, fragment, *_ in PROBEN:
         e = ergebnisse[(farbname, name)]
         if fragment:
-            vorne = f"Fehlerlauf: Exitcode {e['code1']} | Text wie im Runbook gefunden: roh {'ja' if e['roh'] else 'nein'}, ohne Farbzeichen {'ja' if e['ohne_farbzeichen'] else 'nein'} | im Runbook genannt: {'ja' if fragment in RB_README else 'nein'}"
+            vorne = f"Fehlerlauf: Exitcode {e['code1']} | Text wie im Runbook gefunden: roh {'ja' if e['roh'] else 'nein'}, ohne Farbzeichen {'ja' if e['ohne_farbzeichen'] else 'nein'} | im Runbook genannt: {'ja' if fragment in RB_README else 'nein'} | Ergebnisdatei geschrieben: {'ja' if e['datei1'] else 'nein'}"
         else:
             vorne = (f"Lauf ohne Fehlertext: Exitcode {e['code1']} | Prüfsumme gleich Baseline: {e['gleich1']} | Umsatz brutto im Protokoll: {e['brutto1']} Euro"
                      f" | Zeilen ohne Preis vor dem Entfernen der Dubletten: {e['fehlend_roh']}, in der Ergebnisdatei: {e['fehlend1']}")
@@ -830,30 +841,37 @@ zahl = len(PROBEN) * len(FARBEN)
 wieder_gut = sum(e["code2"] == 0 and e["gleich2"] for e in ergebnisse.values())
 mit_fragment = [name for name, _, fragment, *_ in PROBEN if fragment]
 print()
-print(f"Fehlerzeilen des Runbooks: 5. Davon in dieser Zelle ausgelöst: {len(PROBEN)} Proben, je ohne und mit Farbe = {zahl} Läufe mit anschließender Abhilfe. Die 2. Zeile (pyarrow fehlt) misst Zelle 69.")
+print(f"Fehlerzeilen des Runbooks: 6. Davon in dieser Zelle ausgelöst: {len(PROBEN)} Proben, je ohne und mit Farbe = {zahl} Läufe mit anschließender Abhilfe. Die 2. Zeile (pyarrow fehlt) misst Zelle 69, die 6. Zeile (leere Zahlen) Zelle 101.")
 print(f"Abhilfe stellt den Lauf wieder her (Exitcode 0 und Prüfsumme gleich Baseline): {wieder_gut} von {zahl} Läufen")
 print(f"Gemeldeter Text im Runbook gefunden, ohne Farbe: {sum(ergebnisse[('ohne Farbe', n)]['roh'] for n in mit_fragment)} von {len(mit_fragment)} | mit Farbe roh: {sum(ergebnisse[('mit Farbe', n)]['roh'] for n in mit_fragment)} von {len(mit_fragment)} | mit Farbe nach Entfernen der Farbzeichen: {sum(ergebnisse[('mit Farbe', n)]['ohne_farbzeichen'] for n in mit_fragment)} von {len(mit_fragment)}")
-print("Runbook nennt die gemessenen Zahlen der Probe mit 1 Export (7808.04 Euro brutto, 44 Zeilen ohne Preis vor dem Entfernen der Dubletten, 42 danach):", "7808.04" in RB_README and "44 Zeilen ohne Preis" in RB_README and "42 Zeilen" in RB_README,
-      "| der Probe mit MWST_SATZ (11341.58 Euro brutto):", "11341.58" in RB_README)
+punkt1 = ergebnisse[("ohne Farbe", "preis_punkt_1")]
+punkt1_text = next(fragment for name, _, fragment, *_ in PROBEN if name == "preis_punkt_1")
+print(f"Probe mit 1 Export: selbst nachgezählt {punkt1['fehlend_roh']} Zeilen ohne Preis; dieselbe Zahl steht in der gefundenen Meldung und im Runbook:",
+      f"gefüllte Preise leer: {punkt1['fehlend_roh']}." in punkt1_text and punkt1["roh"] and punkt1_text in RB_README,
+      "| Runbook nennt für die Probe mit MWST_SATZ 11341.58 Euro brutto:", "11341.58" in RB_README)
+punkt3_text = next(fragment for name, _, fragment, *_ in PROBEN if name == "preis_punkt_3")
+zeilen_alle = sum(len(pd.read_csv(PROJEKT / "daten" / name)) for name in EXPORTE)
+print(f"Probe mit 3 Exporten: die 3 Exporte haben zusammen {zeilen_alle} Zeilen; dieselbe Zahl steht in der gefundenen Meldung und im Runbook:",
+      f"betroffen: {zeilen_alle} Zeilen." in punkt3_text and ergebnisse[("ohne Farbe", "preis_punkt_3")]["roh"] and punkt3_text in RB_README)
 print("Exitcodes und Prüfsummen ohne und mit Farbe gleich:",
       all((ergebnisse[("ohne Farbe", n)]["code1"], ergebnisse[("ohne Farbe", n)]["gleich1"], ergebnisse[("ohne Farbe", n)]["code2"], ergebnisse[("ohne Farbe", n)]["gleich2"])
           == (ergebnisse[("mit Farbe", n)]["code1"], ergebnisse[("mit Farbe", n)]["gleich1"], ergebnisse[("mit Farbe", n)]["code2"], ergebnisse[("mit Farbe", n)]["gleich2"])
-          for n, *_ in PROBEN))
-</code></pre><pre aria-label="Ausgabe Zelle 67" class="ausgabe" tabindex="0">--- ohne Farbe ---
-1 Export fehlt in daten/ | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh ja, ohne Farbzeichen ja | im Runbook genannt: ja | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
-Preise aller 3 Exporte mit Punkt statt Komma | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh ja, ohne Farbzeichen ja | im Runbook genannt: ja | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
-Preise nur von 1 Export mit Punkt statt Komma | Lauf ohne Fehlertext: Exitcode 0 | Prüfsumme gleich Baseline: False | Umsatz brutto im Protokoll: 7808.04 Euro | Zeilen ohne Preis vor dem Entfernen der Dubletten: 44, in der Ergebnisdatei: 42 | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
+          for n, *_ in PROBEN))</code></pre><pre aria-label="Ausgabe Zelle 67" class="ausgabe" tabindex="0">--- ohne Farbe ---
+1 Export fehlt in daten/ | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh ja, ohne Farbzeichen ja | im Runbook genannt: ja | Ergebnisdatei geschrieben: nein | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
+Preise aller 3 Exporte mit Punkt statt Komma | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh ja, ohne Farbzeichen ja | im Runbook genannt: ja | Ergebnisdatei geschrieben: nein | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
+Preise nur von 1 Export mit Punkt statt Komma | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh ja, ohne Farbzeichen ja | im Runbook genannt: ja | Ergebnisdatei geschrieben: nein | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
 MWST_SATZ auf 0.2 geändert | Lauf ohne Fehlertext: Exitcode 0 | Prüfsumme gleich Baseline: False | Umsatz brutto im Protokoll: 11341.58 Euro | Zeilen ohne Preis vor dem Entfernen der Dubletten: 0, in der Ergebnisdatei: 0 | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
 --- mit Farbe ---
-1 Export fehlt in daten/ | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh nein, ohne Farbzeichen ja | im Runbook genannt: ja | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
-Preise aller 3 Exporte mit Punkt statt Komma | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh nein, ohne Farbzeichen ja | im Runbook genannt: ja | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
-Preise nur von 1 Export mit Punkt statt Komma | Lauf ohne Fehlertext: Exitcode 0 | Prüfsumme gleich Baseline: False | Umsatz brutto im Protokoll: 7808.04 Euro | Zeilen ohne Preis vor dem Entfernen der Dubletten: 44, in der Ergebnisdatei: 42 | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
+1 Export fehlt in daten/ | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh nein, ohne Farbzeichen ja | im Runbook genannt: ja | Ergebnisdatei geschrieben: nein | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
+Preise aller 3 Exporte mit Punkt statt Komma | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh nein, ohne Farbzeichen ja | im Runbook genannt: ja | Ergebnisdatei geschrieben: nein | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
+Preise nur von 1 Export mit Punkt statt Komma | Fehlerlauf: Exitcode 1 | Text wie im Runbook gefunden: roh nein, ohne Farbzeichen ja | im Runbook genannt: ja | Ergebnisdatei geschrieben: nein | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
 MWST_SATZ auf 0.2 geändert | Lauf ohne Fehlertext: Exitcode 0 | Prüfsumme gleich Baseline: False | Umsatz brutto im Protokoll: 11341.58 Euro | Zeilen ohne Preis vor dem Entfernen der Dubletten: 0, in der Ergebnisdatei: 0 | Abhilfe wie im Runbook | Lauf danach: Exitcode 0, Prüfsumme gleich Baseline: True
 
-Fehlerzeilen des Runbooks: 5. Davon in dieser Zelle ausgelöst: 4 Proben, je ohne und mit Farbe = 8 Läufe mit anschließender Abhilfe. Die 2. Zeile (pyarrow fehlt) misst Zelle 69.
+Fehlerzeilen des Runbooks: 6. Davon in dieser Zelle ausgelöst: 4 Proben, je ohne und mit Farbe = 8 Läufe mit anschließender Abhilfe. Die 2. Zeile (pyarrow fehlt) misst Zelle 69, die 6. Zeile (leere Zahlen) Zelle 101.
 Abhilfe stellt den Lauf wieder her (Exitcode 0 und Prüfsumme gleich Baseline): 8 von 8 Läufen
-Gemeldeter Text im Runbook gefunden, ohne Farbe: 2 von 2 | mit Farbe roh: 0 von 2 | mit Farbe nach Entfernen der Farbzeichen: 2 von 2
-Runbook nennt die gemessenen Zahlen der Probe mit 1 Export (7808.04 Euro brutto, 44 Zeilen ohne Preis vor dem Entfernen der Dubletten, 42 danach): True | der Probe mit MWST_SATZ (11341.58 Euro brutto): True
+Gemeldeter Text im Runbook gefunden, ohne Farbe: 3 von 3 | mit Farbe roh: 0 von 3 | mit Farbe nach Entfernen der Farbzeichen: 3 von 3
+Probe mit 1 Export: selbst nachgezählt 44 Zeilen ohne Preis; dieselbe Zahl steht in der gefundenen Meldung und im Runbook: True | Runbook nennt für die Probe mit MWST_SATZ 11341.58 Euro brutto: True
+Probe mit 3 Exporten: die 3 Exporte haben zusammen 132 Zeilen; dieselbe Zahl steht in der gefundenen Meldung und im Runbook: True
 Exitcodes und Prüfsummen ohne und mit Farbe gleich: True
 </pre></div><p>Berichtigung: pyarrow fehlt ist die 2. Fehlerzeile des Runbooks. Die Übergabeprobe steht in Zelle 69. Der Code der Zelle 67 und ihre gespeicherte Ausgabe nennen seit v10 die 2. Zeile und Zelle 69; in v09 stand dort noch die falsche 5. Fehlerzeile mit Zelle 67.</p><div class="notebook-zelle" id="zelle-69"><p class="kklein">Notebook Zelle 69, Ausführung 32</p><pre><code>def umgebung_anlegen(ziel):
     """Legt mit python -m venv eine neue, leere Umgebung an und gibt den Pfad ihres Python zurück (None, wenn es nicht klappt)."""
@@ -1123,13 +1141,13 @@ print()
 for frage, erfuellt in pruefungen:
     print("ok " if erfuellt else "-- ", frage)
 print()
-print("Erfüllt:", sum(e for _, e in pruefungen), "von", len(pruefungen))</code></pre><pre aria-label="Ausgabe Zelle 72" class="ausgabe" tabindex="0">2026-12-20 13:33:19,081 INFO Tag 1 gelesen: 44 Zeilen
-2026-12-20 13:33:19,082 INFO Tag 2 gelesen: 41 Zeilen
-2026-12-20 13:33:19,083 INFO Tag 3 gelesen: 47 Zeilen
-2026-12-20 13:33:19,089 INFO Alle drei Tage: 126 Zeilen
-2026-12-20 13:33:19,089 INFO Umsatz brutto gesamt: 11341.58
-2026-12-20 13:33:19,090 INFO Umsatz netto gesamt: 9530.78
-2026-12-20 13:33:19,118 INFO Prüfsumme bestellungen_clean.csv: d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
+print("Erfüllt:", sum(e for _, e in pruefungen), "von", len(pruefungen))</code></pre><pre aria-label="Ausgabe Zelle 72" class="ausgabe" tabindex="0">2026-12-22 18:04:02,948 INFO Tag 1 gelesen: 44 Zeilen
+2026-12-22 18:04:02,950 INFO Tag 2 gelesen: 41 Zeilen
+2026-12-22 18:04:02,951 INFO Tag 3 gelesen: 47 Zeilen
+2026-12-22 18:04:02,958 INFO Alle drei Tage: 126 Zeilen
+2026-12-22 18:04:02,958 INFO Umsatz brutto gesamt: 11341.58
+2026-12-22 18:04:02,958 INFO Umsatz netto gesamt: 9530.78
+2026-12-22 18:04:02,991 INFO Prüfsumme bestellungen_clean.csv: d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
 
 Prüfsumme vorher : d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
 Prüfsumme nachher: d0cc29e1498f7023e0a5c995fac34041933e42477a355509d02f2f8a0fa8003b
@@ -1914,7 +1932,7 @@ print("Prüfsumme bestellungen_clean.csv:", pruefsumme)
 </code></pre>
 </section><section class="kapitel" id="k8"><div class="kkopf"><div class="knum">08</div><div><h2>Zusatz: Warnung und Totmannschalter</h2><p class="klede">Der Warnungszusatz folgt nach dem Refactoring und steht getrennt davon: Die Bereinigung soll dieselben Daten liefern, der Zusatz ändert bewusst das Alarmverhalten. Er verändert die 5 Pipeline-Module und die Ergebnisdatei in der gespeicherten Probe nicht. Die 3 Stufen haben unterschiedliche Aufgaben: Prozessstatus, lokale Alarmdatei und unabhängige Prüfung des letzten Erfolgs.</p></div></div><div class="notebook-zelle" id="zelle-99"><p class="kklein">Notebook Zelle 99, Ausführung 42</p><pre><code>Path("warnung").mkdir(exist_ok=True)
 Path("warnung/warn_config.py").write_text('''
-"""Pfade und Schwelle des gesonderten Warnungs-Zusatzes."""
+"""Pfade, Schwelle und geprüfte Zahlenspalten des gesonderten Warnungs-Zusatzes."""
 from datetime import timedelta
 from pathlib import Path
 
@@ -1925,6 +1943,7 @@ ALARM = ZUSTAND / "alarm.log"
 ERFOLG = ZUSTAND / "letzter_erfolg.txt"
 MAX_ALTER = timedelta(hours=25)
 LAUF_TIMEOUT = 600
+ZAHLEN_SPALTEN = ("menge", "preis_eur", "umsatz_brutto", "umsatz_netto")
 '''.lstrip("\n"), encoding="utf-8")
 Path("warnung/alarm_log.py").write_text('''
 """Warnungen und Fehler aktiv in die Alarmdatei schreiben."""
@@ -1957,7 +1976,7 @@ from alarm_log import alarm_logger
 
 
 def ueberwacht_starten(projekt, zustand):
-    """Startet die Pipeline, prüft 0 Ergebniszeilen und merkt nur Erfolg."""
+    """Startet die Pipeline, prüft 0 Ergebniszeilen und leere Zahlen und merkt nur Erfolg."""
     zustand.mkdir(parents=True, exist_ok=True)
     log = alarm_logger(zustand / "alarm.log")
     try:
@@ -1972,11 +1991,18 @@ def ueberwacht_starten(projekt, zustand):
         with (projekt / "ausgabe" / "bestellungen_clean.csv").open(
             encoding="utf-8", newline=""
         ) as datei:
-            zeilen = sum(1 for _ in csv.DictReader(datei))
-        if zeilen == 0:
+            zeilen = list(csv.DictReader(datei))
+        if not zeilen:
             log.warning("Pipeline meldet Erfolg, aber das Ergebnis hat 0 Zeilen")
             return 2
-        # Erst nach erfolgreichem Lauf und Zeilenprüfung aktualisieren.
+        leer = {}
+        for spalte in config.ZAHLEN_SPALTEN:
+            leer[spalte] = sum(not (zeile.get(spalte) or "").strip() for zeile in zeilen)
+        fehlend = ", ".join(f"{spalte} {anzahl}" for spalte, anzahl in leer.items() if anzahl)
+        if fehlend:
+            log.warning("Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: %s", fehlend)
+            return 2
+        # Erst nach erfolgreichem Lauf und beiden Prüfungen aktualisieren.
         temp = zustand / "letzter_erfolg.tmp"
         temp.write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
         os.replace(temp, zustand / "letzter_erfolg.txt")
@@ -2144,6 +2170,67 @@ with tempfile.TemporaryDirectory() as warn_temp:
     finally:
         sys.path.pop(0)
 
+    # v11: leere Zahlen. Ersatzprojekt mit 1 Ergebniszeile, je Spalte 1 Anschlag und 1 stille Gegenprobe mit 0.
+    warn_zahlen = warn_wurzel / "zahlen"
+    (warn_zahlen / "ausgabe").mkdir(parents=True)
+    (warn_zahlen / "run_pipeline.py").write_text("pass\n", encoding="utf-8")
+    warn_spalten = ("menge", "preis_eur", "umsatz_brutto", "umsatz_netto")
+    warn_text_leer = "Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: "
+
+    def warn_pruefe(projekt, name):
+        """Startet den Zusatz mit eigenem Zustandsordner; gibt Exitcode, Erfolg vorhanden und Alarmmeldung zurück."""
+        stand = warn_wurzel / name
+        lauf = warn_aufruf("start_mit_warnung.py", "--projekt", projekt, "--zustand", stand)
+        alarm = stand / "alarm.log"
+        text = alarm.read_text(encoding="utf-8").strip() if alarm.exists() else ""
+        return lauf.returncode, (stand / "letzter_erfolg.txt").exists(), text.split(" ", 3)[3] if text else ""
+
+    def warn_csv(werte):
+        """Schreibt die Ergebnisdatei des Ersatzprojekts mit genau 1 Zeile."""
+        (warn_zahlen / "ausgabe" / "bestellungen_clean.csv").write_text(
+            ",".join(warn_spalten) + "\n" + ",".join(werte) + "\n", encoding="utf-8")
+
+    warn_voll = ["1", "9.9", "9.9", "8.32"]
+    for warn_nr, warn_spalte in enumerate(warn_spalten):
+        warn_csv(["" if i == warn_nr else w for i, w in enumerate(warn_voll)])
+        warn_soll(warn_pruefe(warn_zahlen, f"leer_{warn_spalte}"), (2, False, f"{warn_text_leer}{warn_spalte} 1"),
+                  f"leeres Feld in {warn_spalte}")
+        warn_csv(["0" if i == warn_nr else w for i, w in enumerate(warn_voll)])
+        warn_soll(warn_pruefe(warn_zahlen, f"null_{warn_spalte}"), (0, True, ""), f"Wert 0 in {warn_spalte}")
+        print(f"Spalte {warn_spalte}: leeres Feld Exitcode 2 ohne Erfolgsstempel | Wert 0 Exitcode 0 ohne Alarm")
+
+    warn_soll(warn_pruefe(PROJEKT.resolve(), "normal"), (0, True, ""), "normale Exporte")
+    print("Normale Exporte: Exitcode 0, Erfolgsstempel vorhanden, kein Alarm")
+
+    warn_tabelle = pd.read_csv(PROJEKT / "ausgabe" / "bestellungen_clean.csv", dtype=str)
+    warn_tabelle.loc[warn_tabelle.index[:42], ["preis_eur", "umsatz_brutto", "umsatz_netto"]] = None
+    warn_tabelle.to_csv(warn_zahlen / "ausgabe" / "bestellungen_clean.csv", index=False)
+    warn_ist = warn_pruefe(warn_zahlen, "leer_42")
+    warn_soll(warn_ist, (2, False, warn_text_leer + "preis_eur 42, umsatz_brutto 42, umsatz_netto 42"), "42 Zeilen ohne Preis")
+    print(f"42 Zeilen ohne Preis: Exitcode {warn_ist[0]} | {warn_ist[2]}")
+
+    warn_kopie = warn_wurzel / "export_leer"
+    shutil.copytree(PROJEKT, warn_kopie, ignore=shutil.ignore_patterns("ausgabe", "__pycache__"))
+    warn_export = warn_kopie / "daten" / "bestellungen_2026-03-16.csv"
+    warn_roh = pd.read_csv(warn_export, dtype=str)
+    warn_roh.loc[warn_roh.index[~warn_roh.duplicated(keep=False)][0], "preis_eur"] = None
+    warn_roh.to_csv(warn_export, index=False)
+    warn_ist = warn_pruefe(warn_kopie, "export_mit_luecke")
+    warn_soll(warn_ist, (2, False, warn_text_leer + "preis_eur 1, umsatz_brutto 1, umsatz_netto 1"), "1 Preis fehlt im Export")
+    print(f"1 Preis fehlt schon im Export: Pipeline läuft durch, Exitcode {warn_ist[0]} | {warn_ist[2]}")
+
+    shutil.copy2(PROJEKT / "daten" / "bestellungen_2026-03-16.csv", warn_export)
+    warn_ist = warn_pruefe(warn_kopie, "export_wieder_voll")
+    warn_soll(warn_ist, (0, True, ""), "Abhilfe: vollständiger Export")
+    print(f"Abhilfe: vollständigen Export zurückgelegt, neu gestartet, Exitcode {warn_ist[0]}, neuer Erfolgsstempel, kein Alarm")
+
+    warn_punkt = warn_wurzel / "export_punkt"
+    shutil.copytree(PROJEKT, warn_punkt, ignore=shutil.ignore_patterns("ausgabe", "__pycache__"))
+    punkt_schreiben(warn_punkt, ["bestellungen_2026-03-16.csv"])
+    warn_ist = warn_pruefe(warn_punkt, "export_mit_punkt")
+    warn_soll(warn_ist, (1, False, "Pipeline fehlgeschlagen (Exitcode 1)"), "1 Export mit Punkt")
+    print(f"1 Export mit Punkt: Pipeline bricht ab, Zusatz Exitcode {warn_ist[0]}, kein Erfolgsstempel")
+
 warn_soll({p.name: pruefsumme(p) for p in PROJEKT.glob("*.py")}, WARN_VORHER,
           "Pipeline-Module unverändert")
 warn_soll(pruefsumme(PROJEKT / "ausgabe" / "bestellungen_clean.csv"), WARN_DATEN,
@@ -2161,6 +2248,15 @@ Grenzprobe 25 h: Exitcode 1 (erwartet 1)
 Grenzprobe 26 h: Exitcode 1 (erwartet 1)
 Grenzprobe -1 h: Exitcode 1 (erwartet 1)
 Fehlende, ungültige und zeitzonenlose Zeitstempel: je Exitcode 1
+Spalte menge: leeres Feld Exitcode 2 ohne Erfolgsstempel | Wert 0 Exitcode 0 ohne Alarm
+Spalte preis_eur: leeres Feld Exitcode 2 ohne Erfolgsstempel | Wert 0 Exitcode 0 ohne Alarm
+Spalte umsatz_brutto: leeres Feld Exitcode 2 ohne Erfolgsstempel | Wert 0 Exitcode 0 ohne Alarm
+Spalte umsatz_netto: leeres Feld Exitcode 2 ohne Erfolgsstempel | Wert 0 Exitcode 0 ohne Alarm
+Normale Exporte: Exitcode 0, Erfolgsstempel vorhanden, kein Alarm
+42 Zeilen ohne Preis: Exitcode 2 | Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: preis_eur 42, umsatz_brutto 42, umsatz_netto 42
+1 Preis fehlt schon im Export: Pipeline läuft durch, Exitcode 2 | Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: preis_eur 1, umsatz_brutto 1, umsatz_netto 1
+Abhilfe: vollständigen Export zurückgelegt, neu gestartet, Exitcode 0, neuer Erfolgsstempel, kein Alarm
+1 Export mit Punkt: Pipeline bricht ab, Zusatz Exitcode 1, kein Erfolgsstempel
 Zusatzprobe: 5 Pipeline-Module und Ergebnisdatei unverändert
 </pre></div><p>Wer das Skript nicht beobachtet, sieht die Meldung nicht. Bei meinen eigenen Skripten will ich deshalb einen Fehlerstatus und eine Alarmdatei haben. Wenn der Start ganz ausfällt, muss eine 2. Prüfung von außen nachsehen.</p>
 <p>Der Zusatz liegt in <code>warnung/</code>. Er ändert keine Bereinigungsregel der 5 Module in <code>pipeline-projekt/</code>. Der bisherige Start bleibt <code>python -X utf8 run_pipeline.py</code> im Projektordner. Der gesonderte Start aus dem Tagesordner ist <code>python -X utf8 warnung/start_mit_warnung.py</code>.</p>
@@ -2175,13 +2271,13 @@ Zusatzprobe: 5 Pipeline-Module und Ergebnisdatei unverändert
 <tbody>
 <tr>
 <td data-label="Stufe">1</td>
-<td data-label="Verhalten">Fehler ergibt Exitcode 1, Warnung bei 0 Ergebniszeilen ergibt Exitcode 2</td>
-<td data-label="Vorab notierte Erwartung der Probe">Ersatzprojekt endet erfolgreich mit leerem Ergebnis: Zusatz liefert 2. Ersatzprojekt endet mit 7: Zusatz liefert 1.</td>
+<td data-label="Verhalten">Fehler ergibt Exitcode 1; Warnung bei 0 Ergebniszeilen oder leeren Zahlen ergibt Exitcode 2</td>
+<td data-label="Vorab notierte Erwartung der Probe">Ersatzprojekt endet erfolgreich mit leerem Ergebnis: Zusatz liefert 2. Je Zahlenspalte 1 leeres Feld: 2. Ersatzprojekt endet mit 7: Zusatz liefert 1.</td>
 </tr>
 <tr>
 <td data-label="Stufe">2</td>
 <td data-label="Verhalten"><code>logging</code> schreibt die Warnung aktiv nach <code>warnung/zustand/alarm.log</code></td>
-<td data-label="Vorab notierte Erwartung der Probe">Datei enthält <code>WARNING</code> und die Meldung zu 0 Zeilen.</td>
+<td data-label="Vorab notierte Erwartung der Probe">Datei enthält <code>WARNING</code> und die Meldung zu 0 Zeilen beziehungsweise Spalte und Anzahl der leeren Werte.</td>
 </tr>
 <tr>
 <td data-label="Stufe">3</td>
@@ -2190,10 +2286,10 @@ Zusatzprobe: 5 Pipeline-Module und Ergebnisdatei unverändert
 </tr>
 </tbody>
 </table>
-<p>Ein Erfolg wird erst nach Prozessende ohne Fehler und mit mehr als 0 Ergebniszeilen in <code>letzter_erfolg.txt</code> gespeichert. Warnung und Fehler erneuern ihn nicht. 25 h sind bereits zu alt. Fehlende, ungültige oder zukünftige Zeitstempel lösen ebenfalls Alarm aus.</p>
-<p>Das Refactoring soll für die geprüften Eingaben dieselben bereinigten Daten liefern. Der Warnungs-Zusatz soll dagegen bewusst das Alarmverhalten ändern: Ein scheinbar erfolgreicher Lauf mit 0 Ergebniszeilen soll einen Fehlerstatus und einen Eintrag in der Alarmdatei auslösen. Deshalb stehen Datenvergleich und Alarmproben in getrennten Schritten. Zelle 101 vergleicht dazu die Pipeline-Module und die Ergebnisdatei vor und nach den Warnproben und prüft die geänderten Exitcodes und Alarmtexte gesondert.</p>
-<p><strong>Ergänzung: Proben des Warnungs-Zusatzes.</strong> Erwartet werden die Exitcodes und Meldungen der Tabelle in Zelle 98. Die Probe benutzt für den Erfolg die vorhandene Pipeline und für 0 Zeilen sowie den Prozessfehler ein kleines Ersatzprojekt. Die Erfolgszeitstempel und Alarmdateien der Proben liegen in einem temporären Ordner.</p>
-<p><strong>Grenze des Zusatzes:</strong> Geprüft werden Prozessstatus, 0 Ergebniszeilen und das Alter des letzten Erfolgs. Damit ist nicht die fachliche Richtigkeit jeder Ergebniszeile geprüft. Der Totmannschalter braucht einen eigenen regelmäßigen Start, zum Beispiel stündlich mit <code>python -X utf8 warnung/totmannschalter.py</code> aus dem Tagesordner. Die Planung ist hier nicht eingerichtet. Fällt auch dieser Prüfer oder der ganze Rechner aus, hilft nur eine Prüfung auf einem anderen System.</p>
+<p>Ein Erfolg wird erst nach Prozessende ohne Fehler und mit mehr als 0 Ergebniszeilen und ohne leere Werte in <code>menge</code>, <code>preis_eur</code>, <code>umsatz_brutto</code> und <code>umsatz_netto</code> in <code>letzter_erfolg.txt</code> gespeichert. Warnung und Fehler erneuern ihn nicht. 25 h sind bereits zu alt. Fehlende, ungültige oder zukünftige Zeitstempel lösen ebenfalls Alarm aus.</p>
+<p>Das Refactoring soll für die geprüften Eingaben dieselben bereinigten Daten liefern. Der Warnungs-Zusatz soll dagegen bewusst das Alarmverhalten ändern: Ein scheinbar erfolgreicher Lauf mit 0 Ergebniszeilen oder leeren Zahlen soll einen Fehlerstatus und einen Eintrag in der Alarmdatei auslösen. Deshalb stehen Datenvergleich und Alarmproben in getrennten Schritten. Zelle 101 vergleicht dazu die Pipeline-Module und die Ergebnisdatei vor und nach den Warnproben und prüft die geänderten Exitcodes und Alarmtexte gesondert.</p>
+<p><strong>Ergänzung: Proben des Warnungs-Zusatzes.</strong> Erwartet werden die Exitcodes und Meldungen der Tabelle in Zelle 98. Die Probe benutzt für den Erfolg die vorhandene Pipeline und für 0 Zeilen sowie den Prozessfehler ein kleines Ersatzprojekt. Für leere Zahlen (seit v11) erwartet: je Spalte 1 leeres Feld ergibt 2 und der Wert 0 in derselben Spalte ergibt 0; normale Exporte ergeben 0; 42 Zeilen ohne Preis ergeben 2; 1 Preis, der schon im Export fehlt, ergibt 2 und nach dem Zurücklegen des vollständigen Exports 0; 1 Export mit Punkt statt Komma ergibt 1, weil die Pipeline selbst abbricht. Die Erfolgszeitstempel und Alarmdateien der Proben liegen in einem temporären Ordner.</p>
+<p><strong>Grenze des Zusatzes:</strong> Geprüft werden Prozessstatus, 0 Ergebniszeilen, leere Werte in 4 Zahlenspalten und das Alter des letzten Erfolgs. Damit ist nicht die fachliche Richtigkeit jeder Ergebniszeile geprüft: Ein falscher, aber gefüllter Wert bleibt unbemerkt, und die Kennungen <code>bestell_id</code> und <code>kunde_id</code> prüft der Zusatz nicht. Der Totmannschalter braucht einen eigenen regelmäßigen Start, zum Beispiel stündlich mit <code>python -X utf8 warnung/totmannschalter.py</code> aus dem Tagesordner. Die Planung ist hier nicht eingerichtet. Fällt auch dieser Prüfer oder der ganze Rechner aus, hilft nur eine Prüfung auf einem anderen System.</p>
 <p>Die Alarmdatei meldet lokal. Sie verschickt keine Nachricht. Wer sie nicht öffnet und auch den Exitcode nicht auswertet, bekommt weiter keine sichtbare Benachrichtigung. Für den Betrieb müssen Exitcode oder Datei an eine beobachtete Anzeige angebunden werden. Die Proben ersetzen keinen eingerichteten Dauerbetrieb.</p>
 </section><section class="kapitel" id="k9"><div class="kkopf"><div class="knum">09</div><div><h2>Ausgabekanäle getrennt geprüft</h2><p class="klede">Die Prüfsumme der Daten sagt nichts darüber, in welchem Kanal die Meldungen ankommen. Zelle 124 startet Patient und Projekt in frischen Kopien, je ohne und mit Farbausgabe. Vorab erwartet und gemessen: Der Patient meldet nach stdout, das Projekt nach stderr, der jeweils andere Kanal bleibt leer, und keine Kopie enthält danach eine Logdatei. 12 von 12 Kanalprüfungen treffen ihren Sollwert, 3 von 3 absichtlich vertauschte Kanalbefunde werden abgewiesen. Das gilt für diese gemessenen Starts, nicht für einen Dauerbetrieb.</p></div></div><p>Vorab erwartet: Patient meldet nach stdout, Projekt nach stderr. Der andere Kanal bleibt leer. Für diese Starts ist keine Logdatei vereinbart, deshalb muss die Suche nach <code>.log</code> in der frischen Kopie leer bleiben. Der Warnungs-Zusatz hat einen eigenen Alarmdatei-Vertrag in Zelle 101.</p>
 <p>Die Probe erwartet im belegten Kanal 126 Zeilen, 11.341,58 Euro brutto, 9.530,78 Euro netto und die Prüfsummenmeldung. Sie läuft für Patient und Projekt je ohne und mit Farbausgabe. Daraus folgen 12 Kanalprüfungen (2 Programme mal 2 Farbmodi mal 3 Kanäle). 3 veränderte Kanalbefunde müssen abgewiesen werden. Die Ausgabe belegt die gemessenen Starts, keine Beobachtung im Dauerbetrieb.</p>
@@ -2324,7 +2420,7 @@ BERICHTIGT = [
 print(f"Von Hand gegen den Code gelesen: {HAND_GELESEN} Sprechblasen | ungenaue Stellen gefunden und berichtigt: {len(BERICHTIGT)} | ohne Befund bei der Handprüfung: {HAND_GELESEN - len(BERICHTIGT)}")
 for stelle, befund in BERICHTIGT:
     print(" -", stelle + ":", befund)
-</code></pre><pre aria-label="Ausgabe Zelle 107" class="ausgabe" tabindex="0">Seite: 40409 Zeichen | Netzabrufe oder fremde Dateien (Adressen, fetch, @import, link, script src, img src): 0
+</code></pre><pre aria-label="Ausgabe Zelle 107" class="ausgabe" tabindex="0">Seite: 41356 Zeichen | Netzabrufe oder fremde Dateien (Adressen, fetch, @import, link, script src, img src): 0
 Eingebetteter Code gleich der Datei im Projekt: 5 von 5 Dateien {'run_pipeline.py': True, 'config.py': True, 'ingest.py': True, 'clean.py': True, 'store.py': True}
 Aufrufe S(…) im Quelltext der Seite: 55 | davon mit einer Codezeile, die den Suchtext enthält: 55
 Schritte der Seite, aus der Zahl der Aufrufe gerechnet: 61 (5 Aufrufe in der Schleife laufen 3 Mal beziehungsweise 1 Mal)
@@ -2396,7 +2492,7 @@ ghp_ mit 36 Zeichen: Positivprobe 1 Treffer | Treffer im Paket: 0
 Bearer mit mindestens 20 Zeichen: Positivprobe 1 Treffer | Treffer im Paket: 0
 Zuweisung api_key, secret, token oder password mit mindestens 20 Zeichen: Positivprobe 1 Treffer | Treffer im Paket: 0
 Muster, die ihr Beispiel finden: 6 von 6
-Dateien gelesen: 102 | Treffer aller 6 Muster zusammen: 0
+Dateien gelesen: 112 | Treffer aller 6 Muster zusammen: 0
 
 Zellen mit gespeicherter Ausgabe im gelesenen Notebook-Stand: 51
 Rohzeile (bestell_id, datum, kunde_id mit Komma): Positivprobe 1 Treffer | Treffer in den gespeicherten Ausgaben: 0
@@ -2549,6 +2645,17 @@ def installation_ohne_version():
 
 # Je Meldung (Zellkennung, Text im Quelltext): wie sie ausgelöst wird und die Fälle (erwarteter Text, vorab notiert; Auslöser).
 AUSLOESER = {
+    ("aufgabe-30:pipeline-projekt/clean.py", 'f"Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: {len(df)} Zeilen. Export mit Dezimalkomma anfordern."'): (
+        "Funktion repariere_preis, Preisspalte nur aus Zahlen", [
+            ("Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: 2 Zeilen. Export mit Dezimalkomma anfordern.",
+             lambda f: ausnahme_text(lambda: clean.repariere_preis(pd.DataFrame({"preis_eur": [12.5, 3.5]}))))]),
+    ("aufgabe-30:pipeline-projekt/clean.py", 'f"Abbruch, beim Umwandeln würden gefüllte Preise leer: {verloren}. Export mit Dezimalkomma anfordern."'): (
+        "Funktion repariere_preis, 1 Preis schon als Zahl", [
+            ("Abbruch, beim Umwandeln würden gefüllte Preise leer: 1. Export mit Dezimalkomma anfordern.",
+             lambda f: ausnahme_text(lambda: clean.repariere_preis(pd.DataFrame({"preis_eur": ["12,50", 3.5]}))))]),
+    ("erg-warnung-dateien:warnung/start_mit_warnung.py", '"Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: %s"'): ("Skript mit Ersatzprojekt, Preis und Umsatz leer", [
+        ("Exitcode 2, Alarmdatei: Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: preis_eur 1, umsatz_brutto 1, umsatz_netto 1",
+         lambda f: warn_start({"run_pipeline.py": "pass\n", "ausgabe/bestellungen_clean.csv": "menge,preis_eur,umsatz_brutto,umsatz_netto\n1,,,\n"}))]),
     ("v09-hand-land-assert", '"Länder weichen von Handwerten ab"'): ("echte Anweisung, falsche Länder", [
         ("Länder weichen von Handwerten ab", lambda f: ausnahme_text(lambda: anweisung(f, {"hand_ist": hand_soll.assign(land=["XX", "YY"])})))]),
     ("v09-hand-land-assert", '"Nettosummen weichen von Handwerten ab"'): ("echte Anweisung, falsche Nettosummen", [
@@ -2648,39 +2755,42 @@ print(f"\nAuslösungen: {auslosungen} für {len(funde)} Meldungen")
 print(f"Ausgelöste Meldungen mit gesehenem Text: {len(gefangen)} von {len(funde)}")
 gegenprobe = ausnahme_text(lambda: pruefe_vollstaendig(schluessel, set(gefangen) - {schluessel[0]}))
 print("Gegenprobe der Vollständigkeitsprüfung (1 Meldung ohne gesehene Auslösung):", "abgewiesen" if gegenprobe.startswith("Meldungen ohne gesehene Auslösung: 1") else "NICHT abgewiesen")
-pruefe_vollstaendig(schluessel, set(gefangen))</code></pre><pre aria-label="Ausgabe Zelle 119" class="ausgabe" tabindex="0">Meldungen im Notebook gefunden: 27 (20 in Codezellen, 7 in Moduldateien)
+pruefe_vollstaendig(schluessel, set(gefangen))</code></pre><pre aria-label="Ausgabe Zelle 119" class="ausgabe" tabindex="0">Meldungen im Notebook gefunden: 30 (20 in Codezellen, 10 in Moduldateien)
 Nicht gezählt: Meldungen von Python, pandas und pip, die Kursvorlage (Zelle 4), assert ohne Text und diese Prüfzelle.
- 1 | Zelle 47, Zeile 12 | assert | echte Anweisung, falsche Länder | gesehen: ja | Länder weichen von Handwerten ab
- 2 | Zelle 47, Zeile 13 | assert | echte Anweisung, falsche Nettosummen | gesehen: ja | Nettosummen weichen von Handwerten ab
- 3 | Zelle 47, Zeile 14 | assert | echte Anweisung, falsche Mehrwertsteuer | gesehen: ja | Mehrwertsteuer weicht von Handwerten ab
- 4 | Zelle 47, Zeile 20 | assert | echte Anweisung, verfälschte Summe | gesehen: ja | verfälschte DE-Summe
- 5 | Zelle 47, Zeile 24 | raise | echter Try-Block, Summe nicht verfälscht | gesehen: ja | Handwert-Gegenprobe wurde nicht abgewiesen
- 6 | Zelle 67, Zeile 13 | assert | Funktion ersetze_genau_einmal, 2 Fälle | gesehen: ja | Probe X: 0 Treffer für die Änderung
- 6 | Zelle 67, Zeile 13 | assert | Funktion ersetze_genau_einmal, 2 Fälle | gesehen: ja | Probe Y: 2 Treffer für die Änderung
- 7 | Zelle 69, Zeile 6 | print | Funktion umgebung_anlegen, Ziel unter einer Datei | gesehen: ja | Umgebung konnte nicht angelegt werden (Exitcode 1)
- 8 | Zelle 69, Zeile 16 | print | Funktion installiere, pandas==0.0.1 | gesehen: ja | Installation fehlgeschlagen (Exitcode 1): ERROR: No matching distribution found for pandas==0.0.1
- 9 | Zelle 72, Zeile 42 | raise | Funktion feste_pfade, Einstellungen ohne Pfad | gesehen: ja | Pfadprüfung: keine statischen Vergleichspfade in den Einstellungen
-10 | Zelle 72, Zeile 85 | print | echte Schleife, Modul mit Syntaxfehler | gesehen: ja | Syntaxfehler in kaputt.py - Funktionen dort nicht gezählt
-11 | Zelle 77, Zeile 19 | assert | Funktion pruefe_tagesdateien, 2 statt 3 Dateien | gesehen: ja | erwartet 3 Tagesdateien (bestellungen_2026-03-*.csv) neben dem Notebook, gefunden 2
-12 | Zelle 79, Zeile 6 | assert | Funktion setze_land_tag1, Land AT | gesehen: ja | die erste Datenzeile hat nicht das Land DE
-13 | Zelle 84, Zeile 70 | assert | echte Anweisung, leere Ergebnistabelle | gesehen: ja | Pfadproben: Erwartung weicht ab
-14 | Zelle 92, Zeile 143 | assert | Funktion bilanz_stimmt, 1 + 1 + 1 ungleich 4 | gesehen: ja | die 3 Teilzahlen ergeben nicht die Zahl der Aussagen
-15 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 25 | log | Skript mit Ersatzprojekt, Pipeline endet mit 7 | gesehen: ja | Exitcode 1, Alarmdatei: Pipeline fehlgeschlagen (Exitcode 7)
-16 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 32 | log | Skript mit Ersatzprojekt, leere Ergebnisdatei | gesehen: ja | Exitcode 2, Alarmdatei: Pipeline meldet Erfolg, aber das Ergebnis hat 0 Zeilen
-17 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 41 | log | Skript mit Ersatzprojekt, Ergebnisdatei fehlt | gesehen: ja | Exitcode 1, Alarmdatei: Pipeline oder Ergebnisprüfung fehlgeschlagen
-18 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 16 | return | pruefe_erfolg, Zeitstempel ohne Zeitzone | gesehen: ja | Exitcode 1, Meldung: ALARM: Erfolgszeitstempel ohne Zeitzone
-19 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 19 | return | pruefe_erfolg, Text statt Zeitstempel | gesehen: ja | Exitcode 1, Meldung: ALARM: Erfolgszeitstempel fehlt oder ist ungültig
-20 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 21 | return | pruefe_erfolg, Zeitstempel 1 h in der Zukunft | gesehen: ja | Exitcode 1, Meldung: ALARM: Erfolgszeitstempel liegt in der Zukunft
-21 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 23 | return | pruefe_erfolg, Zeitstempel 25 h alt | gesehen: ja | Exitcode 1, Meldung: ALARM: Kein erfolgreicher Lauf jünger als 25 h
-22 | Zelle 101, Zeile 20 | raise | Funktion warn_soll, 1 statt 2 | gesehen: ja | Warnprobe Probe: erwartet 2, erhalten 1
-23 | Zelle 124, Zeile 13 | assert | echte Anweisung, 1 statt 2 | gesehen: ja | Kanalprobe: Probe, erhalten=1, erwartet=2
-24 | Zelle 124, Zeile 31 | assert | echte Anweisung, Logdatei vorhanden | gesehen: ja | Kanalprobe: alte Logdatei in frischer Kopie
-25 | Zelle 124, Zeile 37 | assert | echte Anweisung, Exitcode 1 | gesehen: ja | Kanalprobe: Prozessstatus ungleich 0
-26 | Zelle 124, Zeile 44 | assert | echte Anweisung, Ausgabe ohne Messwerte | gesehen: ja | Kanalprobe: erwartete Messwerte fehlen
-27 | Zelle 124, Zeile 46 | assert | echte Anweisung, Zeile ohne INFO-Format | gesehen: ja | Kanalprobe: INFO-Format fehlt
+ 1 | Zelle 35, Datei pipeline-projekt/clean.py, Zeile 9 | raise | Funktion repariere_preis, Preisspalte nur aus Zahlen | gesehen: ja | Abbruch, die Preise wurden als Zahl gelesen statt als Text mit Dezimalkomma, betroffen: 2 Zeilen. Export mit Dezimalkomma anfordern.
+ 2 | Zelle 35, Datei pipeline-projekt/clean.py, Zeile 14 | raise | Funktion repariere_preis, 1 Preis schon als Zahl | gesehen: ja | Abbruch, beim Umwandeln würden gefüllte Preise leer: 1. Export mit Dezimalkomma anfordern.
+ 3 | Zelle 47, Zeile 12 | assert | echte Anweisung, falsche Länder | gesehen: ja | Länder weichen von Handwerten ab
+ 4 | Zelle 47, Zeile 13 | assert | echte Anweisung, falsche Nettosummen | gesehen: ja | Nettosummen weichen von Handwerten ab
+ 5 | Zelle 47, Zeile 14 | assert | echte Anweisung, falsche Mehrwertsteuer | gesehen: ja | Mehrwertsteuer weicht von Handwerten ab
+ 6 | Zelle 47, Zeile 20 | assert | echte Anweisung, verfälschte Summe | gesehen: ja | verfälschte DE-Summe
+ 7 | Zelle 47, Zeile 24 | raise | echter Try-Block, Summe nicht verfälscht | gesehen: ja | Handwert-Gegenprobe wurde nicht abgewiesen
+ 8 | Zelle 67, Zeile 13 | assert | Funktion ersetze_genau_einmal, 2 Fälle | gesehen: ja | Probe X: 0 Treffer für die Änderung
+ 8 | Zelle 67, Zeile 13 | assert | Funktion ersetze_genau_einmal, 2 Fälle | gesehen: ja | Probe Y: 2 Treffer für die Änderung
+ 9 | Zelle 69, Zeile 6 | print | Funktion umgebung_anlegen, Ziel unter einer Datei | gesehen: ja | Umgebung konnte nicht angelegt werden (Exitcode 1)
+10 | Zelle 69, Zeile 16 | print | Funktion installiere, pandas==0.0.1 | gesehen: ja | Installation fehlgeschlagen (Exitcode 1): ERROR: No matching distribution found for pandas==0.0.1
+11 | Zelle 72, Zeile 42 | raise | Funktion feste_pfade, Einstellungen ohne Pfad | gesehen: ja | Pfadprüfung: keine statischen Vergleichspfade in den Einstellungen
+12 | Zelle 72, Zeile 85 | print | echte Schleife, Modul mit Syntaxfehler | gesehen: ja | Syntaxfehler in kaputt.py - Funktionen dort nicht gezählt
+13 | Zelle 77, Zeile 19 | assert | Funktion pruefe_tagesdateien, 2 statt 3 Dateien | gesehen: ja | erwartet 3 Tagesdateien (bestellungen_2026-03-*.csv) neben dem Notebook, gefunden 2
+14 | Zelle 79, Zeile 6 | assert | Funktion setze_land_tag1, Land AT | gesehen: ja | die erste Datenzeile hat nicht das Land DE
+15 | Zelle 84, Zeile 70 | assert | echte Anweisung, leere Ergebnistabelle | gesehen: ja | Pfadproben: Erwartung weicht ab
+16 | Zelle 92, Zeile 143 | assert | Funktion bilanz_stimmt, 1 + 1 + 1 ungleich 4 | gesehen: ja | die 3 Teilzahlen ergeben nicht die Zahl der Aussagen
+17 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 25 | log | Skript mit Ersatzprojekt, Pipeline endet mit 7 | gesehen: ja | Exitcode 1, Alarmdatei: Pipeline fehlgeschlagen (Exitcode 7)
+18 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 32 | log | Skript mit Ersatzprojekt, leere Ergebnisdatei | gesehen: ja | Exitcode 2, Alarmdatei: Pipeline meldet Erfolg, aber das Ergebnis hat 0 Zeilen
+19 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 39 | log | Skript mit Ersatzprojekt, Preis und Umsatz leer | gesehen: ja | Exitcode 2, Alarmdatei: Pipeline meldet Erfolg, aber im Ergebnis fehlen Zahlen: preis_eur 1, umsatz_brutto 1, umsatz_netto 1
+20 | Zelle 99, Datei warnung/start_mit_warnung.py, Zeile 48 | log | Skript mit Ersatzprojekt, Ergebnisdatei fehlt | gesehen: ja | Exitcode 1, Alarmdatei: Pipeline oder Ergebnisprüfung fehlgeschlagen
+21 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 16 | return | pruefe_erfolg, Zeitstempel ohne Zeitzone | gesehen: ja | Exitcode 1, Meldung: ALARM: Erfolgszeitstempel ohne Zeitzone
+22 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 19 | return | pruefe_erfolg, Text statt Zeitstempel | gesehen: ja | Exitcode 1, Meldung: ALARM: Erfolgszeitstempel fehlt oder ist ungültig
+23 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 21 | return | pruefe_erfolg, Zeitstempel 1 h in der Zukunft | gesehen: ja | Exitcode 1, Meldung: ALARM: Erfolgszeitstempel liegt in der Zukunft
+24 | Zelle 99, Datei warnung/totmannschalter.py, Zeile 23 | return | pruefe_erfolg, Zeitstempel 25 h alt | gesehen: ja | Exitcode 1, Meldung: ALARM: Kein erfolgreicher Lauf jünger als 25 h
+25 | Zelle 101, Zeile 20 | raise | Funktion warn_soll, 1 statt 2 | gesehen: ja | Warnprobe Probe: erwartet 2, erhalten 1
+26 | Zelle 124, Zeile 13 | assert | echte Anweisung, 1 statt 2 | gesehen: ja | Kanalprobe: Probe, erhalten=1, erwartet=2
+27 | Zelle 124, Zeile 31 | assert | echte Anweisung, Logdatei vorhanden | gesehen: ja | Kanalprobe: alte Logdatei in frischer Kopie
+28 | Zelle 124, Zeile 37 | assert | echte Anweisung, Exitcode 1 | gesehen: ja | Kanalprobe: Prozessstatus ungleich 0
+29 | Zelle 124, Zeile 44 | assert | echte Anweisung, Ausgabe ohne Messwerte | gesehen: ja | Kanalprobe: erwartete Messwerte fehlen
+30 | Zelle 124, Zeile 46 | assert | echte Anweisung, Zeile ohne INFO-Format | gesehen: ja | Kanalprobe: INFO-Format fehlt
 
-Auslösungen: 28 für 27 Meldungen
-Ausgelöste Meldungen mit gesehenem Text: 27 von 27
+Auslösungen: 31 für 30 Meldungen
+Ausgelöste Meldungen mit gesehenem Text: 30 von 30
 Gegenprobe der Vollständigkeitsprüfung (1 Meldung ohne gesehene Auslösung): abgewiesen
 </pre></div><div class="notebook-zelle" id="zelle-121"><p class="kklein">Notebook Zelle 121, Ausführung 49</p><pre><code>ergebnis_farbe = {}
 for farbname, farbe in FARBEN.items():
@@ -2722,4 +2832,4 @@ Rohdateien mit unveränderter Prüfsumme: 3 von 3
 Die Spalte kunde_id hat 132 Werte und 39 verschiedene Nummern
 Spalten, deren Name auf Name, E-Mail, Adresse oder Telefon hindeutet: 0 (Hinweis am Spaltennamen, kein Nachweis)
 </pre></div><p><a href="../assets/durchklick/pipeline-durchklicken-w03t05.html">Pipeline Schritt für Schritt öffnen</a></p><h3>Notiz zur Seite</h3><p>Klarer wurde mir, in welcher Reihenfolge run_pipeline.py die 3 Stationen aufruft und dass die Einstellungen alle aus config.py kommen. Ungenau war Schritt 16: Dort stand, alle Dateien benutzten denselben Protokollnamen, dabei melden nur run_pipeline.py und ingest.py etwas, das habe ich auf der Seite berichtigt.</p>
-<p>Die Bilanz von 61 gelesenen Sprechblasen (2 berichtigt, 59 ohne damaligen Befund) beschreibt die frühere Handprüfung. v09 berichtigte zusätzlich die Erklärung des Variablennamens df; die alte Bilanz ist kein neuer Prüfbeleg der v10-Seite.</p></section><section class="kapitel" id="gespeicherte-bilder"><h2>Gespeicherte Ausgaben als Bild</h2><figure><img alt="Gespeicherte Ausgabe: Baseline, Zellen 9 und 14" height="1000" src="../bilder/w03t05-baseline.png" width="1500"/><figcaption>Baseline, Zellen 9 und 14. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Übergabeprobe, Zelle 69, Ausführung 32" height="1000" src="../bilder/w03t05-uebergabe.png" width="1500"/><figcaption>Übergabeprobe, Zelle 69, Ausführung 32. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Warnungszusatz, Zelle 101, Ausführung 43" height="1000" src="../bilder/w03t05-warnung.png" width="1500"/><figcaption>Warnungszusatz, Zelle 101, Ausführung 43. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Verhaltensgrenzen, Zellen 79 und 81, Ausführungen 36 und 37" height="1000" src="../bilder/w03t05-grenzen.png" width="1500"/><figcaption>Verhaltensgrenzen, Zellen 79 und 81, Ausführungen 36 und 37. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Ausgabekanäle, Zelle 124, Ausführung 50" height="1000" src="../bilder/w03t05-kanaele.png" width="1500"/><figcaption>Ausgabekanäle, Zelle 124, Ausführung 50. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure></section><section class="kapitel" id="plan"><h2>Datenfluss-Plan</h2><figure><a href="../plan/plan-w03t05-v01.png"><img alt="Patient und Projekt mit getrennten Stationen, Prüfsummenvergleich, Hygiene-Suchen und gesondertem Warnungszusatz" height="1140" src="../plan/plan-w03t05-v01.png" width="2260"/></a><figcaption>Der Plan trennt den Umbau von der zusätzlichen Warnung. Zahlen und Grenzen stammen aus den gespeicherten Ausgaben.</figcaption></figure></section><section class="kapitel" id="abweichungen"><h2>Abweichungen und Grenzen</h2><dl><dt>Ablage und Notebookname</dt><dd>Aufgaben/Woche_3/Tag_05 und Woche3_Tag5.ipynb folgen dem Schema dieses Repositorys; tag-15 bezeichnet denselben Kurstag.</dd><dt>Öffentliches Repository</dt><dd>Der Übungsschlüssel ist durch sk-live-??? ersetzt. Die Suchprobe findet das Muster weiterhin; ein veröffentlichter Schlüssel gilt als verbrannt und wird sofort beim Anbieter getauscht.</dd><dt>Datendateien</dt><dd>Die 3 CSV enthalten erfundene Bestellungen mit Kundennummern und liegen im Repository. In gespeicherten Fehlerproben ist kunde_id nicht angezeigt.</dd><dt>Abgabe und ZIP</dt><dd>Das Projekt liegt entpackt im Repository. Das ZIP wird mit 11 enthaltenen Dateien geprüft, aber nicht mitgeliefert, um dieselben Dateien nicht doppelt abzulegen. Moodle erhält das PDF mit Links.</dd><dt>Zusätzliche Belege</dt><dd>Die Tabellen-Prüfsumme ergänzt den Dateihash. Handwahrheit, Fehlerproben, die Übergabeprobe und die Kanalprüfung begrenzen die Aussage der Prüfsumme. Die Übergabeprobe gilt für diesen Rechner.</dd><dt>Warnung</dt><dd>Der zusätzliche Start unter warnung/ folgt nach dem Refactoring. Die Proben ersetzen keinen eingerichteten Dauerbetrieb. Der unabhängige Prüftakt ist noch einzurichten.</dd></dl><p>Der Copilot half beim Umbau in Funktionen und beim Aufräumen. Ich habe seine Vorschläge anhand der gespeicherten Messungen eingeordnet (47 gemessen und richtig, 1 gemessen und falsch, 10 nicht gemessen) und die Reflexion selbst geschrieben.</p></section><div class="knoepfe"><a class="knopf" href="w03t04.html">Zurück zu Tag 4</a><button class="knopf" onclick="window.print()">Als PDF speichern</button></div></div></body></html>
+<p>Die Bilanz von 61 gelesenen Sprechblasen (2 berichtigt, 59 ohne damaligen Befund) beschreibt die frühere Handprüfung. v09 berichtigte zusätzlich die Erklärung des Variablennamens df; die alte Bilanz ist kein neuer Prüfbeleg der v10-Seite.</p><p>In v11 zeigt die Seite den neuen Code von <code>clean.py</code>, und 1 Sprechblase (Umwandeln der Preise) nennt die Prüfung auf leer gewordene Preise und auf Preise, die schon als Zahl gelesen wurden. In Chromium ohne Fenster bei 1280 und 375 Pixel Fensterbreite gemessen (außerhalb des Notebooks): je 61 Schritte, keine leere Sprechblase, keine Konsolenfehler, keine Netzabrufe, kein seitliches Scrollen.</p></section><section class="kapitel" id="gespeicherte-bilder"><h2>Gespeicherte Ausgaben als Bild</h2><figure><img alt="Gespeicherte Ausgabe: Baseline, Zellen 9 und 14" height="1000" src="../bilder/w03t05-baseline.png" width="1500"/><figcaption>Baseline, Zellen 9 und 14. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Übergabeprobe, Zelle 69, Ausführung 32" height="1000" src="../bilder/w03t05-uebergabe.png" width="1500"/><figcaption>Übergabeprobe, Zelle 69, Ausführung 32. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Warnungszusatz, Zelle 101, Ausführung 43" height="1000" src="../bilder/w03t05-warnung.png" width="1500"/><figcaption>Warnungszusatz, Zelle 101, Ausführung 43. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Verhaltensgrenzen, Zellen 79 und 81, Ausführungen 36 und 37" height="1000" src="../bilder/w03t05-grenzen.png" width="1500"/><figcaption>Verhaltensgrenzen, Zellen 79 und 81, Ausführungen 36 und 37. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure><figure><img alt="Gespeicherte Ausgabe: Ausgabekanäle, Zelle 124, Ausführung 50" height="1000" src="../bilder/w03t05-kanaele.png" width="1500"/><figcaption>Ausgabekanäle, Zelle 124, Ausführung 50. Bild der gespeicherten Ausgabe, ohne neue Notebook-Ausführung.</figcaption></figure></section><section class="kapitel" id="plan"><h2>Datenfluss-Plan</h2><figure><a href="../plan/plan-w03t05-v01.png"><img alt="Patient und Projekt mit getrennten Stationen, Prüfsummenvergleich, Hygiene-Suchen und gesondertem Warnungszusatz" height="1140" src="../plan/plan-w03t05-v01.png" width="2260"/></a><figcaption>Der Plan trennt den Umbau von der zusätzlichen Warnung. Zahlen und Grenzen stammen aus den gespeicherten Ausgaben.</figcaption></figure></section><section class="kapitel" id="abweichungen"><h2>Abweichungen und Grenzen</h2><dl><dt>Ablage und Notebookname</dt><dd>Aufgaben/Woche_3/Tag_05 und Woche3_Tag5.ipynb folgen dem Schema dieses Repositorys; tag-15 bezeichnet denselben Kurstag.</dd><dt>Öffentliches Repository</dt><dd>Der Übungsschlüssel ist durch sk-live-??? ersetzt. Die Suchprobe findet das Muster weiterhin; ein veröffentlichter Schlüssel gilt als verbrannt und wird sofort beim Anbieter getauscht.</dd><dt>Datendateien</dt><dd>Die 3 CSV enthalten erfundene Bestellungen mit Kundennummern und liegen im Repository. In gespeicherten Fehlerproben ist kunde_id nicht angezeigt.</dd><dt>Abgabe und ZIP</dt><dd>Das Projekt liegt entpackt im Repository. Das ZIP wird mit 11 enthaltenen Dateien geprüft, aber nicht mitgeliefert, um dieselben Dateien nicht doppelt abzulegen. Moodle erhält das PDF mit Links.</dd><dt>Zusätzliche Belege</dt><dd>Die Tabellen-Prüfsumme ergänzt den Dateihash. Handwahrheit, Fehlerproben, die Übergabeprobe und die Kanalprüfung begrenzen die Aussage der Prüfsumme. Die Übergabeprobe gilt für diesen Rechner.</dd><dt>Warnung</dt><dd>Der zusätzliche Start unter warnung/ folgt nach dem Refactoring. Die Proben ersetzen keinen eingerichteten Dauerbetrieb. Der unabhängige Prüftakt ist noch einzurichten.</dd></dl><p>Der Copilot half beim Umbau in Funktionen und beim Aufräumen. Ich habe seine Vorschläge anhand der gespeicherten Messungen eingeordnet (47 gemessen und richtig, 1 gemessen und falsch, 10 nicht gemessen) und die Reflexion selbst geschrieben.</p></section><div class="knoepfe"><a class="knopf" href="w03t04.html">Zurück zu Tag 4</a><button class="knopf" onclick="window.print()">Als PDF speichern</button></div><footer class="fuss"><span>m5-tagesaufgaben, Woche 3 Tag 5</span><a href="index.html">Woche 3</a><span>Stand 18.12.2026, Nachbesserung am 22.12.2026 (Überarbeitung w03t05.1, Notebook v11)</span></footer></div></body></html>

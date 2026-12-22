@@ -1,4 +1,4 @@
-"""Pfade und Schwelle des gesonderten Warnungs-Zusatzes."""
+"""Pfade, Schwelle und geprüfte Zahlenspalten des gesonderten Warnungs-Zusatzes."""
 from datetime import timedelta
 from pathlib import Path
 
@@ -9,3 +9,4 @@ ALARM = ZUSTAND / "alarm.log"
 ERFOLG = ZUSTAND / "letzter_erfolg.txt"
 MAX_ALTER = timedelta(hours=25)
 LAUF_TIMEOUT = 600
+ZAHLEN_SPALTEN = ("menge", "preis_eur", "umsatz_brutto", "umsatz_netto")
